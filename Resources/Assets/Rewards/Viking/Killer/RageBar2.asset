@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7610f925616e744e8a1731f45316172, type: 3}
+  m_Name: RageBar2
+  m_EditorClassIdentifier: 
+  _name: Rage +
+  _description: After kill + 1 more rage
+  _sprite: {fileID: -1919039738257316689, guid: b9411e679931a4b478b0f14dd788412d, type: 3}
+  _cardColor: {r: 1, g: 0, b: 0, a: 1}
+  _rarity: 0
+  _waitingTime: 2
+  _idReward: 7
+  _idName: 

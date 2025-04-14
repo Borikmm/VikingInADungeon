@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6becdba6810991c4e99693eb88dd0470, type: 3}
+  m_Name: BaseEnemysFactory
+  m_EditorClassIdentifier: 
+  _warriorPrefub: {fileID: 1270363032341846686, guid: 14585e04c43f02e458a9fbf36b9343ad, type: 3}
+  _warriorTutorPrefub: {fileID: 2154551548846602884, guid: d7ee4ac1a60cd4f4aa3546584b57d827, type: 3}
+  _archerPrefub: {fileID: 8087861939712802337, guid: 8057430b73a8f01429f55c0fc929cf61, type: 3}
+  _magPrefub: {fileID: 6623697764279887127, guid: dcfc2e9040e8ec24d9443ef1c88b8702, type: 3}
+  _bossPrefub: {fileID: 4950369718101827637, guid: 9d185f8c04d3a15439a8b00e759dc79b, type: 3}

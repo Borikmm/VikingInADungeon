@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e65324bf8166678428c87ce746a2e171, type: 3}
+  m_Name: EnemyArcher
+  m_EditorClassIdentifier: 
+  id: EnemyArcher
+  description: "\u043D\u043E\u0432\u044B\u0439 \u0442\u0438\u043F \u0432\u0440\u0430\u0433\u043E\u0432:
+    \u043B\u0443\u0447\u043D\u0438\u043A"
+  reward_name: "\u041D\u043E\u0432\u044B\u0439 \u0432\u0440\u0430\u0433"
+  icon: {fileID: 2828842475383583037, guid: 549469a462c718c48866125c15be388b, type: 3}
+  hidden: 1

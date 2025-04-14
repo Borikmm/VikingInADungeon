@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6552c6dd6d5c9247a5cc7b3dde175ff, type: 3}
+  m_Name: Test
+  m_EditorClassIdentifier: 
+  id: Test
+  rewards: []
+  description: test
+  icon: {fileID: -5825250732961213246, guid: 667ae572c35291f41a6dff7a875646b0, type: 3}
+  maxProgress: 1
+  nextArchivements:
+  - {fileID: 11400000, guid: 70207b867542b9a48b462ebe65225b0e, type: 2}
+  startArchivement: 0
+  hiddenArchivement: 0

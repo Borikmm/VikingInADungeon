@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 406b0c9c03552a444841fe11882ac15c, type: 3}
+  m_Name: BerserkFirst
+  m_EditorClassIdentifier: 
+  _name: "\u0411\u0435\u0440\u0441\u0435\u0440\u043A"
+  _description: "\u0412\u044B \u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435\u0441\u044C
+    \u0431\u043B\u0438\u0436\u0435 \u043A \u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044E
+    \u0431\u0435\u0440\u0441\u0435\u0440\u043A\u043E\u043C! \u0412\u0430\u0448\u0435
+    max XP + 1"
+  _sprite: {fileID: -1919039738257316689, guid: b9411e679931a4b478b0f14dd788412d, type: 3}
+  _cardColor: {r: 0.6981132, g: 0.18770024, b: 0.18770024, a: 1}
+  _rarity: 0
+  _waitingTime: 0
+  _idReward: 1
+  _idName: PlusXP
