@@ -43,6 +43,9 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
 
     public PlayerModel Model => _model;
+    internal bool HasAxe => this is PlayerViking && _model.IsHaveWeapon;
+    internal int MeleePower => IsTutor || Build.IsBossFloor ? _model.HandDamage : 1;
+    internal int ThrowPower => Build.IsBossFloor ? _model.RangeDamage : 2;
     public RunBuild Build { get; private set; } = new();
     public int MaxHealth => _playerXPBar.StartXP;
     public FloorBonus NextBonus { get; set; }

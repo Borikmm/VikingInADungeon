@@ -236,7 +236,7 @@ public class PlayerViking : Player
 
     public void OnRangeAttack()
     {
-        _vikingUIManager.RangeAttackButton.gameObject.SetActive(true);
+        _vikingUIManager.RefreshThrow();
     }
 
 

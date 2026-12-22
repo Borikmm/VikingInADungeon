@@ -64,10 +64,14 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             var progress = Find("AchievementsManager");
-            foreach (string key in new[] { "SkipCycle", "PlayerArcher", "Abbyss" })
+            foreach (string key in new[] { "SkipCycle", "PlayerArcher", "Abbyss", "Health", "AxeRangeAttack" })
             {
                 Assert.AreEqual(true, Call(progress, "CheckReward", key));
             }
+            Assert.AreEqual(true, Call(progress, "CheckAchievement", "Stage4"));
+            Assert.AreEqual(false, Read(progress, "IsRevealing"));
+            StringAssert.IsMatch(@"""Stage4""\s*:\s*1", System.IO.File.ReadAllText(
+                System.IO.Path.Combine(_profile, "achievements.json")));
 
             Click("Canvas/Buttons/Settings");
             Click("Canvas/Panel/BG/ResetProgress");
@@ -76,7 +80,7 @@ namespace Viking.Tests
             Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
             Click("Canvas/Panel/BG/ResetProgress");
             Click("Canvas/SurePanel/Yes");
-            foreach (string key in new[] { "SkipCycle", "PlayerArcher", "Abbyss" })
+            foreach (string key in new[] { "SkipCycle", "PlayerArcher", "Abbyss", "Health", "AxeRangeAttack" })
             {
                 Assert.AreEqual(false, Call(progress, "CheckReward", key));
             }
@@ -87,6 +91,26 @@ namespace Viking.Tests
             Click("Canvas/Buttons/Start");
             yield return Loaded("TutorScene");
             Assert.AreEqual("PlayerViking", Hero.GetType().Name);
+        }
+
+        [UnityTest]
+        public IEnumerator ExistingThrowRewardRestoresActionWithoutFifthFloorPerks()
+        {
+            System.IO.Directory.CreateDirectory(_profile);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(_profile, "gameInfo.json"), @"{""newGame"":false}");
+            System.IO.File.WriteAllText(System.IO.Path.Combine(_profile, "rewards.json"), @"{""AxeRangeAttack"":true}");
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            var progress = Find("AchievementsManager");
+            Assert.AreEqual(true, Call(progress, "CheckAchievement", "Stage4"));
+            Assert.AreEqual(false, Call(progress, "CheckAchievement", "Stage5"));
+            Assert.AreEqual(false, Call(progress, "CheckReward", "Abbyss"));
+            Assert.AreEqual(false, Read(progress, "IsRevealing"));
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Assert.AreEqual(5, Read(Hero, "XP"));
+            Assert.IsTrue(CanPress("RangeAttack"));
         }
 
         [UnityTest]
@@ -107,22 +131,30 @@ namespace Viking.Tests
                 Assert.AreEqual(floor, Read(manager, "_stage"));
                 Assert.AreSame(hero, Hero);
                 Assert.IsNotEmpty(Enemies);
+                if (floor <= 3)
+                {
+                    Assert.IsNull(GameObject.Find("RangeAttack"));
+                    Assert.AreEqual(false, Call(progress, "CheckReward", "AxeRangeAttack"));
+                }
                 if (floor == 5)
                 {
                     Assert.IsTrue((bool)Call(progress, "CheckReward", "Abbyss"));
+                    Assert.AreEqual(true, Call(progress, "CheckReward", "EnemyArcher"));
+                    Assert.AreEqual(true, Call(progress, "CheckReward", "Health"));
                     Assert.IsNotNull(GameObject.Find("RangeAttack"));
                 }
 
-                if (floor == 6)
+                if (floor == 4)
                 {
+                    Assert.AreEqual(false, Call(progress, "CheckAchievement", "Stage5"));
+                    Assert.AreEqual(false, Call(progress, "CheckReward", "Health"));
+                    Assert.AreEqual(false, Call(progress, "CheckReward", "Abbyss"));
+                    Assert.AreEqual(false, Call(progress, "CheckReward", "EnemyArcher"));
+                    Assert.IsTrue(CanPress("RangeAttack"));
                     Click("RangeAttack");
                     var legal = (IList)Read(Presenter, "GreenCells");
-                    for (int wait = 0; wait < 7 && legal.Count == 0; wait++)
-                    {
-                        Click("SkipCycle");
-                        yield return Ready();
-                    }
                     Assert.IsNotEmpty(legal);
+                    Assert.AreEqual(3, HexDistance(Cell(hero), legal[0]), "The first throw already has Thrower's reach");
                     yield return Snapshot("throw");
                     var speed = Time.timeScale;
                     Time.timeScale = 1;
@@ -162,7 +194,20 @@ namespace Viking.Tests
                 Assert.IsEmpty(Enemies);
                 var exit = ((int, int))Read(Model, "StairPosition");
                 Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
-                yield return ReadDiscoveries();
+                if (floor == 3)
+                {
+                    Assert.AreEqual(true, Call(progress, "CheckReward", "AxeRangeAttack"));
+                    Assert.AreEqual(false, Call(progress, "CheckReward", "Abbyss"));
+                    Assert.IsNull(Find("RewardCard"), "No cards behind the throw discovery");
+                    StringAssert.IsMatch(@"""AxeRangeAttack""\s*:\s*true", System.IO.File.ReadAllText(
+                        System.IO.Path.Combine(_profile, "rewards.json")));
+                    yield return ReadDiscoveries("Бросок топора", "Выбор пути");
+                    yield return Until(() => Find("RewardCard"), "path cards after both discoveries");
+                }
+                else
+                {
+                    yield return ReadDiscoveries();
+                }
                 var options = GameObject.Find("Canvas/RewardsPanel/Grid").GetComponentsInChildren<Button>();
                 Assert.AreEqual(3, options.Length);
                 if (floor == 3)

@@ -32,7 +32,7 @@ namespace Viking.Tests
             if (fullRun && Environment.GetEnvironmentVariable("VIKING_BERSERKER_ONLY") == "1")
             {
                 var progress = Find("AchievementsManager");
-                foreach (string key in new[] { "FirstBlood", "Stage5", "Stage10" })
+                foreach (string key in new[] { "FirstBlood", "Stage4", "Stage5", "Stage10" })
                 {
                     Call(progress, "AddProgress", key, 1f);
                 }
@@ -106,6 +106,11 @@ namespace Viking.Tests
             {
                 Assert.AreEqual(floor, Read(manager, "_stage"));
                 Assert.AreSame(hero, Hero);
+                // Capture late waves with the actual inventory, unlocks and quests of this run.
+                if (floor is 18 or 20 || (archer && floor == 9))
+                {
+                    yield return Snapshot($"campaign-{label}-{floor}");
+                }
                 int startingHealth = (int)Read(hero, "XP");
                 int minimumHealth = startingHealth;
                 int wave = Enemies.Count;
@@ -178,6 +183,10 @@ namespace Viking.Tests
                 if (floor >= 3)
                 {
                     Assert.AreEqual(path, Read(Read(hero, "Build"), "Path").ToString());
+                }
+                if (floor == 3 && !archer)
+                {
+                    Assert.IsTrue(CanPress("RangeAttack"), "Every Viking can throw at the start of floor four");
                 }
             }
         }

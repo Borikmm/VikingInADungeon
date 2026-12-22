@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6552c6dd6d5c9247a5cc7b3dde175ff, type: 3}
+  m_Name: Stage4
+  m_EditorClassIdentifier:
+  id: Stage4
+  type: 0
+  rewards:
+  - {fileID: 11400000, guid: ca965834f925b084cb80d35182e4b8ff, type: 2}
+  unlockPages:
+  - art: 3
+    title: "Бросок топора"
+    tip: "Нажми «Бросок» и выбери врага.\nЧтобы вернуть топор, шагни на него."
+    bonus: "Дальность броска — 2 клетки."
+  description: "Спустись на 4-й этаж и открой бросок топора"
+  _goalTitle: "Пройди 3 этажа для броска"
+  _priority: 5
+  _recommendedFloor: 3
+  icon: {fileID: 7309933448097843753, guid: ae12f48134581fd4181b9e97a5709edc, type: 3}
+  maxProgress: 1
+  nextArchivements: []
+  startArchivement: 1
+  hiddenArchivement: 0

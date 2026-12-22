@@ -42,11 +42,13 @@ public readonly struct AchievementGoal
         bool Completed(string id) => progress.TryGetValue(id, out float value) && value >= 1;
         bool CanPursue(string id) => id switch
         {
-            "RewardScroll" => floor <= 3,
+            // Both discoveries have the same staircase. Keep only one reminder for that action.
+            "Stage4" => !isArcher && floor <= 3,
+            "RewardScroll" => floor <= 3 && (isArcher || Completed("Stage4")),
             "ArcherKnife" => isArcher,
             "DoubleStrike" => !isArcher && path == HeroPath.Berserker,
-            "Kill10Range" => isArcher || Completed("Stage5"),
-            "Kill50Range" => (isArcher || Completed("Stage5")) && progress["Kill10Range"] >= 10,
+            "Kill10Range" => isArcher || Completed("Stage4"),
+            "Kill50Range" => (isArcher || Completed("Stage4")) && progress["Kill10Range"] >= 10,
             "Kill25Archers" => floor >= 5,
             "Kill50" => progress["Kill20"] >= 20,
             "Kill100" => progress["Kill50"] >= 50,

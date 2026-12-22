@@ -67,6 +67,7 @@ public class AchievementUIItem : MonoBehaviour
         "Power5" => SagaArt.Landscape(1),
         "Shield5" => SagaArt.Landscape(2),
         "FirstLoot" => SagaArt.Landscape(3),
+        "Stage4" => SagaArt.Item(3),
         "Stage5" => SagaArt.Item(1),
         "Stage10" => SagaArt.Actor(4),
         "Stage15" => SagaArt.Item(2),

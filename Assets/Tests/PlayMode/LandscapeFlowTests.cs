@@ -14,6 +14,21 @@ namespace Viking.Tests
         private static Component[] LandscapeCells() =>
             ((IList)Read(Map, "MapCells")).Cast<IList>().SelectMany(row => row.Cast<Component>()).ToArray();
 
+        private static void CheckPickupSize(Component cell, float minWidth, float maxWidth)
+        {
+            Physics2D.SyncTransforms();
+            var item = (Component)Read(cell, "Pickup");
+            var sprite = item.transform.Find("Item").GetComponent<SpriteRenderer>();
+            var bounds = sprite.bounds;
+            var polygon = cell.GetComponent<PolygonCollider2D>();
+            Assert.IsTrue(sprite.enabled);
+            Assert.That(bounds.size.x, Is.InRange(minWidth, maxWidth));
+            Assert.IsTrue(polygon.OverlapPoint(bounds.center));
+            Assert.IsTrue(polygon.OverlapPoint(new Vector2(bounds.center.x, bounds.max.y)));
+            Assert.IsTrue(polygon.OverlapPoint(new Vector2(bounds.center.x, bounds.min.y)));
+            Assert.IsNull(item.GetComponentInChildren<Collider2D>());
+        }
+
         private static IEnumerator DescendWithoutCards()
         {
             var bus = GameType("BootStrap").GetField("EventBus").GetValue(null);
@@ -109,6 +124,7 @@ namespace Viking.Tests
             Assert.Contains(crate, (IList)Read(Presenter, "GreenCells"));
             var marker = crate.transform.Find("Step marker").GetComponent<SpriteRenderer>();
             Assert.IsTrue(marker.enabled);
+            CheckPickupSize(crate, 0.8f, 0.85f);
             yield return Snapshot("crate");
             Click("Meele attack");
             Assert.Contains(crate, (IList)Read(Presenter, "GreenCells"));
@@ -121,11 +137,16 @@ namespace Viking.Tests
             Assert.That(Read(Read(crate, "Pickup"), "Kind").ToString(), Is.EqualTo("Power").Or.EqualTo("Shield"));
             Assert.AreEqual(0, Runes());
             Assert.AreEqual(2, Enemies.Count);
+            CheckPickupSize(crate, 0.73f, 0.78f);
             yield return Snapshot("rune");
 
             // Isolate collection from a shield being consumed on the enemies' very next hit.
             yield return ClearWave();
             Tap(start);
+            Assert.IsTrue(marker.enabled);
+            var stairs = Find("Stair").GetComponent<SpriteRenderer>();
+            Assert.That(stairs.bounds.size.x, Is.InRange(0.8f, 0.85f));
+            yield return Snapshot("rune-selected");
             float speed = Time.timeScale;
             Time.timeScale = 1;
             Tap(crate);
@@ -155,6 +176,10 @@ namespace Viking.Tests
             {
                 if ((Component)Read(cell, "Pickup"))
                 {
+                    if (!(bool)Read(cell, "HasCrate"))
+                    {
+                        CheckPickupSize(cell, 0.73f, 0.78f);
+                    }
                     yield return WalkTo(cell);
                 }
                 Assert.IsNull(Read(cell, "Pickup"));

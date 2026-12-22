@@ -40,6 +40,11 @@ namespace Viking.Tests
                 var layer = new GameObject("Preview", typeof(RectTransform));
                 layer.transform.SetParent(canvas, false);
                 var guide = layer.AddComponent(GameType("PathGuide"));
+                float speed = Time.timeScale;
+                if (path == "Thrower")
+                {
+                    Time.timeScale = 1;
+                }
                 int accepted = 0;
                 Call(guide, "Show", player, (Action)(() => accepted++));
                 Assert.IsTrue(layer.GetComponent<Image>().raycastTarget);
@@ -57,8 +62,20 @@ namespace Viking.Tests
                     {
                         Assert.AreEqual(title, Read(text, "text"));
                     }
+                    if (path == "Thrower")
+                    {
+                        StringAssert.DoesNotContain("5-м", (string)Read(text, "text"));
+                    }
                 }
-                yield return Snapshot("guide-" + (path == "None" ? type : path));
+                if (path == "Thrower")
+                {
+                    yield return CheckThrowReplay(card.Find("Example"));
+                    Time.timeScale = speed;
+                }
+                else
+                {
+                    yield return Snapshot("guide-" + (path == "None" ? type : path));
+                }
                 var button = card.Find("GuideOK").GetComponent<Button>();
                 // Release outside the button, then click the shade itself.
                 var pointer = new PointerEventData(EventSystem.current);
@@ -78,6 +95,53 @@ namespace Viking.Tests
                 yield return null;
             }
             UnityEngine.Object.Destroy(previews);
+        }
+
+        private static IEnumerator CheckThrowReplay(Transform board)
+        {
+            var axe = (RectTransform)board.Find("ThrownAxe");
+            var target = (RectTransform)board.Find("Target");
+            var flash = board.Find("Flash");
+            var skull = (RectTransform)board.Find("Skull");
+            var bone = (RectTransform)board.Find("Bone");
+            var wait = board.Find("Wait");
+            int views = board.childCount;
+            Vector2 start = axe.anchoredPosition;
+            Vector2 enemy = target.anchoredPosition;
+            Assert.Less(start.x, -100);
+            Assert.IsEmpty(board.GetComponentsInChildren<Button>());
+            yield return Capture("ready", () => target.localScale.x == 1);
+            yield return Capture("flight", () => Mathf.Abs(axe.anchoredPosition.x) < 46);
+            Assert.Greater(axe.anchoredPosition.y, enemy.y);
+            yield return Capture("hit", () => flash.localScale.x > .8f);
+            Assert.Less(Vector2.Distance(axe.anchoredPosition, enemy), 50);
+            yield return Capture("bones", () => skull.anchoredPosition.x > enemy.x + 37 && skull.localScale.x > .9f);
+            Assert.Less(target.localScale.x, .01f);
+            Assert.Greater(Vector2.Distance(skull.anchoredPosition, bone.anchoredPosition), 40);
+            yield return Capture("wait", () => wait.localScale.x > .99f);
+            Assert.Less(target.localScale.x, .01f);
+            Assert.Greater(bone.localScale.x, .99f);
+            yield return Capture("return", () => Mathf.Abs(axe.anchoredPosition.x) < 46);
+            Assert.Less(target.localScale.x, .01f);
+            yield return Until(() => target.localScale.x > .99f, "the example starts over");
+            Assert.Less(Vector2.Distance(start, axe.anchoredPosition), .1f);
+            Assert.AreEqual(views, board.childCount);
+
+            IEnumerator Capture(string phase, Func<bool> ready)
+            {
+                float deadline = Time.realtimeSinceStartup + 6;
+                while (!ready())
+                {
+                    Assert.Less(Time.realtimeSinceStartup, deadline, phase);
+                    yield return null;
+                }
+                Time.timeScale = 0;
+                Vector2 paused = axe.anchoredPosition;
+                yield return null;
+                yield return Snapshot(phase == "flight" ? "guide-Thrower" : "guide-Thrower-" + phase);
+                Assert.AreEqual(paused, axe.anchoredPosition);
+                Time.timeScale = 1;
+            }
         }
     }
 }

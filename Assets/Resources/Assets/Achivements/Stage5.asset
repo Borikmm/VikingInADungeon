@@ -15,7 +15,6 @@ MonoBehaviour:
   id: Stage5
   type: 0
   rewards:
-  - {fileID: 11400000, guid: ca965834f925b084cb80d35182e4b8ff, type: 2}
   - {fileID: 11400000, guid: 681a7dfd79da8a0478cc5225cd9f5f94, type: 2}
   - {fileID: 11400000, guid: 6b7d7c46bcd367f47b972721222ecb91, type: 2}
   - {fileID: 11400000, guid: 97499cc867eb2e04783cd1f89deab8f5, type: 2}
@@ -23,16 +22,12 @@ MonoBehaviour:
   - art: 2
     title: "Бездна"
     tip: "С 5-го по 19-й этаж на пути будут ямы.\nИщи проход между ними."
-    bonus: ""
-  - art: 3
-    title: "Бросок топора"
-    tip: "Выбери «Бросок» и нажми на врага.\nДля нового броска подбери топор."
     bonus: "В новом забеге викингу +1 сердце!"
   - art: 4
     title: "Скелет-лучник"
     tip: "Он стреляет через ямы. Выбери «Шаг»\nи нажми на него, чтобы увидеть угрозу."
     bonus: ""
-  description: "Этаж 5. Бросок, бездны и лучники. Викингу +1 сердце на старте"
+  description: "Этаж 5. Ямы и лучники. Викингу +1 сердце на старте"
   _goalTitle: "Дойди до 5-го этажа"
   _priority: 4
   _recommendedFloor: 5

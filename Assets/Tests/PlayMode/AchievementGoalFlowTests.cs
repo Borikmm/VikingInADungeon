@@ -33,12 +33,13 @@ namespace Viking.Tests
             try
             {
                 var ids = Goals(1).Cast<object>().Select(item => Read(item, "Id")).ToArray();
-                CollectionAssert.AreEqual(new[] { "FirstBlood", "RewardScroll", "Stage5" }, ids);
+                CollectionAssert.AreEqual(new[] { "FirstBlood", "Stage4", "Stage5" }, ids);
                 Call(progress, "AddProgress", "BreakCrate", 1f);
                 Assert.AreEqual(0, updates, "Locked goals do not trigger updates");
                 Call(progress, "AddProgress", "FirstBlood", 1f);
                 yield return ReadDiscoveries("Пропуск хода");
-                Assert.AreEqual("BreakCrate", Read(Goals(2).Cast<object>().First(), "Id"));
+                CollectionAssert.AreEqual(new[] { "BreakCrate", "Stage4", "Stage5" },
+                    Goals(2).Cast<object>().Select(item => Read(item, "Id")).ToArray());
                 Call(progress, "AddProgress", "BreakCrate", 1f);
                 Assert.AreEqual(true, Call(progress, "CheckReward", "Loot"));
                 yield return ReadDiscoveries("Руна удара", "Руна щита");
@@ -62,11 +63,19 @@ namespace Viking.Tests
                     CollectionAssert.AreEqual(new[] { "Берсерк", "Страж", "Метатель" }, names.ToArray());
                 }
                 CheckPaths();
-                Call(progress, "AddProgress", "Stage5", 1f);
-                yield return ReadDiscoveries();
+                Call(progress, "AddProgress", "Stage4", 1f);
+                yield return ReadDiscoveries("Бросок топора");
+                Assert.AreEqual(true, Call(progress, "CheckReward", "AxeRangeAttack"));
+                Assert.AreEqual(false, Call(progress, "CheckReward", "Health"));
+                Assert.AreEqual(false, Call(progress, "CheckReward", "Abbyss"));
+                Assert.AreEqual(false, Call(progress, "CheckReward", "EnemyArcher"));
+                Call(progress, "AddProgress", "Stage4", 1f);
+                Assert.AreEqual(false, Read(progress, "IsRevealing"));
                 CheckPaths();
                 Call(progress, "ResetProgress");
                 Assert.AreEqual(6, updates);
+                Assert.AreEqual(false, Call(progress, "CheckReward", "AxeRangeAttack"));
+                Assert.AreEqual(false, Call(progress, "CheckAchievement", "Stage4"));
                 Assert.AreEqual(false, Call(progress, "CheckReward", "Loot"));
                 Assert.AreEqual(false, Call(progress, "CheckAccessAchievement", "FirstLoot"));
                 Assert.AreEqual(false, Call(progress, "CheckReward", "Rocks"));

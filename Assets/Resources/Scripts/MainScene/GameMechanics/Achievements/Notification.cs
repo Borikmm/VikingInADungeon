@@ -132,7 +132,7 @@ public class Notification : MonoBehaviour
         _shade.enabled = true;
         _shade.color = new Color(0, .04f, .045f, 0);
         // Keep the board visible while the last enemy falls or the new floor fades in.
-        Begin(achievement.id == "RewardScroll" ? .04f : .52f);
+        Begin(achievement.id is "Stage4" or "RewardScroll" ? .04f : .52f);
     }
 
     private void Begin(float delay)

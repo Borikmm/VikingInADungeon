@@ -60,7 +60,7 @@ public class AchivementUI
             .Where(item => !item.isHidden && _isOpen[item.value.id] && item.value.type.ToString() == _category.name)
             .Select(item => item.value)
             .OrderBy(item => progress[item.id] >= item.maxProgress)
-            .ThenBy(item => item.id switch { "Training" => 0, "FirstBlood" => 1, "RewardScroll" => 2, _ => 3 })
+            .ThenBy(item => item.id switch { "Training" => 0, "FirstBlood" => 1, "Stage4" => 2, "RewardScroll" => 3, _ => 4 })
             .ThenBy(item => item.maxProgress)
             .ToList();
 

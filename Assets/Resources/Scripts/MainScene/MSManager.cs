@@ -167,13 +167,13 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         AchievementsManager.Instance.ClearNotifications();
         _stage++;
         scoreManager.PlusStageScore();
+        if (_stage == 4 && _player is PlayerViking viking)
+        {
+            viking.OnRangeAttack();
+        }
         if (_stage % 5 == 0)
         {
             AchievementsManager.Instance.AddProgress("Stage" + _stage, 1);
-            if (_stage == 5 && _player is PlayerViking viking)
-            {
-                viking.OnRangeAttack();
-            }
         }
 
         RebuildLevel();
@@ -194,7 +194,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     public void OnEvent(GiveRewards @event)
     {
-        if (_ended || _changingFloor || rewardsManager.gameObject.activeSelf)
+        if (_ended || _changingFloor || rewardsManager.gameObject.activeSelf || AchievementsManager.Instance.IsRevealing)
         {
             return;
         }
@@ -205,14 +205,41 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
 
+        if (_stage == 3)
+        {
+            BeginPathChoiceAsync().Forget();
+            return;
+        }
+        ShowRewards();
+    }
+
+    private async UniTask BeginPathChoiceAsync()
+    {
+        // Confirming the staircase commits the descent. Queue both unlocks in order before
+        // constructing any path cards, so the first Thrower choice already has its weapon.
+        var progress = AchievementsManager.Instance;
+        if (_player is PlayerViking)
+        {
+            progress.AddProgress("Stage4", 1);
+        }
+        progress.AddProgress("RewardScroll", 1);
+        if (progress.IsRevealing)
+        {
+            await UniTask.WaitUntil(() => !progress || !progress.IsRevealing,
+                cancellationToken: destroyCancellationToken);
+        }
+        if (this && progress && !_ended && !_changingFloor && _stage == 3)
+        {
+            ShowRewards();
+        }
+    }
+
+    private void ShowRewards()
+    {
         rewardsManager.transform.SetAsLastSibling();
         rewardsManager.gameObject.SetActive(true);
         rewardsManager.SetRewards(_stage);
         _guidance.ShowRewards(rewardsManager, _stage);
-        if (_stage == 3)
-        {
-            AchievementsManager.Instance.AddProgress("RewardScroll", 1);
-        }
     }
 
     public void ExitInMenu()

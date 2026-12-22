@@ -10,6 +10,7 @@ public abstract class PlayerUIManager : MonoBehaviour
     public SpriteRenderer WeaponNow => _currentWeapon;
 
     private QuestPanel _quests;
+    private DamageMedallion _damage;
     private Button _melee;
     private Button _ranged;
     private Button _wait;
@@ -75,6 +76,7 @@ public abstract class PlayerUIManager : MonoBehaviour
         {
             _quests = gameObject.AddComponent<QuestPanel>();
             _quests.Init(player);
+            _damage = new DamageMedallion(transform);
         }
         Refresh(player);
     }
@@ -112,6 +114,7 @@ public abstract class PlayerUIManager : MonoBehaviour
         if (_quests)
         {
             _quests.Refresh();
+            _damage.Refresh(player, _melee.gameObject.activeSelf);
         }
     }
 
@@ -121,6 +124,7 @@ public abstract class PlayerUIManager : MonoBehaviour
         {
             return;
         }
+        _damage?.Refresh(_player, _melee.gameObject.activeSelf);
         var selected = _player.ModeNow;
         _move.image.color = selected is PlayerAttackMode or PlayerVikingRangeAttackMode or PlayeArcherRangeAttackMode
             ? new Color(0.8f, 0.83f, 0.86f) : Color.white;

@@ -23,11 +23,14 @@ internal static class PickupEffect
         return view;
     }
 
-    public static void Scatter(MapCell cell, Sprite crate)
+    public static void Scatter(MapCell cell, SpriteRenderer view)
     {
         var root = Root(cell, "Broken crate");
+        root.position = view.transform.position;
+        var crate = view.sprite;
         var area = crate.rect;
         var half = area.size * 0.5f;
+        var size = view.bounds.extents;
         var parts = new Transform[Pieces.Length];
         for (int i = 0; i < parts.Length; i++)
         {
@@ -37,7 +40,7 @@ internal static class PickupEffect
                 Pieces[i] = Sprite.Create(crate.texture, new Rect(point, half), Vector2.one * 0.5f, 100, 0,
                     SpriteMeshType.FullRect);
             }
-            parts[i] = Place(root, Pieces[i], 0.36f, 0.36f * half.y / half.x, 70).transform;
+            parts[i] = Place(root, Pieces[i], size.x, size.y, 70).transform;
         }
         Vector3 scale = parts[0].localScale;
         void Animate(float t)
@@ -50,8 +53,8 @@ internal static class PickupEffect
             {
                 float side = i % 2 == 0 ? -1 : 1;
                 bool upper = i >= 2;
-                float x = 0.18f + (upper ? 0.36f : 0.27f) * t;
-                float y = (upper ? 0.15f : -0.15f) + (upper ? 1.05f : 0.42f) * t * (1 - t) - 0.23f * t;
+                float x = size.x * 0.5f + (upper ? 0.3f : 0.22f) * t;
+                float y = size.y * (upper ? 0.5f : -0.5f) + (upper ? 0.9f : 0.4f) * t * (1 - t) - 0.23f * t;
                 parts[i].localPosition = new Vector3(x * side, y);
                 parts[i].localRotation = Quaternion.Euler(0, 0, side * t * (upper ? -162 : 117));
                 parts[i].localScale = scale * (1f - t * t);

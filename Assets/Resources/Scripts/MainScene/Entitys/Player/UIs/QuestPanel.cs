@@ -108,7 +108,7 @@ public sealed class QuestPanel : MonoBehaviour
             if (value != null)
             {
                 label.text = value;
-                SagaHud.Place(badge, 0, 1, 290, 92, 161, -282 - 93 * index++);
+                SagaHud.Place(badge, 0, 1, 290, 92, 161, -505 - 93 * index++);
             }
         }
 

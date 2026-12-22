@@ -424,7 +424,7 @@ namespace Viking.Tests
             Call(progress, "AddProgress", "Stage5", 1f);
             Call(progress, "AddProgress", "Kill10Range", 10f);
             Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
-            yield return ReadDiscoveries("Бездна", "Бросок топора", "Скелет-лучник", "Лучник");
+            yield return ReadDiscoveries("Бездна", "Скелет-лучник", "Лучник");
             Call(Find("MSManager"), "ExitInMenu");
             yield return Loaded("Menu");
             Click("Canvas/Buttons/Start");

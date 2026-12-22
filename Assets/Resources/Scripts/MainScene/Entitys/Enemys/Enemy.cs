@@ -43,6 +43,12 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         _badge = new EnemyBadge(this, _spriteRenderer);
     }
 
+    private void LateUpdate()
+    {
+        // A neighbour can arrive or leave while this enemy stands still.
+        _badge?.FitToCell(this, _spriteRenderer);
+    }
+
     protected override UniTask GetDamageAnimation(float duration)
     {
         _badge?.SetHealth(_xp);

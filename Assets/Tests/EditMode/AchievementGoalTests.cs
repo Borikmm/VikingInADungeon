@@ -45,11 +45,11 @@ namespace VikingInADungeon.Tests
         [Test]
         public void FreshProfileHasThreeActionableGoalsWithoutSpoilers()
         {
-            CollectionAssert.AreEqual(new[] { "FirstBlood", "RewardScroll", "Stage5" }, Goals(1));
+            CollectionAssert.AreEqual(new[] { "FirstBlood", "Stage4", "Stage5" }, Goals(1));
             _progress["FirstBlood"] = 1;
             _open["BreakCrate"] = true;
             CollectionAssert.DoesNotContain(Goals(1), "BreakCrate");
-            Assert.AreEqual("BreakCrate", Goals(2).First());
+            CollectionAssert.AreEqual(new[] { "BreakCrate", "Stage4", "Stage5" }, Goals(2));
             _progress["BreakCrate"] = 1;
             _open["FirstLoot"] = true;
             _progress["FirstLoot"] = 2;
@@ -67,6 +67,9 @@ namespace VikingInADungeon.Tests
             CollectionAssert.DoesNotContain(guardian, "ArcherKnife");
             CollectionAssert.DoesNotContain(guardian, "Kill10Range");
             CollectionAssert.Contains(Goals(4, "Berserker"), "DoubleStrike");
+            _progress["Stage4"] = 1;
+            CollectionAssert.Contains(Goals(4, "Thrower"), "Kill10Range");
+            CollectionAssert.Contains(Goals(4, "Guardian"), "Stage5");
             _progress["Stage5"] = 1;
             CollectionAssert.Contains(Goals(5, "Thrower"), "Kill10Range");
             Assert.AreEqual("ArcherKnife", Goals(5, "Scout", true).First());
@@ -75,7 +78,7 @@ namespace VikingInADungeon.Tests
         [Test]
         public void AlmostCompleteCounterOutranksDistantMilestoneAndRollsOver()
         {
-            _progress["FirstBlood"] = _progress["RewardScroll"] = _progress["Stage5"] = 1;
+            _progress["FirstBlood"] = _progress["RewardScroll"] = _progress["Stage4"] = _progress["Stage5"] = 1;
             _open["Stage10"] = true;
             _progress["Kill20"] = _progress["Kill50"] = _progress["Kill100"] = 19;
             var goals = Goals(6);

@@ -33,10 +33,12 @@ public class VikingUIManager : PlayerUIManager
     public void Init(AxeThrow axe)
     {
         _axeThrow = axe;
+        RefreshThrow();
+    }
 
-        RangeAttackButton.gameObject.SetActive(AchievementsManager.Instance.CheckAchievement("Stage5"));
-
-
+    public void RefreshThrow()
+    {
+        RangeAttackButton.gameObject.SetActive(AchievementsManager.Instance.CheckReward("AxeRangeAttack"));
     }
 
 

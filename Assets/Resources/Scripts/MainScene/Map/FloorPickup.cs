@@ -21,8 +21,10 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
     {
         Kind = kind;
         Sprite sprite = kind == FloorObject.Heart ? SagaArt.Item(8) : SagaArt.Landscape((int)kind);
-        float width = kind == FloorObject.Crate ? 0.72f : 0.54f;
+        float width = kind == FloorObject.Crate ? 0.82f : 0.75f;
         SagaArt.Fit(_view, sprite, width, width * sprite.rect.height / sprite.rect.width, 4);
+        // Leave the bottom edge clear of the helmet of a hero standing one row below.
+        _view.transform.localPosition = Vector3.up * (kind == FloorObject.Crate ? 0.025f : 0.055f);
     }
 
     public void BreakCrate()
@@ -41,7 +43,7 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
         }
 
         BootStrap.MusicManager.PlaySound("Break");
-        PickupEffect.Scatter(_cell, _view.sprite);
+        PickupEffect.Scatter(_cell, _view);
         int roll = Random.Range(0, RunBuild.HeartChanceDenominator);
         Show(_player.Build.CrateContents(roll, _player.XP < _player.MaxHealth));
     }

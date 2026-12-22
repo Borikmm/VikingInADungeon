@@ -105,33 +105,49 @@ public sealed class RunBuild
         return true;
     }
 
+    // The HUD and the actual hit use the same calculation. Only committing a hit spends charges.
+    public int PreviewAttack(int power, bool armed)
+    {
+        int weapon = armed ? DamageUpgrades : 0;
+        int rune = StrikeRunes > 0 ? 2 : 0;
+        int bonus = Bonus == FloorBonus.Strike ? 3 : 0;
+        return power + weapon + rune + bonus;
+    }
+
+    public int ShotDamage => CanShoot
+        ? PreviewAttack(IsBossFloor ? 5 : 2, true) + (IsAiming ? 4 : 0)
+        : 0;
+
     public bool TryShoot(out int damage)
     {
-        damage = 0;
+        damage = ShotDamage;
         if (!CanShoot)
         {
             return false;
         }
         Arrows--;
-        damage = Attack(IsBossFloor ? 5 : 2, true) + (IsAiming ? 4 : 0);
+        ConsumeAttackBonus();
         IsAiming = false;
         return true;
     }
 
     public int Attack(int damage, bool armed)
     {
-        int extra = armed ? DamageUpgrades : 0;
+        int result = PreviewAttack(damage, armed);
+        ConsumeAttackBonus();
+        return result;
+    }
+
+    private void ConsumeAttackBonus()
+    {
         if (StrikeRunes > 0)
         {
             StrikeRunes--;
-            extra += 2;
         }
         if (Bonus == FloorBonus.Strike)
         {
             Bonus = FloorBonus.None;
-            extra += 3;
         }
-        return damage + extra;
     }
 
     public int TakeHit(int damage)

@@ -282,6 +282,11 @@ public class AchievementsManager : MonoBehaviour
         {
             progress["FirstBlood"] = 1;
         }
+        // Earlier profiles unlocked the same throw reward on floor five. Restore it silently.
+        if (progress["Stage5"] >= 1 || rewards["AxeRangeAttack"])
+        {
+            progress["Stage4"] = 1;
+        }
         if (rewards["PlayerArcher"])
         {
             isOpen["ArcherKnife"] = true;

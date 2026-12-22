@@ -20,12 +20,15 @@ namespace Viking.Tests
 
         private static void VerifyWave(int floor)
         {
+            Physics2D.SyncTransforms();
             var rules = GameType("RunFloors");
             int Count(string name) => (int)rules.GetMethod(name).Invoke(null, new object[] { floor });
             Assert.AreEqual(Count("EnemyCount"), Enemies.Count, "Floor " + floor);
             var seen = new Dictionary<string, int>();
             var occupied = new HashSet<object>();
             var badges = new List<Bounds>();
+            var heroHeight = Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().bounds.size.y;
+            var bodies = new List<Bounds>();
             var exit = ((int, int))Read(Model, "StairPosition");
             foreach (var actor in Enemies.Cast<Component>())
             {
@@ -55,6 +58,15 @@ namespace Viking.Tests
                 Assert.AreEqual(key == "tank", badge.Find("Tower shield") != null);
                 var bounds = badge.Find("Rank " + rank).GetComponent<SpriteRenderer>().bounds;
                 Assert.IsFalse(badges.Any(other => bounds.Intersects(other)), "Overlapping ranks on floor " + floor);
+                var body = BodyBounds(actor);
+                Assert.That(body.size.y / heroHeight, Is.InRange(0.76f, 0.87f), key);
+                Assert.Less(body.size.x, 1.05f);
+                Assert.IsFalse(badges.Any(other => body.Intersects(other)), "Helmet under a rank on floor " + floor);
+                Assert.IsFalse(bodies.Any(other => bounds.Intersects(other)), "Rank over a helmet on floor " + floor);
+                var polygon = ((Component)cell).GetComponent<PolygonCollider2D>();
+                Assert.IsTrue(polygon.OverlapPoint(body.center + Vector3.up * body.size.y * 0.26f), "Enemy face");
+                Assert.IsTrue(polygon.OverlapPoint(bounds.center), "Enemy rank");
+                bodies.Add(body);
                 badges.Add(bounds);
             }
             foreach (var pair in new[] { ("archer", "Archers"), ("mag", "Mages"), ("tank", "Tanks") })
@@ -62,6 +74,21 @@ namespace Viking.Tests
                 seen.TryGetValue(pair.Item1, out int actual);
                 Assert.AreEqual(Count(pair.Item2), actual, pair.Item1 + " on floor " + floor);
             }
+        }
+
+        private static Bounds BodyBounds(Component actor) =>
+            actor.transform.Find("Saga").GetComponent<SpriteRenderer>().bounds;
+
+        private static void VerifyRankOverHero(Component actor)
+        {
+            var plate = actor.transform.Find("Enemy badge/Rank 3").GetComponent<SpriteRenderer>().bounds;
+            var hero = BodyBounds(Hero);
+            Assert.Greater(plate.min.y, hero.center.y + hero.size.y * 0.32f, "Keep hero's face clear");
+            var body = BodyBounds(actor);
+            Assert.Greater(body.max.y - plate.max.y, 0.43f, "Keep enemy's face clear");
+            var polygon = ((Component)Cell(actor)).GetComponent<PolygonCollider2D>();
+            Assert.IsTrue(polygon.OverlapPoint(body.center + Vector3.up * body.size.y * 0.26f));
+            Assert.IsTrue(polygon.OverlapPoint(plate.center));
         }
 
         [UnityTest]
@@ -109,7 +136,36 @@ namespace Viking.Tests
             }
             yield return Ready();
             Call(Map, "MoveToCell", Cell(tank), Call(Map, "GetCellWithXY", 2, 0), tank.gameObject);
+            Call(Map, "MoveToCell", Cell(warrior), Call(Map, "GetCellWithXY", 2, 1), warrior.gameObject);
+            yield return null;
+            var plate = warrior.transform.Find("Enemy badge/Rank 3").GetComponent<SpriteRenderer>().bounds;
+            Assert.Less(BodyBounds(tank).max.y, plate.min.y);
+            Click("Meele attack");
+            Assert.Contains(Cell(tank), (IList)Read(Presenter, "GreenCells"));
+            Assert.Contains(Cell(warrior), (IList)Read(Presenter, "GreenCells"));
+            yield return Snapshot("ranks-stacked");
+            Call(Map, "MoveToCell", Cell(warrior), Call(Map, "GetCellWithXY", 3, 1), warrior.gameObject);
+            Call(Hero, "RedrawModeAction");
+            yield return null;
+            VerifyRankOverHero(warrior);
+            yield return Snapshot("rank-over-hero");
+            var above = Call(Map, "GetCellWithXY", 3, 2);
+            if ((bool)Read(above, "CanEnemyEnter"))
+            {
+                Call(Map, "MoveToCell", Cell(tank), above, tank.gameObject);
+                Call(Hero, "RedrawModeAction");
+                yield return null;
+                VerifyRankOverHero(warrior);
+                var tankPlate = tank.transform.Find("Enemy badge/Rank 3").GetComponent<SpriteRenderer>().bounds;
+                Assert.Less(BodyBounds(warrior).max.y, tankPlate.min.y);
+                yield return Snapshot("ranks-over-hero");
+                Call(Map, "MoveToCell", Cell(tank), Call(Map, "GetCellWithXY", 2, 0), tank.gameObject);
+            }
             Call(Map, "MoveToCell", Cell(warrior), Call(Map, "GetCellWithXY", 4, 0), warrior.gameObject);
+            Tap(Cell(Hero));
+            yield return null;
+            Assert.That(BodyBounds(tank).size.y, Is.InRange(1f, 1.06f), "Free space above tank");
+            Assert.AreEqual(0f, warrior.transform.Find("Enemy badge").localPosition.y, 0.001f);
             int health = (int)Read(Hero, "XP");
             Click("SkipCycle");
             yield return Ready();
