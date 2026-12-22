@@ -1,6 +1,7 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static SagaMenu;
 
 public class AchievementUIItem : MonoBehaviour
 {
@@ -8,70 +9,70 @@ public class AchievementUIItem : MonoBehaviour
     [SerializeField] private Transform rewardsIconsGrid;
     [SerializeField] private GameObject rewardIconPrefub;
     [SerializeField] private Sprite hiddenSprite;
-
-
-
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text descriptionText;
     [SerializeField] private Slider progressBar;
     [SerializeField] private TMP_Text progressText;
     [SerializeField] private GameObject overlay;
 
-    public void Setup(AchievementData achievement, float currentProgress, bool isBar)
+    private Image _fill;
+
+    public void Setup(AchievementData achievement, float currentProgress)
     {
-        icon.sprite = achievement.icon;
-        float progressValue = currentProgress / achievement.maxProgress;
-
-
-        if (isBar )
+        if (!_fill)
         {
-            progressBar.value = progressValue;
-            progressText.text = $"{currentProgress} / {achievement.maxProgress}";
+            ConfigureCard(achievement);
         }
 
-        //titleText.text = achievement.title;
-        descriptionText.text = achievement.description;
-        if (progressValue != 1 )
-        {
-            overlay.SetActive(true);
-        }
-        else
-        {
-            overlay.SetActive(false);
-        }
-
-        if (achievement.rewards.Count > 0)
-        {
-            foreach (var item in achievement.rewards)
-            {
-                var reward = Instantiate(rewardIconPrefub, rewardsIconsGrid);
-
-                var script = reward.GetComponent<QuizzObject>();
-
-
-                if (progressValue == 1f)
-                {
-                    script.SetImage(item.icon);
-                    script.SetText(item.description);
-                    script.SetName(item.reward_name);
-                }
-                else
-                {
-                    if (!item.hidden)
-                    {
-                        script.SetImage(item.icon);
-                        script.SetText(item.description);
-                        script.SetName(item.reward_name);
-                    }
-                    else
-                    {
-                        script.SetHidden(hiddenSprite);
-                    }
-                }
-            }
-        }
-
-
-
+        bool complete = currentProgress >= achievement.maxProgress;
+        progressText.text = complete ? "Выполнено" : $"{currentProgress:0} / {achievement.maxProgress:0}";
+        progressText.color = complete ? new Color32(101, 240, 191, 255) : Gold;
+        _fill.color = progressText.color;
+        progressBar.value = currentProgress / achievement.maxProgress;
     }
+
+    private void ConfigureCard(AchievementData achievement)
+    {
+        overlay.SetActive(false);
+        rewardsIconsGrid.gameObject.SetActive(false);
+        transform.Find("RewardText").gameObject.SetActive(false);
+
+        Art(Place(transform.Find("BG")), SagaArt.Card(true));
+        Art(Place(icon.transform, .28f, .59f, .72f, .87f), Emblem(achievement.id)).preserveAspect = true;
+        Label(Place(descriptionText.transform, .084f, .307f, .916f, .577f), achievement.description, 42, Cream);
+        descriptionText.textWrappingMode = TextWrappingModes.Normal;
+        descriptionText.lineSpacing = -9;
+        Label(Place(progressText.transform, .125f, .172f, .875f, .296f), "", 43, Gold);
+
+        var track = Place(progressBar.transform, .149f, .124f, .851f, .153f);
+        progressBar.transition = Selectable.Transition.None;
+        progressBar.interactable = false;
+        progressBar.handleRect.parent.gameObject.SetActive(false);
+        progressBar.handleRect = null;
+        progressBar.minValue = 0;
+        progressBar.maxValue = 1;
+        progressBar.wholeNumbers = false;
+        Art(Place(track.Find("Background")), null).color = new Color32(69, 89, 73, 255);
+        Place(progressBar.fillRect.parent);
+        _fill = Art(Place(progressBar.fillRect), null);
+        progressBar.fillRect.anchorMax = new Vector2(progressBar.normalizedValue, 1);
+    }
+
+    private static Sprite Emblem(string id) => id switch
+    {
+        "Training" => SagaArt.Actor(0),
+        "RewardScroll" => SagaArt.Item(7),
+        "FirstBlood" or "DoubleStrike" => SagaArt.Item(3),
+        "Stage5" => SagaArt.Item(1),
+        "Stage10" => SagaArt.Actor(4),
+        "Stage15" => SagaArt.Item(2),
+        "Stage20" or "Finall" => SagaArt.Actor(5),
+        "Kill10Range" => SagaArt.Actor(1),
+        "Kill25Archers" => SagaArt.Actor(3),
+        "Kill50Range" => SagaArt.Item(4),
+        "ArcherKnife" => SagaArt.ArcherAction(1),
+        "Get50Damage" => SagaArt.Item(5),
+        "Get100Damage" => SagaArt.Item(8),
+        _ => SagaArt.Actor(2)
+    };
 }

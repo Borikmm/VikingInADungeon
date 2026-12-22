@@ -33,9 +33,10 @@ public class PlayerVikingRangeAttackMode : PlayerMode
             if (target is Enemy)
             {
                 // Проигрываем анимацию атаки
-                int damage = _model.RangeDamage;
+                int damage = _thisPlayer.Build.Attack(_model.RangeDamage, true);
 
                 var waiting = await _manager.DropAxe(cell.transform.position);
+                _model.ResetWeapon();
 
                 BootStrap.MusicManager.PlaySound("Punch");
 
@@ -46,17 +47,10 @@ public class PlayerVikingRangeAttackMode : PlayerMode
 
                 if (result)
                 {
-                    if (!AchievementsManager.Instance.CheckAccessAchievement("Kill50Range"))
-                    {
-                        AchievementsManager.Instance.AddProgress("Kill10Range", 1);
-                    }
-                    else
-                    {
-                        AchievementsManager.Instance.AddProgress("Kill50Range", 1);
-                    }
+                    AchievementsManager.Instance.AddProgress("Kill10Range", 1);
+                    AchievementsManager.Instance.AddProgress("Kill50Range", 1);
                 }
-
-                _model.ResetWeapon();
+                BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
 
                 // Отправляем сигнал обьекту что с ним повзоимодействовали
 
@@ -65,37 +59,26 @@ public class PlayerVikingRangeAttackMode : PlayerMode
             }
 
         }
-        BootStrap.EventBus.Raise(new CanAction());
+
     }
 
 
 
     public override void ModeSeeCells()
     {
-        LayerMask layerMask = 1 << 6; // Слой, на котором находятся искомые объекты
-        Collider2D[] hitColliders = Physics2D.OverlapCircleAll(_thisPlayer.transform.position, _model.RangeAttack, layerMask);
-        foreach (Collider2D col in hitColliders)
+        var from = _thisPlayer.ThisMapSell;
+        int range = _thisPlayer.Build.Path == HeroPath.Thrower ? 3 : 2;
+        if (!_model.IsHaveWeapon)
         {
-            var cell = col.GetComponent<MapCell>();
-
-            // Проверки на атаки
-
-            // Убираем саму себя клетку
-            if (cell == _thisPlayer.ThisMapSell) continue;
-
-            // Убираем пустые клетки
-            if (cell.Hollow) continue;
-
-
-            // Убираем клетки в которых не Entity: Building и др
-            if (cell.EntityInside == null) continue;
-
-
-            // Убираем мертвых
-            if (!cell.EntityInside.IsAlife) continue;
-
-            _map.Presenter.RecolorToGreenCell(cell);
+            return;
+        }
+        foreach (var enemy in _map.entitiesOnMap)
+        {
+            var cell = enemy.ThisMapSell;
+            if (enemy.IsAlife && FlatHexGrid.Distance((from.X, from.Y), (cell.X, cell.Y)) <= range)
+            {
+                _map.Presenter.RecolorToGreenCell(cell);
+            }
         }
     }
 }
-

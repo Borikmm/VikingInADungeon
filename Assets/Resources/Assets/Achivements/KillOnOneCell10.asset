@@ -21,4 +21,4 @@ MonoBehaviour:
   maxProgress: 10
   nextArchivements: []
   startArchivement: 0
-  hiddenArchivement: 0
+  hiddenArchivement: 1

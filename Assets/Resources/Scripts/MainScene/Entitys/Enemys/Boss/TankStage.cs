@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -66,6 +66,7 @@ public class TankStage : StageBoss
             Vector3 spawnPosition = CalculatePosition(angle);
             var shield = Instantiate(_shieldPrefab, spawnPosition, Quaternion.identity);
             shield.transform.SetParent(transform, true);
+            SagaArt.Fit(shield.GetComponentInChildren<SpriteRenderer>(), SagaArt.Item(5), 0.52f, 0.52f, 70);
             spawnedObjects.Add(shield);
         }
     }
@@ -83,59 +84,33 @@ public class TankStage : StageBoss
 
         Destroy(shield);
 
-        return _armorRemain <= 0;
+        // The attack that shatters the final shield is still absorbed.
+        return false;
     }
 
-    public override void Init(DungeonBoss enemy, GameObject axe)
-    {
-        base.Init(enemy, axe);
-    }
-
-    public async override UniTask Action()
+    public override async UniTask Action()
     {
         if (!_skipMove)
         {
-            MoveEnemyTowardsPlayer(_enemy.Map.GetPlayerCell());
-            _skipMove = true;
+            await Pursue(_enemy.Map.GetPlayerCell());
         }
-        else
-        {
-            _skipMove = false;
-        }
-    }
-
-    public async void MoveEnemyTowardsPlayer(MapCell playerCell)
-    {
-        var player = playerCell.EntityInside;
-
-        if (!player.IsAlife) return;
-
-        float distanceToPlayerFromHere = Vector3.Distance(_enemy.ThisMapSell.transform.position, playerCell.transform.position);
-
-        if (distanceToPlayerFromHere <= 1.2f)
-        {
-            await AttackAnimation(player.transform);
-            player.GetDamage(_damage);
-            return;
-        }
-
-        var cell = FindClosestCell(playerCell);
-
-        if (cell != null)
-        {
-            cell.SetObjectOnCellBaforeAnim(gameObject);
-            await _enemy.MovePlayerAsync(cell);
-            _enemy.Map.MoveToCell(_enemy.ThisMapSell, cell, gameObject);
-        }
+        _skipMove = !_skipMove;
     }
 
     protected override void WhatDoWhenEnterToStage()
     {
+        _skipMove = false;
         ResetArmor();
-        _enemy.ChangeColor(Color.black);
+        _enemy.ChangeColor(new Color(0.45f, 0.65f, 0.85f));
     }
 
     public override void WhatDoWhenExitFromStage()
     {
+        foreach (var shield in spawnedObjects)
+        {
+            Destroy(shield);
+        }
+        spawnedObjects.Clear();
+        angles.Clear();
     }
 }

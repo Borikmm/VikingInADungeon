@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,7 +18,7 @@ public class XPBar : MonoBehaviour
 
 
     /// <summary>
-    /// Список сердец
+    /// РЎРїРёСЃРѕРє СЃРµСЂРґРµС†
     /// </summary>
     private Queue<Heart> _images = new();
 
@@ -69,6 +68,12 @@ public class XPBar : MonoBehaviour
 
         }
         var heartScript = heart.GetComponent<Heart>();
+        foreach (var image in heart.GetComponentsInChildren<Image>(true))
+        {
+            image.sprite = SagaArt.Item(8);
+            image.raycastTarget = false;
+            image.preserveAspect = true;
+        }
 
         heartScript.ResetHeart(1 + Armor);
 
@@ -95,10 +100,9 @@ public class XPBar : MonoBehaviour
 
         if (Armor > 0)
         {
-            // Пиздим одно сердце пока оно не сдохнет
             bool next = true;
             Heart heart = null;
-            for (int i = 0; i < damage; i++)
+            for (int i = 0; i < damage && XP > 0; i++)
             {
                 if (next)
                 {
@@ -107,7 +111,6 @@ public class XPBar : MonoBehaviour
                 }
                 var result = heart.GetDamage();
 
-                // Удаляем, сердцу капзда
                 if (!result)
                 {
                     next = true;
@@ -121,13 +124,13 @@ public class XPBar : MonoBehaviour
         {
             if (Armor < 0)
             {
-                getDamage -= Armor;
+                getDamage *= 1 - Armor;
             }
 
 
             if (XP - getDamage <= 0)
             {
-                // Вот тут убери - 1
+                // Р’РѕС‚ С‚СѓС‚ СѓР±РµСЂРё - 1
                 getDamage = XP;
                 //getDamage = XP - 1;
             }
@@ -153,7 +156,7 @@ public class XPBar : MonoBehaviour
             }
             XP += col;
         }
-        // Полное исцеление
+        // РџРѕР»РЅРѕРµ РёСЃС†РµР»РµРЅРёРµ
         else
         {
             RestoreXP();
@@ -184,7 +187,7 @@ public class XPBar : MonoBehaviour
     }
 
     /// <summary>
-    /// Полное исцеление
+    /// РџРѕР»РЅРѕРµ РёСЃС†РµР»РµРЅРёРµ
     /// </summary>
     public void RestoreXP()
     {

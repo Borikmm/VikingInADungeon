@@ -1,29 +1,31 @@
-﻿
 using Cysharp.Threading.Tasks;
-using UnityEngine;
 
 public class TutorWarrior : Warrior
 {
+    private bool _hasPrompted;
 
-    public async override UniTask Action()
+    public override async UniTask Action()
     {
-        if (!_isDeadOnNextIter)
-            await MoveEnemyTowardsPlayer(Map.GetPlayerCell());
-
-        CheckDistanceToPlayer();
-    }
-
-    private void CheckDistanceToPlayer()
-    {
-        var playerCell = Map.GetPlayerCell();
-        var player = playerCell.EntityInside;
-        float distanceToPlayerFromHere = Vector3.Distance(ThisMapSell.transform.position, playerCell.transform.position);
-        if (distanceToPlayerFromHere <= 1.2f)
+        if (_isDeadOnNextIter)
         {
-            BootStrap.EventBus.Raise(new TutorEnemyClosest());
             return;
+        }
+
+        var player = Map.GetPlayerCell();
+        if (!IsAdjacentTo(player))
+        {
+            await MoveEnemyTowardsPlayer(player);
+        }
+
+        if (this && player && !_hasPrompted && IsAdjacentTo(player))
+        {
+            _hasPrompted = true;
+            BootStrap.EventBus.Raise(new TutorEnemyClosest());
         }
     }
 
+    private bool IsAdjacentTo(MapCell cell)
+    {
+        return FlatHexGrid.Distance((ThisMapSell.X, ThisMapSell.Y), (cell.X, cell.Y)) == 1;
+    }
 }
-

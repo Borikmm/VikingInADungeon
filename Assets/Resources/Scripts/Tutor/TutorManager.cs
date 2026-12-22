@@ -1,263 +1,98 @@
-﻿using Cysharp.Threading.Tasks;
-using UnityEngine;
 using DG.Tweening;
-using System.Threading;
-using System;
+using UnityEngine;
 
-public class TutorManager : MSManager, IEventReceiver<NextIter>, IEventReceiver<TutorGiveAxe>, IEventReceiver<EnemyDead>,
-    IEventReceiver<TutorEnemyClosest>
+public class TutorManager : MSManager, IEventReceiver<NextIter>, IEventReceiver<TutorGiveAxe>,
+    IEventReceiver<TutorEnemyClosest>, IEventReceiver<EnemyDead>, IEventReceiver<CanAction>
 {
-
     [SerializeField] private StepMenager _firstStep;
 
+    private bool _hasMoved;
+    private bool _needsMoveMode;
+    private bool _skipRequested;
+    private bool _isLeaving;
 
-    private int _colStep = 0;
-
-    private bool need = false;
-    private bool need1 = false;
-    private bool need2 = false;
-
-    private CancellationTokenSource _cts;
-
-    public static bool SkipTutorS = false;
-    public bool runAction = false;
-
-    public async void OnEvent(NextIter @event)
+    protected override void Start()
     {
-        _colStep++;
-
-        if (_colStep == 2)
-        {
-            if (SkipTutorS)
-            {
-                Finish();
-                return;
-            }
-
-            runAction = true;
-
-            await SecondStep();
-
-
-            if (SkipTutorS)
-            {
-                Finish();
-                return;
-            }
-
-            runAction = false;
-        }
-
-        if (need)
-        {
-            if (SkipTutorS)
-            {
-                Finish();
-                return;
-            }
-            runAction = true;
-
-            BootStrap.EventBus.Raise(new CanNotAction());
-
-            map.Presenter.ClearPlayerMove();
-
-            await _firstStep.RunThirdStep(() =>
-            {
-                var enemy = map.EntitysManager.CreateEnemy(EnemyType.warriorTutor);
-                map.SpawnEnemyOnCell(enemy, 5, 5);
-            });
-
-            BootStrap.EventBus.Raise(new CanAction());
-
-
-
-            if (SkipTutorS)
-            {
-                Finish();
-                return;
-            }
-
-            need = false;
-
-            runAction = false;
-        }
-
-
-        if (need1)
-        {
-            if (SkipTutorS)
-            {
-                Finish();
-                return;
-            }
-
-
-            BootStrap.EventBus.Raise(new CanNotAction());
-
-            map.Presenter.ClearPlayerMove();
-
-
-            var stair = map.Model.StairPosition;
-            await _firstStep.RunFifthStep(map.GetCellWithXY(stair.Item1, stair.Item2).transform.position);
-
-
-            if (SkipTutorS)
-            {
-                Finish();
-                return;
-            }
-
-
-            BootStrap.EventBus.Raise(new CanAction());
-
-            need1 = false;
-        }
-    }
-
-    protected async override void Start()
-    {
-        InitManagers();
         GenerateMap();
-        _player = SpawnPlayer();
+        _player = map.SpawnPlayer(_posPlayerX, _posPlayerY, PlayerClasses.viking);
         _player.SetIsTutor();
-        BootStrap.EventBus.Raise(new CanNotAction());
-
-        // Инициализация CancellationTokenSource
-        _cts = new CancellationTokenSource();
-        try
-        {
-            await FirstStep(_cts.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            // Обработка отмены (опционально)
-        }
+        ((PlayerViking)_player).CleanWeapon();
+        map.SpawnEntityFromOPrefub("axe", (3, 3));
 
         Register();
         loop.InitPlayer(_player);
+        _firstStep.ShowStart();
     }
 
     protected override void Register()
     {
         BootStrap.EventBus.Register(this as IEventReceiver<NextIter>);
         BootStrap.EventBus.Register(this as IEventReceiver<TutorGiveAxe>);
-        BootStrap.EventBus.Register(this as IEventReceiver<EnemyDead>);
         BootStrap.EventBus.Register(this as IEventReceiver<TutorEnemyClosest>);
-        base.Register();
+        BootStrap.EventBus.Register(this as IEventReceiver<EnemyDead>);
+        BootStrap.EventBus.Register(this as IEventReceiver<CanAction>);
     }
 
-    private async UniTask FirstStep(CancellationToken ct)
+    public void OnEvent(NextIter @event)
     {
-        runAction = true;
-        map.SpawnEntityFromOPrefub("axe", (3, 3));
-        ((PlayerViking)_player).CleanWeapon();
-
-        try
+        if (!_hasMoved)
         {
-            await _firstStep.RunFirstStep(ct, (PlayerViking)_player);
+            _hasMoved = true;
+            _firstStep.ShowAxe();
         }
-        catch (OperationCanceledException)
-        {
-            Debug.Log("aa");
-        }
-
-
-
-        if (SkipTutorS)
-        {
-            Finish();
-            return;
-        }
-
-
-        BootStrap.EventBus.Raise(new CanAction());
-        runAction = false;
-
     }
-
-    private async UniTask SecondStep()
-    {
-        runAction = true;
-        BootStrap.EventBus.Raise(new CanNotAction());
-
-        map.Presenter.ClearPlayerMove();
-
-        await _firstStep.RunSecondStep();
-        BootStrap.EventBus.Raise(new CanAction());
-        runAction = false;
-    }
-
-
-    private void Finish()
-    {
-        // Отмена задачи FirstStep
-        //if (_cts != null)
-        //{
-        //    Debug.Log("efef");
-        //    _cts.Cancel();
-        //    _cts.Dispose();
-        //    _cts = null;
-        //}
-
-        DOTween.KillAll(); // Остановка всех анимаций
-        BootStrap.GameInfoManager.ChangeProperty("newGame", false);
-        AchievementsManager.Instance.AddProgress("Training", 1);
-        BootStrap.LoadScene(1);
-    }
-
 
     public void OnEvent(TutorGiveAxe @event)
     {
-        need = true;
+        map.SpawnEnemyOnCell(EnemyType.warriorTutor, 5, 5);
+        _firstStep.ShowEnemy();
+    }
+
+    public void OnEvent(TutorEnemyClosest @event)
+    {
+        ((PlayerViking)_player).OnnMellieButton();
+        _firstStep.ShowAttack();
     }
 
     public void OnEvent(EnemyDead @event)
     {
-        need1 = true;
+        _needsMoveMode = true;
+        _firstStep.ShowExit();
     }
 
-    public async void OnEvent(TutorEnemyClosest @event)
+    public void OnEvent(CanAction @event)
     {
-        if (need2) return;
-        need2 = true;
-
-        runAction = true;
-        if (SkipTutorS)
+        if (_skipRequested)
         {
-            Finish();
+            SkipTutor();
             return;
         }
 
-
-
-        MainGameLoopMechanic.IsTutor = true;
-        BootStrap.EventBus.Raise(new CanNotAction());
-        map.Presenter.ClearPlayerMove();
-
-        await _firstStep.RunSixthStep(((PlayerViking)_player));
-
-        BootStrap.EventBus.Raise(new CanAction());
-        MainGameLoopMechanic.IsTutor = false;
-
-
-        if (SkipTutorS)
+        // Режим удара очищает подсветку после смерти цели.
+        if (_needsMoveMode)
         {
-            Finish();
-            return;
+            _needsMoveMode = false;
+            BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
         }
-        runAction = false;
     }
-
 
     public void SkipTutor()
     {
-        if (!runAction)
+        // Во время анимации завершаем переход при возврате управления.
+        if (_isLeaving)
         {
-            Finish();
+            return;
+        }
+        if (!_player.CanAction || _player.IsBusy)
+        {
+            _skipRequested = true;
+            return;
         }
 
-        //Finish();
-        SkipTutorS = true;
+        _isLeaving = true;
+        DOTween.KillAll();
+        BootStrap.GameInfoManager.ChangeProperty("newGame", false);
+        AchievementsManager.Instance.AddProgress("Training", 1);
+        BootStrap.LoadScene(1);
     }
 }
-

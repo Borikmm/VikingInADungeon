@@ -20,4 +20,4 @@ MonoBehaviour:
   maxProgress: 1
   nextArchivements: []
   startArchivement: 0
-  hiddenArchivement: 0
+  hiddenArchivement: 1

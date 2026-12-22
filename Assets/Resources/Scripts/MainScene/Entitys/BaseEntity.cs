@@ -23,16 +23,16 @@ public abstract class BaseEntity : MonoBehaviour
 
 
     /// <summary>
-    /// Передаем карту чтобы можно было с ней взаимодействовать
+    /// РџРµСЂРµРґР°РµРј РєР°СЂС‚Сѓ С‡С‚РѕР±С‹ РјРѕР¶РЅРѕ Р±С‹Р»Рѕ СЃ РЅРµР№ РІР·Р°РёРјРѕРґРµР№СЃС‚РІРѕРІР°С‚СЊ
     /// </summary>
     [HideInInspector] public Map Map;
 
 
-    private bool isTakingDamage = false; // Флаг анимации урона
+    private bool isTakingDamage = false; // Р¤Р»Р°Рі Р°РЅРёРјР°С†РёРё СѓСЂРѕРЅР°
 
 
     /// <summary>
-    /// Идет в указанную клетку
+    /// РРґРµС‚ РІ СѓРєР°Р·Р°РЅРЅСѓСЋ РєР»РµС‚РєСѓ
     /// </summary>
     /// <param name="target"></param>
     public abstract void Move(MapCell target);
@@ -40,18 +40,14 @@ public abstract class BaseEntity : MonoBehaviour
 
     protected virtual void Dead()
     {
-        var newPos = new Vector2(transform.position.x + Random.Range(-0.3f, 0.3f), transform.position.y + Random.Range(-0.3f, 0.3f));
-
-        transform.DOMove(newPos, 0.75f);
-
-
+        _spriteRenderer.sortingOrder = 5;
         _isAlife = false;
-        _spriteRenderer.color = new Color(73f / 255f, 73f / 255f, 73f / 255f, 0.71f);
+        _spriteRenderer.color = new Color(73f / 255f, 73f / 255f, 73f / 255f, 0.28f);
         enabled = false;
     }
 
     /// <summary>
-    /// Вызывается при старте игры
+    /// Р’С‹Р·С‹РІР°РµС‚СЃСЏ РїСЂРё СЃС‚Р°СЂС‚Рµ РёРіСЂС‹
     /// </summary>
     protected abstract void InitEntity();
 
@@ -61,14 +57,9 @@ public abstract class BaseEntity : MonoBehaviour
         _animator = GetComponentInChildren<Animator>();
         if ( _animator == null )
         {
-            //Debug.LogWarning($"У обьекта {name} нет animator!");
+            //Debug.LogWarning($"РЈ РѕР±СЊРµРєС‚Р° {name} РЅРµС‚ animator!");
         }
-        _spriteRenderer = GetComponent<SpriteRenderer>();
-        if ( _spriteRenderer == null )
-        {
-            _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-        }
-
+        _spriteRenderer = SagaArt.PlaceActor(this);
     }
 
 
@@ -79,20 +70,20 @@ public abstract class BaseEntity : MonoBehaviour
     }
 
     /// <summary>
-    /// Анимация получения урона
+    /// РђРЅРёРјР°С†РёСЏ РїРѕР»СѓС‡РµРЅРёСЏ СѓСЂРѕРЅР°
     /// </summary>
     protected virtual async UniTask GetDamageAnimation(float duration)
     {
 
-        if (isTakingDamage) return; // Если анимация уже идет, игнорируем новый вызов
-        isTakingDamage = true; // Устанавливаем флаг
+        if (isTakingDamage || !this) return;
+        isTakingDamage = true; // РЈСЃС‚Р°РЅР°РІР»РёРІР°РµРј С„Р»Р°Рі
 
 
         float elapsedTime = 0f;
         Color initialColor = _spriteRenderer.color;
 
-        // Фаза затемнения до красного
-        while (elapsedTime < duration)
+        // Р¤Р°Р·Р° Р·Р°С‚РµРјРЅРµРЅРёСЏ РґРѕ РєСЂР°СЃРЅРѕРіРѕ
+        while (this && elapsedTime < duration)
         {
             _spriteRenderer.color = Color.Lerp(initialColor, Color.red, elapsedTime / duration);
             elapsedTime += Time.deltaTime;
@@ -101,19 +92,20 @@ public abstract class BaseEntity : MonoBehaviour
 
         elapsedTime = 0f;
 
-        // Фаза возврата цвета обратно
-        while (elapsedTime < duration)
+        // Р¤Р°Р·Р° РІРѕР·РІСЂР°С‚Р° С†РІРµС‚Р° РѕР±СЂР°С‚РЅРѕ
+        while (this && elapsedTime < duration)
         {
             _spriteRenderer.color = Color.Lerp(Color.red, initialColor, elapsedTime / duration);
             elapsedTime += Time.deltaTime;
             await UniTask.Yield(PlayerLoopTiming.Update);
         }
 
-        // Убедимся, что цвет точно вернулся
+        // РЈР±РµРґРёРјСЃСЏ, С‡С‚Рѕ С†РІРµС‚ С‚РѕС‡РЅРѕ РІРµСЂРЅСѓР»СЃСЏ
+        if (!this) return;
         _spriteRenderer.color = initialColor;
 
 
-        isTakingDamage = false; // Сбрасываем флаг после завершения
+        isTakingDamage = false; // РЎР±СЂР°СЃС‹РІР°РµРј С„Р»Р°Рі РїРѕСЃР»Рµ Р·Р°РІРµСЂС€РµРЅРёСЏ
     }
 
     public virtual async UniTask GetDamage(int damage, BaseEntity whoAttacked)
@@ -127,7 +119,7 @@ public abstract class BaseEntity : MonoBehaviour
         {
             _xp -= damage;
         }
-        await GetDamageAnimation(0.7f);
+        await GetDamageAnimation(0.13f);
     }
 
     public void ChangeSprite(Sprite sprite)
@@ -146,12 +138,12 @@ public abstract class BaseEntity : MonoBehaviour
         {
             _xp -= damage;
         }
-        await GetDamageAnimation(0.7f);
+        await GetDamageAnimation(0.13f);
         return false;
     }
 
 
-    // Метод для ожидания завершения DoTween
+    // РњРµС‚РѕРґ РґР»СЏ РѕР¶РёРґР°РЅРёСЏ Р·Р°РІРµСЂС€РµРЅРёСЏ DoTween
     public async UniTask MovePlayerAsync(MapCell cell)
     {
         cell.Hollow = false;
@@ -159,10 +151,10 @@ public abstract class BaseEntity : MonoBehaviour
         var completionSource = new UniTaskCompletionSource();
 
         transform
-            .DOMove(cell.transform.position, MoveAnimSpeed)  // Перемещаем объект
-            .OnComplete(() => completionSource.TrySetResult());  // Уведомляем, что DoTween завершился
+            .DOMove(cell.transform.position, MoveAnimSpeed)  // РџРµСЂРµРјРµС‰Р°РµРј РѕР±СЉРµРєС‚
+            .OnComplete(() => completionSource.TrySetResult());  // РЈРІРµРґРѕРјР»СЏРµРј, С‡С‚Рѕ DoTween Р·Р°РІРµСЂС€РёР»СЃСЏ
 
-        await completionSource.Task;  // Ждём завершения анимации
+        await completionSource.Task;  // Р–РґС‘Рј Р·Р°РІРµСЂС€РµРЅРёСЏ Р°РЅРёРјР°С†РёРё
     }
 
 
@@ -172,13 +164,13 @@ public abstract class BaseEntity : MonoBehaviour
         Vector3 startPos = transform.position;
         Vector3 attackPos = target.position;
 
-        // ?? Находим точку перед целью
-        float stopDistance = 0.5f; // Регулируй, насколько раньше останавливаемся
+        // ?? РќР°С…РѕРґРёРј С‚РѕС‡РєСѓ РїРµСЂРµРґ С†РµР»СЊСЋ
+        float stopDistance = 0.5f; // Р РµРіСѓР»РёСЂСѓР№, РЅР°СЃРєРѕР»СЊРєРѕ СЂР°РЅСЊС€Рµ РѕСЃС‚Р°РЅР°РІР»РёРІР°РµРјСЃСЏ
         Vector3 stopBeforeTarget = Vector3.MoveTowards(attackPos, startPos, stopDistance);
 
         Vector3 backPos = startPos + (startPos - attackPos).normalized * 0.2f;
 
-        // 1?? Откат назад
+        // 1?? РћС‚РєР°С‚ РЅР°Р·Р°Рґ
         await transform
             .DOMove(backPos, 0.15f)
             .SetEase(Ease.InOutQuad)
@@ -186,14 +178,14 @@ public abstract class BaseEntity : MonoBehaviour
 
         BootStrap.MusicManager.PlaySound("Punch");
 
-        // 2?? Рывок вперёд (но не до цели, а перед ней)
+        // 2?? Р С‹РІРѕРє РІРїРµСЂС‘Рґ (РЅРѕ РЅРµ РґРѕ С†РµР»Рё, Р° РїРµСЂРµРґ РЅРµР№)
         await transform
             .DOMove(stopBeforeTarget, 0.1f)
             .SetEase(Ease.InOutQuad)
             .AsyncWaitForCompletion();
 
-        // 3?? Возвращение в исходную позицию
-        transform
+        // 3?? Р’РѕР·РІСЂР°С‰РµРЅРёРµ РІ РёСЃС…РѕРґРЅСѓСЋ РїРѕР·РёС†РёСЋ
+        await transform
             .DOMove(startPos, 0.2f)
             .SetEase(Ease.InOutQuad)
             .AsyncWaitForCompletion();

@@ -20,5 +20,5 @@ MonoBehaviour:
   maxProgress: 1
   nextArchivements:
   - {fileID: 11400000, guid: d668bd35d00b75c408641b0a6b1c0535, type: 2}
-  startArchivement: 1
+  startArchivement: 0
   hiddenArchivement: 1

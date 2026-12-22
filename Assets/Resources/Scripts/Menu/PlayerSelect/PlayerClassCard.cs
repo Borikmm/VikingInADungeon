@@ -11,17 +11,9 @@ public class PlayerClassCard : MonoBehaviour
     public bool IsAccess = true;
 
 
-    private void Start()
+    public bool CanSelect()
     {
-        switch (_name)
-        {
-            case "Archer":
-                if (!AchievementsManager.Instance.CheckReward("PlayerArcher"))
-                {
-                    IsAccess = false;
-                }
-                break;
-        }
+        return IsAccess && (_name == "Viking" ||
+            (_name == "Archer" && AchievementsManager.Instance.CheckReward("PlayerArcher")));
     }
 }
-

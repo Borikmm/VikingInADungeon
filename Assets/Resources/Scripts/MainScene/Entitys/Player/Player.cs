@@ -14,9 +14,9 @@ public enum PlayerMods
 
 
 /// <summary>
-/// Базовый класс игрока. Содержит инфу общую для всех игроков, а также функционал.
+/// Р‘Р°Р·РѕРІС‹Р№ РєР»Р°СЃСЃ РёРіСЂРѕРєР°. РЎРѕРґРµСЂР¶РёС‚ РёРЅС„Сѓ РѕР±С‰СѓСЋ РґР»СЏ РІСЃРµС… РёРіСЂРѕРєРѕРІ, Р° С‚Р°РєР¶Рµ С„СѓРЅРєС†РёРѕРЅР°Р».
 /// </summary>
-public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>
+public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEventReceiver<EnemyDead>
 {
     [SerializeField] private int _xpPlayer;
 
@@ -33,21 +33,53 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>
 
     protected PlayerUIManager _UIManager;
 
-    // Менеджер режимов атаки
+    // РњРµРЅРµРґР¶РµСЂ СЂРµР¶РёРјРѕРІ Р°С‚Р°РєРё
     protected PlayerModsManager _modsManager;
 
 
-    // Модель игрока, которая содержит всякое
+    // РњРѕРґРµР»СЊ РёРіСЂРѕРєР°, РєРѕС‚РѕСЂР°СЏ СЃРѕРґРµСЂР¶РёС‚ РІСЃСЏРєРѕРµ
     protected PlayerModel _model;
 
 
     public PlayerModel Model => _model;
+    public RunBuild Build { get; private set; } = new();
+    public int MaxHealth => _playerXPBar.StartXP;
+    public FloorBonus NextBonus { get; set; }
+    private bool _healOnKill;
+    public bool IsBusy { get; private set; }
 
-    // Canvas чтобы просто спавнить UI
+    public void ChoosePath(HeroPath path)
+    {
+        if (Build.Path != HeroPath.None)
+        {
+            return;
+        }
+        Build.Choose(path);
+        if (path == HeroPath.Berserker)
+        {
+            PlusMaxXP(3);
+            _model.RadiusAttack = 2;
+        }
+        else if (path == HeroPath.Guardian)
+        {
+            PlusMaxXP(2);
+        }
+        else if (path == HeroPath.Thrower)
+        {
+            _model.RangeAttack = 2.4f;
+        }
+    }
+
+    public void RefreshStatus()
+    {
+        _UIManager.Refresh(this);
+    }
+
+    // Canvas С‡С‚РѕР±С‹ РїСЂРѕСЃС‚Рѕ СЃРїР°РІРЅРёС‚СЊ UI
     private Transform _canvas;
 
 
-    // Механика скорости игрока и двойного хода
+    // РњРµС…Р°РЅРёРєР° СЃРєРѕСЂРѕСЃС‚Рё РёРіСЂРѕРєР° Рё РґРІРѕР№РЅРѕРіРѕ С…РѕРґР°
     private SpeedManager _speedManager;
 
 
@@ -65,7 +97,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>
 
 
     /// <summary>
-    /// Переменная говорит, можно ли игроку сменять режим атаки сейчас
+    /// РџРµСЂРµРјРµРЅРЅР°СЏ РіРѕРІРѕСЂРёС‚, РјРѕР¶РЅРѕ Р»Рё РёРіСЂРѕРєСѓ СЃРјРµРЅСЏС‚СЊ СЂРµР¶РёРј Р°С‚Р°РєРё СЃРµР№С‡Р°СЃ
     /// </summary>
     public bool CanAction = true;
 
@@ -78,13 +110,9 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>
 
     public void InfinityAction()
     {
-        try
+        if (CanAction && _modsManager != null)
         {
             _modsManager.InfinityAction();
-        }
-        catch
-        {
-            Debug.Log("Ошибка в _modsManager.InfinityAction(");
         }
     }
 
@@ -129,54 +157,66 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>
     {
         _model.Armor += value;
 
-        // Меняем армор у xpBar
+        // РњРµРЅСЏРµРј Р°СЂРјРѕСЂ Сѓ xpBar
         _playerXPBar.Armor = _model.Armor;
     }
 
 
 
     /// <summary>
-    /// Когда игрок нажал на зеленую клетку, то отправляем ее текущему моду чтобы он ее обработал
+    /// РљРѕРіРґР° РёРіСЂРѕРє РЅР°Р¶Р°Р» РЅР° Р·РµР»РµРЅСѓСЋ РєР»РµС‚РєСѓ, С‚Рѕ РѕС‚РїСЂР°РІР»СЏРµРј РµРµ С‚РµРєСѓС‰РµРјСѓ РјРѕРґСѓ С‡С‚РѕР±С‹ РѕРЅ РµРµ РѕР±СЂР°Р±РѕС‚Р°Р»
     /// </summary>
     /// <param name="to"></param>
     public async UniTask ActionFromMode(MapCell to)
     {
-        // Это событие нужно для сброса Ragemode
+        // Р­С‚Рѕ СЃРѕР±С‹С‚РёРµ РЅСѓР¶РЅРѕ РґР»СЏ СЃР±СЂРѕСЃР° Ragemode
+        if (IsBusy || _xp <= 0)
+        {
+            return;
+        }
+        IsBusy = true;
+        BootStrap.EventBus.Raise(new CanNotAction());
         BootStrap.EventBus.Raise(new NextIterAlways());
-
-
+        bool moving = ModeNow is PlayerVikingMoveMode || ModeNow is PlayerArcherMoveMode;
         await _modsManager.ModeNowAction(to);
-
-        if (!_speedManager.CheckDoubleMove())
+        if (!this)
         {
-            // Игрок сходил а значит пора закончить ход
+            return;
+        }
+        IsBusy = false;
+        if (!MainGameLoopMechanic.CanIter)
+        {
+            MainGameLoopMechanic.CanIter = true;
+            return;
+        }
+        bool free = moving && Build.Step(!MSManager.MapHollow);
+        RefreshStatus();
+        if (!free && !_speedManager.CheckDoubleMove())
+        {
             NextIter();
+            return;
         }
-        else
-        {
-            EffectsManager.RunEffect("Winter");
-            _modsManager.RedrawModeAction();
-        }
+        _modsManager.RedrawModeAction();
+        BootStrap.EventBus.Raise(new CanAction());
     }
 
     public bool CheckSkipCycle()
     {
-        if (!_speedManager.CheckDoubleMove())
+        if (!CanAction || IsBusy || _xp <= 0 || MSManager.MapHollow ||
+            !AchievementsManager.Instance.CheckReward("SkipCycle"))
         {
-            // Игрок сходил а значит пора закончить ход
-            NextIter();
-            return false;
-        }
-        else
-        {
-            EffectsManager.RunEffect("Winter");
             return true;
         }
+        Build.Wait();
+        if (Build.Path == HeroPath.Thrower && MSManager.PlayerAxe != null && this is PlayerViking viking)
+        {
+            viking.SetAxe(MSManager.PlayerAxe);
+        }
+        RefreshStatus();
+        NextIter();
+        return false;
     }
 
-    /// <summary>
-    /// Ход игрока закончился, что делать
-    /// </summary>
     protected virtual void NextIter()
     {
         BootStrap.EventBus.Raise(new NextIter());
@@ -200,6 +240,8 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>
 
     public virtual void ResetPlayer()
     {
+        Build = new RunBuild();
+        NextBonus = FloorBonus.None;
         _model.ResetModel();
 
         _playerXPBar.ResetInit();
@@ -216,87 +258,86 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>
         
 
 
-        // Тут лучше сделать выключение всех скилов или вообще сброс менеджера
+        // РўСѓС‚ Р»СѓС‡С€Рµ СЃРґРµР»Р°С‚СЊ РІС‹РєР»СЋС‡РµРЅРёРµ РІСЃРµС… СЃРєРёР»РѕРІ РёР»Рё РІРѕРѕР±С‰Рµ СЃР±СЂРѕСЃ РјРµРЅРµРґР¶РµСЂР°
         SkillsManager.OffSkill(SkillsMap.VikingDefense);
 
         EffectsReloadManager.CloseReloadEffect("Winter");
     }
 
     /// <summary>
-    /// Что делать при переходе на следующий этаж
+    /// Р§С‚Рѕ РґРµР»Р°С‚СЊ РїСЂРё РїРµСЂРµС…РѕРґРµ РЅР° СЃР»РµРґСѓСЋС‰РёР№ СЌС‚Р°Р¶
     /// </summary>
-    public void NextStage()
+    public void OnEvent(EnemyDead @event)
     {
-        _speedManager.ResetRemain();
+        if (_healOnKill && _xp > 0)
+        {
+            _healOnKill = false;
+            Heal(1);
+        }
+        if (this is PlayerArcher)
+        {
+            AchievementsManager.Instance.AddProgress("ArcherKnife", 1);
+            ((ArcherUIManager)_UIManager).MeeleAttackButton.gameObject.SetActive(
+                AchievementsManager.Instance.CheckAchievement("ArcherKnife"));
+        }
     }
 
-
+    public void NextStage(bool boss)
+    {
+        _healOnKill = NextBonus == FloorBonus.Strike;
+        Build.Descend(boss, NextBonus);
+        NextBonus = FloorBonus.None;
+        _speedManager.ResetRemain();
+        RefreshStatus();
+    }
 
     protected abstract void SetStartWeapon();
 
     public override async UniTask GetDamage(int damage, BaseEntity whoAttacked)
     {
-        if (!AchievementsManager.Instance.CheckAchievement("Get50Damage"))
+        bool reflects = Build.Reflection > 0 && damage > (Build.IsGuarding ? 1 : 0) +
+            (Build.Bonus == FloorBonus.Block ? 1 : 0);
+        await GetDamage(damage);
+        if (this && _xp > 0 && reflects && whoAttacked && whoAttacked.IsAlife)
         {
-            AchievementsManager.Instance.AddProgress("Get50Damage", 1);
+            await whoAttacked.GetDamage(Build.Reflection);
         }
-        else
-        {
-            AchievementsManager.Instance.AddProgress("Get100Damage", 1);
-        }
-
-        _playerXPBar.GetDamage(damage);
-
-        // Сделай так, чтоюы у сердец была броня. Эта броня есть у всех сердец, и она рушиться, когда тебя бьют
-        _xp = _playerXPBar.XP;
-
-        if (_xp <= 0)
-        {
-            Dead();
-            return;
-        }
-
-        await GetDamageAnimation(0.7f);
     }
 
     public override async UniTask<bool> GetDamage(int damage)
     {
-
-        if (!AchievementsManager.Instance.CheckAchievement("Get50Damage"))
+        if (_xp <= 0)
         {
-            AchievementsManager.Instance.AddProgress("Get50Damage", 1);
+            return true;
         }
-        else
+        int loss = Build.TakeHit(damage);
+        RefreshStatus();
+        if (loss == 0)
         {
-            AchievementsManager.Instance.AddProgress("Get100Damage", 1);
+            return false;
         }
-
-        //Debug.Log($"Я получаю урон: {damage}");
-        _playerXPBar.GetDamage(damage);
-
-        // Сделай так, чтоюы у сердец была броня. Эта броня есть у всех сердец, и она рушиться, когда тебя бьют
+        _playerXPBar.GetDamage(loss);
+        int taken = _xp - _playerXPBar.XP;
         _xp = _playerXPBar.XP;
-
+        var achievements = AchievementsManager.Instance;
+        achievements.AddProgress("Get50Damage", taken);
+        achievements.AddProgress("Get100Damage", taken);
         if (_xp <= 0)
         {
             Dead();
             return true;
         }
-
-        await GetDamageAnimation(0.7f);
+        await GetDamageAnimation(0.15f);
         return false;
     }
 
-    /// <summary>
-    /// Вызывается при спавне игрока до InitEntity
-    /// </summary>
     public virtual void InitPlayer()
     {
-        _canvas = GameObject.FindGameObjectWithTag("Canvas").transform;
+        _canvas = GameObject.Find("Canvas").transform;
         SpawnXPBar();
         SpawnPlayerUI();
-        InitUIManager();
         InitModel();
+        InitUIManager();
 
         _speedManager = new SpeedManager();
         _speedManager.Init(_model.Speed);
@@ -336,7 +377,10 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>
 
         BootStrap.EventBus.Register(this as IEventReceiver<ChangePlayerMode>);
 
+        BootStrap.EventBus.Register(this as IEventReceiver<EnemyDead>);
         InitModsManager();
+        _UIManager.Arrange(this);
+        SagaHud.Health(_playerXPBar, this);
     }
 
     protected abstract void InitModsManager();
@@ -344,6 +388,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>
     public virtual void OnEvent(ChangePlayerMode @event)
     {
         _modsManager.ChangeMode(@event.Mode);
+        _UIManager.MarkSelection();
     }
 
     private void SpawnXPBar()

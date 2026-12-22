@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -20,16 +20,13 @@ public class SimpleMapPresenter : MapPresenter, IEventReceiver<EnemyDead>, IEven
 
     public void OnEvent(EnemyDead @event)
     {
-        if (_mapModel.EntitysOnMap.Contains(@event.Enemy))
-            _mapModel.EntitysOnMap.Remove(@event.Enemy);
-        else
+        if (_mapModel.EntitysOnMap.Remove(@event.Enemy))
         {
-            Debug.Log("Попытка удалить обьект которого нет на карте!");
+            CheckEnemys();
         }
-        CheckEnemys();
     }
 
-    // По хорошему эту проверку надо вынести вне Presenter. 
+    // По хорошему эту проверку надо вынести вне Presenter.
     /// <summary>
     /// Проверяем сколько врагов на карте и если их нет то спавним лестницу
     /// </summary>
@@ -40,7 +37,15 @@ public class SimpleMapPresenter : MapPresenter, IEventReceiver<EnemyDead>, IEven
             // Вырубаем скорость
             EffectsManager.CanWinter = false;
 
-            (int, int) pos = _mapModel.StairPosition;
+            var exit = _mapModel.Grid.ChooseStair(_mapModel.WisdomCells, _mapModel.StairPosition);
+            if (!exit.HasValue)
+            {
+                Debug.LogError("Не осталось свободной клетки для выхода.");
+                return;
+            }
+
+            var pos = exit.Value;
+            _mapModel.StairPosition = pos;
             var objectS = GameObject.Instantiate(_mapModel.SpawnEntitys["Stair"].PrefubWithScript);
             SetEntityOnCell(pos.Item1, pos.Item2, objectS);
 
@@ -61,4 +66,3 @@ public class SimpleMapPresenter : MapPresenter, IEventReceiver<EnemyDead>, IEven
 
 
 }
-

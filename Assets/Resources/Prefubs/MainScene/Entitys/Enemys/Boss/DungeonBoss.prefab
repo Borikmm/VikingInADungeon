@@ -173,7 +173,7 @@ MonoBehaviour:
   Sprite: {fileID: 8312278853095913594, guid: 9dfdb36ea5be5354b91e1b10ace7ff6a, type: 3}
   _damage: 1
   _shieldPrefab: {fileID: 8419204241990164612, guid: 8381a5f73a393c24fad959cd69225be8, type: 3}
-  _armor: 3
+  _armor: 2
   _baseRadius: 0.46
   rotationSpeed: 50
 --- !u!114 &6719703084170810336

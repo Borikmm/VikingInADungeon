@@ -11,80 +11,41 @@ public class PlayerClassSelectManager : MonoBehaviour
     private PlayerClassCard _cardNow;
 
 
+    private readonly List<PlayerClassCard> _available = new();
+
     public void Init()
     {
-        var length = _playerCards.Count;
-        for (int i = 0; i < length; i++)
+        _available.Clear();
+        foreach (var card in _playerCards)
         {
-            var card = _playerCards[i];
-
-            if (!card.IsAccess)
+            if (card.CanSelect())
             {
-                _playerCards.RemoveAt(i);
-                length--;
-                card.gameObject.SetActive(false);
-                continue;
+                _available.Add(card);
             }
-
-            if (card.Name != _startNameCard)
-            {
-                card.gameObject.SetActive(false);
-            }
-            else
+            card.gameObject.SetActive(card.Name == _startNameCard);
+            if (card.Name == _startNameCard)
             {
                 _cardNow = card;
             }
         }
+        BootStrap.GameInfoManager.PlayerClassNow = PlayerClasses.viking;
     }
-
 
     public bool MoreOneClass()
     {
-        return _playerCards.Count > 1;
+        return _available.Count > 1;
     }
 
     public void ChangeClass(string direction)
     {
-        int indexNewCard = 0;
-        var indexNowCard = _playerCards.IndexOf(_cardNow);
-        PlayerClassCard newCard = null;
-
-
-
-        if (direction == "left")
+        if (!MoreOneClass())
         {
-            try
-            {
-                indexNewCard = indexNowCard - 1;
-                newCard = _playerCards[indexNewCard];
-
-            }
-            catch
-            {
-                indexNewCard = _playerCards.Count - 1;
-                newCard = _playerCards[indexNewCard];
-            }
-
+            return;
         }
-        else if (direction == "right")
-        {
-            try
-            {
-                indexNewCard = indexNowCard + 1;
-                newCard = _playerCards[indexNewCard];
-            }
-            catch
-            {
-                indexNewCard = 0;
-                newCard = _playerCards[indexNewCard];
-            }
-        }
+        int delta = direction == "left" ? -1 : 1;
+        int next = (_available.IndexOf(_cardNow) + delta + _available.Count) % _available.Count;
         _cardNow.gameObject.SetActive(false);
-
-        newCard.gameObject.SetActive(true);
-
-        _cardNow = newCard;
+        _cardNow = _available[next];
+        _cardNow.gameObject.SetActive(true);
     }
-
 }
-

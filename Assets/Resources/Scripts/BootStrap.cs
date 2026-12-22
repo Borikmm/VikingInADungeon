@@ -32,6 +32,9 @@ public class BootStrap : MonoBehaviour
 
         MusicManager = GetComponent<MusicManager>();
         MusicManager.Init();
+#if UNITY_WEBGL && !UNITY_EDITOR
+        gameObject.AddComponent<YandexGameBridge>();
+#endif
     }
     public static void ClearEventBus()
     {
@@ -46,9 +49,15 @@ public class BootStrap : MonoBehaviour
     public static void LoadScene(int sceneId)
     {
 
+        ClearEventBus();
+        MainGameLoopMechanic.CanIter = true;
+        MainGameLoopMechanic.IsTutor = false;
+        MSManager.PlayerAxe = null;
+        MSManager.MapHollow = false;
+        EffectsManager.CanWinter = true;
         ObjectsPool.Clear();
 
-        Achivements.transform.parent = null;
+        Achivements.transform.SetParent(null, false);
 
         DontDestroyOnLoad(Achivements);
 
@@ -65,7 +74,7 @@ public class BootStrap : MonoBehaviour
 
         var canvas = GameObject.Find("Canvas");
 
-        Achivements.gameObject.transform.SetParent(canvas.transform, true);
+        Achivements.transform.SetParent(canvas.transform, false);
         
     }
 }

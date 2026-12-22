@@ -22,50 +22,25 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     protected Player _player;
     public static AxeThrow PlayerAxe;
 
-    /// <summary>
-    /// Текущий этаж
-    /// </summary>
     protected int _stage = 1;
     public int BossStage = 20;
-    /// <summary>
-    /// Зачищенная ли карта (есть ли на ней враги)
-    /// </summary>
     public static bool MapHollow;
+    private bool _changingFloor;
+    private bool _ended;
 
-    // Временная заглушка
-    protected async virtual void Start()
+    protected virtual void Start()
     {
         InitManagers();
         GenerateMap();
-        if (!AchievementsManager.Instance.CheckReward("SkipCycle"))
-        {
-            _skipButton.SetActive(false);
-        }
+        _skipButton.SetActive(AchievementsManager.Instance.CheckReward("SkipCycle"));
         _player = SpawnPlayer();
-
-        if (_randomAbbyss && AchievementsManager.Instance.CheckReward("Abbyss"))
-        {
-            ChangeParametresAbbyss();
-        }
-
-        if (_colAbbyss > 0)
-            SpawnAbbys(_colAbbyss, _minColAbbyss, _maxColAbbyss);
         SpawnEnemys(_stage);
-
-        await UnLightOverlay(1.5f);
         Register();
         rewardsManager.Init(_player);
         loop.InitPlayer(_player);
-        //AchievementsManager.Instance.AddProgress("Test", 1);
+        _overlay.gameObject.SetActive(false);
+        SagaHud.Game(this, _player, _gameOverPanel);
     }
-
-    private void ChangeParametresAbbyss()
-    {
-        _colAbbyss = Random.Range(3, 6);
-        _minColAbbyss = Random.Range(7, 10);
-        _maxColAbbyss = Random.Range(3, 6) + _minColAbbyss;
-    }
-
 
     protected void InitManagers()
     {
@@ -91,241 +66,140 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         var pl = map.SpawnPlayer(_posPlayerX, _posPlayerY, BootStrap.GameInfoManager.PlayerClassNow);
         return pl;
     }
-    protected void RebuildLevel()
+    private void RebuildLevel()
     {
-        map.RedrawMap();
-        SpawnPlayer();
-
-        if (_randomAbbyss && AchievementsManager.Instance.CheckReward("Abbyss"))
+        if (PlayerAxe && _player is PlayerViking viking)
         {
-            ChangeParametresAbbyss();
+            viking.SetAxe(PlayerAxe);
         }
-
-        if (_stage != BossStage)
-            SpawnAbbys(_colAbbyss, _minColAbbyss, _maxColAbbyss);
-
-        SpawnEnemys(_stage);
-
-        if (_stage == 3)
+        map.RedrawMap();
+        _player = SpawnPlayer();
+        if (_stage >= 5 && _stage < BossStage && AchievementsManager.Instance.CheckReward("Abbyss"))
         {
-            if (!AchievementsManager.Instance.CheckReward("RewardsPanel"))
+            int groups = _stage >= 15 ? 4 : _stage >= 10 ? 3 : 2;
+            if (_randomAbbyss)
             {
-                var randomPos = map.GetRandomWisdomPosition();
-                map.SpawnEntityFromOPrefub("Scroll", randomPos);
+                map.SpawnAbbys(groups, groups + 1, groups + 3);
+            }
+            else
+            {
+                map.SpawnAbbys(_colAbbyss, _minColAbbyss, _maxColAbbyss);
             }
         }
-    }
-    protected void SpawnAbbys(int numberOfAbysses, int minAbyssSize, int maxAbyssSize)
-    {
-        map.SpawnAbbys(numberOfAbysses, minAbyssSize, maxAbyssSize);
+        SpawnEnemys(_stage);
     }
 
-    /// <summary>
-    /// Начать с самого начала
-    /// </summary>
     public void ReloadLevel()
     {
-        _stage = 1;
-        scoreManager.ResetStage();
-
-        if (PlayerAxe != null)
-            ((PlayerViking)_player).SetAxe(PlayerAxe);
-
-        RebuildLevel();
-        _gameOverPanel.SetActive(false);
-        _gameOverPanel.GetComponent<CanvasGroup>().alpha = 0f;
-
-
-        _player.ResetPlayer();
-
-        rewardsManager.ResetRewards();
+        if (_changingFloor || (_player && _player.IsBusy))
+        {
+            return;
+        }
+        DOTween.KillAll();
+        BootStrap.LoadScene(1);
     }
+
     protected void GenerateMap()
     {
         map.StartGenerate();
+        SagaHud.Board(map);
     }
 
-    protected void SpawnEnemys(int col)
+    protected void SpawnEnemys(int floor)
     {
-        if (col == 1)
-        {
-            map.SpawnEnemys(1, EnemyType.warrior);
-            //map.SpawnBoss();
-            return;
-        }
-        if (col == BossStage)
+        MapHollow = false;
+        if (floor == BossStage)
         {
             map.SpawnBoss();
             return;
         }
-
-        // Основное распределение по соотношению 4:2:1
-        int col_warrior = (4 * col) / 7;
-        int col_archer = (2 * col) / 7;
-        int col_mage = (1 * col) / 7;
-
-        // Корректируем остаток
-        int totalSpawned = col_warrior + col_archer + col_mage;
-        int remaining = col - totalSpawned;
-
-        while (remaining > 0)
-        {
-            if (remaining > 0) { col_warrior++; remaining--; }
-            if (remaining > 0) { col_archer++; remaining--; }
-            if (remaining > 0) { col_mage++; remaining--; }
-        }
-
-        // Спавним врагов
-        if (AchievementsManager.Instance.CheckAchievement("Stage5"))
-        {
-            map.SpawnEnemys(col_archer, EnemyType.archer);
-        }
-        else
-        {
-            col_warrior += col_archer;
-        }
-
-        if (AchievementsManager.Instance.CheckAchievement("Stage10"))
-        {
-            map.SpawnEnemys(col_mage, EnemyType.mag);
-        }
-        else
-        {
-            col_warrior += col_mage;
-        }
-        map.SpawnEnemys(col_warrior, EnemyType.warrior);
-
-        if (col > 0)
-        {
-            MapHollow = false;
-        }
-
+        int archers = RunFloors.Archers(floor);
+        int mages = RunFloors.Mages(floor);
+        map.SpawnEnemys(archers, EnemyType.archer);
+        map.SpawnEnemys(mages, EnemyType.mag);
+        map.SpawnEnemys(RunFloors.EnemyCount(floor) - archers - mages, EnemyType.warrior);
     }
 
-
-    /// <summary>
-    /// Конец игры
-    /// </summary>
-    /// <param name="event"></param>
-    public async void OnEvent(GameOver @event)
+    public void OnEvent(GameOver @event)
     {
+        if (_ended)
+        {
+            return;
+        }
+        _ended = true;
+        BootStrap.EventBus.Raise(new CanNotAction());
+        _gameOverPanel.transform.SetAsLastSibling();
         _gameOverPanel.SetActive(true);
-
         var group = _gameOverPanel.GetComponent<CanvasGroup>();
-
-        await GameOverDelay(group);
-    }
-
-
-    private async UniTask GameOverDelay(CanvasGroup group)
-    {
-        var completionSource = new UniTaskCompletionSource();
-        group
-            .DOFade(1f, 2f)
-            .OnComplete(() => completionSource.TrySetResult());
-
-        await completionSource.Task;  // Ждём завершения анимации
+        group.DOFade(1, 0.25f);
     }
 
     public void OnEvent(NextLevel @event)
     {
-        NextLevel();
-    }
-    private async UniTask LightOverlay()
-    {
-        _overlay.enabled = true;
-        _overlay.DOFade(1, 0.6f);
-        await UniTask.Delay(600);
-    }
-
-    private async UniTask UnLightOverlay()
-    {
-        _overlay.enabled = true;
-        _overlay.DOFade(0, 0.8f);
-        await UniTask.Delay(800);
-        _overlay.enabled = false;
-    }
-
-    private async UniTask UnLightOverlay(float time)
-    {
-        _overlay.enabled = true;
-        _overlay.DOFade(0, time);
-        await UniTask.Delay(800);
-        _overlay.enabled = false;
-    }
-
-    private async void NextLevel()
-    {
-        await LightOverlay();
-
-        rewardsManager.gameObject.SetActive(false);
-        _stage += 1;
-
-        scoreManager.PlusStageScore();
-
-        if (PlayerAxe != null)
-            ((PlayerViking)_player).SetAxe(PlayerAxe);
-
-        RebuildLevel();
-
-        await UnLightOverlay();
-
-
-        switch (_stage)
+        if (!_changingFloor && !_ended)
         {
-            case 5:
-                if (!AchievementsManager.Instance.CheckAchievement("Stage5"))
-                {
-                    AchievementsManager.Instance.AddProgress("Stage5", 1);
-                    ((PlayerViking)_player).OnRangeAttack();
-                }
-                break;
-            case 10:
-                if (!AchievementsManager.Instance.CheckAchievement("Stage10"))
-                {
-                    AchievementsManager.Instance.AddProgress("Stage10", 1);
-                }
-                break;
-            case 15:
-                if (!AchievementsManager.Instance.CheckAchievement("Stage15"))
-                {
-                    AchievementsManager.Instance.AddProgress("Stage15", 1);
-                }
-                break;
-            case 20:
-                if (!AchievementsManager.Instance.CheckAchievement("Stage20"))
-                {
-                    AchievementsManager.Instance.AddProgress("Stage20", 1);
-                }
-                break;
+            NextLevelAsync().Forget();
+        }
+    }
+
+    private async UniTask NextLevelAsync()
+    {
+        _changingFloor = true;
+        BootStrap.EventBus.Raise(new CanNotAction());
+        _overlay.gameObject.SetActive(true);
+        _overlay.enabled = true;
+        _overlay.color = new Color(0, 0, 0, 0);
+        await _overlay.DOFade(1, 0.18f).AsyncWaitForCompletion();
+        if (!this)
+        {
+            return;
+        }
+        _stage++;
+        scoreManager.PlusStageScore();
+        if (_stage % 5 == 0)
+        {
+            AchievementsManager.Instance.AddProgress("Stage" + _stage, 1);
+            if (_stage == 5 && _player is PlayerViking viking)
+            {
+                viking.OnRangeAttack();
+            }
         }
 
+        RebuildLevel();
+        _player.NextStage(_stage == BossStage);
         map.Skip = false;
         EffectsManager.CanWinter = true;
-
-
-        _player.NextStage();
-
+        await _overlay.DOFade(0, 0.18f).AsyncWaitForCompletion();
+        if (!this)
+        {
+            return;
+        }
+        _overlay.gameObject.SetActive(false);
+        _changingFloor = false;
+        BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
+        BootStrap.EventBus.Raise(new CanAction());
     }
 
     public void OnEvent(GiveRewards @event)
     {
+        if (_ended || _changingFloor || rewardsManager.gameObject.activeSelf)
+        {
+            return;
+        }
         if (_stage == BossStage)
         {
             scoreManager.Win();
+            OnEvent(new GameOver());
             return;
         }
 
-
-        if (AchievementsManager.Instance.CheckReward("RewardsPanel"))
+        if (_stage == 3)
         {
-            rewardsManager.gameObject.SetActive(true);
-            rewardsManager.SetRewards();
+            AchievementsManager.Instance.AddProgress("RewardScroll", 1);
         }
-        else
-        {
-            NextLevel();
-        }
+        rewardsManager.transform.SetAsLastSibling();
+        rewardsManager.gameObject.SetActive(true);
+        rewardsManager.SetRewards(_stage);
     }
 
     public void ExitInMenu()
@@ -336,6 +210,8 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     public void OnnAchivements()
     {
+        BootStrap.Achivements.transform.SetAsLastSibling();
+        AchievementsManager.Instance.UpdateUI();
         BootStrap.Achivements.transform.GetChild(0).gameObject.SetActive(true);
     }
 

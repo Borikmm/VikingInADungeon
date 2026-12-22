@@ -53,6 +53,19 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         StartCommonRewards = new List<BaseReward>(CommonRewards);
 
         _player = player;
+        var shade = transform.Find("BG").GetComponent<Image>();
+        shade.sprite = null;
+        shade.color = new Color32(4, 17, 18, 252);
+        shade.raycastTarget = true;
+        shade.rectTransform.anchorMin = Vector2.zero;
+        shade.rectTransform.anchorMax = Vector2.one;
+        shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
+        _rewardsGrid.cellSize = new Vector2(446, 580);
+        _heading = SagaHud.Text(transform, "", 68);
+        SagaHud.Place(_heading.transform, 0.5f, 0.5f, 1600, 100, 0, 391);
+        _adButton = SagaHud.Button(transform, "HealAd", "+1 сердце за рекламу", 0, RequestHeal);
+        SagaHud.Place(_adButton.transform, 0.5f, 0.5f, 680, 122, 0, -398);
+        _adButton.gameObject.SetActive(false);
         InitHandlers();
         BootStrap.EventBus.Register(this as IEventReceiver<PlayerChouseReward>);
     }
@@ -74,9 +87,57 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     /// <summary>
     /// Устанавливаем награды
     /// </summary>
-    public void SetRewards()
+    private Button _adButton;
+    private bool _healUsed;
+    private bool _showingAd;
+
+    private void RequestHeal()
     {
+        if (_showingAd || _healUsed || _player.XP >= _player.MaxHealth)
+        {
+            return;
+        }
+
+        _showingAd = true;
+        SetButtons(false);
+        YandexGameBridge.OfferHeal(earned =>
+        {
+            if (!this)
+            {
+                return;
+            }
+            _showingAd = false;
+            if (earned)
+            {
+                _healUsed = true;
+                _player.Heal(1);
+                _adButton.gameObject.SetActive(false);
+            }
+            SetButtons(true);
+        });
+    }
+
+    private void SetButtons(bool enabled)
+    {
+        foreach (var button in GetComponentsInChildren<Button>())
+        {
+            button.interactable = enabled;
+        }
+    }
+
+    private TMPro.TMP_Text _heading;
+    protected int Floor { get; private set; }
+
+    public void SetRewards(int floor)
+    {
+        Floor = floor;
+        _adButton.gameObject.SetActive(!_healUsed && _player.XP < _player.MaxHealth && YandexGameBridge.CanOfferHeal);
+        _heading.text = floor == 3 ? "Выбери свой путь" : $"Этаж {floor} пройден. Выбери награду";
         var rewards = GetRewardsForSet();
+        foreach (var previous in _accessCardsList)
+        {
+            previous.SetActive(false);
+        }
 
         GameObject image;
 
@@ -93,11 +154,13 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
                 image = Instantiate(_rewardCardPrefub);
             }
             // Добавляем в список для дальнейшего использования
+            image.SetActive(true);
             _spawnedCardsList.Enqueue(image);
             // Меняем данные на карточке
             var card = image.GetComponent<RewardCard>();
             card.SetReward(rewards[i]);
             image.transform.SetParent(_rewardsGrid.transform, false);
+            image.transform.SetAsLastSibling();
 
         }
 
@@ -141,7 +204,10 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     public void OnEvent(PlayerChouseReward @event)
     {
-        ProcessingPlayerRewardChouse(@event);
+        if (!_showingAd)
+        {
+            ProcessingPlayerRewardChouse(@event);
+        }
     }
 
     /// <summary>

@@ -15,8 +15,7 @@ MonoBehaviour:
   id: Finall
   rewards: []
   title: 
-  description: "\u0423\u0431\u0435\u0439\u0442\u0435 \u0431\u043E\u0441\u0441\u0430
-    \u0438 \u043F\u0440\u043E\u0439\u0434\u0438\u0442\u0435 \u0438\u0433\u0440\u0443..."
+  description: "Победи стража подземелья на 20-м этаже"
   icon: {fileID: -4334188514475263772, guid: 549469a462c718c48866125c15be388b, type: 3}
   maxProgress: 1
   nextArchivements: []

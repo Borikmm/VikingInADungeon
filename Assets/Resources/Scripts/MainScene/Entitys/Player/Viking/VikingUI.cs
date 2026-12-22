@@ -34,10 +34,7 @@ public class VikingUIManager : PlayerUIManager
     {
         _axeThrow = axe;
 
-        if (!AchievementsManager.Instance.CheckAchievement("Stage5"))
-        {
-            RangeAttackButton.gameObject.SetActive(false);
-        }
+        RangeAttackButton.gameObject.SetActive(AchievementsManager.Instance.CheckAchievement("Stage5"));
 
 
     }

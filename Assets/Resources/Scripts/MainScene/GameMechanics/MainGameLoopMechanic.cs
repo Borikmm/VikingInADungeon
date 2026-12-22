@@ -47,13 +47,14 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
         BootStrap.EventBus.Raise(new CanNotAction());
         // Запускаем все действия одновременно и ждём их завершения
 
-        await UniTask.WhenAll(_map.entitiesOnMap
+        await UniTask.WhenAll(_map.entitiesOnMap.ToArray()
             .Select(entity => ((IMainLoopAction)entity).Action()));
 
 
-        if (IsTutor) return;
+        if (IsTutor || !_player || _player.XP <= 0) return;
 
         _player.RedrawMayBeMove();
+        _player.RefreshStatus();
 
         // Возвращаем возможность скипнуть
         _map.Skip = false;

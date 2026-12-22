@@ -9786,11 +9786,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1212555754034581342, guid: b2d9d66fc7196ef4b82ace67847a2aaf, type: 3}
       propertyPath: _x
-      value: 100
+      value: 11
       objectReference: {fileID: 0}
     - target: {fileID: 1212555754034581342, guid: b2d9d66fc7196ef4b82ace67847a2aaf, type: 3}
       propertyPath: _y
-      value: 80
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 1212555754034581342, guid: b2d9d66fc7196ef4b82ace67847a2aaf, type: 3}
       propertyPath: typeMap

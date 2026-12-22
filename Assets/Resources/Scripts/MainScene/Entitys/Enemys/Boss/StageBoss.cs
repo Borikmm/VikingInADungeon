@@ -1,4 +1,3 @@
-﻿
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
@@ -36,46 +35,37 @@ public abstract class StageBoss : MonoBehaviour
         _enemy.ChangeDamage(_damage);
     }
 
-    protected MapCell FindClosestCell(MapCell playerCell)
+    protected async UniTask Pursue(MapCell playerCell)
     {
-        if (playerCell == null || !_enemy.IsAlife) return null;
-
-        // Определяем слой клеток
-        LayerMask layerMask = 1 << 6; // Слой 6 - клетки
-        float searchRadius = 1f; // Радиус поиска соседей
-
-        // Найти все соседние клетки вокруг врага
-        Collider2D[] hitColliders = Physics2D.OverlapCircleAll(_enemy.ThisMapSell.transform.position, searchRadius, layerMask);
-
-        // Переменная для хранения ближайшей клетки
-        MapCell closestCell = null;
-        float minDistance = float.MaxValue;
-
-        // Перебираем найденные клетки
-        foreach (Collider2D col in hitColliders)
+        if (playerCell == null || !_enemy.IsAlife)
         {
-            var mapCell = col.GetComponent<MapCell>();
-
-            if (mapCell == null || mapCell == _enemy.ThisMapSell) continue; // Пропускаем текущую клетку
-            if (mapCell.gameObject.layer == 7) continue; // Игнорируем клетки, например, стены
-
-            // Проверяем, свободна ли клетка
-            if (mapCell.EntityInside is BaseEntity entity && entity.IsAlife) continue;
-
-            // Рассчитываем расстояние до игрока
-            float distanceToPlayer = Vector3.Distance(mapCell.transform.position, playerCell.transform.position);
-
-            // Обновляем ближайшую клетку
-            if (distanceToPlayer < minDistance)
-            {
-                minDistance = distanceToPlayer;
-                closestCell = mapCell;
-            }
+            return;
         }
 
-        return closestCell;
+        var from = _enemy.ThisMapSell;
+        if (FlatHexGrid.Distance((from.X, from.Y), (playerCell.X, playerCell.Y)) == 1)
+        {
+            await Strike(playerCell);
+            return;
+        }
+
+        await _enemy.MoveToOpenCell(_enemy.Map.Presenter.NextStepToward(from, playerCell));
     }
 
+    protected async UniTask Strike(MapCell playerCell)
+    {
+        var player = playerCell.EntityInside;
+        if (player == null || !player.IsAlife)
+        {
+            return;
+        }
+
+        await AttackAnimation(player.transform);
+        if (this && player && player.IsAlife)
+        {
+            await player.GetDamage(_damage, _enemy);
+        }
+    }
 
     protected async UniTask AttackAnimation(Transform target)
     {
@@ -101,11 +91,10 @@ public abstract class StageBoss : MonoBehaviour
             .AsyncWaitForCompletion();
 
         // 3?? Возвращение в исходную позицию
-        transform
+        await transform
             .DOMove(startPos, 0.2f)
             .SetEase(Ease.InOutQuad)
             .AsyncWaitForCompletion();
     }
 
 }
-

@@ -5,6 +5,25 @@ using UnityEngine;
 
 public class GameInfoManager
 {
+    public static string SaveDirectory
+    {
+        get
+        {
+#if UNITY_EDITOR
+            if (System.Guid.TryParse(System.Environment.GetEnvironmentVariable("VIKING_TEST_PROFILE"), out var session))
+            {
+                return Path.Combine(Application.temporaryCachePath, "VikingTests", session.ToString("N"));
+            }
+#elif UNITY_STANDALONE
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-vikingPlaytest") >= 0)
+            {
+                return Path.Combine(Application.temporaryCachePath, "VikingPlaytest");
+            }
+#endif
+            return Application.persistentDataPath;
+        }
+    }
+
     private string savePath = "gameInfo.json";
 
     private Dictionary<string, object> _gamePropertys = new Dictionary<string, object>();
@@ -14,7 +33,8 @@ public class GameInfoManager
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public void Init()
     {
-        savePath = Path.Combine(Application.persistentDataPath, savePath);
+        Directory.CreateDirectory(SaveDirectory);
+        savePath = Path.Combine(SaveDirectory, savePath);
 
         LoadProgress();
     }
@@ -28,16 +48,29 @@ public class GameInfoManager
 
     private void LoadProgress()
     {
-        if (File.Exists(savePath))
-        {
-            string json = File.ReadAllText(savePath);
-            _gamePropertys = JsonConvert.DeserializeObject<Dictionary<string, object>>(json);
-        }
-        else
+        _gamePropertys = ReadValues<object>(savePath);
+        if (!_gamePropertys.TryGetValue("newGame", out var flag) || flag is not bool)
         {
             _gamePropertys["newGame"] = true;
             SaveProgress();
         }
+    }
+
+    public static Dictionary<string, T> ReadValues<T>(string path)
+    {
+        if (File.Exists(path))
+        {
+            try
+            {
+                return JsonConvert.DeserializeObject<Dictionary<string, T>>(File.ReadAllText(path)) ?? new();
+            }
+            catch (JsonException)
+            {
+                File.Copy(path, path + ".invalid", true);
+                Debug.LogWarning("Не удалось прочитать сохранение " + Path.GetFileName(path));
+            }
+        }
+        return new();
     }
 
 

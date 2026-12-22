@@ -1,19 +1,6 @@
-﻿using Cysharp.Threading.Tasks;
-using NUnit.Framework;
-using System;
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
-
-
-// Убийца имеет две супер атаки:
-// 1. Кидает топор в игрока и потом бежит за ним. Эта атака срабатывает если игрок отойдет на 2 клетки. 
-//  Гарантированно попадает в игрока. 
-// 2. Готовиться к удару и делает рывок, каоторым задевает 2-3 клетки. Если задевает игрока, то восстанавливает damage хп
-// 
-
-
-
 
 
 public class KillerStage : StageBoss
@@ -24,41 +11,22 @@ public class KillerStage : StageBoss
 
 
 
-    // Shout
-    private bool _goToAxe = false;
+    private readonly List<MapCell> _recoloredCells = new();
     private MapCell _targetCell;
     private Quaternion _startAxeRotation;
-    //
-
-    private int _dashCouldown;
-    private int _dashCouldownMax = 3;
-    private int _dashCouldownRemaining;
-
-
-    private List<MapCell> _recoloredCells = new();
-
-    // Нужна для подготовки к рывку длиною в один ход
-    private bool _canDash = false;
-    private bool _additionDash = false;
-
-
-    private void ResetDashCouldownRemaining()
-    {
-        _dashCouldown = UnityEngine.Random.Range(1, _dashCouldownMax + 1);
-        _dashCouldownRemaining = _dashCouldown;
-    }
+    private Vector3 _startAxePosition;
+    private int _dashCountdown;
 
     public override void Init(DungeonBoss enemy, GameObject axe)
     {
         base.Init(enemy, axe);
-        _startAxeRotation = _axe.transform.rotation;
-
-        ResetDashCouldownRemaining();
+        _startAxeRotation = _axe.transform.localRotation;
+        _startAxePosition = _axe.transform.localPosition;
     }
 
     public override void Dead()
     {
-        DashUnPrepare();
+        WhatDoWhenExitFromStage();
     }
 
     private async UniTask ThrowAxeProcess(GameObject axe, MapCell targetPosition)
@@ -74,6 +42,10 @@ public class KillerStage : StageBoss
 
         while (elapsedTime < flightTime)
         {
+            if (!this || !targetPosition)
+            {
+                return;
+            }
             elapsedTime += Time.deltaTime;
             float t = elapsedTime / flightTime;
 
@@ -96,101 +68,30 @@ public class KillerStage : StageBoss
     }
 
 
-    private bool CheckPlayerDistance()
+    private void RecoverAxe()
     {
-        var playerCell = _enemy.Map.GetPlayerCell();
-
-        var distance = _enemy.Map.Presenter.CountCellsBetween(_enemy.gameObject, playerCell.gameObject);
-
-        if (distance >= _distanceToShout)
-        {
-            return true;
-        }
-
-        return false;
-
+        _targetCell = null;
+        _axe.transform.SetParent(_enemy.transform);
+        _axe.transform.localPosition = _startAxePosition;
+        _axe.transform.localRotation = _startAxeRotation;
     }
 
-    
-
-
-    private async UniTask<bool> CheckShout(MapCell playerCell)
+    internal static int AttackAngle((int x, int y) boss, (int x, int y) player)
     {
-        if (CheckPlayerDistance() && !_goToAxe)
-        {
-
-            DashUnPrepare();
-
-            BootStrap.EventBus.Raise(new CanNotAction());
-
-            _axe.transform.SetParent(playerCell.transform);
-
-            await ThrowAxeProcess(_axe, playerCell);
-
-            await playerCell.EntityInside.GetDamage(_damage);
-
-            BootStrap.EventBus.Raise(new CanAction());
-
-            _goToAxe = true;
-            
-            return true;
-        }
-
-        if (_goToAxe)
-        {
-            if (_enemy.ThisMapSell == _targetCell)
-            {
-                _goToAxe = false;
-                _targetCell = null;
-                _axe.transform.SetParent(_enemy.transform);
-                _axe.transform.rotation = _startAxeRotation;
-                return true;
-            }
-
-            MoveToClosestCell(_targetCell);
-
-            return true;
-        }
-
-        return false;
+        // Use the unstretched hex grid, independent of sprite and camera proportions.
+        double dx = (player.x - boss.x) * System.Math.Sqrt(3);
+        int dy = 2 * (player.y - boss.y) + (player.x & 1) - (boss.x & 1);
+        int sector = (int)System.Math.Round(System.Math.Atan2(dy, dx) * 6 / System.Math.PI);
+        return (sector + 12) % 12 * 30;
     }
-
-    private float GetAngle(Transform boss, Transform player)
-    {
-        // Получаем координаты
-        Vector2 bossPos = boss.position;
-        Vector2 playerPos = player.position;
-
-        // Вычисляем угол
-        float angle = Mathf.Atan2(playerPos.y - bossPos.y, playerPos.x - bossPos.x) * Mathf.Rad2Deg;
-
-        // Приводим угол к диапазону 0–360
-        if (angle < 0)
-            angle += 360;
-
-        return angle;
-    }
-
-    private async UniTask Dash(MapCell playerCell)
-    {
-        //_enemy.Map.MoveToCell(_enemy.ThisMapSell, playerCell, gameObject);
-        if (_recoloredCells.Contains(playerCell))
-        {
-            await AttackAnimation(playerCell.transform);
-            playerCell.EntityInside.GetDamage(_damage);
-        }
-
-        DashUnPrepare();
-        _enemy.ChangeColor(Color.red);
-    }
-
 
     private void DashPrepare(MapCell playerCell)
     {
         var func = _enemy.Map.Presenter;
         _enemy.ChangeColor(Color.cyan);
 
-        var angle = Mathf.Round(GetAngle(_enemy.transform, playerCell.transform));
+        var origin = _enemy.ThisMapSell;
+        int angle = AttackAngle((origin.X, origin.Y), (playerCell.X, playerCell.Y));
 
         MapCell cell1 = null;
         MapCell cell2 = null;
@@ -199,14 +100,8 @@ public class KillerStage : StageBoss
         {
             case 270:
             case 90:
-                _recoloredCells = func.GetDiagonals(playerCell.Number);
-                _recoloredCells.Add(playerCell);
-                foreach (var cell in _recoloredCells)
-                {
-                    func.RecolorToAnyColorCell(cell, Color.red);
-                }
-
-                return;
+                _recoloredCells.AddRange(func.GetDiagonals(playerCell.Number));
+                break;
             case 240:
             case 60:
                 cell1 = func.GetLeftUpDiagonal(playerCell.Number);
@@ -253,248 +148,124 @@ public class KillerStage : StageBoss
 
         }
 
-        _recoloredCells.Add(cell1);
-        _recoloredCells.Add(cell2);
+        if (cell1 != null)
+        {
+            _recoloredCells.Add(cell1);
+        }
+        if (cell2 != null)
+        {
+            _recoloredCells.Add(cell2);
+        }
+        KeepEscapeOpen(playerCell);
         _recoloredCells.Add(playerCell);
 
-        func.RecolorToAnyColorCell(cell1, Color.red);
-        func.RecolorToAnyColorCell(playerCell, Color.red);
-        func.RecolorToAnyColorCell(cell2, Color.red);
-
-        //var cell1 = func.GetDownLineCell(playerCell.Number);
-        //var cell2 = func.GetUpLineCell(playerCell.Number);
-
-        //Debug.Log(cell1.name);
-        //Debug.Log(cell2.name);
-
-        //_recoloredCells.Add(cell1);
-        //_recoloredCells.Add(cell2);
-        //_recoloredCells.Add(playerCell);
-
-        //func.RecolorToAnyColorCell(cell1, Color.red);
-        //func.RecolorToAnyColorCell(playerCell, Color.red);
-        //func.RecolorToAnyColorCell(cell2, Color.red);
-
-
-    }
-
-    private void DashUnPrepare()
-    {
-        if (_recoloredCells.Count > 0)
+        foreach (var cell in _recoloredCells)
         {
-            foreach (var cell in _recoloredCells)
-            {
-                _enemy.Map.Presenter.RecolorToAnyColorCell(cell, cell.DefaultColor);
-            }
-            _recoloredCells.Clear();
+            func.RecolorToAnyColorCell(cell, Color.red);
         }
     }
 
-
-    private async void CheckDash(MapCell playerCell)
+    private void KeepEscapeOpen(MapCell playerCell)
     {
-        if (_dashCouldownRemaining <= 0)
+        // The boss may pin the hero to a border. Leave at least one legal step unmarked.
+        MapCell escape = null;
+        foreach (var neighbor in _enemy.Map.Presenter.GetNeighbors(playerCell))
         {
-
-            if (_canDash)
+            if (neighbor.IsAbyss || (neighbor.EntityInside && neighbor.EntityInside.IsAlife))
             {
+                continue;
+            }
 
-                await Dash(playerCell);
-                _canDash = false;
-                _additionDash = true;
-                ResetDashCouldownRemaining();
-            }
-            else
+            if (!_recoloredCells.Contains(neighbor))
             {
-                DashPrepare(playerCell);
-                _canDash = true;
+                return;
             }
-            
+            escape = neighbor;
         }
+        if (escape != null)
+        {
+            _recoloredCells.Remove(escape);
+        }
+    }
 
-        _dashCouldownRemaining--;
+    private void ClearWarning()
+    {
+        foreach (var cell in _recoloredCells)
+        {
+            _enemy.Map.Presenter.RecolorToAnyColorCell(cell, cell.DefaultColor);
+        }
+        _recoloredCells.Clear();
     }
 
     public override async UniTask Action()
     {
         var playerCell = _enemy.Map.GetPlayerCell();
+        var from = _enemy.ThisMapSell;
+        int distance = FlatHexGrid.Distance((from.X, from.Y), (playerCell.X, playerCell.Y));
 
-        // Сначало проверяем бросок
-        if (await CheckShout(playerCell)) return;
-
-
-        // Потом проверяем dash
-        if (!_goToAxe)
+        // Resolving a warned swing always consumes the turn, including a miss.
+        if (_recoloredCells.Count > 0)
         {
-            CheckDash(playerCell);
-            if (!_canDash)
+            bool hit = _recoloredCells.Contains(playerCell);
+            ClearWarning();
+            _enemy.ChangeColor(Color.red);
+            _dashCountdown = Random.Range(1, 4);
+            if (hit)
             {
-                // Проверяем, не стоим ли мы возле игрока
-                float distanceToPlayerFromHere = Vector3.Distance(_enemy.ThisMapSell.transform.position, playerCell.transform.position);
-                if (distanceToPlayerFromHere <= 1.2f)
-                {
-                    if (_additionDash)
-                    {
-                        _additionDash = false;
-                        return;
-                    }
-
-
-                    await AttackAnimation(playerCell.transform);
-                    playerCell.EntityInside.GetDamage(_damage);
-                    return;
-                }
-
-                MoveToClosestCell(playerCell);
+                await Strike(playerCell);
             }
+            return;
         }
 
-
-    }
-
-    private async void MoveToClosestCell(MapCell playerCell)
-    {
-        // Определяем слой клеток
-        LayerMask layerMask = 1 << 6; // Предположим, слой клеток — 6
-
-        // Радиус поиска соседей (можно настроить в зависимости от размера поля)
-        float searchRadius = 1f;
-
-        // Найти все соседние клетки вокруг врага
-        Collider2D[] hitColliders = Physics2D.OverlapCircleAll(_enemy.ThisMapSell.transform.position, searchRadius, layerMask);
-
-
-        // Кортеж = дистанция и приоритет
-        Dictionary<Collider2D, (float, int)> cellsAndItsDist = new Dictionary<Collider2D, (float, int)>();
-
-        // Хранение ближайшей клетки
-        MapCell bestCell = null;
-
-
-        float minDistanceToPlayer = float.MaxValue;
-
-        // Перебираем соседние клетки
-        foreach (Collider2D col in hitColliders)
+        if (_targetCell != null)
         {
-            // Текущий приоритет клетки. По умолчанию 5
-            int prioritet = 5;
-
-            var mapCell = col.GetComponent<MapCell>();
-
-            // Пропускаем текущую клетку врага 
-            if (mapCell == _enemy.ThisMapSell)
-                continue;
-
-            if (mapCell.gameObject.layer == 7) continue;
-
-            if (!mapCell.Hollow)
+            if (from == _targetCell)
             {
-                if (mapCell.EntityInside != null)
-                {
-                    if (mapCell.EntityInside.IsAlife)
-                    {
-                        continue;
-                    }
-                    if (!mapCell.EntityInside.IsAlife)
-                    {
-                        prioritet = 4;
-                    }
-                }
-                else
-                {
-                    continue;
-                }
+                RecoverAxe();
             }
-
-            // Рассчитываем расстояние до игрока
-            float distanceToPlayer = Vector3.Distance(mapCell.transform.position, playerCell.transform.position);
-
-
-
-            cellsAndItsDist[col] = (distanceToPlayer, prioritet);
-
-        }
-
-        if (cellsAndItsDist.Count >= 2)
-        {
-            // Находим два минимальных значения float
-            var minValues = cellsAndItsDist
-                .OrderBy(pair => pair.Value.Item1)
-                .Take(2)
-                .ToList();
-
-            var firstMin = minValues[0];
-            var secondMin = minValues[1];
-
-
-            //Debug.Log(firstMin.Value.Item1);
-            //Debug.Log(secondMin.Value.Item1);
-
-            var distance1 = firstMin.Value.Item1;
-            var distance2 = secondMin.Value.Item1;
-
-            var difference = Math.Abs(distance1 - distance2);
-
-            var proritet1 = firstMin.Value.Item2;
-            var proritet2 = secondMin.Value.Item2;
-
-
-            if (difference <= 0.5f)
+            else if (playerCell == _targetCell && distance == 1)
             {
-                // Сравниваем значения int
-                if (proritet1 > proritet2 || proritet1 == proritet2)
-                {
-
-                    //if (Math.Max(secondMin.Value.Item1, firstMin.Value.Item1) - Math.Min(secondMin.Value.Item1, firstMin.Value.Item1) > 0.2f)
-                    //{
-                    //    bestCell = secondMin.Key.GetComponent<MapCell>();
-                    //}
-                    //else
-                    //{
-                    bestCell = firstMin.Key.GetComponent<MapCell>();
-                    //}
-
-
-                }
-                else if (proritet1 < proritet2)
-                {
-                    bestCell = secondMin.Key.GetComponent<MapCell>();
-                }
+                RecoverAxe();
+                await Strike(playerCell);
             }
             else
             {
-                bestCell = firstMin.Key.GetComponent<MapCell>();
+                await _enemy.MoveToOpenCell(_enemy.Map.Presenter.NextStepToward(from, _targetCell));
             }
-
-
+            return;
         }
-        else if (cellsAndItsDist.Count == 1)
+
+        if (distance >= _distanceToShout)
         {
-            bestCell = cellsAndItsDist.FirstOrDefault().Key.GetComponent<MapCell>();
+            _axe.transform.SetParent(playerCell.transform);
+            await ThrowAxeProcess(_axe, playerCell);
+            if (this && playerCell && playerCell.EntityInside != null)
+            {
+                await playerCell.EntityInside.GetDamage(_damage, _enemy);
+            }
+            return;
         }
 
-
-        // Если есть подходящая клетка, перемещаем врага
-        // Перемещаем врага в лучшую клетку
-        if (bestCell != null)
+        if (_dashCountdown-- <= 0)
         {
-            bestCell.SetObjectOnCellBaforeAnim(gameObject);
-            await _enemy.MovePlayerAsync(bestCell);
-            _enemy.Map.MoveToCell(_enemy.ThisMapSell, bestCell, gameObject);
+            DashPrepare(playerCell);
+            return;
         }
 
-
+        await Pursue(playerCell);
     }
 
     protected override void WhatDoWhenEnterToStage()
     {
+        _dashCountdown = Random.Range(1, 4);
         _enemy.ChangeColor(Color.red);
         _axe.SetActive(true);
     }
 
     public override void WhatDoWhenExitFromStage()
     {
+        ClearWarning();
+        RecoverAxe();
         _axe.SetActive(false);
     }
 }
-

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 public enum TypeMap
 {
@@ -81,9 +81,9 @@ public class Map : MonoBehaviour
 
     public (int, int) GetRandomWisdomPosition()
     {
-        var randPos = UnityEngine.Random.Range(0, _model.WisdomCells.Count);
-        var randPosCell = _model.WisdomCells[randPos];
-        return randPosCell;
+        // Keep the intended exit free when placing the scroll.
+        var candidates = _model.WisdomCells.FindAll(pos => pos != _model.StairPosition);
+        return candidates[UnityEngine.Random.Range(0, candidates.Count)];
     }
 
 
@@ -189,37 +189,16 @@ public class Map : MonoBehaviour
     {
         for (int i = 0; i < colEnemys; i++)
         {
-            GameObject enemyObj = null;
-            switch (enemyType)
+            bool isRanged = enemyType == EnemyType.archer || enemyType == EnemyType.mag;
+            var pos = _model.Grid.ChooseSpawn(_model.WisdomCells, _model.PlayerPosition,
+                _model.StairPosition, isRanged, _model.EntitysOnMap.Count == 0);
+            if (!pos.HasValue)
             {
-                case EnemyType.warrior:
-                    enemyObj = BootStrap.ObjectsPool.GetObject<Warrior>();
-                    break;
-                case EnemyType.archer:
-                    enemyObj = BootStrap.ObjectsPool.GetObject<Archer>();
-                    break;
-                case EnemyType.killer:
-                    break;
-                case EnemyType.mag:
-                    enemyObj = BootStrap.ObjectsPool.GetObject<Mag>();
-                    break;
+                Debug.LogWarning($"Нет безопасной свободной клетки для {enemyType}.");
+                return;
             }
-            Enemy enemy;
-            if (enemyObj == null)
-            {
-                // Можно вынести это в objectPool
-                enemy = _entitysManager.CreateEnemy(enemyType);
-            }
-            else
-            {
-                enemy = enemyObj.GetComponent<Enemy>();
-            }
-            enemy.Map = this;
-            _presenter.SetEntityOnRandomCell(enemy);
 
-            //_presenter.SetEntityOnCell(6, 1, enemy.gameObject);
-
-            _model.EntitysOnMap.Add(enemy);
+            SpawnEnemyOnCell(enemyType, pos.Value.x, pos.Value.y);
 
         }
     }
@@ -227,40 +206,17 @@ public class Map : MonoBehaviour
 
     public void SpawnEnemyOnCell(EnemyType enemyType, int x, int y)
     {
-        GameObject enemyObj = null;
-        switch (enemyType)
-        {
-            case EnemyType.warrior:
-                enemyObj = BootStrap.ObjectsPool.GetObject<Warrior>();
-                break;
-            case EnemyType.archer:
-                enemyObj = BootStrap.ObjectsPool.GetObject<Archer>();
-                break;
-            case EnemyType.killer:
-                break;
-            case EnemyType.mag:
-                enemyObj = BootStrap.ObjectsPool.GetObject<Mag>();
-                break;
-        }
-        Enemy enemy;
-        if (enemyObj == null)
-        {
-            enemy = _entitysManager.CreateEnemy(enemyType);
-        }
-        else
-        {
-            enemy = enemyObj.GetComponent<Enemy>();
-        }
-        enemy.Map = this;
-        _presenter.SetEntityOnCell(x, y, enemy.gameObject);
-        _model.EntitysOnMap.Add(enemy);
+        SpawnEnemyOnCell(_entitysManager.CreateEnemy(enemyType), x, y);
     }
 
     public void SpawnEnemyOnCell(Enemy enemy, int x, int y)
     {
         enemy.Map = this;
         _presenter.SetEntityOnCell(x, y, enemy.gameObject);
-        _model.EntitysOnMap.Add(enemy);
+        if (enemy.ThisMapSell != null)
+        {
+            _model.EntitysOnMap.Add(enemy);
+        }
     }
 
 
@@ -318,7 +274,7 @@ public class Map : MonoBehaviour
 
     /// <summary>
     /// Перерисовка карты.
-    /// </summary> 
+    /// </summary>
     public void RedrawMap()
     {
 
@@ -327,6 +283,7 @@ public class Map : MonoBehaviour
         _model.ClearMap();
 
         RebuildComponents();
+        Physics2D.SyncTransforms();
 
         // Определяем новую позицию лестницы
         _model.FindStairPosition(_presenter.GetPositionsStair());
@@ -387,7 +344,10 @@ public class Map : MonoBehaviour
 
     public void Skipcycle()
     {
-        if (Skip) return;
+        if (Skip || _model?.Player == null || !_model.Player.CanAction)
+        {
+            return;
+        }
         Skip = true;
 
         // Тут мфы проверяем, не будет ли игрок пропускать этот ход как скорость
@@ -438,10 +398,6 @@ public class Map : MonoBehaviour
 
     internal void SpawnBoss()
     {
-        var enemy = _entitysManager.CreateEnemy(EnemyType.Boss);
-        enemy.Map = this;
-        _presenter.SetEntityOnCell(_model.X / 2, _model.Y / 2, enemy.gameObject);
-        _model.EntitysOnMap.Add(enemy);
+        SpawnEnemyOnCell(EnemyType.Boss, _model.X / 2, _model.Y / 2);
     }
 }
-

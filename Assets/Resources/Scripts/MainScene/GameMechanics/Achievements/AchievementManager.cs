@@ -34,9 +34,6 @@ public class AchievementsManager : MonoBehaviour
     private string savePathOpen = "achievementsOpen.json";
     private string savePathRewards = "rewards.json";
 
-    private string folderPathAchivements = "Assets\\Resources\\Assets\\Achivements"; // Папка с ScriptableObject
-    private string folderPathRewards = "Assets\\Resources\\Assets\\Achivements\\Rewards"; // Папка с ScriptableObject
-
     private AchivementUI _UIManager;
 
     private void Awake()
@@ -48,9 +45,10 @@ public class AchievementsManager : MonoBehaviour
 
             Instance = this;
             BootStrap.Achivements = gameObject;
-            savePath = Path.Combine(Application.persistentDataPath, savePath);
-            savePathOpen = Path.Combine(Application.persistentDataPath, savePathOpen);
-            savePathRewards = Path.Combine(Application.persistentDataPath, savePathRewards);
+            Directory.CreateDirectory(GameInfoManager.SaveDirectory);
+            savePath = Path.Combine(GameInfoManager.SaveDirectory, savePath);
+            savePathOpen = Path.Combine(GameInfoManager.SaveDirectory, savePathOpen);
+            savePathRewards = Path.Combine(GameInfoManager.SaveDirectory, savePathRewards);
 
             LoadProgress();
 
@@ -91,20 +89,10 @@ public class AchievementsManager : MonoBehaviour
 
     private void LoadAchievements()
     {
-        //achievements = new();
-        //string[] assetPaths = Directory.GetFiles(folderPathAchivements, "*.asset", SearchOption.AllDirectories);
-        //foreach (string path in assetPaths)
-        //{
-        //    AchievementData achievement = AssetDatabase.LoadAssetAtPath<AchievementData>(path);
-        //    if (achievement != null)
-        //    {
-        //        achievements.Add(achievement);
-        //    }
-        //}
         achievements = new();
 
         // Загружаем все объекты AchivementReward из папки "Resources/Achievements"
-        AchievementData[] loadedAchievements = Resources.LoadAll<AchievementData>("Assets\\Achivements");
+        AchievementData[] loadedAchievements = Resources.LoadAll<AchievementData>("Assets/Achivements");
 
         foreach (AchievementData achievement in loadedAchievements)
         {
@@ -124,7 +112,7 @@ public class AchievementsManager : MonoBehaviour
         rewards = new Dictionary<string, bool>();
 
         // Загружаем все объекты AchivementReward из папки "Resources/Achievements"
-        AchivementReward[] loadedRewards = Resources.LoadAll<AchivementReward>("Assets\\Achivements\\Rewards");
+        AchivementReward[] loadedRewards = Resources.LoadAll<AchivementReward>("Assets/Achivements/Rewards");
 
         foreach (AchivementReward reward in loadedRewards)
         {
@@ -159,38 +147,28 @@ public class AchievementsManager : MonoBehaviour
 
     public void AddProgress(string id, float amount)
     {
-        if (!progress.ContainsKey(id)) return;
-
-        if (isOpen[id] == false)
+        if (amount <= 0 || !CheckAccessAchievement(id) || !achievementsDict.TryGetValue(id, out var item))
         {
             return;
         }
-        float currentProgress = progress[id];
-        AchievementData achievement = achievementsDict.Values.FirstOrDefault(a => a.value.id == id).value;
-        if (achievement == null) return;
-        if (currentProgress >= achievement.maxProgress) return;
-        currentProgress += amount;
-        if (currentProgress >= achievement.maxProgress)
+        var achievement = item.value;
+        if (progress[id] >= achievement.maxProgress)
         {
-            currentProgress = achievement.maxProgress;
-            UnlockAchievement(achievement);
+            return;
         }
-
-        progress[id] = currentProgress;
-
-        //if (achievement.hiddenArchivement)
-        //{
-        //    isOpen[achievement.id] = true;
-        //    achievementsDict[achievement.id].IsOpen = true;
-        //    achievementsDict[achievement.id].NeedSee = true;
-        //    SaveIsOpen();
-        //}
-
-
+        progress[id] = Mathf.Min(progress[id] + amount, achievement.maxProgress);
+        if (progress[id] >= achievement.maxProgress)
+        {
+            Grant(achievement);
+            item.isHidden = false;
+            NotificationNewAchivement(achievement.id);
+        }
         SaveProgress();
-        UpdateUI();
+        if (_achievementsViewContentGrid.gameObject.activeInHierarchy)
+        {
+            UpdateUI();
+        }
     }
-
 
     private void NotificationNewAchivement(string name)
     {
@@ -206,12 +184,7 @@ public class AchievementsManager : MonoBehaviour
     /// <returns></returns>
     public bool CheckReward(string name)
     {
-        if (!rewards.ContainsKey(name))
-        {
-            Debug.LogWarning($"Внимание, данной награды не обнаружено! {name}");
-        }
-
-        return rewards[name];
+        return rewards.TryGetValue(name, out bool value) && value;
     }
 
     /// <summary>
@@ -221,7 +194,7 @@ public class AchievementsManager : MonoBehaviour
     /// <returns></returns>
     public bool CheckAchievement(string name)
     {
-        return progress[name] / achievements.FirstOrDefault(a => a.id == name).maxProgress == 1;
+        return achievementsDict.TryGetValue(name, out var item) && progress[name] >= item.value.maxProgress;
     }
 
     /// <summary>
@@ -231,10 +204,10 @@ public class AchievementsManager : MonoBehaviour
     /// <returns></returns>
     public bool CheckAccessAchievement(string name)
     {
-        return isOpen[name];
+        return isOpen.TryGetValue(name, out bool open) && open;
     }
 
-    private void UnlockAchievement(AchievementData achievement)
+    private void Grant(AchievementData achievement)
     {
         if (achievement.nextArchivements.Count > 0)
         {
@@ -250,11 +223,7 @@ public class AchievementsManager : MonoBehaviour
         }
 
         isOpen[achievement.id] = true;
-        // Показываем, если было скрыто
-        achievementsDict[achievement.id].isHidden = false;
-        SaveIsOpen();
-        SaveRewards();
-        NotificationNewAchivement(achievement.id);
+
     }
 
     private void SaveProgress()
@@ -280,66 +249,43 @@ public class AchievementsManager : MonoBehaviour
 
     private void LoadProgress()
     {
-        if (File.Exists(savePath) && File.Exists(savePathOpen) && File.Exists(savePathRewards))
+        progress = GameInfoManager.ReadValues<float>(savePath);
+        isOpen = GameInfoManager.ReadValues<bool>(savePathOpen);
+        foreach (var item in GameInfoManager.ReadValues<bool>(savePathRewards))
         {
-            string json = File.ReadAllText(savePath);
-            string jsonOpen = File.ReadAllText(savePathOpen);
-            string jsonRew = File.ReadAllText(savePathRewards);
-
-            progress = JsonConvert.DeserializeObject<Dictionary<string, float>>(json);
-            isOpen = JsonConvert.DeserializeObject<Dictionary<string, bool>>(jsonOpen);
-            var old_rewards = JsonConvert.DeserializeObject<Dictionary<string, bool>>(jsonRew);
-
-
-            foreach (var item in achievements)
+            if (rewards.ContainsKey(item.Key))
             {
-                if (!progress.ContainsKey(item.id))
-                {
-                    progress[item.id] = 0.0f;
-                }
-
-                if (!isOpen.ContainsKey(item.id))
-                {
-                    isOpen[item.id] = item.startArchivement;
-                }
+                rewards[item.Key] = item.Value;
             }
-
-            foreach (var item in old_rewards)
-            {
-                if (rewards.ContainsKey(item.Key))
-                {
-                    rewards[item.Key] = item.Value;
-                }
-            }
-
-            SaveProgress();
-
         }
-        else
+        foreach (var item in achievements)
         {
-            // Инициализируем достижения нулями
-            foreach (var achievement in achievements)
-            {
-                progress[achievement.id] = 0f;
-                isOpen[achievement.id] = achievement.startArchivement;
-            }
-            SaveProgress();
+            progress.TryGetValue(item.id, out float value);
+            progress[item.id] = Mathf.Clamp(value, 0, item.maxProgress);
+            isOpen.TryGetValue(item.id, out bool unlocked);
+            isOpen[item.id] = unlocked || item.startArchivement;
         }
+        // Old saves counted kills in consecutive batches. Keep earned unlocks and fill new links.
+        if (progress["Kill20"] > 0 || rewards["SkipCycle"])
+        {
+            progress["FirstBlood"] = 1;
+        }
+        if (rewards["PlayerArcher"])
+        {
+            isOpen["ArcherKnife"] = true;
+        }
+        foreach (var item in achievements)
+        {
+            if (progress[item.id] >= item.maxProgress)
+            {
+                Grant(item);
+            }
+        }
+        SaveProgress();
     }
 
     public void UpdateUI()
     {
-        // Обновляем UI достижений
-        //Dictionary<string, float> need = new Dictionary<string, float>();
-
-        //foreach (var item in achievements)
-        //{
-        //    if (isOpen[item.id] == true)
-        //    {
-        //        need[item.id] = progress[item.id];
-        //    }
-        //}
         _UIManager.RefreshUI(progress);
     }
 }
-

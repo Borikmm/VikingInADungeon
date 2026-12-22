@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,7 +15,7 @@ public class HexagonFlatMapView : MapView
     {
         float width, height;
 
-        width = _mapModel.CellDist * 1.5f;
+        width = _mapModel.CellDist * 1.5f * MapCell.WidthFactor;
         height = Mathf.Sqrt(3) * _mapModel.CellDist;
 
         int num_cell = 1;
@@ -23,10 +23,6 @@ public class HexagonFlatMapView : MapView
 
 
         _mapModel.InitMassCells(_mapModel.X, _mapModel.Y);
-
-
-
-        bool is_chet = true;
         // Инициализируем вложенные списки
         for (int y = 0; y < _mapModel.Y; y++)
         {
@@ -60,15 +56,11 @@ public class HexagonFlatMapView : MapView
 
                 _mapModel.NumberDictMapCells.Add(num_cell, cellScript);
 
-                _mapModel.NumCellAndChet.Add(num_cell, is_chet);
-
-                is_chet = !is_chet;
+                _mapModel.NumCellAndChet.Add(num_cell, x % 2 == 0);
 
                 _mapModel.AllMassCells[y][x] = num_cell;
 
             }
-
-            is_chet = !is_chet;
 
             // Добавляем строку в двухмерный список
 
@@ -80,4 +72,3 @@ public class HexagonFlatMapView : MapView
         }
     }
 }
-

@@ -1,0 +1,263 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Viking.Tests
+{
+    public sealed partial class DungeonFlowTests
+    {
+        private string _previousProfile;
+        private string _profile;
+        private float _speed;
+        private UnityEngine.Random.State _random;
+        private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        private static Type GameType(string name) => Type.GetType(name + ", Assembly-CSharp", true);
+        private static Component Find(string name) => (Component)UnityEngine.Object.FindAnyObjectByType(GameType(name));
+        private static object Read(object target, string name) =>
+            target.GetType().GetField(name, Members)?.GetValue(target) ??
+            target.GetType().GetProperty(name, Members)?.GetValue(target);
+        private static object Call(object target, string name, params object[] args) =>
+            target.GetType().GetMethod(name, Members).Invoke(target, args);
+        private static Component Map => Find("Map");
+        private static object Model => Read(Map, "Model");
+        private static Component Hero => (Component)Read(Model, "Player");
+        private static object Presenter => Read(Map, "Presenter");
+        private static IList Enemies => (IList)Read(Map, "entitiesOnMap");
+        private static object Cell(object actor) => Read(actor, "ThisMapSell");
+        private static void Tap(object cell) => Call(Presenter, "OnCellClicked", Read(cell, "X"), Read(cell, "Y"));
+
+        [SetUp]
+        public void SetUp()
+        {
+            _previousProfile = Environment.GetEnvironmentVariable("VIKING_TEST_PROFILE");
+            var id = Guid.NewGuid().ToString("N");
+            _profile = Path.Combine(Application.temporaryCachePath, "VikingTests", id);
+            Environment.SetEnvironmentVariable("VIKING_TEST_PROFILE", id);
+            Assert.That(GameType("GameInfoManager").GetProperty("SaveDirectory").GetValue(null), Is.EqualTo(_profile));
+            _speed = Time.timeScale;
+            _random = UnityEngine.Random.state;
+            UnityEngine.Random.InitState(712);
+            Time.timeScale = 8;
+        }
+
+        [UnityTearDown]
+        public IEnumerator CleanUp()
+        {
+            Time.timeScale = _speed;
+            UnityEngine.Random.state = _random;
+            Environment.SetEnvironmentVariable("VIKING_TEST_PROFILE", _previousProfile);
+            foreach (string type in new[] { "AchievementsManager", "BootStrap" })
+            {
+                var old = Find(type);
+                if (old)
+                {
+                    UnityEngine.Object.Destroy(old.gameObject);
+                }
+            }
+            yield return null;
+            foreach (string file in new[] { "gameInfo", "achievements", "achievementsOpen", "rewards" })
+            {
+                File.Delete(Path.Combine(_profile, file + ".json"));
+            }
+            if (Directory.Exists(_profile) && !Directory.EnumerateFileSystemEntries(_profile).Any())
+            {
+                Directory.Delete(_profile);
+            }
+        }
+
+        private static IEnumerator Until(Func<bool> ready, string condition)
+        {
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (!ready())
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, condition);
+                yield return null;
+            }
+            yield return null;
+        }
+
+        private static IEnumerator Loaded(string name)
+        {
+            yield return Until(() => SceneManager.GetActiveScene().name == name, "Loading " + name);
+            yield return null;
+        }
+
+        private static void Click(string path)
+        {
+            var obj = GameObject.Find(path);
+            Assert.IsNotNull(obj, path);
+            var button = obj.GetComponent<Button>();
+            Assert.IsTrue(button && button.IsInteractable(), path);
+            button.onClick.Invoke();
+        }
+
+        private static IEnumerator Snapshot(string name)
+        {
+            var folder = Environment.GetEnvironmentVariable("VIKING_TEST_IMAGES");
+            if (string.IsNullOrEmpty(folder))
+            {
+                yield break;
+            }
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var camera = Camera.main;
+            var old = camera.targetTexture;
+            var previous = RenderTexture.active;
+            var buffer = RenderTexture.GetTemporary(1280, 720, 24);
+            var texture = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            camera.targetTexture = buffer;
+            yield return null;
+            RenderTexture.active = buffer;
+            texture.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            texture.Apply();
+            File.WriteAllBytes(Path.Combine(folder, name + ".png"), texture.EncodeToPNG());
+            camera.targetTexture = old;
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(buffer);
+            UnityEngine.Object.Destroy(texture);
+        }
+
+        private static IEnumerator Ready()
+        {
+            yield return Until(() => (bool)Read(Hero, "CanAction") && !(bool)Read(Hero, "IsBusy"), "player control");
+        }
+
+        private static IEnumerator WalkTo(object goal)
+        {
+            for (int step = 0; step < 15; step++)
+            {
+                var current = Cell(Hero);
+                if (current == goal)
+                {
+                    yield break;
+                }
+                Tap(current);
+                var neighbours = (IList)Read(Presenter, "GreenCells");
+                Assert.IsNotEmpty(neighbours);
+                var best = neighbours.Cast<Component>().OrderBy(c =>
+                    Vector3.Distance(c.transform.position, ((Component)goal).transform.position)).First();
+                Tap(best);
+                yield return Ready();
+                Assert.AreSame(best, Cell(Hero));
+            }
+            Assert.Fail("Unreachable destination");
+        }
+
+        [UnityTest]
+        public IEnumerator NewVikingClearsTutorialAndFirstFloorThenSelectsArcher()
+        {
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            yield return Snapshot("menu");
+            Click("Canvas/Buttons/Settings");
+            yield return Snapshot("settings");
+            Click("Canvas/Panel/BG/Close/Button");
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("TutorScene");
+            Assert.AreEqual("PlayerViking", Hero.GetType().Name);
+            yield return Snapshot("training");
+            yield return WalkTo(Call(Map, "GetCellWithXY", 3, 3));
+            Assert.AreEqual(1, Enemies.Count);
+            var enemy = Enemies[0];
+            for (int i = 0; i < 4 && !GameObject.Find("Meele attack"); i++)
+            {
+                Tap(Cell(Hero));
+                var moves = ((IList)Read(Presenter, "GreenCells")).Cast<Component>();
+                Tap(moves.OrderBy(c => Vector3.Distance(c.transform.position, ((Component)enemy).transform.position)).First());
+                yield return Ready();
+            }
+            Click("Meele attack");
+            Tap(Cell(enemy));
+            yield return Ready();
+            Assert.IsEmpty(Enemies);
+            Tap(Cell(Hero));
+            var formerTarget = (Component)Cell(enemy);
+            Assert.Contains(formerTarget, (IList)Read(Presenter, "GreenCells"));
+            var marker = formerTarget.transform.Find("Step marker");
+            Assert.IsTrue(marker && marker.GetComponent<SpriteRenderer>().enabled,
+                "The defeated enemy's cell should be shown as walkable.");
+            yield return Snapshot("tutorial-exit");
+            var exit = ((int, int))Read(Model, "StairPosition");
+            var stairs = Call(Map, "GetCellWithXY", exit.Item1, exit.Item2);
+            for (int i = 0; i < 14 && SceneManager.GetActiveScene().name == "TutorScene"; i++)
+            {
+                Tap(Cell(Hero));
+                var moves = ((IList)Read(Presenter, "GreenCells")).Cast<Component>();
+                var next = moves.OrderBy(c => Vector3.Distance(c.transform.position, ((Component)stairs).transform.position)).First();
+                Tap(next);
+                if (ReferenceEquals(next, stairs))
+                {
+                    break;
+                }
+                yield return Ready();
+            }
+            yield return Loaded("SampleScene");
+            Assert.AreEqual(88, (int)Read(Map, "Size"));
+            Assert.IsNull(GameObject.Find("RangeAttack"));
+            Assert.IsNull(GameObject.Find("SkipCycle"));
+            Assert.AreEqual(5, Read(Hero, "XP"));
+            Tap(Cell(Hero));
+            yield return Snapshot("floor1");
+            enemy = Enemies[0];
+            for (int i = 0; i < 6; i++)
+            {
+                Click("Meele attack");
+                if (((IList)Read(Presenter, "GreenCells")).Contains(Cell(enemy)))
+                {
+                    Tap(Cell(enemy));
+                    yield return Ready();
+                    break;
+                }
+                Tap(Cell(Hero));
+                var moves = ((IList)Read(Presenter, "GreenCells")).Cast<Component>();
+                Tap(moves.OrderBy(c => Vector3.Distance(c.transform.position, ((Component)enemy).transform.position)).First());
+                yield return Ready();
+            }
+            Assert.IsEmpty(Enemies);
+            Assert.IsNotNull(GameObject.Find("SkipCycle"));
+            exit = ((int, int))Read(Model, "StairPosition");
+            Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
+            yield return Snapshot("rewards");
+            var choice = Find("RewardCard").GetComponent<Button>();
+            choice.onClick.Invoke();
+            choice.onClick.Invoke();
+            yield return Ready();
+            Assert.AreEqual(2, Read(Find("MSManager"), "_stage"));
+            Assert.AreEqual(2, Enemies.Count);
+
+            var progress = Find("AchievementsManager");
+            Call(progress, "AddProgress", "Stage5", 1f);
+            Call(progress, "AddProgress", "Kill10Range", 10f);
+            Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
+            Call(Find("MSManager"), "ExitInMenu");
+            yield return Loaded("Menu");
+            Click("Canvas/Buttons/Start");
+            yield return Snapshot("select");
+            Click("Canvas/SelectPlayerPanel/BG/Buttons/Right");
+            yield return Snapshot("archer-card");
+            Click("Canvas/SelectPlayerPanel/BG/Cards/Archer/Play");
+            yield return Loaded("SampleScene");
+            Assert.AreEqual("PlayerArcher", Hero.GetType().Name);
+            Assert.AreEqual(4, Read(Hero, "XP"));
+            Assert.IsNull(GameObject.Find("Meele attack"));
+            Click("SkipCycle");
+            yield return Ready();
+            Click("RangeAttack");
+            yield return Snapshot("archer");
+            Tap(Cell(Enemies[0]));
+            yield return Ready();
+            Assert.AreEqual(4, Read(Read(Hero, "Build"), "Arrows"));
+            Assert.IsEmpty(Enemies);
+        }
+    }
+}
+#endif

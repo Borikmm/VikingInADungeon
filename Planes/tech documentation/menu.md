@@ -1,0 +1,41 @@
+# Меню и оформление «Резная сага»
+
+[Указатель](README.md) · [Сцена Menu](../../Assets/Scenes/Menu.unity) · [Проверка переходов](../../Assets/Tests/PlayMode/DungeonFlowTests.cs)
+
+[MenuManager.Start](../../Assets/Resources/Scripts/Menu/MenuManager.cs) инициализирует [карточки героев](../../Assets/Resources/Scripts/Menu/PlayerSelect/PlayerClassSelectManager.cs) и применяет [SagaMenu](../../Assets/Resources/Scripts/Menu/SagaMenu.cs) к существующим объектам Canvas. Изменения вёрстки видны при запуске. Имена веток `Buttons`, `SelectPlayerPanel/BG` и их дочерних элементов используются для привязки. Кнопки сохраняют обработчики сцены. Тестовые `Tavern` и `Test` скрыты.
+
+«Играть» запускает [обучение](tutorial.md) или забег за викинга. Если [награда PlayerArcher](../../Assets/Resources/Assets/Achivements/Rewards/NewClassArcher.asset) уже получена за [10 побед издали](../../Assets/Resources/Assets/Achivements/Kill10Range.asset), сначала открывается выбор героя. Стрелки переключают только доступные карточки. «В бой» сохраняет выбор в [GameInfoManager.PlayerClassNow](../../Assets/Resources/Scripts/Menu/GameInfoManager.cs). Названия путей и подсказки сверять с [наградами забега](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/Managers/VikingRewardsManager.cs) и [RunBuild](../../Assets/Resources/Scripts/MainScene/Entitys/Player/RunBuild.cs).
+
+Ветки `Settings/Panel` и `Settings/SurePanel` при запуске переносятся непосредственно под Canvas. Фон не закрывает экран. Выход через «Назад» или «Отмена». «Звук» переключает громкость между 0 и 1 через [MusicManager.SetVolume](../../Assets/Resources/Scripts/Music/MusicManager.cs), состояние хранится в `PlayerPrefs.SoundVolume`. Сброс требует отдельного подтверждения. Он вызывает [AchievementsManager.ResetProgress](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementManager.cs), заново выбирает викинга и возвращает обучение.
+
+## Достижения
+
+[Панель](../../Assets/Resources/Prefubs/MainScene/Archevements/Archivement.prefab) открывается через `MenuManager.OnnAchivement` или [MSManager.OnnAchivements](../../Assets/Resources/Scripts/MainScene/MSManager.cs). Оба обновляют список перед показом. [BootStrap](../../Assets/Resources/Scripts/BootStrap.cs) при смене сцены переносит панель под новый Canvas. Путь возврата внутри префаба — `Image/Close/Button`. Фон перехватывает нажатия и оставляет экран открытым.
+
+[AchTypeButtonsManager](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchTypeButtonsManager.cs) начинает с закрытой панели и вкладки «Общие». Кнопки в `Image/Buttons` сохраняют имена `Common`, `Warrior` и `Archer`. Текущая категория выделяется зелёным. [AchivementUI](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchivementUI.cs) фильтрует открытые и видимые цели выбранной категории и выводит невыполненные в начале списка. При переходе между вкладками прокрутка возвращается наверх.
+
+В `Image/Scroll View` используется вертикальный ScrollRect с маской Viewport, полосой прокрутки и перетаскиванием по всей области карточек. Ряды и высота Content рассчитываются через доли размеров видимой области. [AchievementUIItem](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementUIItem.cs) выводит эмблему, описание цели и шкалу. Карточка создаётся один раз для каждого показанного идентификатора. Для новых целей [описание](../../Assets/Resources/Assets/Achivements) должно содержать способ открытия и полезный эффект награды. При необходимости добавить отдельную эмблему в `Emblem`.
+
+## Графика
+
+Источник стиля — [второй концепт](../Concepts/02-saga.png). Готовые [текстуры](../../Assets/Resources/Saga) использует [SagaArt](../../Assets/Resources/Scripts/SagaArt.cs). Координаты прямоугольников заданы от нижнего левого угла PNG. Чтобы они совпадали с изображением, в импорте отключены изменение размера до степени двойки и mipmaps. `Title.png` загружается как отдельный спрайт. Текст — [Ponomar](../../Assets/Resources/Fonts/Ponomr) с поддержкой кириллицы.
+
+| Текстура | Содержание в порядке чтения |
+|---|---|
+| Menu, Dungeon | Два полноэкранных фона с местом под элементы интерфейса в центре |
+| Cast | Викинг, лучник, воин, скелет-лучник, маг, босс |
+| Objects | Пол, яма, выход, топор, лук, щит, стрела, свиток, сердце |
+| Actions | Шаг, удар, бросок, ожидание |
+| ActionsArcher | Удар ножом и выстрел |
+| Frames | Зелёная, чёрная, красная и светлая рамки |
+| Cards | Карточка награды и карточка достижения |
+
+[Запросы для генерации графики](../Concepts/SagaPrompts.md)
+
+## Проверка
+
+В PlayMode `NewVikingClearsTutorialAndFirstFloorThenSelectsArcher` проверил открытие меню, вход в настройки и возврат, переход в обучение, выбор героя после открытия лучника и начало забега за него. Просмотрены снимки меню, настроек и обеих карточек при 1280 × 720.
+
+[SkipThenDescendThroughAllRewardsAndRecoverThrownAxe](../../Assets/Tests/PlayMode/CampaignTests.cs) проверил вход в достижения из паузы, прокрутку до конца, переключение трёх вкладок и выход кнопкой «Назад». На снимках 1280 × 720 проверены верхняя и нижняя границы маски, незавершённые и выполненные цели, центровка неполного ряда, тексты наград за 5-й и 10-й этажи. Вертикальная позиция прокрутки в тесте задана программно.
+
+После изменений на отдельном профиле проверить отмену и подтверждение сброса, повторный вход, прокрутку пальцем на телефоне. Результаты запусков указываются в [указателе](README.md).

@@ -11,14 +11,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e6552c6dd6d5c9247a5cc7b3dde175ff, type: 3}
   m_Name: Kill20
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
   id: Kill20
-  rewards:
-  - {fileID: 11400000, guid: dc6a3f5d2ab57d5428d1a4d96f6e29cb, type: 2}
-  description: "\u0423\u0431\u0435\u0439\u0442\u0435 20 \u0432\u0440\u0430\u0433\u043E\u0432"
+  type: 0
+  rewards: []
+  description: "Победи 20 врагов"
   icon: {fileID: -4939191963492149463, guid: 492b7c3e4efde974090979d8193f8600, type: 3}
   maxProgress: 20
-  nextArchivements:
-  - {fileID: 11400000, guid: da309d4696126344ba1de15104cd080d, type: 2}
-  startArchivement: 0
+  nextArchivements: []
+  startArchivement: 1
   hiddenArchivement: 0

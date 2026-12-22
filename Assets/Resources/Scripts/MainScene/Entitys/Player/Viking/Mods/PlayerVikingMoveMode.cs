@@ -68,41 +68,17 @@ public class PlayerVikingMoveMode : PlayerMode
 
             }
         }
-        BootStrap.EventBus.Raise(new CanAction());
+
     }
 
     public override void ModeSeeCells()
     {
-        LayerMask layerMask = 1 << 6; // Слой, на котором находятся искомые объекты
-        Collider2D[] hitColliders = Physics2D.OverlapCircleAll(_thisPlayer.transform.position, 1f, layerMask);
-        foreach (Collider2D col in hitColliders)
+        foreach (var cell in _map.Presenter.GetNeighbors(_thisPlayer.ThisMapSell))
         {
-            var cell = col.GetComponent<MapCell>();
-
-
-            if (cell == _thisPlayer.ThisMapSell) continue;
-
-            if (cell.gameObject.layer == 7) continue;
-
-
-            if (!cell.Hollow)
+            if (!cell.IsAbyss && (!cell.EntityInside || !cell.EntityInside.IsAlife))
             {
-                if (cell.EntityInside is BaseEntity && cell.EntityInside.IsAlife)
-                {
-                    continue;
-                }
-
-                // Это я сделал для коректного обносления после хода игрока и хода врага на зеленую клетку
-                if (cell.EntityInside == null && cell.ContainsObjects.Count == 0)
-                {
-                    continue;
-                }
+                _map.Presenter.RecolorToGreenCell(cell);
             }
-
-            // Проверяем живых мобов, чтобы на них нельзя было ходить
-
-            _map.Presenter.RecolorToGreenCell(cell);
         }
     }
 }
-

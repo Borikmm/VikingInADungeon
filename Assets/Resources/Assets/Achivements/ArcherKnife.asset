@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6552c6dd6d5c9247a5cc7b3dde175ff, type: 3}
+  m_Name: ArcherKnife
+  m_EditorClassIdentifier:
+  id: ArcherKnife
+  type: 1
+  rewards: []
+  description: "Победи 5 врагов лучником и открой нож"
+  icon: {fileID: -4939191963492149463, guid: 492b7c3e4efde974090979d8193f8600, type: 3}
+  maxProgress: 5
+  nextArchivements: []
+  startArchivement: 0
+  hiddenArchivement: 0

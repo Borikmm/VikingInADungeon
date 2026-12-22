@@ -1,0 +1,180 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public static class SagaHud
+{
+    private static readonly Color Ink = new Color32(255, 232, 184, 255);
+    public static TMP_FontAsset Font => Resources.Load<TMP_FontAsset>("Fonts/Ponomr/Ponomar-Regular SDF");
+
+    public static void Place(Transform target, float x, float y, float width, float height, float dx = 0, float dy = 0)
+    {
+        var rect = (RectTransform)target;
+        rect.anchorMin = rect.anchorMax = new Vector2(x, y);
+        rect.pivot = Vector2.one * 0.5f;
+        rect.sizeDelta = new Vector2(width, height);
+        rect.anchoredPosition = new Vector2(dx, dy);
+        rect.localScale = Vector3.one;
+    }
+
+    public static Image Image(Transform parent, string name, Sprite sprite)
+    {
+        var image = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
+        image.transform.SetParent(parent, false);
+        image.sprite = sprite;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    public static TMP_Text Text(Transform parent, string title, float size)
+    {
+        var label = new GameObject("Label", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        label.transform.SetParent(parent, false);
+        label.text = title;
+        label.font = Font;
+        label.fontSize = size;
+        label.color = Ink;
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        return label;
+    }
+
+    public static Button Button(Transform parent, string name, string title, int frame, UnityEngine.Events.UnityAction click)
+    {
+        var image = Image(parent, name, SagaArt.Frame(frame));
+        image.raycastTarget = true;
+        var button = image.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        button.onClick.AddListener(click);
+        var label = Text(image.transform, title, 44);
+        Place(label.transform, 0.5f, 0.5f, 480, 80);
+        return button;
+    }
+
+    public static void Board(Map map)
+    {
+        var camera = Camera.main;
+        var corner = map.GetCellWithXY(map.X - 1, map.Y - 1);
+        var centre = (map.GetCellWithXY(0, 0).transform.position + corner.transform.position) * 0.5f;
+        float halfHeight = map.Y == 6 ? 4.45f : 5.55f;
+        camera.orthographicSize = halfHeight;
+        camera.transform.position = new Vector3(centre.x, centre.y + 0.04f, camera.transform.position.z);
+        var bg = GameObject.Find("CanvasBG").GetComponentInChildren<Image>();
+        bg.sprite = SagaArt.Background(false);
+        bg.color = Color.white;
+        bg.raycastTarget = false;
+        bg.rectTransform.anchorMin = Vector2.zero;
+        bg.rectTransform.anchorMax = Vector2.one;
+        bg.rectTransform.offsetMin = bg.rectTransform.offsetMax = Vector2.zero;
+    }
+
+    public static void Game(MSManager game, Player player, GameObject result)
+    {
+        var canvas = GameObject.Find("Canvas").transform;
+        var stage = canvas.Find("Statistic/Stage");
+        var plate = Image(canvas, "Floor", SagaArt.Frame(1));
+        Place(plate.transform, 0.5f, 1, 396, 104, 0, -55);
+        plate.transform.SetAsFirstSibling();
+        stage.SetParent(plate.transform, false);
+        Place(stage, 0.5f, 0.5f, 330, 80);
+        var label = stage.GetComponent<TMP_Text>();
+        label.font = Font;
+        label.fontSize = 56;
+        label.color = Ink;
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+
+        canvas.Find("Settings").gameObject.SetActive(false);
+        var menu = Image(canvas, "PausePanel", null);
+        menu.color = new Color32(2, 14, 14, 228);
+        menu.rectTransform.anchorMin = Vector2.zero;
+        menu.rectTransform.anchorMax = Vector2.one;
+        menu.rectTransform.sizeDelta = Vector2.zero;
+        menu.raycastTarget = true;
+        menu.gameObject.SetActive(false);
+        var settings = Button(canvas, "Pause", "Меню", 1, () =>
+        {
+            if (player.IsBusy || !player.CanAction)
+            {
+                return;
+            }
+            BootStrap.EventBus.Raise(new CanNotAction());
+            menu.transform.SetAsLastSibling();
+            menu.gameObject.SetActive(true);
+        });
+        Place(settings.transform, 1, 1, 260, 96, -152, -58);
+        Place(Button(menu.transform, "Continue", "Продолжить", 0, () =>
+        {
+            menu.gameObject.SetActive(false);
+            BootStrap.EventBus.Raise(new CanAction());
+        }).transform, 0.5f, 0.5f, 540, 130, 0, 225);
+        Place(Button(menu.transform, "Achievements", "Достижения", 1, game.OnnAchivements).transform,
+            0.5f, 0.5f, 540, 130, 0, 75);
+        Place(Button(menu.transform, "Restart", "Начать заново", 1, game.ReloadLevel).transform,
+            0.5f, 0.5f, 540, 130, 0, -75);
+        Place(Button(menu.transform, "Leave", "В главное меню", 2, game.ExitInMenu).transform,
+            0.5f, 0.5f, 540, 130, 0, -225);
+
+        var panel = result.transform;
+        var shade = panel.Find("Overlay");
+        shade.SetAsFirstSibling();
+        var backdrop = panel.Find("BG").GetComponent<Image>();
+        backdrop.sprite = SagaArt.Card(true);
+        backdrop.type = UnityEngine.UI.Image.Type.Simple;
+        backdrop.color = Color.white;
+        Place(backdrop.transform, 0.5f, 0.5f, 940, 865);
+        var again = panel.Find("Button");
+        var againImage = again.GetComponent<Image>();
+        againImage.sprite = SagaArt.Frame(0);
+        againImage.type = UnityEngine.UI.Image.Type.Simple;
+        againImage.color = Color.white;
+        Place(again, 0.5f, 0.5f, 500, 120, 0, -112);
+        var againText = again.GetComponentInChildren<TMP_Text>();
+        againText.text = "Ещё раз";
+        Place(againText.transform, 0.5f, 0.5f, 420, 88);
+        foreach (var text in result.GetComponentsInChildren<TMP_Text>(true))
+        {
+            text.font = Font;
+            text.color = Ink;
+            text.enableAutoSizing = false;
+            text.fontSize = 48;
+            text.alignment = TextAlignmentOptions.Center;
+            if (text == againText)
+            {
+                continue;
+            }
+            if (text.name == "Score")
+            {
+                Place(text.transform, 0.5f, 0.5f, 475, 90, 0, 22);
+            }
+            else if (text.text.Contains("счет"))
+            {
+                text.text = "Твой этаж";
+                text.color = new Color32(255, 185, 66, 255);
+                Place(text.transform, 0.5f, 0.5f, 500, 83, 0, 103);
+            }
+            else
+            {
+                text.fontSize = 74;
+                Place(text.transform, 0.5f, 0.5f, 760, 146, 0, 210);
+            }
+        }
+        Place(Button(panel, "Return", "В меню", 1, game.ExitInMenu).transform,
+            0.5f, 0.5f, 500, 120, 0, -246);
+    }
+
+    public static void Health(XPBar health, Player player)
+    {
+        var grid = health.GetComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(49, 49);
+        grid.spacing = new Vector2(4, 3);
+        grid.childAlignment = TextAnchor.MiddleLeft;
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = player.IsTutor ? 5 : 10;
+        Place(health.transform, 0, 1, 540, 108, 375, -60);
+        var portrait = Image(health.transform.parent, "Hero", SagaArt.Actor(player is PlayerArcher ? 1 : 0));
+        Place(portrait.transform, 0, 1, 91, 94, 54, -56);
+        portrait.transform.SetAsFirstSibling();
+    }
+}

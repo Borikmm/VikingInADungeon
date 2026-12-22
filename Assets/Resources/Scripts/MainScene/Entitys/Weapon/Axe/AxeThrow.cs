@@ -7,8 +7,6 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
     public float flightTime = 1.0f;     // Время полета топора
     public float rotationSpeed = 360f; // Скорость вращения (градусов в секунду)
 
-    private bool isFlying = false;     // Флаг состояния полета
-
     private int _damage;
     private int _rangeDamage;
     private float _rangeDistance;
@@ -18,6 +16,7 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
 
     public void Init(float range)
     {
+        SagaArt.Fit(GetComponent<SpriteRenderer>(), SagaArt.Item(3), 0.43f, 0.67f, 80);
         _damage = 5;
         _rangeDamage = 7;
         _rangeDistance = range;
@@ -38,7 +37,7 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
 
         float elapsedTime = 0f;
 
-        while (elapsedTime < flightTime)
+        while (this && elapsedTime < flightTime)
         {
             elapsedTime += Time.deltaTime;
             float t = elapsedTime / flightTime;
@@ -53,12 +52,11 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
         }
 
         // Устанавливаем конечное положение
+        if (!this) return 0;
         transform.position = targetPosition;
 
         // Поворачиваем топор в сторону цели
         transform.rotation = Quaternion.Euler(0, 0, angle - 90f);
-
-        isFlying = false;
 
         return flightTime;
     }

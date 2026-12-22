@@ -11,20 +11,16 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e6552c6dd6d5c9247a5cc7b3dde175ff, type: 3}
   m_Name: Stage10
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
   id: Stage10
+  type: 0
   rewards:
   - {fileID: 11400000, guid: 098bf1c5fa057d34983207eb61a1c8e2, type: 2}
-  - {fileID: 11400000, guid: 4a32e75b1bf30d0479874de87aeedda4, type: 2}
   - {fileID: 11400000, guid: 97499cc867eb2e04783cd1f89deab8f5, type: 2}
-  title: 
-  description: "\u0414\u043E\u0431\u0435\u0440\u0438\u0442\u0435\u0441\u044C \u0434\u043E
-    10 \u044D\u0442\u0430\u0436\u0430"
+  description: "Этаж 10. Встреть мага. Викингу ещё +1 сердце на старте"
   icon: {fileID: -8553404386818212946, guid: 0c1796fc2818ee642b8da9faa0308a76, type: 3}
   maxProgress: 1
   nextArchivements:
-  - {fileID: 11400000, guid: 087382421c7fa5f498f24560d96c3e53, type: 2}
-  - {fileID: 11400000, guid: 848a4371360ac62419da569e55feebd2, type: 2}
   - {fileID: 11400000, guid: 41cde97872c43cb488c4822eeba7e5f0, type: 2}
   startArchivement: 0
   hiddenArchivement: 0

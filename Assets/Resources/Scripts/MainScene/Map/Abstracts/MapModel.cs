@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,13 +21,13 @@ public abstract class MapModel
     public Dictionary<int, MapCell> NumberDictMapCells = new Dictionary<int, MapCell>();
 
     /// <summary>
-    /// Здесь хранятся все массивы клеток 
+    /// Здесь хранятся все массивы клеток
     /// </summary>
     public List<int[]> AllMassCells;
 
 
     /// <summary>
-    /// Здесь хранится четность клеток 
+    /// Здесь хранится четность клеток
     /// </summary>
     public Dictionary<int, bool> NumCellAndChet = new();
 
@@ -61,7 +61,7 @@ public abstract class MapModel
 
 
     /// <summary>
-    /// Список позиций свободных клеток в списке MapCells. Тут хранятся все ссылки на свободные клетки 
+    /// Список позиций свободных клеток в списке MapCells. Тут хранятся все ссылки на свободные клетки
     /// </summary>
     public List<(int, int)> WisdomCells = new List<(int, int)>();
 
@@ -87,6 +87,8 @@ public abstract class MapModel
     protected float _cellSize;
     protected Dictionary<string, BaseEntityAsset> _spawnEntitys;
 
+    internal FlatHexGrid Grid { get; }
+
     public int X => _x;
     public int Y => _y;
     public float CellSize => _cellSize;
@@ -98,6 +100,7 @@ public abstract class MapModel
 
     public MapModel(MapView mapView, int x, int y, float cellSize, float cellDist, Dictionary<string, BaseEntityAsset> spawnEntitys)
     {
+        Grid = new FlatHexGrid(x, y, UnityEngine.Random.Range(0, int.MaxValue));
         _mapView = mapView;
         _cellDist = cellDist;
 
@@ -111,11 +114,7 @@ public abstract class MapModel
     public void ClearMap()
     {
 
-        foreach (var entity in EntitysOnMap)
-        {
-            BootStrap.ObjectsPool.SetObject(entity.gameObject);
-        }
-
+        // Only the hero keeps their state. A restart must not reuse a wounded enemy or its UI.
         if (Player != null)
         {
             BootStrap.ObjectsPool.SetObject(Player.gameObject);
@@ -127,6 +126,7 @@ public abstract class MapModel
         {
             foreach (var mapCell in row)
             {
+                mapCell.gameObject.SetActive(false);
                 UnityEngine.Object.Destroy(mapCell.gameObject);
             }
         }
@@ -140,4 +140,3 @@ public abstract class MapModel
     }
 
 }
-

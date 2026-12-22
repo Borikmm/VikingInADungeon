@@ -29,6 +29,7 @@ public class PlayeArcherRangeAttackMode : PlayerMode
     private async UniTask ShoutAnimation(Transform target)
     {
         _arrow = GameObject.Instantiate(_arrowPrefub, _thisPlayer.transform.position, Quaternion.identity).gameObject;
+        SagaArt.Fit(_arrow.GetComponent<SpriteRenderer>(), SagaArt.Item(6), 0.62f, 0.19f, 80);
         _arrow.transform.rotation = Quaternion.Euler(_arrow.transform.rotation.eulerAngles.x, _arrow.transform.rotation.eulerAngles.y, Mathf.Atan2(target.position.y - _arrow.transform.position.y, target.position.x - _arrow.transform.position.x) * Mathf.Rad2Deg);
 
         // Находим точку перед целью
@@ -50,67 +51,57 @@ public class PlayeArcherRangeAttackMode : PlayerMode
         {
             // Проверяем на клетке был враг
             var target = cell.EntityInside;
-            if (target is Enemy)
+            if (target is Enemy && _thisPlayer.Build.TryShoot(out int damage))
             {
                 // Проигрываем анимацию атаки
-                int damage = _model.RangeDamage;
+
 
 
 
                 await ShoutAnimation(cell.transform);
 
-                cell.SetObjectInside(_arrow);
+                Object.Destroy(_arrow);
 
                 bool result = await cell.EntityInside.GetDamage(damage);
 
                 if (result)
                 {
-                    if (!AchievementsManager.Instance.CheckAccessAchievement("Kill50Range"))
-                    {
-                        AchievementsManager.Instance.AddProgress("Kill10Range", 1);
-                    }
-                    else
-                    {
-                        AchievementsManager.Instance.AddProgress("Kill50Range", 1);
-                    }
+                    AchievementsManager.Instance.AddProgress("Kill10Range", 1);
+                    AchievementsManager.Instance.AddProgress("Kill50Range", 1);
                 }
-                // Отправляем сигнал обьекту что с ним повзоимодействовали
                 _map.Presenter.ClearPlayerMove();
+                if (!_thisPlayer.Build.CanShoot)
+                {
+                    BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
+                }
 
             }
 
         }
-        BootStrap.EventBus.Raise(new CanAction());
+
     }
 
 
 
     public override void ModeSeeCells()
     {
-        LayerMask layerMask = 1 << 6; // Слой, на котором находятся искомые объекты
-        Collider2D[] hitColliders = Physics2D.OverlapCircleAll(_thisPlayer.transform.position, _model.RangeAttack, layerMask);
-        foreach (Collider2D col in hitColliders)
+        if (!_thisPlayer.Build.CanShoot)
         {
-            var cell = col.GetComponent<MapCell>();
-
-            // Проверки на атаки
-
-            // Убираем саму себя клетку
-            if (cell == _thisPlayer.ThisMapSell) continue;
-
-            // Убираем пустые клетки
-            if (cell.Hollow) continue;
-
-
-            // Убираем клетки в которых не Entity: Building и др
-            if (cell.EntityInside == null) continue;
-
-
-            // Убираем мертвых
-            if (!cell.EntityInside.IsAlife) continue;
-
-            _map.Presenter.RecolorToGreenCell(cell);
+            return;
+        }
+        var from = _thisPlayer.ThisMapSell;
+        const int range = 2;
+        if (!_model.IsHaveWeapon)
+        {
+            return;
+        }
+        foreach (var enemy in _map.entitiesOnMap)
+        {
+            var cell = enemy.ThisMapSell;
+            if (enemy.IsAlife && FlatHexGrid.Distance((from.X, from.Y), (cell.X, cell.Y)) <= range)
+            {
+                _map.Presenter.RecolorToGreenCell(cell);
+            }
         }
     }
 }
-

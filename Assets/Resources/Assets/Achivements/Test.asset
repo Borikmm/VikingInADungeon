@@ -20,4 +20,4 @@ MonoBehaviour:
   nextArchivements:
   - {fileID: 11400000, guid: 70207b867542b9a48b462ebe65225b0e, type: 2}
   startArchivement: 0
-  hiddenArchivement: 0
+  hiddenArchivement: 1

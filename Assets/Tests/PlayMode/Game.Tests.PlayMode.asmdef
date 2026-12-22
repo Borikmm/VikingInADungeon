@@ -1,0 +1,7 @@
+{
+    "name": "Game.Tests.PlayMode",
+    "references": ["UnityEngine.TestRunner", "Unity.ugui"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

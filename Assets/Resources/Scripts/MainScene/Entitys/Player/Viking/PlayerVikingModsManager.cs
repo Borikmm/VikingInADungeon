@@ -49,7 +49,7 @@ public class PlayerVikingModsManager : PlayerModsManager
             case PlayerMods.SpartaAttack:
                 break;
         }
-        PlayerModeNow.ModeSeeCells();
+        PlayerModeNow?.ModeSeeCells();
     }
 
     public override void RedrawModeAction()

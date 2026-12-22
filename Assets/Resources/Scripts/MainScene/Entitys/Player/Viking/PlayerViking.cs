@@ -21,7 +21,7 @@ public class PlayerViking : Player
 
     private AxeThrow _startWeapon;
 
-    public VikingKillerService KillerService;
+    public VikingKillerService KillerService { get; private set; }
 
 
     private bool _obraktamode = false;
@@ -44,15 +44,14 @@ public class PlayerViking : Player
     {
         if (_obraktamode)
         {
-            whoAttacked.GetDamage(damage + 10, this);
+            await whoAttacked.GetDamage(damage + 10, this);
         }
         await base.GetDamage(damage, whoAttacked);
     }
 
     public async override UniTask<bool> GetDamage(int damage)
     {
-        await base.GetDamage(damage);
-        return false;
+        return await base.GetDamage(damage);
     }
 
 
@@ -64,6 +63,10 @@ public class PlayerViking : Player
     public void KillEnemy()
     {
         _vikingUIManager.KillEnemy();
+        if (Build.Path == HeroPath.Berserker && XP > 0 && Model.IsHaveWeapon)
+        {
+            Heal(2);
+        }
     }
 
     public void AddRagePerKill()
@@ -105,8 +108,6 @@ public class PlayerViking : Player
 
     public override void Move(MapCell target)
     {
-        // Сообщаем моду ближней атаки что мы изменили местоположение
-        ((PlayerVikingModsManager)_modsManager).PlayerAttackMode.AChangeOldCell.Invoke();
     }
 
     public override void InitPlayer()
@@ -120,7 +121,6 @@ public class PlayerViking : Player
 
     public override void OnEvent(ChangePlayerMode @event)
     {
-        _vikingUIManager.HiddenWeapon();
         base.OnEvent(@event);
     }
 
@@ -161,17 +161,25 @@ public class PlayerViking : Player
 
     public void SetAxe(AxeThrow axe)
     {
+        var cell = axe.GetComponentInParent<MapCell>();
+        if (cell)
+        {
+            cell.RemoveObjectInside(axe.gameObject);
+        }
+        MSManager.PlayerAxe = null;
         _model.SetWeapon(axe);
+        _model.RangeAttack = Build.Path == HeroPath.Thrower ? 2.4f : axe.RangeDistance;
+        axe.GetComponent<SpriteRenderer>().enabled = true;
 
         axe.transform.SetParent(transform);
-        axe.transform.localPosition = Vector3.zero;
+        axe.transform.position = transform.position + new Vector3(0.49f, 0.21f, 0);
         axe.transform.rotation = Quaternion.identity;
         _vikingUIManager.SetImageWeapon(axe.gameObject.GetComponent<SpriteRenderer>());
     }
 
     protected override void SetStartWeapon()
     {
-        _vikingUIManager.SetImageWeapon(_startWeapon.gameObject.GetComponent<SpriteRenderer>());
+        SetAxe(_startWeapon);
     }
 
     protected override void InitModel()
@@ -185,7 +193,9 @@ public class PlayerViking : Player
     // По хорошему вообще надо сделать класс игрока тестового. Тогда все будет классно
     public override void SetIsTutor()
     {
+        _vikingUIManager.HiddenWeapon();
         _vikingUIManager.MeeleAttackButton.gameObject.SetActive(false);
+        _vikingUIManager.RangeAttackButton.gameObject.SetActive(false);
         base.SetIsTutor();
     }
 
@@ -257,13 +267,13 @@ public class PlayerViking : Player
             .AsyncWaitForCompletion();
 
         // 4?? Возвращаем игрока в исходное положение
-        playerTransform
+        await playerTransform
             .DOMove(startPlayerPos, 0.1f)
             .SetEase(Ease.InOutQuad)
             .AsyncWaitForCompletion();
 
         // 5?? Оружие возвращается в исходное положение
-        weaponTransform
+        await weaponTransform
             .DOMove(startWeaponPos, 0.1f)
             .SetEase(Ease.InOutQuad)
             .AsyncWaitForCompletion();
@@ -273,23 +283,11 @@ public class PlayerViking : Player
     {
         if (AchievementsManager.Instance.CheckAchievement("Stage5"))
         {
-            _xp += 1;
-
-            if (AchievementsManager.Instance.CheckAchievement("Stage10"))
-            {
-                _xp += 1;
-
-                if (AchievementsManager.Instance.CheckAchievement("Stage15"))
-                {
-                    _xp += 1;
-
-                    if (AchievementsManager.Instance.CheckAchievement("Stage20"))
-                    {
-                        _xp += 1;
-                    }
-                }
-            }
+            _xp++;
+        }
+        if (AchievementsManager.Instance.CheckAchievement("Stage10"))
+        {
+            _xp++;
         }
     }
 }
-

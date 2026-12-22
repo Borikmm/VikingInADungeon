@@ -1,9 +1,7 @@
-﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class MapCell : MonoBehaviour
 {
@@ -11,6 +9,7 @@ public class MapCell : MonoBehaviour
     /// Свободна ли клетка
     /// </summary>
     public bool Hollow = true;
+    public const float WidthFactor = 1.34f;
 
     public Color DefaultColor = new Color(0.755f, 0.755f, 0.755f, 0.5f);
     public Color ColorNow = new Color(0.755f, 0.755f, 0.755f, 0.5f);
@@ -35,41 +34,73 @@ public class MapCell : MonoBehaviour
     public int X;
     public int Y;
 
-    /// <summary>
-    /// Нужно для ограничения вызывания Кликов
-    /// </summary>
-    private bool Stop = true;
 
-
-    private Color _startColor;
-
+    private SpriteRenderer _renderer;
+    private SpriteRenderer _stepMarker;
 
 
     public void Init(Color startColor)
     {
-        _startColor = startColor;
+        GetComponent<SpriteRenderer>().enabled = false;
+        _renderer = new GameObject("Stone").AddComponent<SpriteRenderer>();
+        _renderer.transform.SetParent(transform, false);
+        const float radius = 0.53f;
+        float halfWidth = radius * WidthFactor;
+        float halfHeight = Mathf.Sqrt(3) * radius * 0.5f;
+        SagaArt.Fit(_renderer, SagaArt.Item(0), halfWidth * 2.035f, halfHeight * 2.04f, 0);
+        if (TryGetComponent<PolygonCollider2D>(out var polygon))
+        {
+            var half = new Vector2(halfWidth / transform.lossyScale.x, halfHeight / transform.lossyScale.y);
+            polygon.points = new Vector2[]
+            {
+                new(-half.x, 0), new(-half.x / 2, half.y), new(half.x / 2, half.y),
+                new(half.x, 0), new(half.x / 2, -half.y), new(-half.x / 2, -half.y)
+            };
+        }
+        DefaultColor = startColor;
+        ColorNow = startColor;
     }
-
 
     private void OnMouseOver()
     {
-        if (Input.GetMouseButtonDown(0) && Stop)
+        bool leftDown = Input.GetMouseButtonDown(0);
+        bool rightUp = Input.GetMouseButtonUp(1);
+        if ((!leftDown && !rightUp) || Time.timeScale == 0f || IsPointerOnInterface())
         {
-            BootStrap.EventBus.Raise(new OnCellLeftClick(X, Y));
-            Stop = false;
-        }
-        if (Input.GetMouseButtonUp(0) && !Stop)
-        {
-            Stop = true;
+            return;
         }
 
-        if (Input.GetMouseButtonUp(1))
+        if (leftDown)
+        {
+            BootStrap.EventBus.Raise(new OnCellLeftClick(X, Y));
+        }
+        else
         {
             BootStrap.EventBus.Raise(new OnCellRightClick(X, Y));
         }
-
     }
 
+    private static bool IsPointerOnInterface()
+    {
+        // OnMouseOver can run before the UI module updates the pointer for this frame.
+        var events = EventSystem.current;
+        if (events == null)
+        {
+            return false;
+        }
+        var pointer = new PointerEventData(events) { position = Input.mousePosition };
+        var hits = new List<RaycastResult>();
+        events.RaycastAll(pointer, hits);
+        foreach (var hit in hits)
+        {
+            // CanvasBG sits behind the board at a negative sorting order.
+            if (hit.module is GraphicRaycaster && hit.sortingOrder >= 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     public List<IPlayerInteraction> GiveInteractAllObjectsInside()
     {
@@ -141,13 +172,13 @@ public class MapCell : MonoBehaviour
     {
         if (IsAbyss) return;
 
-        Material skyboxMaterial = GetComponent<SpriteRenderer>().material;
-        // Устанавливаем новый цвет
-        if (skyboxMaterial.HasProperty("_Tint")) // Например, если есть _Tint
+        if (_stepMarker)
         {
-            skyboxMaterial.SetColor("_Tint", Color.black);
+            _stepMarker.enabled = false;
         }
-        gameObject.layer = LayerMask.NameToLayer("Abyss");  // Перемещаем в слой пропасти
+        _renderer.sprite = SagaArt.Item(1);
+        _renderer.color = Color.white;
+        gameObject.layer = LayerMask.NameToLayer("Abyss");
         Hollow = false;
         IsAbyss = true;
     }
@@ -155,21 +186,44 @@ public class MapCell : MonoBehaviour
 
     public void SetStartColor()
     {
-        Material skyboxMaterial = GetComponent<SpriteRenderer>().material;
-        // Устанавливаем новый цвет
-        if (skyboxMaterial.HasProperty("_Tint")) // Например, если есть _Tint
+        SetTint(ColorNow);
+    }
+
+    internal void SetTint(Color color)
+    {
+        if (IsAbyss)
         {
-            skyboxMaterial.SetColor("_Tint", _startColor);
+            return;
+        }
+        bool selection = color != DefaultColor && color.g > color.r && color.g > color.b;
+        bool attack = EntityInside is Enemy enemy && enemy.IsAlife;
+        bool showStep = selection && !attack;
+        if (showStep && !_stepMarker)
+        {
+            _stepMarker = CellMarker.Create(transform, false);
+        }
+        if (_stepMarker)
+        {
+            _stepMarker.enabled = showStep;
+        }
+        if (selection)
+        {
+            _renderer.color = attack ? new Color(1f, 0.35f, 0.26f) : new Color(0.71f, 1f, 0.92f);
+        }
+        else
+        {
+            _renderer.color = color == DefaultColor ? Color.white : new Color(color.r, color.g, color.b, 1);
         }
     }
 
     public void SetStandart()
     {
         if (!IsAbyss) return;
+        IsAbyss = false;
+        _renderer.sprite = SagaArt.Item(0);
         SetStartColor();
         gameObject.layer = LayerMask.NameToLayer("Cells");
         Hollow = true;
         IsAbyss = false;
     }
 }
-

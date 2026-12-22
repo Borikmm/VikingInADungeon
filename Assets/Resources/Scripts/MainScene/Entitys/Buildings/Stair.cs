@@ -3,6 +3,11 @@ using UnityEngine;
 
 public class Stair : BaseBuilding
 {
+    private void Start()
+    {
+        SagaArt.Fit(GetComponent<SpriteRenderer>(), SagaArt.Item(2), 0.72f, 0.7f, 12);
+    }
+
     public override void Interact()
     {
         if ((bool)BootStrap.GameInfoManager.GetProperty("newGame"))

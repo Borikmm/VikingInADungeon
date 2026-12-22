@@ -34,10 +34,8 @@ public class ArcherUIManager : PlayerUIManager
     {
         _bow = axe;
 
-        if (!AchievementsManager.Instance.CheckAchievement("Stage5"))
-        {
-            RangeAttackButton.gameObject.SetActive(false);
-        }
+        RangeAttackButton.gameObject.SetActive(true);
+        MeeleAttackButton.gameObject.SetActive(AchievementsManager.Instance.CheckAchievement("ArcherKnife"));
 
 
     }

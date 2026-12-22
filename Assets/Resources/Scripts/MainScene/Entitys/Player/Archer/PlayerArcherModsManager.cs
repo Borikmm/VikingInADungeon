@@ -34,17 +34,21 @@ public class PlayerArcherModsManager : PlayerModsManager
                 PlayerModeNow = PlayerMoveMode;
                 break;
             case PlayerMods.SwordAttack:
+                if (!AchievementsManager.Instance.CheckAchievement("ArcherKnife"))
+                {
+                    return;
+                }
                 PlayerModeNow = PlayerAttackMode;
                 break;
             case PlayerMods.RangeAttack:
 
-                if (_model.IsHaveWeapon)
+                if (_model.IsHaveWeapon && _map.Model.Player.Build.CanShoot)
                     PlayerModeNow = PlayerRangeAttackMode;
                 break;
             case PlayerMods.SpartaAttack:
                 break;
         }
-        PlayerModeNow.ModeSeeCells();
+        PlayerModeNow?.ModeSeeCells();
     }
 
     public override void RedrawModeAction()

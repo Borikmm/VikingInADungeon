@@ -23,7 +23,6 @@ public class QuizzManager : MonoBehaviour
         {
             Instance = this;
             CreateTooltip();
-            DontDestroyOnLoad(gameObject);
         }
         else
         {

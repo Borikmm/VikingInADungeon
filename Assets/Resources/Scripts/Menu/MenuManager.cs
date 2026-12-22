@@ -10,6 +10,7 @@ public class MenuManager : MonoBehaviour
     {
         _classManager.Init();
         _classManager.gameObject.SetActive(false);
+        SagaMenu.Apply(_classManager);
     }
 
     private bool CheckClasses()
@@ -46,11 +47,14 @@ public class MenuManager : MonoBehaviour
                 BootStrap.GameInfoManager.PlayerClassNow = PlayerClasses.viking;
                 break;
             case "Archer":
+                if (!AchievementsManager.Instance.CheckReward("PlayerArcher"))
+                {
+                    return;
+                }
                 BootStrap.GameInfoManager.PlayerClassNow = PlayerClasses.archer;
                 break;
             default:
-                Debug.Log("Опасность! Что то не так с выбором!");
-                break;
+                return;
         }
         RunGame();
     }
@@ -64,11 +68,15 @@ public class MenuManager : MonoBehaviour
     public void ResetProgress()
     {
         AchievementsManager.Instance.ResetProgress();
+        _classManager.Init();
+        _classManager.gameObject.SetActive(false);
     }
 
 
     public void OnnAchivement()
     {
+        BootStrap.Achivements.transform.SetAsLastSibling();
+        AchievementsManager.Instance.UpdateUI();
         BootStrap.Achivements.transform.GetChild(0).gameObject.SetActive(true);
     }
 }

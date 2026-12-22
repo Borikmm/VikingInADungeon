@@ -1,0 +1,195 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Viking.Tests
+{
+    public sealed partial class DungeonFlowTests
+    {
+        private static void Damage(object target, int amount)
+        {
+            target.GetType().GetMethod("GetDamage", new[] { typeof(int) }).Invoke(target, new object[] { amount });
+        }
+
+        [UnityTest]
+        public IEnumerator BerserkerTakesDoubleDamageAndHealsForBothTargets()
+        {
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("TutorScene");
+            Call(Find("TutorManager"), "SkipTutor");
+            yield return Loaded("SampleScene");
+            var bus = GameType("BootStrap").GetField("EventBus").GetValue(null);
+            var next = GameType("NextLevel");
+            bus.GetType().GetMethod("Raise").MakeGenericMethod(next)
+                .Invoke(bus, new[] { System.Activator.CreateInstance(next) });
+            yield return Ready();
+            Assert.AreEqual(2, Enemies.Count);
+            Call(Hero, "ChoosePath", System.Enum.Parse(GameType("HeroPath"), "Berserker"));
+            Assert.AreEqual(8, Read(Hero, "XP"));
+            for (int i = 0; i < 2; i++)
+            {
+                var enemy = (Component)Enemies[i];
+                var destination = Call(Map, "GetCellWithXY", 2 + i * 2, 0);
+                Call(Map, "MoveToCell", Cell(enemy), destination, enemy.gameObject);
+            }
+            Damage(Hero, 2);
+            yield return new WaitForSeconds(0.4f);
+            Assert.AreEqual(4, Read(Hero, "XP"));
+            Click("Meele attack");
+            yield return Snapshot("berserker");
+            Tap(Cell(Enemies[0]));
+            yield return Ready();
+            Assert.IsEmpty(Enemies);
+            Assert.AreEqual(8, Read(Hero, "XP"));
+            Assert.AreEqual(true, Call(Find("AchievementsManager"), "CheckAchievement", "DoubleStrike"));
+        }
+
+        [UnityTest]
+        public IEnumerator ExistingProfileRestoresRewardsAndResetRequiresConfirmation()
+        {
+            System.IO.Directory.CreateDirectory(_profile);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(_profile, "gameInfo.json"), @"{""newGame"":false}");
+            System.IO.File.WriteAllText(System.IO.Path.Combine(_profile, "achievements.json"),
+                @"{""Kill20"":3,""Kill10Range"":10,""Stage5"":1}");
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            var progress = Find("AchievementsManager");
+            foreach (string key in new[] { "SkipCycle", "PlayerArcher", "Abbyss" })
+            {
+                Assert.AreEqual(true, Call(progress, "CheckReward", key));
+            }
+
+            Click("Canvas/Buttons/Settings");
+            Click("Canvas/Panel/BG/ResetProgress");
+            yield return Snapshot("reset");
+            Click("Canvas/SurePanel/No");
+            Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
+            Click("Canvas/Panel/BG/ResetProgress");
+            Click("Canvas/SurePanel/Yes");
+            foreach (string key in new[] { "SkipCycle", "PlayerArcher", "Abbyss" })
+            {
+                Assert.AreEqual(false, Call(progress, "CheckReward", key));
+            }
+            if (GameObject.Find("Canvas/Panel/BG/Close/Button"))
+            {
+                Click("Canvas/Panel/BG/Close/Button");
+            }
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("TutorScene");
+            Assert.AreEqual("PlayerViking", Hero.GetType().Name);
+        }
+
+        [UnityTest]
+        public IEnumerator SkipThenDescendThroughAllRewardsAndRecoverThrownAxe()
+        {
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("TutorScene");
+            Call(Find("TutorManager"), "SkipTutor");
+            yield return Loaded("SampleScene");
+            var manager = Find("MSManager");
+            var hero = Hero;
+            var progress = Find("AchievementsManager");
+
+            for (int floor = 1; floor < 20; floor++)
+            {
+                Assert.AreEqual(floor, Read(manager, "_stage"));
+                Assert.AreSame(hero, Hero);
+                Assert.IsNotEmpty(Enemies);
+                if (floor == 5)
+                {
+                    Assert.IsTrue((bool)Call(progress, "CheckReward", "Abbyss"));
+                    Assert.IsNotNull(GameObject.Find("RangeAttack"));
+                }
+
+                if (floor == 6)
+                {
+                    Click("RangeAttack");
+                    var legal = (IList)Read(Presenter, "GreenCells");
+                    for (int wait = 0; wait < 7 && legal.Count == 0; wait++)
+                    {
+                        Click("SkipCycle");
+                        yield return Ready();
+                    }
+                    Assert.IsNotEmpty(legal);
+                    yield return Snapshot("throw");
+                    Tap(legal[0]);
+                    yield return Ready();
+                    Assert.AreEqual(false, Read(Read(hero, "Model"), "IsHaveWeapon"));
+                    Assert.AreEqual(2, Read(Read(hero, "Model"), "HandDamage"));
+                    Click("SkipCycle");
+                    yield return Ready();
+                    Assert.AreEqual(true, Read(Read(hero, "Model"), "IsHaveWeapon"));
+                    Assert.AreEqual(5, Read(Read(hero, "Model"), "HandDamage"));
+                }
+                if (floor == 17)
+                {
+                    Tap(Cell(hero));
+                    yield return Snapshot("floor17");
+                }
+                // Exercise each real wave, death event, exit and card. Combat is covered separately.
+                foreach (var target in Enemies.Cast<Component>().ToArray())
+                {
+                    Damage(target, 500);
+                }
+                yield return null;
+                Assert.IsEmpty(Enemies);
+                var exit = ((int, int))Read(Model, "StairPosition");
+                Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
+                var options = GameObject.Find("Canvas/RewardsPanel/Grid").GetComponentsInChildren<Button>();
+                Assert.AreEqual(3, options.Length);
+                if (floor == 3)
+                {
+                    yield return Snapshot("paths");
+                }
+                options[floor == 3 ? 2 : 0].onClick.Invoke();
+                yield return Ready();
+                if (floor >= 3)
+                {
+                    Assert.AreEqual("Thrower", Read(Read(hero, "Build"), "Path").ToString());
+                }
+            }
+
+            Assert.AreEqual(20, Read(manager, "_stage"));
+            Assert.AreEqual(1, Enemies.Count);
+            Assert.AreEqual("DungeonBoss", Enemies[0].GetType().Name);
+            yield return Snapshot("boss");
+            Damage(hero, 200);
+            yield return Until(() => GameObject.Find("GameOverPanel"), "Defeat panel");
+            yield return new WaitForSeconds(0.35f);
+            yield return Snapshot("defeat");
+            Call(manager, "ReloadLevel");
+            yield return Until(() => Find("MSManager") != manager && Map && Hero, "Restart after defeat");
+            Assert.AreEqual(1, Read(Find("MSManager"), "_stage"));
+            Assert.AreEqual("None", Read(Read(Hero, "Build"), "Path").ToString());
+            Assert.AreEqual(7, Read(Hero, "XP"));
+            Assert.IsNotNull(GameObject.Find("RangeAttack"));
+            Click("Pause");
+            yield return Snapshot("pause");
+            Click("PausePanel/Achievements");
+            yield return Snapshot("achievements");
+            var list = GameObject.Find("Image/Scroll View").GetComponent<ScrollRect>();
+            list.verticalNormalizedPosition = 0;
+            yield return Snapshot("achievements-end");
+            foreach (var category in new[] { "Warrior", "Archer", "Common" })
+            {
+                Click("Image/Buttons/" + category);
+                yield return null;
+                Assert.IsTrue(list.content.childCount > 0);
+                yield return Snapshot("ach-" + category);
+            }
+            Click("Image/Close/Button");
+            Assert.IsFalse(list.gameObject.activeInHierarchy);
+        }
+    }
+}
+#endif

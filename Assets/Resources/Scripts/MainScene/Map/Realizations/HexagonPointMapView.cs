@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -34,7 +34,9 @@ public class HexagonPointMapView : MapView
                 var cell = CreateCell(position, x, y, num_cell);
 
                 // Добавляем элементы в строку
-                row.Add(cell.GetComponent<MapCell>()); // Можно заменить 0 на любое значение
+                var script = cell.GetComponent<MapCell>();
+                script.Init(_startColor);
+                row.Add(script);
 
 
                 // Добавление номера клетки в список свободных клеток
@@ -45,4 +47,3 @@ public class HexagonPointMapView : MapView
         }
     }
 }
-

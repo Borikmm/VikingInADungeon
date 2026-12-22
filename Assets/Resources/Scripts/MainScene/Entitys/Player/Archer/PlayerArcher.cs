@@ -12,7 +12,7 @@ public class PlayerArcher : Player
 
     public override void Move(MapCell target)
     {
-        //throw new System.NotImplementedException();
+
     }
 
     protected override void ChangeStartXP()
@@ -45,11 +45,12 @@ public class PlayerArcher : Player
 
     protected override void SetStartWeapon()
     {
-        //throw new System.NotImplementedException();
+        _archerUIManager.SetImageWeapon(_bow.GetComponent<SpriteRenderer>());
+        _archerUIManager.HiddenWeapon();
     }
 
     /// <summary>
-    /// Устанавливаем клики на UI buttons
+    /// РЈСЃС‚Р°РЅР°РІР»РёРІР°РµРј РєР»РёРєРё РЅР° UI buttons
     /// </summary>
     private void SetClicks()
     {
@@ -60,7 +61,7 @@ public class PlayerArcher : Player
             if (CanAction)
             {
                 BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.SwordAttack));
-                _archerUIManager.SeeWeapon();
+
             }
 
         });
@@ -72,7 +73,7 @@ public class PlayerArcher : Player
             if (CanAction)
             {
                 BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.RangeAttack));
-                _archerUIManager.SeeWeapon();
+
             }
         });
     }

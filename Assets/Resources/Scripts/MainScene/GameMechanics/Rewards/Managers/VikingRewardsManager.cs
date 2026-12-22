@@ -1,148 +1,120 @@
-﻿
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
-public class VikingRewardsManager : BaseRewardsManager, IEventReceiver<NextLevel>
+public class VikingRewardsManager : BaseRewardsManager
 {
-    public List<BaseLineReward> BerserlRewards = new List<BaseLineReward>();
+    public List<BaseLineReward> BerserlRewards = new();
 
-    private List<BaseLineReward> StartBerserlRewards;
+    private const string Axe = "Viking/BerserkFirst";
+    private const string Shield = "Viking/Tank/BerserkTank1";
+    private const string Step = "SpeedUpReward";
+    private const string Heart = "HealReward";
 
-    public void OnEvent(NextLevel @event)
+    private readonly List<BaseReward> _options = new();
+    private static readonly Color Red = new Color32(143, 49, 27, 255);
+    private static readonly Color Green = new Color32(17, 81, 69, 255);
+    private static readonly Color Blue = new Color32(33, 61, 74, 255);
+
+    protected override void InitHandlers()
     {
-        ChangeTimerRemainigRewards();
     }
 
-    private void ChangeTimerRemainigRewards()
+    private void Offer(string name, string text, string art, Color color, System.Action action)
     {
-        Dictionary<BaseLineReward, int> rewardsDict = new Dictionary<BaseLineReward, int>();
-
-        foreach (var item in _rewardsHandler.AccessRewardsWithTimer)
-        {
-            if (item.Value == 0)
-            {
-                _rewardsHandler.AddRewardToAccessRewardList(item.Key);
-                continue;
-            }
-
-            var value = item.Value - 1;
-
-
-            rewardsDict.Add(item.Key, value);
-        }
-
-        _rewardsHandler.AccessRewardsWithTimer = rewardsDict;
+        _options.Add(RunReward.Create(name, text, art, color, action));
     }
 
-
-    public override void ResetRewards()
+    private void OfferPaths()
     {
-        BerserlRewards = new List<BaseLineReward>(StartBerserlRewards);
-        base.ResetRewards();
-
-
-        InitHandlers();
-
-    }
-
-    public override void Init(Player player)
-    {
-        StartBerserlRewards = new List<BaseLineReward>(BerserlRewards);
-
-        CheckArchivment();
-
-        base.Init(player);
-
-        BootStrap.EventBus.Register(this as IEventReceiver<NextLevel>);
-    }
-
-    /// <summary>
-    /// Убираем все награды, которые не открыты
-    /// </summary>
-    private void CheckArchivment()
-    {
-        Debug.Log(BerserlRewards.Count);
-
-        if (!AchievementsManager.Instance.CheckReward("Speed"))
+        if (_player is PlayerArcher)
         {
-            CommonRewards = CommonRewards.Where(a => a.Name != "Скорость").ToList();
+            Offer("Снайпер", "Пропусти ход, чтобы усилить следующий выстрел на 4.", Axe, Blue,
+                () => _player.ChoosePath(HeroPath.Sniper));
+            Offer("Следопыт", "Каждые два шага в бою возвращают стрелу.", Step, Green,
+                () => _player.ChoosePath(HeroPath.Scout));
+            return;
         }
 
-        if (!AchievementsManager.Instance.CheckReward("KillerClass"))
-        {
-            BerserlRewards = BerserlRewards.Where(a => a.IdName != "KillerFirst").ToList();
-        }
-        else 
-        {
-            if (AchievementsManager.Instance.CheckReward("KillerClass2"))
-            {
-                BerserlRewards = BerserlRewards.Where(a => a.Name != "Rage!").ToList();
-                BerserlRewards = BerserlRewards.Where(a => a.Name != "Pro Killer").ToList();
-            }
-        }
-
-        if (!AchievementsManager.Instance.CheckReward("TankClass"))
-        {
-            Debug.Log(BerserlRewards.Count);
-            Debug.Log("Убираю танка ");
-            BerserlRewards = BerserlRewards.Where(a => a.IdName != "TankOpen").ToList();
-            Debug.Log(BerserlRewards.Count);
-        }
-        else
-        {
-            if (!AchievementsManager.Instance.CheckReward("TankClass2"))
-            {
-                BerserlRewards = BerserlRewards.Where(a => a.Name != "Ежик").ToList();
-                BerserlRewards = BerserlRewards.Where(a => a.Name != "БерсеркТанк").ToList();
-            }
-        }
-
+        Offer("Берсерк", "+3 сердца. Взмах бьёт двоих. +2 сердца за победу вблизи. Получаешь двойной урон.", Axe, Red,
+            () => _player.ChoosePath(HeroPath.Berserker));
+        Offer("Страж", "+2 сердца. Отражаешь 2 урона. Пропуск смягчает следующий удар на 1.", Shield, Blue,
+            () => _player.ChoosePath(HeroPath.Guardian));
+        string thrower = AchievementsManager.Instance.CheckAchievement("Stage5")
+            ? "Бросай на 3 клетки. Пропуск хода возвращает топор."
+            : "Бросок дальше. Пропуск возвращает топор. Бросок откроется на 5-м этаже.";
+        Offer("Метатель", thrower, Step, Green,
+            () => _player.ChoosePath(HeroPath.Thrower));
     }
 
     protected override List<BaseReward> GetRewardsForSet()
     {
-        List<BaseReward> list = new List<BaseReward>();
-
-        int col_retry = 0;
-
-
-        while (list.Count < _colReward)
+        ClearOptions();
+        if (Floor == 3)
         {
-            // С n% берем берсерка или нет
-            if (GetChance(45f))
-            {
-                var value = GetRandomValueFromList(_rewardsHandler.AccessRewards);
-                if (value != null && !list.Contains(value))
-                    list.Add(value);
-                else
-                {
-                    //Debug.Log("В списке берсерка нет наград!");
-                    col_retry++;
-
-                    if (col_retry >= 100)
-                    {
-                        return list;
-                    }
-                }
-            }
-            else
-            {
-                var val = GetRandomBaseRewardWithRarity(CommonRewards);
-                // Добавляем рандомное из общего списка наград
-                if (val != null)
-                {
-                    list.Add(val);
-                }
-            }
+            OfferPaths();
+            return _options;
         }
-        Shuffle(list);
-        return list;
+
+        bool upgrade = RunFloors.IsUpgrade(Floor);
+        var build = _player.Build;
+        if (upgrade && build.DamageUpgrades < 2)
+        {
+            Offer("Заточка", "+1 к урону оружия до конца забега.", Axe, Red, build.UpgradeDamage);
+        }
+        if (upgrade && build.HealthUpgrades < 2)
+        {
+            Offer("Закалка", "+1 к запасу здоровья до конца забега.", Heart, Green, () =>
+            {
+                build.UpgradeHealth();
+                _player.PlusMaxXP(1);
+            });
+        }
+        if (_player.XP < _player.MaxHealth)
+        {
+            int amount = upgrade ? 3 : 2;
+            Offer("Лечение", $"Восстанови до {amount} сердец.", Heart, Red, () => _player.Heal(amount));
+        }
+        if (_options.Count < 3)
+        {
+            Offer("Оберег", "На следующем этаже первый удар по тебе слабее на 1.", Shield, Blue,
+                () => _player.NextBonus = FloorBonus.Block);
+        }
+        if (_options.Count < 3)
+        {
+            Offer("Рывок", "На следующем этаже первый шаг не тратит ход.", Step, Green,
+                () => _player.NextBonus = FloorBonus.FreeStep);
+        }
+        if (_options.Count < 3)
+        {
+            Offer("Натиск", "+3 к первой атаке и +1 сердце при первом убийстве на следующем этаже.", Axe, Red,
+                () => _player.NextBonus = FloorBonus.Strike);
+        }
+        return _options;
     }
 
-    protected override void InitHandlers()
+    protected override void ProcessingPlayerRewardChouse(PlayerChouseReward choice)
     {
-        _rewardsHandler = new BerserkRewardsHandler(BerserlRewards, _player);
+        if (!_options.Contains(choice.Reward) || !gameObject.activeInHierarchy)
+        {
+            return;
+        }
+        choice.Reward.Action();
+        ClearOptions();
+        gameObject.SetActive(false);
+        BootStrap.EventBus.Raise(new NextLevel());
+    }
+
+    private void ClearOptions()
+    {
+        foreach (var reward in _options)
+        {
+            Destroy(reward);
+        }
+        _options.Clear();
+    }
+
+    private void OnDestroy()
+    {
+        ClearOptions();
     }
 }
-

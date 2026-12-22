@@ -11,16 +11,14 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e6552c6dd6d5c9247a5cc7b3dde175ff, type: 3}
   m_Name: Training
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
   id: Training
+  type: 0
   rewards:
   - {fileID: 11400000, guid: 427c31f663db1034799570048f7f9cc1, type: 2}
-  description: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435"
+  description: "Заверши обучение"
   icon: {fileID: 1599388452501240626, guid: 08cc19b5c2f61e346aadbafe974f2041, type: 3}
   maxProgress: 1
-  nextArchivements:
-  - {fileID: 11400000, guid: 4dabf1d8899e8a44891d58cf26928220, type: 2}
-  - {fileID: 11400000, guid: 7a5bb3d1501b8874f9efa43742940964, type: 2}
-  - {fileID: 11400000, guid: 769d96e3a861ddc4382498f57a453fde, type: 2}
+  nextArchivements: []
   startArchivement: 1
   hiddenArchivement: 0
