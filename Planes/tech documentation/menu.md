@@ -6,7 +6,7 @@
 
 «Играть» запускает [обучение](tutorial.md) или забег за викинга. Если [награда PlayerArcher](../../Assets/Resources/Assets/Achivements/Rewards/NewClassArcher.asset) уже получена за [10 побед издали](../../Assets/Resources/Assets/Achivements/Kill10Range.asset), сначала открывается выбор героя. Стрелки переключают только доступные карточки. «В бой» сохраняет выбор в [GameInfoManager.PlayerClassNow](../../Assets/Resources/Scripts/Menu/GameInfoManager.cs). Названия путей и подсказки сверять с [наградами забега](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/Managers/VikingRewardsManager.cs) и [RunBuild](../../Assets/Resources/Scripts/MainScene/Entitys/Player/RunBuild.cs).
 
-Ветки `Settings/Panel` и `Settings/SurePanel` при запуске переносятся непосредственно под Canvas. Фон не закрывает экран. Выход через «Назад» или «Отмена». «Звук» переключает громкость между 0 и 1 через [MusicManager.SetVolume](../../Assets/Resources/Scripts/Music/MusicManager.cs), состояние хранится в `PlayerPrefs.SoundVolume`. Сброс требует отдельного подтверждения. Он вызывает [AchievementsManager.ResetProgress](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementManager.cs), заново выбирает викинга и возвращает обучение.
+Ветки `Settings/Panel` и `Settings/SurePanel` при запуске переносятся непосредственно под Canvas. Фон не закрывает экран. Выход через «Назад» или «Отмена». «Звук» переключает громкость между 0 и 1 через [MusicManager.SetVolume](../../Assets/Resources/Scripts/Music/MusicManager.cs), состояние хранится в `PlayerPrefs.SoundVolume`. Описание всех эффектов и управления громкостью — в разделе [Звук](sound.md). Сброс требует отдельного подтверждения. Он вызывает [AchievementsManager.ResetProgress](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementManager.cs), заново выбирает викинга и возвращает обучение.
 
 ## Достижения
 
@@ -18,11 +18,13 @@
 
 ## Графика
 
-Источник стиля — [второй концепт](../Concepts/02-saga.png). Готовые [текстуры](../../Assets/Resources/Saga) использует [SagaArt](../../Assets/Resources/Scripts/SagaArt.cs). Координаты прямоугольников заданы от нижнего левого угла PNG. Чтобы они совпадали с изображением, в импорте отключены изменение размера до степени двойки и mipmaps. `Title.png` загружается как отдельный спрайт. Текст — [Ponomar](../../Assets/Resources/Fonts/Ponomr) с поддержкой кириллицы.
+Источник стиля — [второй концепт](../Concepts/02-saga.png). Готовые [текстуры](../../Assets/Resources/Saga) использует [SagaArt](../../Assets/Resources/Scripts/SagaArt.cs). Координаты прямоугольников заданы от нижнего левого угла PNG. Чтобы они совпадали с изображением, отключено округление размеров до степени двойки. Для мелких деталей на поле и кнопках применяются mipmaps. Атласы Portraits и Lock импортируются с ограничением в 512 пикселей по длинной стороне. Для дужки и корпуса [TreasureLock](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/TreasureLock.cs) использует доли размера импортированной текстуры. `Title.png` загружается как отдельный спрайт. Текст — [Ponomar](../../Assets/Resources/Fonts/Ponomr) с поддержкой кириллицы.
 
 | Текстура | Содержание в порядке чтения |
 |---|---|
 | Menu, Dungeon | Два полноэкранных фона с местом под элементы интерфейса в центре |
+| Portraits | Два крупных портрета в медальонах на панели здоровья |
+| Lock | Сверху дужка, снизу корпус интерактивного замка. Применяется в [окне открытия](combat.md) |
 | Cast | Викинг, лучник, воин, скелет-лучник, маг, босс |
 | Objects | Пол, яма, выход, топор, лук, щит, стрела, свиток, сердце |
 | Actions | Шаг, удар, бросок, ожидание |
