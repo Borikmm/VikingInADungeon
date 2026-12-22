@@ -69,7 +69,7 @@ public static class SagaMenu
         var cards = Place(page.Find("Cards"), .173f, .209f, .827f, .805f);
         cards.Find("Test").gameObject.SetActive(false);
         Hero(cards.Find("Viking"), 0, "Викинг",
-            "Бей вблизи или бросай топор.\nБез топора удар слабее.",
+            "Бей вблизи или бросай топор.\nПодбирай топор после броска.",
             "Берсерк, Страж, Метатель");
         Hero(cards.Find("Archer"), 1, "Лучник",
             "Стреляй на 1–2 клетки. Нажми «Ждать», чтобы вернуть стрелу.",

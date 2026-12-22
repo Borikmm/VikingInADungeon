@@ -74,6 +74,31 @@ public class GameInfoManager
     }
 
 
+    public bool HasRead(string page)
+    {
+        return _gamePropertys.TryGetValue("guide." + page, out var value) && value is true;
+    }
+
+    public void MarkRead(string page)
+    {
+        if (!HasRead(page))
+        {
+            ChangeProperty("guide." + page, true);
+        }
+    }
+
+    public void ResetTutorial()
+    {
+        foreach (string key in new List<string>(_gamePropertys.Keys))
+        {
+            if (key.StartsWith("guide.", System.StringComparison.Ordinal))
+            {
+                _gamePropertys.Remove(key);
+            }
+        }
+        ChangeProperty("newGame", true);
+    }
+
     public object GetProperty(string key)
     {
         return _gamePropertys[key];

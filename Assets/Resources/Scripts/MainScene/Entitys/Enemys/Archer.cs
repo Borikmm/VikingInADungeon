@@ -23,9 +23,7 @@ public class Archer : Enemy, IShowRangeAttack
 
     protected override void InitEntity()
     {
-        _enemyType = EnemyType.archer;
-        _xp = 2;
-        _damage = 1;
+        InitRanked(EnemyType.archer);
     }
 
     public override void Move(MapCell target)

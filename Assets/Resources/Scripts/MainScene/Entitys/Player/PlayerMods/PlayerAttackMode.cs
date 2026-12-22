@@ -15,7 +15,6 @@ public class PlayerAttackMode : PlayerMode
     {
         if (cell.HasCrate)
         {
-            _thisPlayer.Build.StopGuarding();
             _map.Presenter.ClearPlayerMove();
             await _thisPlayer.AttackAnimation(cell.transform, cell.Pickup.BreakCrate);
             return;
@@ -35,7 +34,9 @@ public class PlayerAttackMode : PlayerMode
             .Take(_model.IsHaveWeapon ? _model.RadiusAttack - 1 : 0)
             .Prepend(target).ToArray();
 
-        int damage = _thisPlayer.Build.Attack(_model.HandDamage, _model.IsHaveWeapon);
+        bool axe = _thisPlayer is PlayerViking && _model.IsHaveWeapon;
+        int power = _thisPlayer.IsTutor || target is DungeonBoss ? _model.HandDamage : 1;
+        int damage = _thisPlayer.Build.Attack(power, axe);
         _map.Presenter.ClearPlayerMove();
         // Apply both hits on contact. Recovery and any surviving target's flash overlap.
         UniTask first = UniTask.CompletedTask;

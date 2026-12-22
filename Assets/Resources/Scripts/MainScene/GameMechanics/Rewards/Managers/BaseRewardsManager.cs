@@ -127,6 +127,8 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     private TMPro.TMP_Text _heading;
     protected int Floor { get; private set; }
+    public RectTransform Cards => (RectTransform)_rewardsGrid.transform;
+    public TMPro.TMP_Text Heading => _heading;
 
     public void SetRewards(int floor)
     {

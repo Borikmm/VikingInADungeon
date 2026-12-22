@@ -185,7 +185,7 @@ public class Map : MonoBehaviour
     }
 
 
-    public void SpawnEnemys(int colEnemys, EnemyType enemyType)
+    public void SpawnEnemys(int colEnemys, EnemyType enemyType, int floor = 0)
     {
         for (int i = 0; i < colEnemys; i++)
         {
@@ -198,7 +198,12 @@ public class Map : MonoBehaviour
                 return;
             }
 
-            SpawnEnemyOnCell(enemyType, pos.Value.x, pos.Value.y);
+            var enemy = _entitysManager.CreateEnemy(enemyType);
+            if (floor > 0)
+            {
+                enemy.AssignRank(enemyType, RunFloors.Rank(floor, enemyType, i));
+            }
+            SpawnEnemyOnCell(enemy, pos.Value.x, pos.Value.y);
 
         }
     }

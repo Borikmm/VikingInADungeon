@@ -37,7 +37,7 @@ public class VikingRewardsManager : BaseRewardsManager
 
         Offer("Берсерк", "+3 сердца. Вблизи\nтопор бьёт двоих и\nлечит на 2 за победу.\nУрон по тебе удвоен.", Axe, Red,
             () => _player.ChoosePath(HeroPath.Berserker));
-        Offer("Страж", "+2 сердца.\nОтражаешь 2 урона.\nЖди, чтобы ослабить\nудар по тебе на 1.", Shield, Blue,
+        Offer("Страж", "+2 сердца.\nЩит на 1 за этаж.\nПри ранении\nотвечаешь ударом.", Shield, Blue,
             () => _player.ChoosePath(HeroPath.Guardian));
         string thrower = AchievementsManager.Instance.CheckAchievement("Stage5")
             ? "Бросай на 3 клетки. Пропуск хода возвращает топор."

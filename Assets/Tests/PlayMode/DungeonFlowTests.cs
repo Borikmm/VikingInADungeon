@@ -128,8 +128,35 @@ namespace Viking.Tests
 
         private static IEnumerator Ready()
         {
-            yield return Until(() => (bool)Read(Hero, "CanAction") && !(bool)Read(Hero, "IsBusy"), "player control");
+            bool HasControl() => (bool)Read(Hero, "CanAction") && !(bool)Read(Hero, "IsBusy");
+            yield return Until(() => HasControl() || CanPress("GuideOK"), "player control or path guide");
+            if (CanPress("GuideOK"))
+            {
+                yield return ConfirmGuide();
+            }
             yield return ReadDiscoveries();
+        }
+
+        private static IEnumerator ConfirmGuide()
+        {
+            yield return Until(() => CanPress("GuideOK"), "class illustration");
+            Assert.AreEqual(true, Read(Presenter, "ReadingStory"));
+            Assert.AreEqual(false, Read(Hero, "CanAction"));
+            Click("GuideOK");
+            yield return Until(() => !GameObject.Find("GuideOK") && (bool)Read(Hero, "CanAction"), "class card closed");
+        }
+
+        private static IEnumerator Lesson(string name)
+        {
+            yield return Until(() => CanPress("LessonOK"), name);
+            Assert.IsNotNull(GameObject.Find("Guide-" + name));
+            Assert.AreEqual(true, Read(Presenter, "ReadingStory"));
+            Assert.AreEqual(false, Read(Hero, "CanAction"));
+            yield return new WaitForSeconds(.45f);
+            yield return Snapshot("lesson-" + name);
+            Click("LessonOK");
+            yield return Until(() => !GameObject.Find("LessonOK"), name + " closed");
+            Assert.AreEqual(false, Read(Presenter, "ReadingStory"));
         }
 
         private static IEnumerator WalkTo(object goal)
@@ -176,6 +203,63 @@ namespace Viking.Tests
             {
                 Click("ContinueStory");
             }
+        }
+
+        [UnityTest]
+        public IEnumerator PathCardIsRememberedAndBothPortraitAndNameReopenIt()
+        {
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("TutorScene");
+            Call(Find("TutorManager"), "SkipTutor");
+            yield return Loaded("SampleScene");
+
+            yield return DescendWithoutCards();
+            yield return DescendWithoutCards();
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+            var bus = GameType("BootStrap").GetField("EventBus").GetValue(null);
+            var next = GameType("NextLevel");
+            bus.GetType().GetMethod("Raise").MakeGenericMethod(next)
+                .Invoke(bus, new[] { Activator.CreateInstance(next) });
+            yield return Until(() => CanPress("GuideOK"), "Guardian guide after choice");
+            Assert.AreEqual("Страж", Read(GameObject.Find("GuideTitle").GetComponent("TextMeshProUGUI"), "text"));
+            Assert.IsNotNull(GameObject.Find("Guide-Guardian"));
+            Assert.IsNotNull(GameObject.Find("Armor"));
+            yield return Snapshot("first-guardian");
+            Tap(Cell(Hero));
+            Assert.AreEqual(false, Read(Hero, "CanAction"));
+            yield return ConfirmGuide();
+
+            var loaded = Activator.CreateInstance(GameType("GameInfoManager"));
+            Call(loaded, "Init");
+            Assert.AreEqual(true, Call(loaded, "HasRead", "Guardian"));
+            Assert.AreEqual(false, Call(loaded, "HasRead", "Thrower"));
+            Call(Find("MSManager"), "ExitInMenu");
+            yield return Loaded("Menu");
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("SampleScene");
+            yield return DescendWithoutCards();
+            yield return DescendWithoutCards();
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+            bus = GameType("BootStrap").GetField("EventBus").GetValue(null);
+            bus.GetType().GetMethod("Raise").MakeGenericMethod(next)
+                .Invoke(bus, new[] { Activator.CreateInstance(next) });
+            yield return Until(() => (int)Read(Find("MSManager"), "Floor") == 4 &&
+                !(bool)Read(Find("MSManager"), "_changingFloor"), "Guardian replay");
+            Assert.IsNull(GameObject.Find("Guide-Guardian"));
+            Assert.AreEqual(true, Read(Hero, "CanAction"));
+            foreach (string button in new[] { "Canvas/Health/Hero", "ClassName" })
+            {
+                Click(button);
+                Assert.IsNotNull(GameObject.Find("Guide-Guardian"));
+                yield return ConfirmGuide();
+            }
+            Call(Find("AchievementsManager"), "ResetProgress");
+            loaded = Activator.CreateInstance(GameType("GameInfoManager"));
+            Call(loaded, "Init");
+            Assert.AreEqual(false, Call(loaded, "HasRead", "Guardian"));
+            Assert.AreEqual(false, Call(loaded, "HasRead", "SkipBasics"));
         }
 
         [UnityTest]
@@ -298,8 +382,7 @@ namespace Viking.Tests
             Tap(Cell(Hero));
             Assert.IsNull(GameObject.Find("Status"));
             Assert.IsNotNull(Find("QuestPanel"));
-            Assert.AreEqual(3, GameObject.Find("Goals").transform.Cast<Transform>()
-                .Count(child => child.name.StartsWith("Task") && child.gameObject.activeSelf));
+            Assert.IsNull(GameObject.Find("Goals"));
             yield return Snapshot("floor1");
             enemy = Enemies[0];
             for (int i = 0; i < 6; i++)
@@ -319,12 +402,20 @@ namespace Viking.Tests
             Assert.IsEmpty(Enemies);
             Assert.IsNotNull(GameObject.Find("SkipCycle"));
             exit = ((int, int))Read(Model, "StairPosition");
+            yield return Until(() => CanPress("LessonOK"), "first stair");
             Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
+            Assert.IsNull(Find("RewardCard"));
+            yield return Lesson("Exit");
+            Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
+            yield return Lesson("Reward");
             yield return Snapshot("rewards");
             var choice = Find("RewardCard").GetComponent<Button>();
             choice.onClick.Invoke();
             choice.onClick.Invoke();
+            yield return Lesson("Tasks");
             yield return Ready();
+            Assert.AreEqual(3, GameObject.Find("Goals").transform.Cast<Transform>()
+                .Count(child => child.name.StartsWith("Task") && child.gameObject.activeSelf));
             Assert.AreEqual(2, Read(Find("MSManager"), "_stage"));
             Assert.AreEqual(2, Enemies.Count);
             yield return Snapshot("floor2");
@@ -343,6 +434,8 @@ namespace Viking.Tests
             Click("Canvas/SelectPlayerPanel/BG/Cards/Archer/Play");
             yield return Loaded("SampleScene");
             Assert.AreEqual("PlayerArcher", Hero.GetType().Name);
+            yield return ConfirmGuide();
+            Assert.IsNull(GameObject.Find("Goals"));
             Assert.AreEqual(4, Read(Hero, "XP"));
             Assert.IsNull(GameObject.Find("Meele attack"));
             Click("SkipCycle");

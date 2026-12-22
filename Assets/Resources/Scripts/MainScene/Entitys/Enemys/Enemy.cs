@@ -10,7 +10,8 @@ public enum EnemyType
     archer,
     killer,
     mag,
-    Boss
+    Boss,
+    tank
 }
 
 
@@ -19,6 +20,34 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
 {
     protected EnemyType _enemyType;
     protected int _damage;
+    private EnemyBadge _badge;
+
+    public EnemyType Type => _enemyType;
+    public int Rank { get; private set; }
+    public int Damage => _damage;
+
+    // The guide can read these values as soon as the wave is placed, before Unity calls Start.
+    internal void AssignRank(EnemyType type, int rank)
+    {
+        (_xp, _damage) = EnemyRanks.Stats(type, rank);
+        _enemyType = type;
+        Rank = rank;
+    }
+
+    protected void InitRanked(EnemyType type)
+    {
+        if (Rank == 0)
+        {
+            AssignRank(type, 1);
+        }
+        _badge = new EnemyBadge(this, _spriteRenderer);
+    }
+
+    protected override UniTask GetDamageAnimation(float duration)
+    {
+        _badge?.SetHealth(_xp);
+        return base.GetDamageAnimation(duration);
+    }
 
 
 
@@ -86,6 +115,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         _isAlife = false;
         _xp = 0;
         enabled = false;
+        _badge?.Hide();
         _spriteRenderer.enabled = false;
         EnemyDeath.Play(this);
         BootStrap.EventBus.Raise(new EnemyDead(this));

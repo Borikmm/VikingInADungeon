@@ -33,7 +33,7 @@ public class PlayerVikingRangeAttackMode : PlayerMode
             if (target is Enemy)
             {
                 // Проигрываем анимацию атаки
-                int damage = _thisPlayer.Build.Attack(_model.RangeDamage, true);
+                int damage = _thisPlayer.Build.Attack(target is DungeonBoss ? _model.RangeDamage : 2, true);
 
                 var waiting = await _manager.DropAxe(cell.transform.position);
                 _model.ResetWeapon();

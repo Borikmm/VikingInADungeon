@@ -17,9 +17,7 @@ public class Warrior : Enemy
 
     protected override void InitEntity()
     {
-        _enemyType = EnemyType.warrior;
-        _xp = 5;
-        _damage = 1;
+        InitRanked(EnemyType.warrior);
     }
 
 

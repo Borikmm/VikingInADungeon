@@ -9,6 +9,7 @@ public sealed class QuestPanel : MonoBehaviour
     private MSManager _game;
     private Player _player;
     private Image _panel;
+    private TMP_Text _armor;
     private TMP_Text _ammo;
     private TMP_Text _power;
     private TMP_Text _shield;
@@ -33,6 +34,7 @@ public sealed class QuestPanel : MonoBehaviour
             _rows[i] = new GoalRow(_panel.transform, i);
         }
 
+        _armor = Badge("Armor", SagaArt.Item(5));
         _ammo = Badge("Quiver", SagaArt.Item(6));
         _power = Badge("Power", SagaArt.Landscape(1));
         _shield = Badge("Shield", SagaArt.Landscape(2));
@@ -90,7 +92,7 @@ public sealed class QuestPanel : MonoBehaviour
             _floor = _game.Floor;
             _path = build.Path;
             var goals = _progress.GetRecommended(_player, _floor);
-            _panel.gameObject.SetActive(goals.Count > 0);
+            _panel.gameObject.SetActive(_floor >= 2 && goals.Count > 0);
             SagaHud.Place(_panel.transform, 1, .5f, 355, 180 + goals.Count * 175, -185);
             for (int i = 0; i < _rows.Length; i++)
             {
@@ -106,19 +108,25 @@ public sealed class QuestPanel : MonoBehaviour
             if (value != null)
             {
                 label.text = value;
-                SagaHud.Place(badge, 0, 1, 290, 92, 161, -214 - 99 * index++);
+                SagaHud.Place(badge, 0, 1, 290, 92, 161, -282 - 93 * index++);
             }
         }
 
+        Set(_armor, build.Path == HeroPath.Guardian ? $"Блок {build.ArmorPoints}/1" : null);
+        if (build.Path == HeroPath.Guardian)
+        {
+            _armor.color = build.ArmorPoints == 0 ? new Color32(197, 189, 164, 255) : new Color32(110, 233, 255, 255);
+            _armor.transform.parent.GetChild(0).GetComponent<Image>().color = build.ArmorPoints > 0
+                ? Color.white : new Color(.46f, .46f, .46f);
+        }
         Set(_ammo, _player is PlayerArcher ? $"{build.Arrows}/{RunBuild.Capacity}" : null);
         Set(_power, build.StrikeRunes > 0 ? $"Сила ×{build.StrikeRunes}" : null);
         Set(_shield, build.ShieldRunes > 0 ? $"Щит ×{build.ShieldRunes}" : null);
-        string stance = build.IsGuarding ? "Блок" : build.IsAiming ? "Прицел" :
+        string stance = build.IsAiming ? "Прицел" :
             build.Path == HeroPath.Scout ? $"{build.Steps}/2" : null;
         if (stance != null)
         {
-            _stance.transform.parent.GetChild(0).GetComponent<Image>().sprite = build.IsGuarding
-                ? SagaArt.Item(5) : build.IsAiming ? SagaArt.Item(4) : SagaArt.Action(0);
+            _stance.transform.parent.GetChild(0).GetComponent<Image>().sprite = build.IsAiming ? SagaArt.Item(4) : SagaArt.Action(0);
         }
         Set(_stance, stance);
     }

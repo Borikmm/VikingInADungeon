@@ -14,9 +14,7 @@ public class Mag : Enemy, IShowRangeAttack
 
     protected override void InitEntity()
     {
-        _enemyType = EnemyType.mag;
-        _xp = 1;
-        _damage = 1;
+        InitRanked(EnemyType.mag);
     }
 
     public override void Move(MapCell target)

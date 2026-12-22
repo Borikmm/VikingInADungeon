@@ -19,6 +19,8 @@ public class BaseEnemysFactory : GameObjectFactory
         {
             case EnemyType.warrior:
                 return Get(_warriorPrefub);
+            case EnemyType.tank:
+                return new GameObject("Tank Skeleton").AddComponent<TankSkeleton>();
             case EnemyType.warriorTutor:
                 return Get(_warriorTutorPrefub);
             case EnemyType.archer:

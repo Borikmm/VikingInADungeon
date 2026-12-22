@@ -32,6 +32,7 @@ namespace VikingInADungeon.Tests
         [TestCase(7, 2, 3)]
         [TestCase(11, 3, 2)]
         [TestCase(17, 4, 1)]
+        [TestCase(18, 4, 1)]
         public void AllUnitsAndExitStayConnectedWithoutCollectingItems(int floor, int clusters, int rockLimit)
         {
             for (int seed = 0; seed < 96; seed++)
@@ -42,7 +43,7 @@ namespace VikingInADungeon.Tests
                     clusters + 1, clusters + 3);
                 var ground = Board().Where(c => !pits.Contains(c)).ToList();
                 var free = ground.Where(c => c != Player).ToList();
-                for (int i = 0; i < 6; i++)
+                for (int i = 0; i < 10; i++)
                 {
                     var enemy = ((int, int))Call(grid, "ChooseSpawn", free, Player, exit, i < 3, i == 0);
                     Assert.IsTrue(free.Remove(enemy));

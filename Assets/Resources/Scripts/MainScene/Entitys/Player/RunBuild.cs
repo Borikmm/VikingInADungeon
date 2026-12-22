@@ -23,16 +23,18 @@ public sealed class RunBuild
     public int StrikeRunes { get; private set; }
     public int ShieldRunes { get; private set; }
     public bool IsAiming { get; private set; }
-    public bool IsGuarding { get; private set; }
+    public int ArmorPoints { get; private set; }
+    public bool IsBossFloor { get; private set; }
     public int Steps { get; private set; }
     public bool CanShoot => Arrows > 0;
-    public int Reflection => Path == HeroPath.Guardian ? 2 : 0;
+    public int Reflection => Path == HeroPath.Guardian ? (IsBossFloor ? 2 : 1) : 0;
 
     public void Choose(HeroPath path)
     {
         if (Path == HeroPath.None)
         {
             Path = path;
+            ArmorPoints = Path == HeroPath.Guardian ? 1 : 0;
         }
     }
 
@@ -74,27 +76,21 @@ public sealed class RunBuild
     public void Descend(bool boss, FloorBonus bonus)
     {
         Bonus = bonus;
-        IsGuarding = false;
+        ArmorPoints = Path == HeroPath.Guardian ? 1 : 0;
+        IsBossFloor = boss;
         IsAiming = false;
         Steps = 0;
-        Arrows = boss ? Capacity : Math.Min(Capacity, Arrows + 2);
+        Arrows = boss ? Capacity : Math.Min(Capacity, Arrows + 3);
     }
 
     public void Wait()
     {
-        IsGuarding = Path == HeroPath.Guardian;
         IsAiming = Path == HeroPath.Sniper;
         Arrows = Math.Min(Capacity, Arrows + 1);
     }
 
-    public void StopGuarding()
-    {
-        IsGuarding = false;
-    }
-
     public bool Step(bool inCombat)
     {
-        StopGuarding();
         if (Path == HeroPath.Scout && inCombat && ++Steps == 2)
         {
             Steps = 0;
@@ -117,14 +113,13 @@ public sealed class RunBuild
             return false;
         }
         Arrows--;
-        damage = Attack(5, true) + (IsAiming ? 4 : 0);
+        damage = Attack(IsBossFloor ? 5 : 2, true) + (IsAiming ? 4 : 0);
         IsAiming = false;
         return true;
     }
 
     public int Attack(int damage, bool armed)
     {
-        StopGuarding();
         int extra = armed ? DamageUpgrades : 0;
         if (StrikeRunes > 0)
         {
@@ -149,9 +144,9 @@ public sealed class RunBuild
         {
             damage *= 2;
         }
-        if (IsGuarding)
+        if (ArmorPoints > 0)
         {
-            IsGuarding = false;
+            ArmorPoints--;
             damage--;
         }
         if (damage > 0 && Bonus == FloorBonus.Block)

@@ -1,0 +1,131 @@
+using UnityEngine;
+
+internal static class EnemyArt
+{
+    private static readonly Sprite[] Plates = new Sprite[3];
+    private static readonly Color32 Ink = new(18, 19, 24, 255);
+    private static readonly Color32 Gold = new(255, 192, 65, 255);
+    private static readonly Color32 Light = new(255, 241, 187, 255);
+    private static readonly Color32 Bronze = new(150, 73, 21, 255);
+    private static Sprite _shield;
+
+    public static Sprite Shield => _shield ? _shield : _shield = Draw(108, 120, ShieldPixel);
+
+    public static Sprite Plate(int rank)
+    {
+        if (!Plates[rank - 1])
+        {
+            Plates[rank - 1] = Draw(256, 76, (x, y) => PlatePixel(x, y, rank));
+        }
+        return Plates[rank - 1];
+    }
+
+    private static Color32 PlatePixel(int x, int y, int rank)
+    {
+        int dx = Mathf.Abs(x);
+        int dy = Mathf.Abs(y);
+        int edge = Mathf.Max(Mathf.Max(dx - 127, dy - 34), dx + dy - 145);
+        if (edge > 0)
+        {
+            return default;
+        }
+        Color32 metal = rank switch
+        {
+            1 => new Color32(237, 167, 107, 255),
+            2 => new Color32(96, 235, 255, 255),
+            _ => Gold
+        };
+        if (dx <= 28)
+        {
+            // Roman numerals cut into the central metal clasp.
+            if (dx >= 25 || dy >= 30)
+            {
+                return Ink;
+            }
+            for (int i = 0; i < rank; i++)
+            {
+                int centre = (2 * i - rank + 1) * 7;
+                if (dy <= 19 && Mathf.Abs(x - centre) <= (dy >= 14 ? 6 : 3))
+                {
+                    return Ink;
+                }
+            }
+            return y >= 23 ? Light : metal;
+        }
+        if (edge >= -2)
+        {
+            return Ink;
+        }
+        if (edge >= -6)
+        {
+            return metal;
+        }
+
+        // A diagonal sword, with separate blade, crossguard and grip.
+        int along = x - 55 + y;
+        int across = x - 55 - y;
+        if (along >= -17 && along <= -10 && Mathf.Abs(across) <= 23)
+        {
+            return Gold;
+        }
+        if (along < -17 && along >= -36 && Mathf.Abs(across) <= 5)
+        {
+            return Light;
+        }
+        if (along > -10 && Mathf.Abs(across) <= 11 && along + Mathf.Abs(across) <= 37)
+        {
+            return across > 0 ? new Color32(153, 191, 212, 255) : new Color32(255, 255, 255, 255);
+        }
+        return Ink;
+    }
+
+    private static Color32 ShieldPixel(int x, int y)
+    {
+        int dx = Mathf.Abs(x);
+        int edge = Mathf.Max(Mathf.Max(dx - 52, y + dx / 4 - 58), dx - y - 58);
+        if (edge > 0)
+        {
+            return default;
+        }
+        if (edge >= -4)
+        {
+            return Ink;
+        }
+        if (edge >= -11)
+        {
+            return y < -5 ? Bronze : Gold;
+        }
+        if (edge >= -14)
+        {
+            return Ink;
+        }
+        int gem = dx + Mathf.Abs(y - 10);
+        if (gem < 24)
+        {
+            return gem > 18 ? Ink : gem > 10 ? Gold : x < 0 ? Light : Bronze;
+        }
+        if (dx < 4 || Mathf.Abs(y - dx + 30) < 4)
+        {
+            return Gold;
+        }
+        return x < 0 ? new Color32(48, 132, 175, 255) : new Color32(21, 69, 108, 255);
+    }
+
+    private static Sprite Draw(int width, int height, System.Func<int, int, Color32> pixel)
+    {
+        var pixels = new Color32[width * height];
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                pixels[y * width + x] = pixel(x - width / 2, y - height / 2);
+            }
+        }
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, true);
+        texture.wrapMode = TextureWrapMode.Clamp;
+        texture.SetPixels32(pixels);
+        texture.Apply(true, true);
+        return Sprite.Create(texture, new Rect(0, 0, width, height), Vector2.one * 0.5f,
+            100, 0, SpriteMeshType.FullRect);
+    }
+}

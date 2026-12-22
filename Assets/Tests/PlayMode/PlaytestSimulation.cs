@@ -100,14 +100,17 @@ namespace Viking.Tests
             int shots = 0;
             int melee = 0;
             int totalWaits = 0;
+            int lootSteps = 0;
             Debug.Log($"Playtest start path={label} hp={Read(hero, "XP")} seed={seed}");
             for (int floor = 1; floor <= lastFloor; floor++)
             {
                 Assert.AreEqual(floor, Read(manager, "_stage"));
                 Assert.AreSame(hero, Hero);
                 int startingHealth = (int)Read(hero, "XP");
+                int minimumHealth = startingHealth;
                 int wave = Enemies.Count;
-                Assert.Positive(wave);
+                Assert.AreEqual(GameType("RunFloors").GetMethod("EnemyCount").Invoke(null, new object[] { floor }),
+                    wave, $"Incorrect enemy count on floor {floor}");
                 int turns = 0;
                 int waits = 0;
                 bool waited = false;
@@ -126,16 +129,17 @@ namespace Viking.Tests
                     yield return Until(() => (int)Read(hero, "XP") <= 0 ||
                         ((bool)Read(hero, "CanAction") && !(bool)Read(hero, "IsBusy")),
                         $"Player control on floor {floor}, turn {turns}");
+                    minimumHealth = Math.Min(minimumHealth, (int)Read(hero, "XP"));
                     yield return ReadDiscoveries();
                 }
 
                 int health = (int)Read(hero, "XP");
                 totalTurns += turns;
                 totalWaits += waits;
-                string summary = $"path={label} total={totalTurns} shots={shots} melee={melee} waits={totalWaits}";
+                string summary = $"path={label} total={totalTurns} shots={shots} melee={melee} waits={totalWaits} lootSteps={lootSteps}";
                 int remaining = Enemies.Cast<Component>().Sum(enemy => (int)Read(enemy, "XP"));
                 Debug.Log($"Playtest floor={floor} foes={wave} left={Enemies.Count} hp={startingHealth}->{health} " +
-                    $"turns={turns} waits={waits} total={totalTurns} path={label} enemyHp={remaining}");
+                    $"turns={turns} waits={waits} total={totalTurns} path={label} enemyHp={remaining} minHp={minimumHealth}");
                 if (health <= 0)
                 {
                     yield return Until(() => (bool)Read(manager, "_ended"), "Defeat");
@@ -151,7 +155,12 @@ namespace Viking.Tests
                     Assert.IsNotNull(GameObject.Find("SkipCycle"));
                 }
                 var exit = ((int, int))Read(Model, "StairPosition");
-                Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
+                var stairs = Call(Map, "GetCellWithXY", exit.Item1, exit.Item2);
+                if (floor is >= 2 and < 20)
+                {
+                    yield return CollectNearbyLoot(hero, stairs, () => lootSteps++);
+                }
+                Tap(stairs);
                 if (floor == 20)
                 {
                     yield return Until(() => (bool)Read(manager, "_ended"), "Victory");
@@ -163,12 +172,57 @@ namespace Viking.Tests
                 // Reset only the layout seed so a longer fight does not shift all subsequent maps.
                 if (seed.HasValue) UnityEngine.Random.InitState(seed.Value + floor);
                 yield return ReadDiscoveries();
-                ChooseReward(floor, health, path, tactical);
+                ChooseReward(floor, (int)Read(hero, "XP"), path, tactical);
                 yield return Ready();
                 Assert.AreEqual(floor + 1, Read(manager, "_stage"));
                 if (floor >= 3)
                 {
                     Assert.AreEqual(path, Read(Read(hero, "Build"), "Path").ToString());
+                }
+            }
+        }
+
+        private static IEnumerator CollectNearbyLoot(Component hero, object stairs, Action walked)
+        {
+            // Walking after a fight costs real input. Count those steps separately from combat.
+            int steps = 0;
+            var items = LandscapeCells().Where(cell => (Component)Read(cell, "Pickup"))
+                .OrderBy(cell => HexDistance(Cell(hero), cell)).ToArray();
+            foreach (var item in items)
+            {
+                var pickup = (Component)Read(item, "Pickup");
+                if (!pickup)
+                {
+                    continue;
+                }
+                var build = Read(hero, "Build");
+                bool power = (int)Read(build, "StrikeRunes") < 2;
+                bool shield = (int)Read(build, "ShieldRunes") < 2;
+                if (Read(pickup, "Kind").ToString() switch
+                    {
+                        "Power" => !power,
+                        "Shield" => !shield,
+                        "Heart" => (int)Read(hero, "XP") == (int)Read(hero, "MaxHealth"),
+                        _ => !power && !shield
+                    })
+                {
+                    continue;
+                }
+                while (Cell(hero) != item && steps < 8)
+                {
+                    var current = Cell(hero);
+                    var next = Call(Presenter, "NextStepToward", current, item);
+                    if (next == null || next == stairs)
+                    {
+                        break;
+                    }
+                    Tap(current);
+                    Assert.Contains(next, (IList)Read(Presenter, "GreenCells"));
+                    Tap(next);
+                    yield return Ready();
+                    Assert.AreSame(next, Cell(hero), "Step toward visible loot");
+                    walked();
+                    steps++;
                 }
             }
         }
@@ -187,40 +241,40 @@ namespace Viking.Tests
             return Turn.Wait;
         }
 
-        // Move toward shooters while avoiding their visible attack lines. If a safe approach
-        // is blocked, wait once under cover or sidestep out of crossfire.
-        private static Turn ApproachShooter(object current, Component[] targets, bool waited)
+        private static bool Shooter(Component enemy) => enemy.GetType().Name is "Archer" or "Mag";
+
+        private static bool Threatens(Component enemy, object cell) => Shooter(enemy)
+            ? (bool)Call(enemy, "CanShootPlayer", Cell(enemy), cell)
+            : HexDistance(Cell(enemy), cell) == 1;
+
+        // Use the enemy's visible firing pattern. Commit to an approach after waiting once.
+        private static Turn Approach(object current, Component[] targets, bool waited, bool tactical)
         {
-            bool Shooter(Component enemy) => enemy.GetType().Name is "Archer" or "Mag";
-            bool Threatens(Component enemy, object cell) => Shooter(enemy)
-                ? (bool)Call(enemy, "CanShootPlayer", Cell(enemy), cell)
-                : HexDistance(Cell(enemy), cell) == 1;
-            int Exposure(object cell) => targets.Count(enemy => Threatens(enemy, cell));
+            int Exposure(object cell) => targets.Where(enemy => Threatens(enemy, cell))
+                .Sum(enemy => (int)Read(enemy, "Damage"));
             int danger = Exposure(current);
-            if (!waited && danger == 0 &&
+            if (!waited && danger == 0 && GameObject.Find("SkipCycle") &&
                 targets.Any(enemy => !Shooter(enemy) && HexDistance(Cell(enemy), current) == 2))
             {
                 return WaitTurn();
             }
-            if (danger > 0 && targets.Length == 1)
-            {
-                return AttackCell(Cell(targets[0]), Turn.Ranged);
-            }
             Tap(current);
             var moves = ((IList)Read(Presenter, "GreenCells")).Cast<object>().ToArray();
-            foreach (var target in targets.OrderByDescending(Shooter).ThenByDescending(enemy => Threatens(enemy, current)))
+            foreach (var target in targets.OrderByDescending(enemy => Threatens(enemy, current))
+                         .ThenByDescending(enemy => tactical && Shooter(enemy)))
             {
                 var goal = Cell(target);
                 var next = Call(Presenter, "NextStepToward", current, goal);
                 if (next == null) continue;
                 var step = moves.Where(cell => cell == next || HexDistance(cell, goal) < HexDistance(current, goal))
-                    .OrderBy(Exposure).ThenBy(cell => HexDistance(cell, goal)).ThenByDescending(cell => cell == next)
+                    .OrderBy(Exposure).ThenByDescending(cell => (Component)Read(cell, "Pickup") != null)
+                    .ThenByDescending(cell => cell == next)
                     .FirstOrDefault();
                 if (step == null) continue;
                 if (Exposure(step) > 0)
                 {
-                    if (danger == 0 && !waited) return WaitTurn();
-                    if (danger > 0)
+                    if (danger == 0 && !waited && GameObject.Find("SkipCycle")) return WaitTurn();
+                    if (danger > 0 && tactical)
                     {
                         step = moves.Where(cell => Exposure(cell) == 0)
                             .OrderBy(cell => HexDistance(cell, goal)).FirstOrDefault() ?? step;
@@ -236,25 +290,50 @@ namespace Viking.Tests
         private static Turn PlayTurn(Component hero, bool archer, bool waited, bool tactical)
         {
             var current = Cell(hero);
-            var targets = Enemies.Cast<Component>().OrderBy(enemy => HexDistance(current, Cell(enemy)))
-                .ThenBy(enemy => (int)Read(enemy, "XP")).ToArray();
-            var nearest = Cell(targets[0]);
-            int distance = HexDistance(current, nearest);
+            int Distance(Component enemy) => HexDistance(current, Cell(enemy));
+            int Health(Component enemy) => (int)Read(enemy, "XP");
+            var targets = Enemies.Cast<Component>().OrderBy(Distance).ThenBy(Health).ToArray();
+            int distance = Distance(targets[0]);
             var build = Read(hero, "Build");
             string path = Read(build, "Path").ToString();
             bool boss = targets[0].GetType().Name == "DungeonBoss";
+            int boost = ((int)Read(build, "StrikeRunes") > 0 ? 2 : 0) +
+                (Read(build, "Bonus").ToString() == "Strike" ? 3 : 0);
+            int weapon = (int)Read(build, "DamageUpgrades") + boost;
+
+            // Avoid losing a turn to a tank if a more dangerous foe can be removed now.
+            Component Target(int range, int damage) => targets.Where(enemy => Distance(enemy) <= range)
+                .OrderByDescending(enemy => Health(enemy) <= damage)
+                .ThenByDescending(enemy => Threatens(enemy, current))
+                .ThenByDescending(enemy => (int)Read(enemy, "Damage"))
+                .ThenByDescending(Shooter)
+                .ThenByDescending(Health).FirstOrDefault();
+
+            if (boss && (Color)Read(current, "ColorNow") == Color.red)
+            {
+                Tap(current);
+                var safe = ((IList)Read(Presenter, "GreenCells")).Cast<object>()
+                    .Where(cell => (Color)Read(cell, "ColorNow") != Color.red)
+                    .OrderBy(cell => HexDistance(cell, Cell(targets[0]))).FirstOrDefault();
+                Assert.IsNotNull(safe, "The boss left no safe step");
+                Tap(safe);
+                return Turn.Move;
+            }
             if (archer)
             {
                 int arrows = (int)Read(build, "Arrows");
-                int knife = (int)Read(Read(hero, "Model"), "HandDamage") + (int)Read(build, "DamageUpgrades");
+                int knife = (boss ? 2 : 1) + boost;
                 bool canStab = distance == 1 && GameObject.Find("Meele attack");
-                if (canStab && ((int)Read(targets[0], "XP") <= knife || (boss && arrows == 0)))
+                int shot = (boss ? 5 : 2) + weapon + ((bool)Read(build, "IsAiming") ? 4 : 0);
+                var aim = Target(2, shot);
+                bool shield = boss && (int)Read(targets[0].GetComponent(GameType("TankStage")), "_armorRemain") > 0;
+                if (canStab && (shield || arrows == 0 || (Distance(aim) == 1 && Health(aim) <= knife)))
                 {
-                    return AttackCell(nearest, Turn.Melee);
+                    return AttackCell(Cell(Target(1, knife)), Turn.Melee);
                 }
-                if (arrows > 0 && distance <= 2)
+                if (arrows > 0 && aim)
                 {
-                    return AttackCell(nearest, Turn.Ranged);
+                    return AttackCell(Cell(aim), Turn.Ranged);
                 }
                 bool stepReloads = path == "Scout" && (int)Read(build, "Steps") == 1;
                 bool canAim = path == "Sniper" && !(bool)Read(build, "IsAiming");
@@ -267,55 +346,46 @@ namespace Viking.Tests
             else
             {
                 bool armed = (bool)Read(Read(hero, "Model"), "IsHaveWeapon");
-                if (path == "Thrower" && !armed)
-                {
-                    return WaitTurn();
-                }
-                if (distance == 1)
-                {
-                    return AttackCell(nearest, Turn.Melee);
-                }
-                if (tactical && path == "Berserker" && targets.Any(enemy => enemy.GetType().Name is "Archer" or "Mag"))
-                {
-                    return ApproachShooter(current, targets, waited);
-                }
-                // Keep the axe for a second adjacent target and healing when playing Berserker.
                 bool thrower = path == "Thrower";
-                bool finishingThrow = targets.Length == 1 && !boss && path != "Berserker";
-                if (armed && GameObject.Find("RangeAttack") && (thrower || finishingThrow) &&
-                    distance <= (thrower ? 3 : 2))
-                {
-                    return AttackCell(nearest, Turn.Ranged);
-                }
-                // Do not wait twice behind an obstacle at a geometric distance of two.
-                if (!waited && distance == 2 && targets[0].GetType().Name == "Warrior" && GameObject.Find("SkipCycle"))
+                int axe = (boss ? 5 : 1) + weapon;
+                int hand = (boss ? 2 : 1) + boost;
+                var close = Target(1, armed ? axe : hand);
+                if (thrower && !armed && (!close || Health(close) > hand))
                 {
                     return WaitTurn();
+                }
+                if (close)
+                {
+                    return AttackCell(Cell(close), Turn.Melee);
+                }
+                if (armed && GameObject.Find("RangeAttack"))
+                {
+                    int thrown = (boss ? 7 : 2) + weapon;
+                    var target = Target(thrower ? 3 : 2, thrown);
+                    bool canFinish = target && Health(target) <= thrown;
+                    bool saveAxe = path == "Berserker" && !tactical;
+                    if (target && (thrower || (canFinish && !saveAxe &&
+                        (targets.Length == 1 || (Shooter(target) && Threatens(target, current) &&
+                        targets.All(enemy => enemy == target || Health(enemy) == 1))))))
+                    {
+                        return AttackCell(Cell(target), Turn.Ranged);
+                    }
                 }
             }
 
-            Tap(current);
-            var moves = (IList)Read(Presenter, "GreenCells");
             // A scout can reload by sidestepping out of reach, including next to a melee enemy.
             if (archer && distance <= 2)
             {
-                var safe = moves.Cast<object>().OrderByDescending(cell =>
+                Tap(current);
+                var moves = (IList)Read(Presenter, "GreenCells");
+                var safe = moves.Cast<object>().Where(cell => !targets.Any(enemy => Threatens(enemy, cell)))
+                    .OrderByDescending(cell =>
                     targets.Min(enemy => HexDistance(cell, Cell(enemy)))).FirstOrDefault();
                 if (safe == null) return WaitTurn();
                 Tap(safe);
                 return Turn.Move;
             }
-            foreach (var target in targets)
-            {
-                var next = Call(Presenter, "NextStepToward", current, Cell(target));
-                if (next != null && moves.Contains(next))
-                {
-                    Tap(next);
-                    return Turn.Move;
-                }
-            }
-            Assert.Fail("No legal advance toward any enemy");
-            return Turn.Move;
+            return Approach(current, targets, waited, tactical);
         }
 
         private static int HexDistance(object from, object to)

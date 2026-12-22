@@ -28,6 +28,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     public static bool MapHollow;
     private bool _changingFloor;
     private bool _ended;
+    private RunGuidance _guidance;
 
     protected virtual void Start()
     {
@@ -41,6 +42,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         loop.InitPlayer(_player);
         _overlay.gameObject.SetActive(false);
         SagaHud.Game(this, _player, _gameOverPanel);
+        _guidance = map.gameObject.AddComponent<RunGuidance>();
     }
 
     protected void InitManagers()
@@ -119,9 +121,12 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         }
         int archers = RunFloors.Archers(floor);
         int mages = RunFloors.Mages(floor);
-        map.SpawnEnemys(archers, EnemyType.archer);
-        map.SpawnEnemys(mages, EnemyType.mag);
-        map.SpawnEnemys(RunFloors.EnemyCount(floor) - archers - mages, EnemyType.warrior);
+        int tanks = RunFloors.Tanks(floor);
+        int warriors = RunFloors.EnemyCount(floor) - archers - mages - tanks;
+        map.SpawnEnemys(archers, EnemyType.archer, floor);
+        map.SpawnEnemys(mages, EnemyType.mag, floor);
+        map.SpawnEnemys(warriors, EnemyType.warrior, floor);
+        map.SpawnEnemys(tanks, EnemyType.tank, floor);
         map.SpawnLandscape(floor);
     }
 
@@ -184,6 +189,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _changingFloor = false;
         BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
         BootStrap.EventBus.Raise(new CanAction());
+        _guidance.EnteredFloor(_stage);
     }
 
     public void OnEvent(GiveRewards @event)
@@ -202,6 +208,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         rewardsManager.transform.SetAsLastSibling();
         rewardsManager.gameObject.SetActive(true);
         rewardsManager.SetRewards(_stage);
+        _guidance.ShowRewards(rewardsManager, _stage);
         if (_stage == 3)
         {
             AchievementsManager.Instance.AddProgress("RewardScroll", 1);

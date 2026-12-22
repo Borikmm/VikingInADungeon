@@ -73,6 +73,11 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         {
             viking.RefreshPath();
         }
+        if (Map.TryGetComponent<RunGuidance>(out var guidance))
+        {
+            guidance.RefreshClass();
+        }
+        RefreshStatus();
     }
 
     public void RefreshStatus()
@@ -300,10 +305,13 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     public override async UniTask GetDamage(int damage, BaseEntity whoAttacked)
     {
-        bool reflects = Build.Reflection > 0 && damage > (Build.IsGuarding ? 1 : 0) +
-            (Build.Bonus == FloorBonus.Block ? 1 : 0) + (Build.ShieldRunes > 0 ? 1 : 0);
-        await GetDamage(damage);
-        if (this && _xp > 0 && reflects && whoAttacked && whoAttacked.IsAlife)
+        // Damage is applied synchronously before the hit flash yields. Other enemies can
+        // strike during that flash, so remember this hit's actual loss immediately.
+        int before = _xp;
+        var hit = GetDamage(damage);
+        bool counter = Build.Reflection > 0 && _xp < before;
+        await hit;
+        if (this && _xp > 0 && counter && whoAttacked && whoAttacked.IsAlife)
         {
             await whoAttacked.GetDamage(Build.Reflection);
         }
@@ -390,6 +398,10 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         InitModsManager();
         _UIManager.Arrange(this);
         _portrait = SagaHud.Health(_playerXPBar, this);
+        if (!IsTutor && Map.TryGetComponent<RunGuidance>(out var guidance))
+        {
+            guidance.Init(Map, this, _portrait);
+        }
     }
 
     protected abstract void InitModsManager();

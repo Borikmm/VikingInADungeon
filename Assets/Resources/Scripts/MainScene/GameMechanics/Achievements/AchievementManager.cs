@@ -143,7 +143,7 @@ public class AchievementsManager : MonoBehaviour
         }
         UpdateUI();
 
-        BootStrap.GameInfoManager.ChangeProperty("newGame", true);
+        BootStrap.GameInfoManager.ResetTutorial();
         ProgressChanged?.Invoke();
     }
 

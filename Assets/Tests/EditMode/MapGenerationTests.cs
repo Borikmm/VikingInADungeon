@@ -93,7 +93,7 @@ namespace VikingInADungeon.Tests
                 }
 
                 free.Remove(Start);
-                for (int i = 0; i < 6; i++)
+                for (int i = 0; i < 10; i++)
                 {
                     bool ranged = i < 3;
                     var pos = Invoke<(int, int)?>(grid, "ChooseSpawn", free, Start, exit, ranged, i == 0);

@@ -166,6 +166,7 @@ public class TutorManager : MSManager, IEventReceiver<TutorGiveAxe>,
 
         _isLeaving = true;
         DOTween.KillAll();
+        BootStrap.GameInfoManager.MarkRead("SkipBasics");
         BootStrap.GameInfoManager.ChangeProperty("newGame", false);
         AchievementsManager.Instance.AddProgress("Training", 1);
         BootStrap.LoadScene(1);

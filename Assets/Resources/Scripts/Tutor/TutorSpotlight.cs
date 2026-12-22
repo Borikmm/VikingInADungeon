@@ -9,9 +9,18 @@ public sealed class TutorSpotlight : Image
     private const float Shade = .84f;
     private Vector3 _worldCentre;
     private float _radius;
+    private RectTransform _panel;
+    private Vector2 _panelSize;
     private float _opacity;
     private float _scatter = 1;
     private Tween _motion;
+
+    public void FocusPanel(RectTransform panel, Vector2 size)
+    {
+        _panel = panel;
+        _panelSize = size;
+        Focus(panel, 1, true);
+    }
 
     public void Focus(Transform focus, float radius, bool reading)
     {
@@ -43,7 +52,8 @@ public sealed class TutorSpotlight : Image
     {
         mesh.Clear();
         // Both board and canvas use the same orthographic camera. Reproject on layout changes.
-        Vector2 centre = rectTransform.InverseTransformPoint(_worldCentre);
+        var worldCentre = _panel ? _panel.TransformPoint(_panel.rect.center) : _worldCentre;
+        Vector2 centre = rectTransform.InverseTransformPoint(worldCentre);
         var shade = new Color(.004f, .045f, .055f, _opacity);
         if (_opacity > .001f)
         {
@@ -52,11 +62,16 @@ public sealed class TutorSpotlight : Image
             {
                 float a = i * (2 * Mathf.PI / Segments);
                 var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                bool panel = _panelSize.x > 0;
+                if (panel)
+                {
+                    dir = Vector2.Scale(dir / Mathf.Max(Mathf.Abs(dir.x), Mathf.Abs(dir.y)), _panelSize * .5f);
+                }
                 var light = new Color(1f, .72f, .25f, .75f * _opacity);
-                mesh.AddVert(centre + dir * (_radius * .83f), _radius > 1 ? Color.clear : shade, Vector2.zero);
-                mesh.AddVert(centre + dir * _radius, _radius > 1 ? light : shade, Vector2.zero);
-                mesh.AddVert(centre + dir * (_radius * 1.04f), shade, Vector2.zero);
-                mesh.AddVert(centre + dir * extent, shade, Vector2.zero);
+                mesh.AddVert(centre + dir * (_radius * (panel ? .96f : .83f)), _radius > 0 ? Color.clear : shade, Vector2.zero);
+                mesh.AddVert(centre + dir * _radius, _radius > 0 ? light : shade, Vector2.zero);
+                mesh.AddVert(centre + dir * (_radius * (panel ? 1.015f : 1.04f)), shade, Vector2.zero);
+                mesh.AddVert(centre + dir.normalized * extent, shade, Vector2.zero);
                 if (i == 0)
                 {
                     continue;

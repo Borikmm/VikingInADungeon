@@ -51,7 +51,7 @@ namespace Viking.Tests
             Click("SkipCycle");
             yield return Ready();
             yield return ClearWave();
-            Assert.AreEqual(true, Read(build, "IsGuarding"));
+            Assert.AreEqual(1, Read(build, "ArmorPoints"));
             var exit = ((int, int))Read(Model, "StairPosition");
             var stairs = Call(Map, "GetCellWithXY", exit.Item1, exit.Item2);
             var crate = LandscapeCells().Single(c => (bool)Read(c, "HasCrate"));
@@ -59,7 +59,7 @@ namespace Viking.Tests
             Tap(crate);
             yield return Until(() => (bool)Read(progress, "IsRevealing") && !(bool)Read(Hero, "IsBusy"),
                 "first reward queued after impact");
-            Assert.AreEqual(false, Read(build, "IsGuarding"));
+            Assert.AreEqual(1, Read(build, "ArmorPoints"));
             Assert.AreEqual(1, Read(build, "StrikeRunes"));
             var item = Read(crate, "Pickup");
             Assert.AreNotEqual("Crate", Read(item, "Kind").ToString());
