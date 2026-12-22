@@ -157,6 +157,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         {
             return;
         }
+        AchievementsManager.Instance.ClearNotifications();
         _stage++;
         scoreManager.PlusStageScore();
         if (_stage % 5 == 0)

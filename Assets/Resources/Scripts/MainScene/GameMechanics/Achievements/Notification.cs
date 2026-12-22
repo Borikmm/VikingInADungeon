@@ -26,6 +26,7 @@ public class Notification : MonoBehaviour
     private TMP_Text _bannerLabel;
     private Image _badge;
     private Sequence _bannerTween;
+    private GameObject _floor;
     private EventSystem _events;
     private bool _navigation;
     private int _page;
@@ -76,14 +77,14 @@ public class Notification : MonoBehaviour
         _next.transition = Selectable.Transition.None;
 
         var strip = SagaHud.Image(transform, "Achievement", SagaArt.Frame(1));
-        SagaHud.Place(strip.transform, .5f, 1, 745, 126, 0, -63);
+        SagaHud.Place(strip.transform, .5f, 1, 540, 112, 0, -56);
         _banner = strip.gameObject.AddComponent<CanvasGroup>();
         _banner.blocksRaycasts = false;
         _badge = SagaHud.Image(strip.transform, "Badge", null);
         _badge.preserveAspect = true;
-        SagaHud.Place(_badge.transform, .5f, .5f, 84, 84, -221);
+        SagaHud.Place(_badge.transform, .5f, .5f, 66, 66, -159);
         _bannerLabel = SagaHud.Text(strip.transform, "", 45);
-        SagaHud.Place(_bannerLabel.transform, .5f, .5f, 446, 90, 45);
+        SagaHud.Place(_bannerLabel.transform, .5f, .5f, 314, 88, 39);
         Clear();
     }
 
@@ -243,13 +244,30 @@ public class Notification : MonoBehaviour
         _bannerLabel.enableAutoSizing = true;
         _bannerLabel.fontSizeMax = 45;
         _bannerTween?.Kill();
+        // Keep the entire counter between health and menu, even during the fade.
+        var plate = transform.parent.parent.Find("Floor");
+        if (plate && plate.gameObject.activeSelf)
+        {
+            _floor = plate.gameObject;
+            _floor.SetActive(false);
+        }
         _banner.alpha = 0;
         _banner.transform.localScale = Vector3.one * .72f;
         _bannerTween = DOTween.Sequence().SetLink(gameObject)
             .Append(_banner.DOFade(1, .17f))
             .Join(_banner.transform.DOScale(1, .25f).SetEase(Ease.OutBack))
             .AppendInterval(1.7f)
-            .Append(_banner.DOFade(0, .22f));
+            .Append(_banner.DOFade(0, .22f))
+            .OnKill(RestoreFloor);
+    }
+
+    private void RestoreFloor()
+    {
+        if (_floor)
+        {
+            _floor.SetActive(true);
+            _floor = null;
+        }
     }
 
     public void Clear()
