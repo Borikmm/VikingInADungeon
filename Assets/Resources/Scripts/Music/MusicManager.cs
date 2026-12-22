@@ -3,9 +3,12 @@ using UnityEngine;
 
 public class MusicManager : MonoBehaviour
 {
+    private const float MusicGain = .12f;
+
     [SerializeField] private List<SerialSound> _soundsList;
     private readonly Dictionary<string, AudioSource> _sources = new();
     private readonly Dictionary<string, int> _lastFrames = new();
+    private AudioSource _soundtrack;
     private float _volume;
 
     public void Init()
@@ -19,6 +22,10 @@ public class MusicManager : MonoBehaviour
         {
             Register(clip.name, clip);
         }
+
+        _soundtrack = CreateSource(Resources.Load<AudioClip>("Music/Runelight"), MusicGain);
+        _soundtrack.loop = true;
+        _soundtrack.Play();
     }
 
     public void SetVolume(float volume)
@@ -27,6 +34,8 @@ public class MusicManager : MonoBehaviour
         PlayerPrefs.SetFloat("SoundVolume", _volume);
         PlayerPrefs.Save();
 
+        // Keep the loop in time while muted. AudioListener handles platform pauses.
+        _soundtrack.volume = _volume * MusicGain;
         foreach (var source in _sources.Values)
         {
             source.volume = _volume;
@@ -71,11 +80,17 @@ public class MusicManager : MonoBehaviour
 
     private AudioSource Register(string key, AudioClip clip)
     {
+        var source = CreateSource(clip, 1f);
+        _sources.Add(key, source);
+        return source;
+    }
+
+    private AudioSource CreateSource(AudioClip clip, float gain)
+    {
         var source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
         source.clip = clip;
-        source.volume = _volume;
-        _sources.Add(key, source);
+        source.volume = _volume * gain;
         return source;
     }
 }
