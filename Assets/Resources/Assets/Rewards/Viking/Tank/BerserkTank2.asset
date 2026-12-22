@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b218e2ccc29aeb54ab6ce75683518ff1, type: 3}
+  m_Name: BerserkTank2
+  m_EditorClassIdentifier: 
+  _name: Tank +
+  _description: + 1 max XP
+  _sprite: {fileID: 8480205167599975839, guid: f3bc94959916e5945899b98e0d4d10c3, type: 3}
+  _cardColor: {r: 0.5566038, g: 0.5566038, b: 0.5566038, a: 1}
+  _rarity: 0
+  _waitingTime: 1
+  _idReward: 8
+  _idName: 

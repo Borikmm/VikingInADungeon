@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b94b0fff3c073d441914108399bd6962, type: 3}
+  m_Name: axe
+  m_EditorClassIdentifier: 
+  _name: axe
+  _sprite: {fileID: 4841779846131082270, guid: ffc8df43e923eb6439ee8ec1e9782f19, type: 3}
+  _prefubWithScript: {fileID: 7764043877947157843, guid: ade792f9547beb349b1c38cfc5d62f03, type: 3}
