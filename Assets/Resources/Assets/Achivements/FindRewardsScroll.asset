@@ -16,6 +16,11 @@ MonoBehaviour:
   type: 0
   rewards:
   - {fileID: 11400000, guid: 7cc26d376cca678488a5bc0b0e9c898f, type: 2}
+  unlockPages:
+  - art: 1
+    title: "Выбор пути"
+    tip: "Выбери, кем станет герой.\nПуть действует до конца забега."
+    bonus: ""
   description: "Пройди 3 этажа и выбери свой путь"
   icon: {fileID: 3770434845336126578, guid: d5b7b5f69c3a6984d85b72dacc4e4641, type: 3}
   maxProgress: 1

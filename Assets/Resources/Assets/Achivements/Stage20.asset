@@ -16,6 +16,11 @@ MonoBehaviour:
   type: 0
   rewards:
   - {fileID: 11400000, guid: aecb90806b5d399468a94d6379838257, type: 2}
+  unlockPages:
+  - art: 9
+    title: "Страж подземелья"
+    tip: "Страж замахнулся?\nШагни на клетку без красной метки."
+    bonus: ""
   description: "Этаж 20. Найди стража подземелья"
   icon: {fileID: 0}
   maxProgress: 1

@@ -7,6 +7,7 @@ public class AchievementData : ScriptableObject
     [SerializeField] public string id; // Уникальный идентификатор
     [SerializeField] public AchievementType type; // тип достижения
     [SerializeField] public List<AchivementReward> rewards;
+    [SerializeField] public UnlockPage[] unlockPages;
     [SerializeField] public string description; // Описание
     [SerializeField] public Sprite icon; // Иконка достижения
     [SerializeField] public float maxProgress = 1f; // Максимальное значение прогресса

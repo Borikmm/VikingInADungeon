@@ -6,7 +6,7 @@ public class TutorManager : MSManager, IEventReceiver<NextIter>, IEventReceiver<
 {
     [SerializeField] private StepMenager _firstStep;
 
-    private bool _hasMoved;
+    private int _stepsToAxe;
     private bool _needsMoveMode;
     private bool _skipRequested;
     private bool _isLeaving;
@@ -35,15 +35,21 @@ public class TutorManager : MSManager, IEventReceiver<NextIter>, IEventReceiver<
 
     public void OnEvent(NextIter @event)
     {
-        if (!_hasMoved)
+        if (_stepsToAxe == 0)
         {
-            _hasMoved = true;
+            _stepsToAxe++;
             _firstStep.ShowAxe();
+        }
+        else if (_stepsToAxe == 1)
+        {
+            _stepsToAxe++;
+            _firstStep.ShowHealthRisk();
         }
     }
 
     public void OnEvent(TutorGiveAxe @event)
     {
+        _stepsToAxe = 2;
         map.SpawnEnemyOnCell(EnemyType.warriorTutor, 5, 5);
         _firstStep.ShowEnemy();
     }

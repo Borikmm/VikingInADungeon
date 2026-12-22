@@ -15,6 +15,11 @@ MonoBehaviour:
   id: ArcherKnife
   type: 1
   rewards: []
+  unlockPages:
+  - art: 7
+    title: "Нож лучника"
+    tip: "Стрелы кончились? Выбери «Нож»\nи атакуй врага рядом."
+    bonus: ""
   description: "Победи 5 врагов лучником и открой нож"
   icon: {fileID: -4939191963492149463, guid: 492b7c3e4efde974090979d8193f8600, type: 3}
   maxProgress: 5

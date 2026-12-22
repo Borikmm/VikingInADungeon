@@ -20,6 +20,7 @@ public static class SagaArt
 
     public static Sprite Actor(int index) => Slice("Cast", index, Actors[index]);
     public static Sprite Item(int index) => Slice("Objects", index, Items[index]);
+    public static Sprite Portrait(int index) => Slice("Portraits", index, new Rect(index * 256, 0, 256, 256));
 
     public static Sprite Frame(int index) =>
         Slice("Frames", index, new Rect(index % 2 == 0 ? 16 : 843, index < 2 ? 520 : 211, 814, 210));
@@ -81,7 +82,7 @@ public static class SagaArt
         var view = new GameObject("Saga").AddComponent<SpriteRenderer>();
         view.transform.SetParent(entity.transform, false);
         var sprite = Actor(index);
-        float height = index == 5 ? 1.32f : index < 2 ? 1.13f : 1.02f;
+        float height = index switch { 0 => 1.20f, 1 => 1.13f, 5 => 1.32f, _ => 1.02f };
         float width = height * sprite.rect.width / sprite.rect.height;
         Fit(view, sprite, width, height, index < 2 ? 60 : 40);
 

@@ -158,6 +158,8 @@ namespace Viking.Tests
             var boss = Enemies[0];
             Assert.AreEqual("DungeonBoss", boss.GetType().Name);
             Assert.AreEqual(40, Read(boss, "XP"));
+            var heading = Read(Read(manager, "scoreManager"), "_stageScoreMain");
+            Assert.AreEqual("Победи босса", Read(heading, "text"));
             var bar = (GameObject)Read(boss, "_healthPanel");
             Assert.IsTrue(bar.activeInHierarchy);
             var damage = boss.GetType().GetMethod("GetDamage", new[] { typeof(int) });
@@ -194,6 +196,9 @@ namespace Viking.Tests
             Assert.IsEmpty(Enemies);
             Assert.IsFalse(bar);
             Assert.IsTrue(Earned("Finall"));
+            yield return ReadDiscoveries();
+            Assert.AreNotEqual("Победи босса", Read(heading, "text"));
+            yield return Snapshot("boss-cleared");
             Assert.AreEqual(false, Read(manager, "_ended"));
             var exit = ((int, int))Read(Model, "StairPosition");
             Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));

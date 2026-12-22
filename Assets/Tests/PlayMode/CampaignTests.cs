@@ -142,9 +142,11 @@ namespace Viking.Tests
                     Damage(target, 500);
                 }
                 yield return null;
+                yield return ReadDiscoveries();
                 Assert.IsEmpty(Enemies);
                 var exit = ((int, int))Read(Model, "StairPosition");
                 Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
+                yield return ReadDiscoveries();
                 var options = GameObject.Find("Canvas/RewardsPanel/Grid").GetComponentsInChildren<Button>();
                 Assert.AreEqual(3, options.Length);
                 if (floor == 3)

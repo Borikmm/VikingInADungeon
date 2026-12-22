@@ -30,18 +30,18 @@ public class VikingRewardsManager : BaseRewardsManager
         {
             Offer("Снайпер", "Пропусти ход, чтобы усилить следующий выстрел на 4.", Axe, Blue,
                 () => _player.ChoosePath(HeroPath.Sniper));
-            Offer("Следопыт", "Каждые два шага в бою возвращают стрелу.", Step, Green,
+            Offer("Следопыт", "В бою за два шага\nполучи стрелу.", Step, Green,
                 () => _player.ChoosePath(HeroPath.Scout));
             return;
         }
 
-        Offer("Берсерк", "+3 сердца. Взмах бьёт двоих. +2 сердца за победу вблизи. Получаешь двойной урон.", Axe, Red,
+        Offer("Берсерк", "+3 сердца. Вблизи\nтопор бьёт двоих и\nлечит на 2 за победу.\nУрон по тебе удвоен.", Axe, Red,
             () => _player.ChoosePath(HeroPath.Berserker));
-        Offer("Страж", "+2 сердца. Отражаешь 2 урона. Пропуск смягчает следующий удар на 1.", Shield, Blue,
+        Offer("Страж", "+2 сердца.\nОтражаешь 2 урона.\nЖди, чтобы ослабить\nудар по тебе на 1.", Shield, Blue,
             () => _player.ChoosePath(HeroPath.Guardian));
         string thrower = AchievementsManager.Instance.CheckAchievement("Stage5")
             ? "Бросай на 3 клетки. Пропуск хода возвращает топор."
-            : "Бросок дальше. Пропуск возвращает топор. Бросок откроется на 5-м этаже.";
+            : "С 5-го этажа бросай на 3 клетки. Пропуск хода вернёт топор.";
         Offer("Метатель", thrower, Step, Green,
             () => _player.ChoosePath(HeroPath.Thrower));
     }
@@ -63,7 +63,7 @@ public class VikingRewardsManager : BaseRewardsManager
         }
         if (upgrade && build.HealthUpgrades < 2)
         {
-            Offer("Закалка", "+1 к запасу здоровья до конца забега.", Heart, Green, () =>
+            Offer("Закалка", "+1 к запасу сердец\nдо конца забега.", Heart, Green, () =>
             {
                 build.UpgradeHealth();
                 _player.PlusMaxXP(1);
@@ -86,7 +86,7 @@ public class VikingRewardsManager : BaseRewardsManager
         }
         if (_options.Count < 3)
         {
-            Offer("Натиск", "+3 к первой атаке и +1 сердце при первом убийстве на следующем этаже.", Axe, Red,
+            Offer("Натиск", "На новом этаже\n+3 к первой атаке\nи +1 сердце за\nпервую победу.", Axe, Red,
                 () => _player.NextBonus = FloorBonus.Strike);
         }
         return _options;
@@ -98,6 +98,7 @@ public class VikingRewardsManager : BaseRewardsManager
         {
             return;
         }
+        BootStrap.MusicManager.PlaySound("Button");
         choice.Reward.Action();
         ClearOptions();
         gameObject.SetActive(false);

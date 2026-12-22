@@ -1,3 +1,4 @@
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,38 +9,65 @@ public class StepMenager : MonoBehaviour
     [SerializeField] private Image _panel;
     [SerializeField] private Image _skip;
 
+    private TMP_Text _action;
+
     private void Awake()
     {
-        _panel.sprite = SagaArt.Frame(1);
-        _skip.sprite = SagaArt.Frame(0);
+        SagaMenu.Place(transform, .265f, .86f, .805f, .998f);
+        SagaMenu.Art(SagaMenu.Place(_panel.transform, 0, -.047f, 1, 1.047f), SagaArt.Frame(1));
+        SagaMenu.Art(SagaMenu.Place(_skip.transform, .808f, .879f, .996f, .98f), SagaArt.Frame(0), true);
+        SagaMenu.Label(SagaMenu.Place(_skip.GetComponentInChildren<TMP_Text>().transform,
+            .13f, .09f, .87f, .91f), "Пропустить", 45, SagaMenu.Cream);
 
-        var skipText = _skip.GetComponentInChildren<TMP_Text>();
-        _text1.font = skipText.font = SagaHud.Font;
-        _text1.color = skipText.color = new Color32(255, 232, 184, 255);
+        SagaMenu.Label(SagaMenu.Place(_text1.transform, .135f, .495f, .865f, .848f), "", 45, SagaMenu.Gold);
+        _text1.enableAutoSizing = false;
+        _text1.fontSize = 45;
+        _text1.alignment = TextAlignmentOptions.Midline;
+        _text1.textWrappingMode = TextWrappingModes.NoWrap;
+        _action = SagaHud.Text(transform, "", 46);
+        _action.name = "NextAction";
+        _action.alignment = TextAlignmentOptions.Midline;
+        SagaMenu.Place(_action.transform, .135f, .148f, .865f, .501f);
+    }
+
+    private void Hint(string context, string action)
+    {
+        _text1.text = context;
+        _action.text = action;
     }
 
     public void ShowStart()
     {
-        _text1.text = "Нажми на викинга, затем на клетку рядом.";
+        Hint("Нажми на викинга,", "затем на клетку с точкой.");
     }
 
     public void ShowAxe()
     {
-        _text1.text = "Дойди до топора. Встань на его клетку.";
+        Hint("Сердца — твоё здоровье.", "Встань на клетку с топором.");
+        var health = transform.parent.GetComponentInChildren<XPBar>();
+        if (health)
+        {
+            health.transform.DOScale(1.09f, .22f).SetLoops(4, LoopType.Yoyo).SetLink(health.gameObject);
+        }
+    }
+
+    public void ShowHealthRisk()
+    {
+        Hint("Нет сердец — бой окончен.", "Встань на клетку с топором.");
     }
 
     public void ShowEnemy()
     {
-        _text1.text = "Враг ходит после тебя. Сделай шаг к нему.";
+        Hint("Враг ходит после тебя.", "Шагни к скелету.");
     }
 
     public void ShowAttack()
     {
-        _text1.text = "Враг рядом! Выбери удар и нажми на врага.";
+        Hint("Выбери «Удар»,", "затем нажми на скелета.");
     }
 
     public void ShowExit()
     {
-        _text1.text = "Выход открыт. Дойди до лестницы.";
+        Hint("На 20-м этаже победи босса!", "Дойди до лестницы.");
     }
 }

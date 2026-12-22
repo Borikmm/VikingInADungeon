@@ -1,0 +1,29 @@
+using UnityEngine;
+
+[System.Serializable]
+public sealed class UnlockPage
+{
+    public enum Emblem
+    {
+        Wait, Paths, Abyss, Axe, SkeletonArcher, Mage, Archer, Knife, Chasm, Boss
+    }
+
+    public Emblem art;
+    public string title;
+    [TextArea] public string tip;
+    public string bonus;
+
+    public Sprite Icon => art switch
+    {
+        Emblem.Wait => SagaArt.Action(3),
+        Emblem.Paths => SagaArt.Item(7),
+        Emblem.Abyss or Emblem.Chasm => SagaArt.Item(1),
+        Emblem.Axe => SagaArt.Item(3),
+        Emblem.SkeletonArcher => SagaArt.Actor(3),
+        Emblem.Mage => SagaArt.Actor(4),
+        Emblem.Archer => SagaArt.Actor(1),
+        Emblem.Knife => SagaArt.ArcherAction(1),
+        Emblem.Boss => SagaArt.Actor(5),
+        _ => null
+    };
+}

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,8 +23,63 @@ public class XPBar : MonoBehaviour
     /// </summary>
     private Queue<Heart> _images = new();
 
+    private readonly List<Image> _emptyHearts = new();
+    private GridLayoutGroup _grid;
+    private TMP_Text _count;
 
     private bool _isInit = false;
+
+    public void BindHud(TMP_Text count)
+    {
+        _count = count;
+        _grid = GetComponent<GridLayoutGroup>();
+        _grid.childAlignment = TextAnchor.MiddleCenter;
+        _grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        _grid.spacing = new Vector2(4, 2);
+        RefreshHud();
+    }
+
+    private void RefreshHud()
+    {
+        if (!_grid)
+        {
+            return;
+        }
+
+        if (_count)
+        {
+            _count.text = $"{XP}/{_startXp}";
+        }
+
+        // Keep the heart positions fixed when taking damage, even across a row break.
+        int rows = _startXp > 6 ? 2 : 1;
+        int columns = Mathf.Max(1, Mathf.CeilToInt((float)_startXp / rows));
+        float available = ((RectTransform)transform).rect.width - _grid.spacing.x * (columns - 1);
+        float size = Mathf.Min(rows == 1 ? 62 : 49, available / columns);
+        _grid.constraintCount = columns;
+        _grid.cellSize = new Vector2(size, size);
+
+        int missing = _startXp - XP;
+        while (_emptyHearts.Count < missing)
+        {
+            var empty = SagaHud.Image(transform, "LostHeart", SagaArt.Item(8));
+            empty.preserveAspect = true;
+            empty.color = new Color32(66, 150, 155, 255);
+            var rim = empty.gameObject.AddComponent<Outline>();
+            rim.effectColor = new Color32(159, 173, 132, 255);
+            rim.effectDistance = new Vector2(1.7f, -1.7f);
+            _emptyHearts.Add(empty);
+        }
+        for (int i = 0; i < _emptyHearts.Count; i++)
+        {
+            var empty = _emptyHearts[i];
+            empty.gameObject.SetActive(i < missing);
+            if (i < missing)
+            {
+                empty.transform.SetAsLastSibling();
+            }
+        }
+    }
 
 
     public void PlusMaxXP(int xp)
@@ -55,6 +111,7 @@ public class XPBar : MonoBehaviour
             SpawnXPImage();
         }
         _isInit = true;
+        RefreshHud();
     }
 
     private void SpawnXPImage()
@@ -73,6 +130,9 @@ public class XPBar : MonoBehaviour
             image.sprite = SagaArt.Item(8);
             image.raycastTarget = false;
             image.preserveAspect = true;
+            image.rectTransform.anchorMin = Vector2.zero;
+            image.rectTransform.anchorMax = Vector2.one;
+            image.rectTransform.offsetMin = image.rectTransform.offsetMax = Vector2.zero;
         }
 
         heartScript.ResetHeart(1 + Armor);
@@ -142,6 +202,7 @@ public class XPBar : MonoBehaviour
 
             XP -= getDamage;
         }
+        RefreshHud();
     }
 
     public void Heal(int col)
@@ -155,6 +216,7 @@ public class XPBar : MonoBehaviour
                 SpawnXPImage();
             }
             XP += col;
+            RefreshHud();
         }
         // Полное исцеление
         else
@@ -199,6 +261,7 @@ public class XPBar : MonoBehaviour
         }
 
         XP = _startXp;
+        RefreshHud();
 
         if (Armor > 0)
         {

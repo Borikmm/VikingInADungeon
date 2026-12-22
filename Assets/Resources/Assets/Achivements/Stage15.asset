@@ -15,6 +15,11 @@ MonoBehaviour:
   id: Stage15
   type: 0
   rewards: []
+  unlockPages:
+  - art: 8
+    title: "Ущелья"
+    tip: "Теперь через бездну всего два пути.\nЗаманивай врагов в узкий проход."
+    bonus: ""
   description: "Этаж 15. Пройди сквозь ущелья"
   icon: {fileID: -8553404386818212946, guid: 0c1796fc2818ee642b8da9faa0308a76, type: 3}
   maxProgress: 1

@@ -58,7 +58,7 @@ public class AchievementUIItem : MonoBehaviour
         progressBar.fillRect.anchorMax = new Vector2(progressBar.normalizedValue, 1);
     }
 
-    private static Sprite Emblem(string id) => id switch
+    internal static Sprite Emblem(string id) => id switch
     {
         "Training" => SagaArt.Actor(0),
         "RewardScroll" => SagaArt.Item(7),

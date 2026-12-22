@@ -16,6 +16,11 @@ MonoBehaviour:
   type: 0
   rewards:
   - {fileID: 11400000, guid: dc6a3f5d2ab57d5428d1a4d96f6e29cb, type: 2}
+  unlockPages:
+  - art: 0
+    title: "Пропуск хода"
+    tip: "До воина два шага? Нажми «Ждать».\nОн подойдёт под твой удар."
+    bonus: ""
   description: "Победи первого врага и открой пропуск хода"
   icon: {fileID: -4939191963492149463, guid: 492b7c3e4efde974090979d8193f8600, type: 3}
   maxProgress: 1

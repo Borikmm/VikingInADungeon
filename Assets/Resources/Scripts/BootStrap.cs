@@ -57,6 +57,7 @@ public class BootStrap : MonoBehaviour
         EffectsManager.CanWinter = true;
         ObjectsPool.Clear();
 
+        AchievementsManager.Instance.ClearNotifications();
         Achivements.transform.SetParent(null, false);
 
         DontDestroyOnLoad(Achivements);

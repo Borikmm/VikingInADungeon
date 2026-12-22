@@ -44,7 +44,10 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     protected void InitManagers()
     {
-        if (scoreManager!= null) scoreManager.Init(_skipButton);
+        if (scoreManager != null)
+        {
+            scoreManager.Init(_skipButton, BossStage);
+        }
     }
 
     protected virtual void Register()
@@ -193,13 +196,13 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
 
+        rewardsManager.transform.SetAsLastSibling();
+        rewardsManager.gameObject.SetActive(true);
+        rewardsManager.SetRewards(_stage);
         if (_stage == 3)
         {
             AchievementsManager.Instance.AddProgress("RewardScroll", 1);
         }
-        rewardsManager.transform.SetAsLastSibling();
-        rewardsManager.gameObject.SetActive(true);
-        rewardsManager.SetRewards(_stage);
     }
 
     public void ExitInMenu()

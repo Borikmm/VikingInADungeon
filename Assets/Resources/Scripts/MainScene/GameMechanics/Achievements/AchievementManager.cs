@@ -1,7 +1,6 @@
 ﻿using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using UnityEngine;
 public class AchievementsManager : MonoBehaviour
 {
@@ -123,6 +122,7 @@ public class AchievementsManager : MonoBehaviour
 
     public void ResetProgress()
     {
+        ClearNotifications();
         // Инициализируем достижения нулями
         foreach (var achievement in achievements)
         {
@@ -161,7 +161,7 @@ public class AchievementsManager : MonoBehaviour
         {
             Grant(achievement);
             item.isHidden = false;
-            NotificationNewAchivement(achievement.id);
+            _notification.Show(achievement);
         }
         SaveProgress();
         if (_achievementsViewContentGrid.gameObject.activeInHierarchy)
@@ -170,12 +170,12 @@ public class AchievementsManager : MonoBehaviour
         }
     }
 
-    private void NotificationNewAchivement(string name)
-    {
-        var achievement = achievements.Where(a => a.id == name).FirstOrDefault();
-        _notification.ShowNotification(achievement.icon, achievement.description);
-    }
+    public bool IsRevealing => _notification && _notification.IsRevealing;
 
+    public void ClearNotifications()
+    {
+        _notification.Clear();
+    }
 
     /// <summary>
     /// Возвращает, доступна ли награда

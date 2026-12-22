@@ -74,15 +74,16 @@ public static class SagaHud
         var canvas = GameObject.Find("Canvas").transform;
         var stage = canvas.Find("Statistic/Stage");
         var plate = Image(canvas, "Floor", SagaArt.Frame(1));
-        Place(plate.transform, 0.5f, 1, 396, 104, 0, -55);
+        Place(plate.transform, 0.5f, 1, 464, 106, 0, -54);
         plate.transform.SetAsFirstSibling();
         stage.SetParent(plate.transform, false);
-        Place(stage, 0.5f, 0.5f, 330, 80);
+        Place(stage, 0.5f, 0.5f, 312, 86);
         var label = stage.GetComponent<TMP_Text>();
         label.font = Font;
         label.fontSize = 56;
         label.color = Ink;
-        label.alignment = TextAlignmentOptions.Center;
+        label.alignment = TextAlignmentOptions.Midline;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
         label.raycastTarget = false;
 
         canvas.Find("Settings").gameObject.SetActive(false);
@@ -166,15 +167,29 @@ public static class SagaHud
 
     public static void Health(XPBar health, Player player)
     {
-        var grid = health.GetComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(49, 49);
-        grid.spacing = new Vector2(4, 3);
-        grid.childAlignment = TextAnchor.MiddleLeft;
-        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = player.IsTutor ? 5 : 10;
-        Place(health.transform, 0, 1, 540, 108, 375, -60);
-        var portrait = Image(health.transform.parent, "Hero", SagaArt.Actor(player is PlayerArcher ? 1 : 0));
-        Place(portrait.transform, 0, 1, 91, 94, 54, -56);
-        portrait.transform.SetAsFirstSibling();
+        var canvas = health.transform.parent;
+        bool compact = player.IsTutor;
+        var plate = Image(canvas, "Health", SagaArt.Frame(1));
+        float width = compact ? 430 : 610;
+        Place(plate.transform, 0, 1, width, 144, 68 + width * .5f, -75);
+        plate.transform.SetAsFirstSibling();
+
+        var portrait = Image(plate.transform, "Hero", SagaArt.Portrait(player is PlayerArcher ? 1 : 0));
+        Place(portrait.transform, 0, .5f, 145, 145, 11);
+
+        TMP_Text count = null;
+        if (!compact)
+        {
+            count = Text(plate.transform, "", 60);
+            Place(count.transform, 0, .5f, 111, 84, 460);
+            count.alignment = TextAlignmentOptions.Midline;
+            count.enableAutoSizing = true;
+            count.fontSizeMin = 36;
+            count.fontSizeMax = 60;
+        }
+
+        health.transform.SetParent(plate.transform, false);
+        Place(health.transform, 0, .5f, compact ? 266 : 312, 102, compact ? 223 : 247);
+        health.BindHud(count);
     }
 }

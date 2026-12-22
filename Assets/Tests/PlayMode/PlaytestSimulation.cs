@@ -36,6 +36,7 @@ namespace Viking.Tests
                 {
                     Call(progress, "AddProgress", key, 1f);
                 }
+                yield return ReadDiscoveries();
                 Click("Canvas/Buttons/Start");
                 yield return Loaded("TutorScene");
                 UnityEngine.Random.InitState(seed);
@@ -125,6 +126,7 @@ namespace Viking.Tests
                     yield return Until(() => (int)Read(hero, "XP") <= 0 ||
                         ((bool)Read(hero, "CanAction") && !(bool)Read(hero, "IsBusy")),
                         $"Player control on floor {floor}, turn {turns}");
+                    yield return ReadDiscoveries();
                 }
 
                 int health = (int)Read(hero, "XP");
@@ -160,6 +162,7 @@ namespace Viking.Tests
 
                 // Reset only the layout seed so a longer fight does not shift all subsequent maps.
                 if (seed.HasValue) UnityEngine.Random.InitState(seed.Value + floor);
+                yield return ReadDiscoveries();
                 ChooseReward(floor, health, path, tactical);
                 yield return Ready();
                 Assert.AreEqual(floor + 1, Read(manager, "_stage"));

@@ -122,7 +122,8 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
     /// <param name="y"></param>
     public async void OnCellClicked(int x, int y)
     {
-        if (!_canAction || _mapModel.Player == null || !_mapModel.Player.CanAction || _mapModel.Player.IsBusy ||
+        if ((AchievementsManager.Instance && AchievementsManager.Instance.IsRevealing) ||
+            !_canAction || _mapModel.Player == null || !_mapModel.Player.CanAction || _mapModel.Player.IsBusy ||
             !_mapModel.Grid.Contains((x, y)))
         {
             return;

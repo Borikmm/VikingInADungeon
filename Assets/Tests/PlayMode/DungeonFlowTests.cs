@@ -129,6 +129,7 @@ namespace Viking.Tests
         private static IEnumerator Ready()
         {
             yield return Until(() => (bool)Read(Hero, "CanAction") && !(bool)Read(Hero, "IsBusy"), "player control");
+            yield return ReadDiscoveries();
         }
 
         private static IEnumerator WalkTo(object goal)
@@ -158,6 +159,10 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             yield return Snapshot("menu");
+            var sources = Find("MusicManager").GetComponents<AudioSource>().Where(s => s.clip).ToArray();
+            Assert.AreEqual(13, sources.Length);
+            CollectionAssert.IsSubsetOf(new[] { "Step", "Bones", "Crumble", "Arrow", "LockClick", "LockAppear",
+                "Unlock", "Button", "Hurt", "Heal", "Magic" }, sources.Select(s => s.clip.name).ToArray());
             Click("Canvas/Buttons/Settings");
             yield return Snapshot("settings");
             Click("Canvas/Panel/BG/Close/Button");
@@ -165,7 +170,15 @@ namespace Viking.Tests
             yield return Loaded("TutorScene");
             Assert.AreEqual("PlayerViking", Hero.GetType().Name);
             yield return Snapshot("training");
+            yield return WalkTo(Call(Map, "GetCellWithXY", 3, 1));
+            var hint = Read(Find("StepMenager"), "_text1");
+            StringAssert.Contains("здоровье", (string)Read(hint, "text"));
+            yield return Snapshot("tutorial-health");
+            yield return WalkTo(Call(Map, "GetCellWithXY", 3, 2));
+            StringAssert.Contains("бой окончен", (string)Read(hint, "text"));
+            yield return Snapshot("tutorial-risk");
             yield return WalkTo(Call(Map, "GetCellWithXY", 3, 3));
+            yield return Snapshot("tutorial-enemy");
             Assert.AreEqual(1, Enemies.Count);
             var enemy = Enemies[0];
             for (int i = 0; i < 4 && !GameObject.Find("Meele attack"); i++)
@@ -175,16 +188,29 @@ namespace Viking.Tests
                 Tap(moves.OrderBy(c => Vector3.Distance(c.transform.position, ((Component)enemy).transform.position)).First());
                 yield return Ready();
             }
+            yield return Snapshot("tutorial-attack");
             Click("Meele attack");
-            Tap(Cell(enemy));
+            var formerTarget = (Component)Cell(enemy);
+            float speed = Time.timeScale;
+            Time.timeScale = 1;
+            Tap(formerTarget);
+            yield return Until(() => formerTarget.transform.Find("Death burst"), "skeleton breaks apart");
+            var burst = formerTarget.transform.Find("Death burst");
+            Assert.IsEmpty(burst.GetComponentsInChildren<Collider2D>());
+            Assert.IsFalse(((Component)enemy).transform.Find("Saga").GetComponent<SpriteRenderer>().enabled);
+            yield return new WaitForSeconds(.1f);
+            Time.timeScale = 0;
+            yield return Snapshot("skeleton");
+            Time.timeScale = speed;
+            yield return Until(() => !burst && formerTarget.transform.Find("Fallen bone"), "one fallen bone");
             yield return Ready();
             Assert.IsEmpty(Enemies);
             Tap(Cell(Hero));
-            var formerTarget = (Component)Cell(enemy);
             Assert.Contains(formerTarget, (IList)Read(Presenter, "GreenCells"));
             var marker = formerTarget.transform.Find("Step marker");
             Assert.IsTrue(marker && marker.GetComponent<SpriteRenderer>().enabled,
                 "The defeated enemy's cell should be shown as walkable.");
+            StringAssert.Contains("победи босса", (string)Read(hint, "text"));
             yield return Snapshot("tutorial-exit");
             var exit = ((int, int))Read(Model, "StairPosition");
             var stairs = Call(Map, "GetCellWithXY", exit.Item1, exit.Item2);
@@ -238,6 +264,7 @@ namespace Viking.Tests
             Call(progress, "AddProgress", "Stage5", 1f);
             Call(progress, "AddProgress", "Kill10Range", 10f);
             Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
+            yield return ReadDiscoveries("Бездна", "Бросок топора", "Скелет-лучник", "Лучник");
             Call(Find("MSManager"), "ExitInMenu");
             yield return Loaded("Menu");
             Click("Canvas/Buttons/Start");
