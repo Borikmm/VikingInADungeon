@@ -1,0 +1,30 @@
+# Три варианта боевого экрана
+
+Встроенный инструмент `image_gen` получил один общий запрос и отдельное описание стиля для каждого рисунка. Изображения показывают шестой этаж после разблокировки броска и ожидания. В начале игры доступны только шаг и удар. Это эскизы для выбора стиля. Количество клеток, их точные координаты и набор подсвеченных направлений задаёт игровая логика.
+
+## Общая часть
+
+```text
+Use case: ui-mockup. Make one gorgeous, finished in-game screenshot for an original Russian-language turn-based Viking dungeon tactics game, wide landscape 16:9 edge to edge, no device frame, no external labels. Strong unmistakable craft and character, exciting for ages 8 to 17. This is a playable tactical view, not a title screen or a scene illustration.
+Camera: high angle orthographic 3/4 overhead, straight-on symmetrical framing. Main subject is the whole playfield clearly visible, centered and occupying the generous middle of the screen, completely separated from the HUD. A compact, wide honeycomb of approximately 9 columns by 5 rows of big regular flat-topped hexagonal stone floor tiles. Stagger columns by half a cell, thin clear dark seams. Every tile is the same size, each tile easily tappable. Clean unoccupied surfaces. At the left and lower right edges of the grid a couple of tiles are missing, dark bottomless holes with a broken rim. No stairs, no exit yet.
+Exactly THREE bold readable figurative characters on separate tiles in the field. 1. Just left of center, looking right: heroic stocky red-bearded Viking, iconic split orange beard, little wing projections on steel helmet, teal cloak and a broad gleaming one-handed axe. 2. Immediately adjacent to his right: one cheeky grinning skeleton swordsman, battered helmet, little round dark red shield and short sword, looking left. 3. Farther away upper right: a second skeleton, a hooded archer with a long curved bow poised, also facing left. Oversized heads, expressive faces. Each character stands squarely on a single tile, with contact shadow, height about 1.4 tiles, doesn't hide neighbors. Viking the strongest focal point, his hex outlined in bright gold. The FIVE empty hexes directly adjacent to him are highlighted with clear luminous mint edges and a single small ivory point centered on each to show legal movement. No highlights anywhere else. A short simple red health bar above each enemy.
+Minimal HUD integrated beautifully into this art style. At top left a small matching Viking portrait and three big scarlet heart icons. Top center a compact plaque with the exact Russian text "ЭТАЖ 6". Top right a neat pause icon. Centered at bottom, a row of exactly four large touch buttons with spacious margins, each with a large, beautifully designed crisp pictogram and a bold legible Cyrillic caption: teal highlighted boot "ШАГ", striking axe "УДАР", flying axe with motion streaks "БРОСОК", hourglass "ЖДАТЬ". No additional text or numbers anywhere. Confident typography. Prioritize readable gameplay when small. No watermark, logo, panel of samples, inset, compass, coins, blood, or clutter.
+```
+
+## [Свет рун](01-pixel.png)
+
+```text
+Art direction: brilliant handcrafted 2D pixel art, sharp native pixels visible at a consistent scale throughout the entire image including UI, charming expressive chunky 48px character sprites, selected warm outline pixels, deliberate clusters, wonderfully restrained pixel details, no smoothing. A vast midnight-indigo vaulted underground crypt with deep layer after layer of violet archways receding into the shadows, chains and a few tiny cool blue magical braziers along the far edges. The suspended blue-slate hex tiles have subtle lavender edge pixels, a handful of chips. Warmest accents reserved for the bright flame-colored beard and golden axe edge. A bespoke obsidian and brass pixel HUD with squared corner joints, large cream pixel lettering and jewel bright icons. Moody, magical and readable. Avoid painterly gradients, glare and blurry pixels.
+```
+
+## [Резная сага](02-saga.png)
+
+```text
+Art direction: striking graphic 2D Nordic folklore woodcut print meets playful modern hand-inked comic. Flat poster colors, angular silhouettes, expressive broad tapering brush strokes, dark navy outlines, limited rough dry-brush grain and bold screenprinted patches of color. No 3D, no pixels, no realism, no smooth gradients. The playfield is luminous pale limestone, like warm cream paper with thin ochre seams, making every figure exceptionally legible. Around the board only, a dark pine-green underground hall with large carved timber posts, elegant Nordic dragon-head carvings turned towards each other from the edges, flat vermilion flame shapes and negative-space knotwork. Hero's huge triangular fiery beard and swept cloak read like a vivid emblem. HUD made of graphic black ink panels with cream hand-lettering and vermilion/gold ornaments, confident illustrated symbols. A little mischievous, a little legendary, highly distinctive art direction, like a printed folktale come alive.
+```
+
+## [Каменные фигурки](03-minis.png)
+
+```text
+Art direction: polished stylized 3D miniature diorama with wonderfully tangible hand-sculpted collectible figures, as if lovingly hand-painted matte wood and clay game pieces had come to life. Chunky round shapes, precise bevels, tiny carved chips, subtle ambient occlusion, soft contact shadows and high-end art-directed bounce lighting. Cozy, adventurous and funny. Environment: mossy slate-blue stone dungeon over a deep blue chasm with massive stylized carved stone faces and warm amber lanterns on the outer walls. Small tufts of moss around outer edges only. Playfield made of thick, separate blue-gray beveled basalt hex tiles. Distinct miniature figures with sculpted beard locks, satin cloak, chunky cast-metal weapons. Large rounded chunky tactile HUD buttons made from dark walnut with bronze caps and simple embossed painted enamel symbols, raised ivory lettering. All sharp, uncluttered, no depth of field, no glassy shine, no photoreal people.
+```
