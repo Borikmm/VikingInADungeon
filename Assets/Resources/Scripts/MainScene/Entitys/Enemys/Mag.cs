@@ -25,6 +25,7 @@ public class Mag : Enemy, IShowRangeAttack
     }
     private async UniTask ShoutAnimation(Transform target)
     {
+        BootStrap.MusicManager.PlaySound("Magic");
         // Создаем фаербол
         _fireball = Instantiate(_fireballPrefub, transform.position, Quaternion.identity);
 

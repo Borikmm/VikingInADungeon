@@ -14,9 +14,10 @@ public class Archer : Enemy, IShowRangeAttack
 
     protected override void Dead()
     {
-        var color = _weapon.color;
-        color.a = 0.3f;
-        _weapon.color = color;
+        if (_weapon)
+        {
+            _weapon.enabled = false;
+        }
         base.Dead();
     }
 
@@ -57,6 +58,7 @@ public class Archer : Enemy, IShowRangeAttack
 
     private async UniTask ShoutAnimation(Transform target)
     {
+        BootStrap.MusicManager.PlaySound("Arrow");
         _arrow = Instantiate(_arrowPrefub, transform.position, Quaternion.identity).gameObject;
         SagaArt.Fit(_arrow.GetComponent<SpriteRenderer>(), SagaArt.Item(6), 0.62f, 0.19f, 80);
         _arrow.transform.rotation = Quaternion.Euler(_arrow.transform.rotation.eulerAngles.x, _arrow.transform.rotation.eulerAngles.y, Mathf.Atan2(target.position.y - _arrow.transform.position.y, target.position.x - _arrow.transform.position.x) * Mathf.Rad2Deg);

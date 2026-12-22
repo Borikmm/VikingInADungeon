@@ -40,9 +40,7 @@ public class DungeonBoss : Enemy
     {
         _manager.Dead();
         Destroy(_healthPanel);
-        _isAlife = false;
-        _spriteRenderer.color = new Color(73f / 255f, 73f / 255f, 73f / 255f, 0.71f);
-        BootStrap.EventBus.Raise(new EnemyDead(this));
+        base.Dead();
         AchievementsManager.Instance.AddProgress("Finall", 1);
     }
 
@@ -124,8 +122,14 @@ public class DungeonBoss : Enemy
         _manager.Init(this, _axe);
         _healthPanel = Instantiate(_UIPrefub, GameObject.Find("Canvas").transform, false);
         _xpSlider = _healthPanel.GetComponentInChildren<Slider>();
-        SagaHud.Place(_healthPanel.transform, 0.5f, 1, 396, 32, 0, -116);
-        SagaHud.Place(_xpSlider.transform, 0.5f, 0.5f, 355, 38);
+        SagaHud.Place(_healthPanel.transform, 0.5f, 1, 424, 32, 0, -117);
+        SagaHud.Place(_xpSlider.transform, 0.5f, 0.5f, 400, 40);
+        var track = _xpSlider.transform.Find("Background").GetComponent<Image>();
+        track.color = new Color32(64, 21, 21, 255);
+        var border = track.gameObject.AddComponent<Outline>();
+        border.effectColor = new Color32(255, 190, 90, 255);
+        border.effectDistance = new Vector2(2, -2);
+        _xpSlider.fillRect.sizeDelta = Vector2.zero;
         _xpSlider.fillRect.GetComponent<Image>().color = new Color32(235, 62, 33, 255);
         foreach (var image in _healthPanel.GetComponentsInChildren<Image>())
         {

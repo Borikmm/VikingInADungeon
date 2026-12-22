@@ -39,11 +39,12 @@ public static class SagaMenu
         Label(Place(Create(page, "Heading"), .2f, .71f, .8f, .9f), "Настройки", 104, Gold);
         var audio = Place(Create(page, "Sound"), .307f, .50f, .693f, .655f);
         bool audible = PlayerPrefs.GetFloat("SoundVolume", 1) > 0;
-        var state = Action(audio, SoundLabel(audible), 0);
+        var state = Action(audio, SoundLabel(audible), 0, false);
         audio.GetComponent<Button>().onClick.AddListener(() =>
         {
             audible = !audible;
             BootStrap.MusicManager.SetVolume(audible ? 1f : 0f);
+            PlayClick();
             state.text = SoundLabel(audible);
         });
         Action(Place(page.Find("ResetProgress"), .307f, .328f, .693f, .483f), "Сбросить прогресс", 2);
@@ -71,7 +72,7 @@ public static class SagaMenu
             "Бей вблизи или бросай топор.\nБез топора удар слабее.",
             "Берсерк, Страж, Метатель");
         Hero(cards.Find("Archer"), 1, "Лучник",
-            "Стреляй издалека и береги стрелы. Пропусти ход, чтобы вернуть стрелу.",
+            "Стреляй на 1–2 клетки. Нажми «Ждать», чтобы вернуть стрелу.",
             "Снайпер, Следопыт");
 
         var arrows = Place(page.Find("Buttons"));
@@ -111,6 +112,7 @@ public static class SagaMenu
     private static void SwitchButton(RectTransform button, bool left)
     {
         Art(button, SagaArt.Frame(3), true);
+        button.GetComponent<Button>().onClick.AddListener(PlayClick);
         var arrow = Place(Create(button, "Arrow"), .21f, .22f, .79f, .78f);
         Art(arrow, SagaArt.Item(6)).preserveAspect = true;
         if (left)
@@ -127,7 +129,12 @@ public static class SagaMenu
         Action(Place(close.Find("Button")), "Назад", 1);
     }
 
-    internal static TMP_Text Action(RectTransform rect, string caption, int frame)
+    private static void PlayClick()
+    {
+        BootStrap.MusicManager.PlaySound("Button");
+    }
+
+    internal static TMP_Text Action(RectTransform rect, string caption, int frame, bool sound = true)
     {
         Image image = Art(rect, SagaArt.Frame(frame), true);
         if (!rect.TryGetComponent<Button>(out var button))
@@ -135,6 +142,10 @@ public static class SagaMenu
             button = rect.gameObject.AddComponent<Button>();
         }
         button.targetGraphic = image;
+        if (sound)
+        {
+            button.onClick.AddListener(PlayClick);
+        }
         var text = rect.Find("Text (TMP)") ?? Create(rect, "Caption");
         return Label(Place(text, .14f, .083f, .86f, .917f), caption, 62, Cream);
     }

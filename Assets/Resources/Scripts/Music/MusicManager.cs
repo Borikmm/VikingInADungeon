@@ -1,69 +1,81 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class MusicManager : MonoBehaviour
 {
     [SerializeField] private List<SerialSound> _soundsList;
-    private float _volume = 1f;
+    private readonly Dictionary<string, AudioSource> _sources = new();
+    private readonly Dictionary<string, int> _lastFrames = new();
+    private float _volume;
 
     public void Init()
     {
-        _volume = PlayerPrefs.GetFloat("SoundVolume", 1f);
-
+        _volume = Mathf.Clamp01(PlayerPrefs.GetFloat("SoundVolume", 1f));
         foreach (var sound in _soundsList)
         {
-            sound.ActiveSource = gameObject.AddComponent<AudioSource>();
-            sound.ActiveSource.clip = sound.AudioClip;
-            sound.ActiveSource.playOnAwake = false;
+            sound.ActiveSource = Register(sound.Name, sound.AudioClip);
+        }
+        foreach (var clip in Resources.LoadAll<AudioClip>("Music/Saga"))
+        {
+            Register(clip.name, clip);
         }
     }
 
     public void SetVolume(float volume)
     {
-        _volume = volume;
+        _volume = Mathf.Clamp01(volume);
         PlayerPrefs.SetFloat("SoundVolume", _volume);
         PlayerPrefs.Save();
 
-        foreach (var sound in _soundsList)
+        foreach (var source in _sources.Values)
         {
-            if (sound.ActiveSource != null && sound.ActiveSource.isPlaying)
+            source.volume = _volume;
+            if (_volume == 0f)
             {
-                sound.ActiveSource.volume = _volume;
+                source.Stop();
             }
         }
     }
 
     public void PlaySound(string name, float volumeMultiplier = 1f, bool isDestroyed = false, bool oneSound = false)
     {
-        var sound = _soundsList.FirstOrDefault(p => p.Name == name);
-        if (sound == null)
+        if (_volume == 0f || volumeMultiplier <= 0f || AudioListener.pause)
         {
-            Debug.LogWarning($"Внимание! Звука {name} не найдено!");
+            return;
+        }
+        if (!_sources.TryGetValue(name, out var source))
+        {
+            Debug.LogWarning($"РќРµ РЅР°Р№РґРµРЅ Р·РІСѓРє В«{name}В».");
             return;
         }
 
-
+        // A single swing can defeat two skeletons in the same frame.
+        if (_lastFrames.TryGetValue(name, out var frame) && frame == Time.frameCount)
+        {
+            return;
+        }
+        _lastFrames[name] = Time.frameCount;
         if (oneSound)
         {
-            if (sound.ActiveSource.isPlaying)
-            {
-                Debug.Log($"Попытка запусить звук: {name}");
-                sound.ActiveSource.Stop();
-            }
+            source.Stop();
         }
-
-        float finalVolume = _volume * volumeMultiplier;
-
-        if (isDestroyed)
+        // BootStrap outlives the actor. Detached sounds also follow the volume setting.
+        float gain = name switch
         {
-            AudioSource.PlayClipAtPoint(sound.AudioClip, transform.position, finalVolume);
-        }
-        else
-        {
-            var src = sound.ActiveSource;
-            src.volume = finalVolume;
-            src.Play();
-        }
+            "Punch" => .32f,
+            "DropAxe" => .26f,
+            _ => 1f
+        };
+        source.PlayOneShot(source.clip, Mathf.Clamp01(volumeMultiplier * gain));
+    }
+
+    private AudioSource Register(string key, AudioClip clip)
+    {
+        var source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.clip = clip;
+        source.volume = _volume;
+        _sources.Add(key, source);
+        return source;
     }
 }

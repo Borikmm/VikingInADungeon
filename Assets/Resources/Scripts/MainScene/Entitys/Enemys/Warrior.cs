@@ -8,9 +8,10 @@ public class Warrior : Enemy
 
     protected override void Dead()
     {
-        var color = _weapon.color;
-        color.a = 0.3f;
-        _weapon.color = color;
+        if (_weapon)
+        {
+            _weapon.enabled = false;
+        }
         base.Dead();
     }
 

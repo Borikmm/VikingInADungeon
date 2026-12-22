@@ -147,6 +147,10 @@ public abstract class BaseEntity : MonoBehaviour
     public async UniTask MovePlayerAsync(MapCell cell)
     {
         cell.Hollow = false;
+        if (this is Player)
+        {
+            BootStrap.MusicManager.PlaySound("Step");
+        }
 
         var completionSource = new UniTaskCompletionSource();
 

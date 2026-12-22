@@ -28,6 +28,7 @@ public class PlayeArcherRangeAttackMode : PlayerMode
 
     private async UniTask ShoutAnimation(Transform target)
     {
+        BootStrap.MusicManager.PlaySound("Arrow");
         _arrow = GameObject.Instantiate(_arrowPrefub, _thisPlayer.transform.position, Quaternion.identity).gameObject;
         SagaArt.Fit(_arrow.GetComponent<SpriteRenderer>(), SagaArt.Item(6), 0.62f, 0.19f, 80);
         _arrow.transform.rotation = Quaternion.Euler(_arrow.transform.rotation.eulerAngles.x, _arrow.transform.rotation.eulerAngles.y, Mathf.Atan2(target.position.y - _arrow.transform.position.y, target.position.x - _arrow.transform.position.x) * Mathf.Rad2Deg);

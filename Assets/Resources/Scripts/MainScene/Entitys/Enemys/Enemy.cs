@@ -79,7 +79,16 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
 
     protected override void Dead()
     {
+        if (!_isAlife)
+        {
+            return;
+        }
+
+        _isAlife = false;
+        _xp = 0;
+        enabled = false;
+        _spriteRenderer.enabled = false;
+        EnemyDeath.Play(this);
         BootStrap.EventBus.Raise(new EnemyDead(this));
-        base.Dead();
     }
 }

@@ -319,6 +319,10 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         _playerXPBar.GetDamage(loss);
         int taken = _xp - _playerXPBar.XP;
         _xp = _playerXPBar.XP;
+        if (taken > 0)
+        {
+            BootStrap.MusicManager.PlaySound("Hurt");
+        }
         var achievements = AchievementsManager.Instance;
         achievements.AddProgress("Get50Damage", taken);
         achievements.AddProgress("Get100Damage", taken);
@@ -418,6 +422,10 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
     public void Heal(int col)
     {
         _playerXPBar.Heal(col);
+        if (_playerXPBar.XP > _xp)
+        {
+            BootStrap.MusicManager.PlaySound("Heal");
+        }
         _xp = _playerXPBar.XP;
     }
 
