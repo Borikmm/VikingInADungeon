@@ -44,6 +44,8 @@ namespace Viking.Tests
             yield return new WaitForSeconds(0.4f);
             Assert.AreEqual(4, Read(Hero, "XP"));
             Click("Meele attack");
+            Assert.AreEqual("Paths0", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
+            Assert.AreEqual("Paths3", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);
             yield return Snapshot("berserker");
             Tap(Cell(Enemies[0]));
             yield return Ready();
@@ -122,14 +124,28 @@ namespace Viking.Tests
                     }
                     Assert.IsNotEmpty(legal);
                     yield return Snapshot("throw");
+                    var speed = Time.timeScale;
+                    Time.timeScale = 1;
+                    float start = Time.time;
                     Tap(legal[0]);
+                    yield return Until(() => !(bool)Read(Read(hero, "Model"), "IsHaveWeapon"), "throw lands");
+                    Assert.Less(Time.time - start, .60f);
+                    Time.timeScale = speed;
                     yield return Ready();
+                    yield return Snapshot("empty-hand");
                     Assert.AreEqual(false, Read(Read(hero, "Model"), "IsHaveWeapon"));
                     Assert.AreEqual(2, Read(Read(hero, "Model"), "HandDamage"));
                     Click("SkipCycle");
                     yield return Ready();
                     Assert.AreEqual(true, Read(Read(hero, "Model"), "IsHaveWeapon"));
                     Assert.AreEqual(5, Read(Read(hero, "Model"), "HandDamage"));
+                    yield return Snapshot("axe-returned");
+                }
+                if (floor == 4)
+                {
+                    Assert.AreEqual("Paths2", hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
+                    Assert.AreEqual("Paths5", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);
+                    yield return Snapshot("thrower");
                 }
                 if (floor == 17)
                 {

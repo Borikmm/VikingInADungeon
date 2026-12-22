@@ -114,7 +114,7 @@ public class Archer : Enemy, IShowRangeAttack
         {
             if (value.gameObject.layer == 7) return;
 
-            if (value.IsAbyss) return;
+            if (value.IsBlocked) return;
 
             list.Add(value);
         }

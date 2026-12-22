@@ -16,11 +16,35 @@ public static class SagaArt
         new(50,158,354,109), new(442,61,369,275), new(857,56,348,306)
     };
 
+    private static readonly Rect[] LandscapeItems =
+    {
+        new(60, 662, 533, 541), new(673, 664, 534, 534),
+        new(51, 37, 534, 552), new(637, 80, 587, 443)
+    };
+
     private static readonly Dictionary<(string, int), Sprite> Sprites = new();
 
     public static Sprite Actor(int index) => Slice("Cast", index, Actors[index]);
     public static Sprite Item(int index) => Slice("Objects", index, Items[index]);
     public static Sprite Portrait(int index) => Slice("Portraits", index, new Rect(index * 256, 0, 256, 256));
+
+    public static Sprite Landscape(int index) => Slice("Landscape", index, LandscapeItems[index], 1254, 1254);
+
+    public static Sprite Viking(HeroPath path) => path switch
+    {
+        HeroPath.Berserker => Slice("Paths", 0, new Rect(64, 524, 405, 495), 1536, 1024),
+        HeroPath.Guardian => Slice("Paths", 1, new Rect(503, 523, 483, 489), 1536, 1024),
+        HeroPath.Thrower => Slice("Paths", 2, new Rect(1028, 523, 469, 477), 1536, 1024),
+        _ => Actor(0)
+    };
+
+    public static Sprite VikingPortrait(HeroPath path) => path switch
+    {
+        HeroPath.Berserker => Slice("Paths", 3, new Rect(15, 17, 482, 492), 1536, 1024),
+        HeroPath.Guardian => Slice("Paths", 4, new Rect(523, 14, 483, 495), 1536, 1024),
+        HeroPath.Thrower => Slice("Paths", 5, new Rect(1030, 16, 484, 493), 1536, 1024),
+        _ => Portrait(0)
+    };
 
     public static Sprite Frame(int index) =>
         Slice("Frames", index, new Rect(index % 2 == 0 ? 16 : 843, index < 2 ? 520 : 211, 814, 210));
@@ -37,13 +61,19 @@ public static class SagaArt
     public static Sprite Background(bool menu) =>
         Slice(menu ? "Menu" : "Dungeon", 0, new Rect(0, 0, 1672, 941));
 
-    private static Sprite Slice(string sheet, int index, Rect area)
+    private static Sprite Slice(string sheet, int index, Rect area, int sourceWidth = 0, int sourceHeight = 0)
     {
         if (Sprites.TryGetValue((sheet, index), out var cached) && cached)
         {
             return cached;
         }
         var texture = Resources.Load<Texture2D>("Saga/" + sheet);
+        if (sourceWidth > 0 && sourceHeight > 0)
+        {
+            // These sheets are downsampled during import. Unity can round each axis separately.
+            var scale = new Vector2((float)texture.width / sourceWidth, (float)texture.height / sourceHeight);
+            area = new Rect(area.position * scale, area.size * scale);
+        }
         var sprite = Sprite.Create(texture, area, Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect);
         sprite.name = sheet + index;
         Sprites[(sheet, index)] = sprite;
@@ -81,15 +111,44 @@ public static class SagaArt
         }
         var view = new GameObject("Saga").AddComponent<SpriteRenderer>();
         view.transform.SetParent(entity.transform, false);
-        var sprite = Actor(index);
-        float height = index switch { 0 => 1.20f, 1 => 1.13f, 5 => 1.32f, _ => 1.02f };
-        float width = height * sprite.rect.width / sprite.rect.height;
-        Fit(view, sprite, width, height, index < 2 ? 60 : 40);
+        if (entity is PlayerViking viking)
+        {
+            FitViking(view, viking.Build.Path);
+            return view;
+        }
 
-        // Align the centre between the boots, independent of bows, shields and cloaks.
-        float footX = index switch { 0 => 0.55f, 1 => 0.54f, 3 => 0.58f, 5 => 0.55f, _ => 0.5f };
-        view.transform.position = entity.transform.position +
-            new Vector3((0.5f - footX) * width, height * 0.5f - 0.38f, 0);
+        float height = index switch { 1 => 1.13f, 5 => 1.32f, _ => 1.02f };
+        float footX = index switch { 1 => 0.54f, 3 => 0.58f, 5 => 0.55f, _ => 0.5f };
+        FitActor(view, Actor(index), height, footX, index == 1 ? 60 : 40);
         return view;
+    }
+
+    public static void FitViking(SpriteRenderer view, HeroPath path)
+    {
+        float footX = path switch
+        {
+            HeroPath.Berserker => .455f,
+            HeroPath.Guardian => .525f,
+            HeroPath.Thrower => .535f,
+            _ => .55f
+        };
+        FitActor(view, Viking(path), 1.2f, footX, 60);
+    }
+
+    public static Vector3 AxeOffset(HeroPath path) => path switch
+    {
+        HeroPath.Berserker => new Vector3(.54f, .31f, 0),
+        HeroPath.Guardian => new Vector3(.55f, .32f, 0),
+        HeroPath.Thrower => new Vector3(.53f, .32f, 0),
+        _ => new Vector3(.49f, .21f, 0)
+    };
+
+    private static void FitActor(SpriteRenderer view, Sprite sprite, float height, float footX, int order)
+    {
+        // Align the centre between the boots, independent of bows, shields and cloaks.
+        float width = height * sprite.rect.width / sprite.rect.height;
+        Fit(view, sprite, width, height, order);
+        view.transform.position = view.transform.parent.position +
+            new Vector3((.5f - footX) * width, height * .5f - .38f, 0);
     }
 }

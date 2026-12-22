@@ -163,35 +163,23 @@ public abstract class BaseEntity : MonoBehaviour
 
 
 
-    public async UniTask AttackAnimation(Transform target)
+    public UniTask AttackAnimation(Transform target) => AttackAnimation(target, null);
+
+    public async UniTask AttackAnimation(Transform target, System.Action onImpact)
     {
-        Vector3 startPos = transform.position;
-        Vector3 attackPos = target.position;
-
-        // ?? Находим точку перед целью
-        float stopDistance = 0.5f; // Регулируй, насколько раньше останавливаемся
-        Vector3 stopBeforeTarget = Vector3.MoveTowards(attackPos, startPos, stopDistance);
-
-        Vector3 backPos = startPos + (startPos - attackPos).normalized * 0.2f;
-
-        // 1?? Откат назад
-        await transform
-            .DOMove(backPos, 0.15f)
-            .SetEase(Ease.InOutQuad)
-            .AsyncWaitForCompletion();
-
-        BootStrap.MusicManager.PlaySound("Punch");
-
-        // 2?? Рывок вперёд (но не до цели, а перед ней)
-        await transform
-            .DOMove(stopBeforeTarget, 0.1f)
-            .SetEase(Ease.InOutQuad)
-            .AsyncWaitForCompletion();
-
-        // 3?? Возвращение в исходную позицию
-        await transform
-            .DOMove(startPos, 0.2f)
-            .SetEase(Ease.InOutQuad)
+        Vector3 start = transform.position;
+        Vector3 direction = (target.position - start).normalized;
+        Vector3 contact = target.position - direction * .5f;
+        bool hero = this is Player;
+        await DOTween.Sequence().SetLink(gameObject)
+            .Append(transform.DOMove(start - direction * .14f, hero ? .08f : .15f).SetEase(Ease.OutQuad))
+            .Append(transform.DOMove(contact, .1f).SetEase(Ease.InQuad))
+            .AppendCallback(() =>
+            {
+                BootStrap.MusicManager.PlaySound("Punch");
+                onImpact?.Invoke();
+            })
+            .Append(transform.DOMove(start, hero ? .15f : .2f).SetEase(Ease.OutQuad))
             .AsyncWaitForCompletion();
     }
 }

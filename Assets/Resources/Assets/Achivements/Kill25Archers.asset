@@ -16,6 +16,9 @@ MonoBehaviour:
   type: 1
   rewards: []
   description: "Победи 25 скелетов с луками"
+  _goalTitle: "Победи 25 скелетов с луками"
+  _priority: 2
+  _recommendedFloor: 10
   icon: {fileID: 3204314734781386702, guid: d2df5fb6687cbd3428bcbe63568da0f9, type: 3}
   maxProgress: 25
   nextArchivements: []

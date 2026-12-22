@@ -22,6 +22,9 @@ MonoBehaviour:
     tip: "Выбери, кем станет герой.\nПуть действует до конца забега."
     bonus: ""
   description: "Пройди 3 этажа и выбери свой путь"
+  _goalTitle: "Пройди 3 этажа"
+  _priority: 5
+  _recommendedFloor: 3
   icon: {fileID: 3770434845336126578, guid: d5b7b5f69c3a6984d85b72dacc4e4641, type: 3}
   maxProgress: 1
   nextArchivements: []

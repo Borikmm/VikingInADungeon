@@ -23,6 +23,9 @@ MonoBehaviour:
     tip: "Маг бьёт вблизи и через клетку.\nВыбери «Шаг» и нажми на мага."
     bonus: "В новом забеге викингу ещё +1 сердце!"
   description: "Этаж 10. Встреть мага. Викингу ещё +1 сердце на старте"
+  _goalTitle: "Дойди до 10-го этажа"
+  _priority: 4
+  _recommendedFloor: 10
   icon: {fileID: -8553404386818212946, guid: 0c1796fc2818ee642b8da9faa0308a76, type: 3}
   maxProgress: 1
   nextArchivements:

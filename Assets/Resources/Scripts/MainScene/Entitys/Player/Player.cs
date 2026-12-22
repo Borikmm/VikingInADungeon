@@ -26,6 +26,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
     [SerializeField] GameObject _playerXPBarPrefub;
     protected GameObject _xpBar;
     protected XPBar _playerXPBar;
+    protected UnityEngine.UI.Image _portrait;
 
 
     // Control UI
@@ -67,6 +68,10 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         else if (path == HeroPath.Thrower)
         {
             _model.RangeAttack = 2.4f;
+        }
+        if (this is PlayerViking viking)
+        {
+            viking.RefreshPath();
         }
     }
 
@@ -296,7 +301,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
     public override async UniTask GetDamage(int damage, BaseEntity whoAttacked)
     {
         bool reflects = Build.Reflection > 0 && damage > (Build.IsGuarding ? 1 : 0) +
-            (Build.Bonus == FloorBonus.Block ? 1 : 0);
+            (Build.Bonus == FloorBonus.Block ? 1 : 0) + (Build.ShieldRunes > 0 ? 1 : 0);
         await GetDamage(damage);
         if (this && _xp > 0 && reflects && whoAttacked && whoAttacked.IsAlife)
         {
@@ -384,7 +389,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         BootStrap.EventBus.Register(this as IEventReceiver<EnemyDead>);
         InitModsManager();
         _UIManager.Arrange(this);
-        SagaHud.Health(_playerXPBar, this);
+        _portrait = SagaHud.Health(_playerXPBar, this);
     }
 
     protected abstract void InitModsManager();

@@ -16,6 +16,9 @@ MonoBehaviour:
   type: 1
   rewards: []
   description: "Победи 50 врагов издали"
+  _goalTitle: "Победи 50 врагов издали"
+  _priority: 2
+  _recommendedFloor: 12
   icon: {fileID: -4939191963492149463, guid: 492b7c3e4efde974090979d8193f8600, type: 3}
   maxProgress: 50
   nextArchivements: []

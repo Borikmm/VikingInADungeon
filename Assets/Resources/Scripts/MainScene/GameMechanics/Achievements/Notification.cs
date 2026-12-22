@@ -96,6 +96,9 @@ public class Notification : MonoBehaviour
             string message = achievement.id switch
             {
                 "DoubleStrike" => "Двойной удар!",
+                "Break10Crates" => "10 ящиков разбито!",
+                "Power5" => "5 рун удара!",
+                "Shield5" => "5 рун щита!",
                 "Kill20" => "20 побед!",
                 "Kill50" => "50 побед!",
                 "Kill100" => "100 побед!",

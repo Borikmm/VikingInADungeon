@@ -33,6 +33,9 @@ MonoBehaviour:
     tip: "Он стреляет через ямы. Выбери «Шаг»\nи нажми на него, чтобы увидеть угрозу."
     bonus: ""
   description: "Этаж 5. Бросок, бездны и лучники. Викингу +1 сердце на старте"
+  _goalTitle: "Дойди до 5-го этажа"
+  _priority: 4
+  _recommendedFloor: 5
   icon: {fileID: -8553404386818212946, guid: 0c1796fc2818ee642b8da9faa0308a76, type: 3}
   maxProgress: 1
   nextArchivements:

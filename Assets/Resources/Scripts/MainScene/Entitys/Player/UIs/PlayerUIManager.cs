@@ -9,7 +9,7 @@ public abstract class PlayerUIManager : MonoBehaviour
     public Image WeaponNowSprite => _nowWeaponImage;
     public SpriteRenderer WeaponNow => _currentWeapon;
 
-    private TMP_Text _status;
+    private QuestPanel _quests;
     private Button _melee;
     private Button _ranged;
     private Button _wait;
@@ -36,6 +36,12 @@ public abstract class PlayerUIManager : MonoBehaviour
         row.childControlWidth = row.childControlHeight = false;
         row.childForceExpandWidth = row.childForceExpandHeight = false;
         row.spacing = 14;
+        if (player.IsTutor)
+        {
+            var group = row.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0;
+            group.interactable = group.blocksRaycasts = false;
+        }
         SagaHud.Place(row.transform, 0.5f, 0, 1400, 160, 0, 86);
         _move = SagaHud.Image(row.transform, "Step", SagaArt.Action(0)).gameObject.AddComponent<Button>();
         _move.targetGraphic = _move.GetComponent<Image>();
@@ -57,20 +63,18 @@ public abstract class PlayerUIManager : MonoBehaviour
                 _wait = skip.GetComponent<Button>();
                 ActionButton(row.transform, _wait, 3, "ЖДАТЬ");
             }
-            var statusBackground = SagaHud.Image(transform, "Status", null);
-            statusBackground.color = new Color32(3, 21, 21, 224);
-            SagaHud.Place(statusBackground.transform, 1, 0.5f, 337, 211, -179, 0);
-            _status = SagaHud.Text(statusBackground.transform, "", 34);
-            SagaHud.Place(_status.transform, 0.5f, 0.5f, 320, 200);
-            _status.textWrappingMode = TextWrappingModes.Normal;
-            _status.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -3);
         }
         foreach (Transform child in transform)
         {
-            if (child != row.transform && (!_status || child != _status.transform.parent))
+            if (child != row.transform)
             {
                 child.gameObject.SetActive(false);
             }
+        }
+        if (!player.IsTutor)
+        {
+            _quests = gameObject.AddComponent<QuestPanel>();
+            _quests.Init(player);
         }
         Refresh(player);
     }
@@ -105,39 +109,10 @@ public abstract class PlayerUIManager : MonoBehaviour
         bool archer = player is PlayerArcher;
         var build = player.Build;
         _ranged.interactable = archer ? build.CanShoot : player.Model.IsHaveWeapon;
-        if (!_status)
+        if (_quests)
         {
-            return;
+            _quests.Refresh();
         }
-        string path = build.Path switch
-        {
-            HeroPath.Berserker => "Берсерк",
-            HeroPath.Guardian => build.IsGuarding ? "Страж · блок" : "Страж",
-            HeroPath.Thrower => "Метатель",
-            HeroPath.Sniper => build.IsAiming ? "Снайпер · прицел" : "Снайпер",
-            HeroPath.Scout => $"Следопыт · {build.Steps}/2",
-            _ => archer ? "Лучник" : "Викинг"
-        };
-        string info = archer ? $"Стрелы  {build.Arrows} / 5" :
-            !player.Model.IsHaveWeapon ? "Подбери топор" : $"Удар  {player.Model.HandDamage + build.DamageUpgrades}";
-        if (archer && build.Arrows < RunBuild.Capacity)
-        {
-            info += "\nЖдать  +1 стрела";
-        }
-        if (!archer && build.Path == HeroPath.Thrower && !player.Model.IsHaveWeapon)
-        {
-            info = "Ждать, чтобы вернуть топор";
-        }
-        if (!archer && build.Path == HeroPath.None && _wait && _wait.gameObject.activeSelf &&
-            !_ranged.gameObject.activeSelf)
-        {
-            info += "\nЖди, пока враг подойдёт";
-        }
-        if (MSManager.MapHollow)
-        {
-            info = "Нажми на лестницу";
-        }
-        _status.text = $"<color=#FFBD52>{path}</color>\n{info}";
     }
 
     public void MarkSelection()

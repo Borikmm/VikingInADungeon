@@ -21,6 +21,9 @@ MonoBehaviour:
     tip: "Теперь через бездну всего два пути.\nЗаманивай врагов в узкий проход."
     bonus: ""
   description: "Этаж 15. Пройди сквозь ущелья"
+  _goalTitle: "Дойди до 15-го этажа"
+  _priority: 4
+  _recommendedFloor: 15
   icon: {fileID: -8553404386818212946, guid: 0c1796fc2818ee642b8da9faa0308a76, type: 3}
   maxProgress: 1
   nextArchivements:

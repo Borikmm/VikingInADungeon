@@ -22,6 +22,9 @@ MonoBehaviour:
     tip: "В новом забеге выбери лучника.\nНажми «Ждать», чтобы вернуть стрелу."
     bonus: ""
   description: "Победи 10 врагов издали и открой лучника"
+  _goalTitle: "Победи 10 врагов издали"
+  _priority: 4
+  _recommendedFloor: 5
   icon: {fileID: -4939191963492149463, guid: 492b7c3e4efde974090979d8193f8600, type: 3}
   maxProgress: 10
   nextArchivements:

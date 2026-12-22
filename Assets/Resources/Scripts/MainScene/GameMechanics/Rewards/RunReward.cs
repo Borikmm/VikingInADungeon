@@ -12,7 +12,9 @@ public sealed class RunReward : BaseReward
         card._cardColor = tint;
         card._sprite = title switch
         {
-            "Берсерк" => SagaArt.Actor(0),
+            "Берсерк" => SagaArt.Viking(HeroPath.Berserker),
+            "Страж" => SagaArt.Viking(HeroPath.Guardian),
+            "Метатель" => SagaArt.Viking(HeroPath.Thrower),
             "Снайпер" => SagaArt.Item(4),
             "Следопыт" => SagaArt.Actor(1),
             "Рывок" => SagaArt.Action(0),

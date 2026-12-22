@@ -20,6 +20,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
 
 
     private bool _canAction = true;
+    public bool ReadingStory { get; set; }
 
 
 
@@ -123,7 +124,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
     public async void OnCellClicked(int x, int y)
     {
         if ((AchievementsManager.Instance && AchievementsManager.Instance.IsRevealing) ||
-            !_canAction || _mapModel.Player == null || !_mapModel.Player.CanAction || _mapModel.Player.IsBusy ||
+            ReadingStory || !_canAction || _mapModel.Player == null || !_mapModel.Player.CanAction || _mapModel.Player.IsBusy ||
             !_mapModel.Grid.Contains((x, y)))
         {
             return;
@@ -147,7 +148,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
             return;
         }
 
-        if (!SeeEnemysMove && !cell.IsAbyss && GreenCells.Contains(cell))
+        if (!SeeEnemysMove && !cell.IsBlocked && GreenCells.Contains(cell))
         {
             _canAction = false;
             _mapModel.Player.CanAction = false;
@@ -168,20 +169,21 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
 
     public void RecolorToGreenCell(MapCell cell)
     {
-        if (cell == null || cell.IsAbyss || GreenCells.Contains(cell))
+        if (cell == null || cell.IsBlocked || GreenCells.Contains(cell))
         {
             return;
         }
 
         // A ranged threat is a preview only. A warned boss tile can still be selected.
         var tint = SeeEnemysMove ? new Color(1f, 0.53f, 0.1f) : _cellMoveColor;
-        cell.SetTint(cell.ColorNow == Color.red ? new Color(1f, 0.32f, 0.1f) : tint);
+        bool targetCrate = cell.HasCrate && _mapModel.Player.ModeNow is PlayerAttackMode;
+        cell.SetTint(cell.ColorNow == Color.red ? new Color(1f, 0.32f, 0.1f) : tint, targetCrate);
         GreenCells.Add(cell);
     }
 
     public void RecolorToAnyColorCell(MapCell cell, Color color)
     {
-        if (cell == null || cell.IsAbyss)
+        if (cell == null || cell.IsBlocked)
         {
             return;
         }
@@ -316,7 +318,11 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
         bool CanEnter((int x, int y) position)
         {
             var cell = _mapModel.MapCells[position.y][position.x];
-            return !cell.IsAbyss && (cell == to || cell.EntityInside == null || !cell.EntityInside.IsAlife);
+            if (cell == to)
+            {
+                return !cell.IsBlocked;
+            }
+            return from.EntityInside is Player ? cell.CanHeroEnter : cell.CanEnemyEnter;
         }
 
         var step = _mapModel.Grid.FirstStep((from.X, from.Y), (to.X, to.Y), CanEnter);

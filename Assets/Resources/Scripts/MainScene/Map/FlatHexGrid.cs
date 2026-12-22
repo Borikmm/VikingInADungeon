@@ -17,6 +17,7 @@ internal sealed class FlatHexGrid
     private readonly int _width;
     private readonly int _height;
     private readonly Random _random;
+    private readonly Random _landscapeRandom;
     private readonly int[] _parents;
     private readonly int[] _queue;
 
@@ -25,6 +26,8 @@ internal sealed class FlatHexGrid
         _width = width;
         _height = height;
         _random = new Random(seed);
+        // Unlocking scenery must not reroll the next encounter.
+        _landscapeRandom = new Random(seed ^ 0x2165);
         _parents = new int[width * height];
         _queue = new int[_parents.Length];
     }
@@ -153,6 +156,74 @@ internal sealed class FlatHexGrid
             frontier.Clear();
         }
         return pits;
+    }
+
+    public Dictionary<(int x, int y), FloorObject> PlanLandscape(List<(int x, int y)> free,
+        HashSet<(int x, int y)> pits, (int x, int y) player, (int x, int y) stair, int floor,
+        bool hasCrates, bool hasLoot, bool hasRocks)
+    {
+        var plan = new Dictionary<(int x, int y), FloorObject>();
+        if (floor < 2 || !hasCrates)
+        {
+            return plan;
+        }
+
+        // Preserve the bridge and both approaches, even when the other bridge remains open.
+        bool NearBridge((int x, int y) cell)
+        {
+            for (int y = cell.y - 1; y <= cell.y + 1; y++)
+            {
+                if (!pits.Contains((cell.x, y)) && pits.Contains((cell.x - 1, y)) && pits.Contains((cell.x + 1, y)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        var available = free.FindAll(c => c != player && c != stair && !pits.Contains(c) && !NearBridge(c));
+        bool Open((int x, int y) cell) => !pits.Contains(cell) && !plan.ContainsKey(cell);
+        bool Place(FloorObject kind, int min, int max)
+        {
+            var choices = available.FindAll(c => Distance(c, player) >= min && Distance(c, player) <= max &&
+                (kind == FloorObject.Rock || c.y > player.y));
+            while (choices.Count > 0)
+            {
+                int index = _landscapeRandom.Next(choices.Count);
+                var cell = choices[index];
+                choices.RemoveAt(index);
+                plan.Add(cell, kind);
+                // Enemies must reach the hero without first breaking or collecting anything.
+                if (Explore(player, Open) == _queue.Length - pits.Count - plan.Count)
+                {
+                    available.RemoveAll(c => Distance(c, cell) < 2);
+                    return true;
+                }
+                plan.Remove(cell);
+            }
+            return false;
+        }
+
+        if (!Place(FloorObject.Crate, floor == 2 ? 1 : 2, floor == 2 ? 1 : 4))
+        {
+            Place(FloorObject.Crate, 1, _queue.Length);
+        }
+        if (hasLoot && floor % 2 == 1)
+        {
+            Place(_landscapeRandom.Next(2) == 0 ? FloorObject.Power : FloorObject.Shield, 2, 6);
+        }
+        if (hasRocks && floor >= 4)
+        {
+            int count = floor < 10 ? 3 : floor < 15 ? 2 : 1;
+            for (int i = 0; i < count; i++)
+            {
+                if (!Place(FloorObject.Rock, 2, _queue.Length))
+                {
+                    break;
+                }
+            }
+        }
+        return plan;
     }
 
     public (int x, int y)? ChooseSpawn(List<(int x, int y)> free, (int x, int y) player,

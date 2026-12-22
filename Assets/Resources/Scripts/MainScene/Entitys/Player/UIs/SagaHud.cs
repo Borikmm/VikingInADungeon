@@ -165,16 +165,21 @@ public static class SagaHud
             0.5f, 0.5f, 500, 120, 0, -246);
     }
 
-    public static void Health(XPBar health, Player player)
+    public static Image Health(XPBar health, Player player)
     {
         var canvas = health.transform.parent;
         bool compact = player.IsTutor;
         var plate = Image(canvas, "Health", SagaArt.Frame(1));
         float width = compact ? 430 : 610;
         Place(plate.transform, 0, 1, width, 144, 68 + width * .5f, -75);
+        if (compact)
+        {
+            plate.gameObject.AddComponent<CanvasGroup>().alpha = 0f;
+        }
         plate.transform.SetAsFirstSibling();
 
-        var portrait = Image(plate.transform, "Hero", SagaArt.Portrait(player is PlayerArcher ? 1 : 0));
+        var face = player is PlayerArcher ? SagaArt.Portrait(1) : SagaArt.VikingPortrait(player.Build.Path);
+        var portrait = Image(plate.transform, "Hero", face);
         Place(portrait.transform, 0, .5f, 145, 145, 11);
 
         TMP_Text count = null;
@@ -191,5 +196,6 @@ public static class SagaHud
         health.transform.SetParent(plate.transform, false);
         Place(health.transform, 0, .5f, compact ? 266 : 312, 102, compact ? 223 : 247);
         health.BindHud(count);
+        return portrait;
     }
 }

@@ -76,6 +76,7 @@ public class PlayerViking : Player
 
     public void CleanWeapon()
     {
+        _model.ResetWeapon();
         _vikingUIManager.CleanWeapon();
     }
 
@@ -159,6 +160,23 @@ public class PlayerViking : Player
     }
 
 
+    public void RefreshPath()
+    {
+        SagaArt.FitViking(_spriteRenderer, Build.Path);
+        _portrait.sprite = SagaArt.VikingPortrait(Build.Path);
+        // A path may be chosen while the axe is still on the last enemy's tile.
+        if (Model.IsHaveWeapon && _vikingUIManager.WeaponNow)
+        {
+            PlaceAxeInHand(_vikingUIManager.WeaponNow.transform);
+        }
+    }
+
+    private void PlaceAxeInHand(Transform axe)
+    {
+        axe.position = transform.position + SagaArt.AxeOffset(Build.Path);
+        axe.rotation = Quaternion.identity;
+    }
+
     public void SetAxe(AxeThrow axe)
     {
         var cell = axe.GetComponentInParent<MapCell>();
@@ -169,12 +187,11 @@ public class PlayerViking : Player
         MSManager.PlayerAxe = null;
         _model.SetWeapon(axe);
         _model.RangeAttack = Build.Path == HeroPath.Thrower ? 2.4f : axe.RangeDistance;
-        axe.GetComponent<SpriteRenderer>().enabled = true;
-
+        var renderer = axe.GetComponent<SpriteRenderer>();
+        renderer.enabled = true;
         axe.transform.SetParent(transform);
-        axe.transform.position = transform.position + new Vector3(0.49f, 0.21f, 0);
-        axe.transform.rotation = Quaternion.identity;
-        _vikingUIManager.SetImageWeapon(axe.gameObject.GetComponent<SpriteRenderer>());
+        PlaceAxeInHand(axe.transform);
+        _vikingUIManager.SetImageWeapon(renderer);
     }
 
     protected override void SetStartWeapon()
@@ -213,6 +230,7 @@ public class PlayerViking : Player
         KillerService.Dis();
 
         base.ResetPlayer();
+        RefreshPath();
     }
 
 
@@ -222,7 +240,7 @@ public class PlayerViking : Player
     }
 
 
-    public async UniTask RadiusAttackAnimation(Vector2 target)
+    public async UniTask RadiusAttackAnimation(Vector2 target, System.Action onImpact = null)
     {
         Transform weaponTransform = _UIManager.WeaponNow.transform;
         Transform playerTransform = transform;
@@ -248,34 +266,19 @@ public class PlayerViking : Player
         Vector3 backPlayerPos = startPlayerPos - attackDirection * 0.1f; // Отклонение назад
         Vector3 forwardPlayerPos = startPlayerPos + attackDirection * 0.1f; // Рывок вперёд
 
-        // 1?? Игрок отклоняется назад
-        await playerTransform
-            .DOMove(backPlayerPos, 0.1f)
-            .SetEase(Ease.InOutQuad)
-            .AsyncWaitForCompletion();
-
-        // 2?? Оружие летит по дуге к цели
-        await weaponTransform
-            .DOPath(new Vector3[] { leftWeaponPos, rightWeaponPos, endWeaponPos }, 0.2f, PathType.CatmullRom)
-            .SetEase(Ease.OutQuad)
-            .AsyncWaitForCompletion();
-
-        // 3?? Игрок дёргается вперёд при ударе
-        await playerTransform
-            .DOMove(forwardPlayerPos, 0.05f)
-            .SetEase(Ease.InOutQuad)
-            .AsyncWaitForCompletion();
-
-        // 4?? Возвращаем игрока в исходное положение
-        await playerTransform
-            .DOMove(startPlayerPos, 0.1f)
-            .SetEase(Ease.InOutQuad)
-            .AsyncWaitForCompletion();
-
-        // 5?? Оружие возвращается в исходное положение
-        await weaponTransform
-            .DOMove(startWeaponPos, 0.1f)
-            .SetEase(Ease.InOutQuad)
+        await DOTween.Sequence().SetLink(gameObject)
+            .Append(playerTransform.DOMove(backPlayerPos, .08f))
+            .Append(weaponTransform.DOPath(new[] { leftWeaponPos, rightWeaponPos, endWeaponPos },
+                .16f, PathType.CatmullRom).SetEase(Ease.OutQuad))
+            .Join(playerTransform.DOMove(forwardPlayerPos, .16f))
+            .AppendCallback(() =>
+            {
+                BootStrap.MusicManager.PlaySound("Punch");
+                onImpact?.Invoke();
+            })
+            .Append(playerTransform.DOMove(startPlayerPos, .15f))
+            .Join(weaponTransform.DOMove(startWeaponPos, .15f))
+            .OnComplete(() => weaponTransform.position = startWeaponPos)
             .AsyncWaitForCompletion();
     }
 

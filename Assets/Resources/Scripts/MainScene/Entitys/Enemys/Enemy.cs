@@ -40,8 +40,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
 
     internal async UniTask MoveToOpenCell(MapCell destination)
     {
-        if (destination == null || destination.IsAbyss ||
-            (destination.EntityInside != null && destination.EntityInside.IsAlife))
+        if (destination == null || !destination.CanEnemyEnter)
         {
             return;
         }
@@ -61,7 +60,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         int farthest = 0;
         foreach (var candidate in Map.Presenter.GetNeighbors(ThisMapSell))
         {
-            if (candidate.IsAbyss || (candidate.EntityInside != null && candidate.EntityInside.IsAlife))
+            if (!candidate.CanEnemyEnter)
             {
                 continue;
             }

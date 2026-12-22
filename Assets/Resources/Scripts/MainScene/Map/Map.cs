@@ -225,6 +225,35 @@ public class Map : MonoBehaviour
         _currentMap.GenerateAbysses(numberOfAbysses, minAbyssSize, maxAbyssSize);
     }
 
+    public void SpawnLandscape(int floor)
+    {
+        var progress = AchievementsManager.Instance;
+        var pits = new HashSet<(int, int)>();
+        foreach (var cell in _model.NumberDictMapCells.Values)
+        {
+            if (cell.IsAbyss)
+            {
+                pits.Add((cell.X, cell.Y));
+            }
+        }
+        var plan = _model.Grid.PlanLandscape(_model.WisdomCells, pits, _model.PlayerPosition, _model.StairPosition,
+            floor, progress.CheckAchievement("FirstBlood"), progress.CheckReward("Loot"), progress.CheckReward("Rocks"));
+        foreach (var entry in plan)
+        {
+            var cell = GetCellWithXY(entry.Key.x, entry.Key.y);
+            if (entry.Value == FloorObject.Rock)
+            {
+                _model.WisdomCells.Remove(entry.Key);
+                cell.MakeRock();
+                continue;
+            }
+
+            var pickup = new GameObject("Floor pickup").AddComponent<FloorPickup>();
+            _presenter.SetEntityOnCell(cell.X, cell.Y, pickup.gameObject);
+            pickup.Init(cell, _model.Player, entry.Value);
+        }
+    }
+
     public Player SpawnPlayer(int x, int y, PlayerClasses typePlayer)
     {
         // Можно вынести это в objectPool
@@ -373,12 +402,12 @@ public class Map : MonoBehaviour
             }
         }
 
-        return !cell.IsAbyss && cell.Hollow && haveGrave;
+        return !cell.IsBlocked && cell.Hollow && haveGrave;
     }
 
     public static bool ThisCellHaveLifeEntity(MapCell cell)
     {
-        if (cell.IsAbyss) return false;
+        if (cell.IsBlocked) return false;
         if (!cell.Hollow)
         {
             if (cell.EntityInside != null)

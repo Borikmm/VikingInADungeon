@@ -26,7 +26,7 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
     private async UniTask<float> ThrowAxeProcess(Vector3 targetPosition)
     {
 
-        BootStrap.MusicManager.PlaySound("DropAxe");
+        BootStrap.MusicManager.PlaySound("AxeCast");
 
         // Начальная и конечная позиции
         Vector3 startPosition = transform.position;
@@ -36,17 +36,23 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
         float elapsedTime = 0f;
+        // Keep the full turn of the axe, even on the shortest throw.
+        float duration = flightTime * Mathf.Clamp(.17f + Vector3.Distance(startPosition, targetPosition) * .075f, .22f, .42f);
 
-        while (this && elapsedTime < flightTime)
+        while (this && elapsedTime < duration)
         {
             elapsedTime += Time.deltaTime;
-            float t = elapsedTime / flightTime;
+            float t = Mathf.Clamp01(elapsedTime / duration);
 
             // Интерполяция позиции
             transform.position = Vector3.Lerp(startPosition, targetPosition, t);
 
             // Вращение топора
-            transform.Rotate(0, 0, rotationSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Euler(0, 0, rotationSpeed * t);
+            if (t >= 1f)
+            {
+                break;
+            }
 
             await UniTask.Yield(PlayerLoopTiming.Update);
         }
@@ -58,7 +64,7 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
         // Поворачиваем топор в сторону цели
         transform.rotation = Quaternion.Euler(0, 0, angle - 90f);
 
-        return flightTime;
+        return duration;
     }
 
 

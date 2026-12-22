@@ -51,7 +51,7 @@ public class PlayerArcherMoveMode : PlayerMode
     {
         foreach (var cell in _map.Presenter.GetNeighbors(_thisPlayer.ThisMapSell))
         {
-            if (!cell.IsAbyss && (!cell.EntityInside || !cell.EntityInside.IsAlife))
+            if (cell.CanHeroEnter)
             {
                 _map.Presenter.RecolorToGreenCell(cell);
             }

@@ -141,7 +141,7 @@ public class Mag : Enemy, IShowRangeAttack
         var origin = Map.GetCellWithNumber(cellId);
         foreach (var cell in Map.Presenter.GetNeighbors(origin))
         {
-            if (!cell.IsAbyss && !result.Contains(cell))
+            if (!cell.IsBlocked && !result.Contains(cell))
             {
                 result.Add(cell);
             }
@@ -156,7 +156,7 @@ public class Mag : Enemy, IShowRangeAttack
         {
             if (value.gameObject.layer == 7) return;
 
-            if (value.IsAbyss) return;
+            if (value.IsBlocked) return;
 
             list.Add(value);
         }

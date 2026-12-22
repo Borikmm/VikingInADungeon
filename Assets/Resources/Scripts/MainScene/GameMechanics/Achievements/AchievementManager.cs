@@ -5,6 +5,7 @@ using UnityEngine;
 public class AchievementsManager : MonoBehaviour
 {
     public static AchievementsManager Instance { get; private set; }
+    public event System.Action ProgressChanged;
     private AchTypeButtonsManager _achTypeManager;
     private List<AchievementData> achievements;
     [SerializeField] private Notification _notification; // Все доступные достижения
@@ -143,6 +144,16 @@ public class AchievementsManager : MonoBehaviour
         UpdateUI();
 
         BootStrap.GameInfoManager.ChangeProperty("newGame", true);
+        ProgressChanged?.Invoke();
+    }
+
+    public IReadOnlyList<AchievementGoal> GetRecommended(Player player, int floor)
+    {
+        if (!player || player.IsTutor)
+        {
+            return System.Array.Empty<AchievementGoal>();
+        }
+        return AchievementGoal.Recommend(achievements, progress, isOpen, player is PlayerArcher, player.Build.Path, floor);
     }
 
     public void AddProgress(string id, float amount)
@@ -168,6 +179,7 @@ public class AchievementsManager : MonoBehaviour
         {
             UpdateUI();
         }
+        ProgressChanged?.Invoke();
     }
 
     public bool IsRevealing => _notification && _notification.IsRevealing;

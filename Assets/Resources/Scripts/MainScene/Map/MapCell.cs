@@ -29,6 +29,12 @@ public class MapCell : MonoBehaviour
 
 
     public bool IsAbyss = false;
+    public bool IsRock => _rock;
+    public bool IsBlocked => IsAbyss || IsRock;
+    public FloorPickup Pickup { get; internal set; }
+    public bool HasCrate => Pickup && Pickup.Kind == FloorObject.Crate;
+    public bool CanHeroEnter => !IsBlocked && (!EntityInside || !EntityInside.IsAlife);
+    public bool CanEnemyEnter => CanHeroEnter && !Pickup;
 
 
     public int X;
@@ -37,6 +43,7 @@ public class MapCell : MonoBehaviour
 
     private SpriteRenderer _renderer;
     private SpriteRenderer _stepMarker;
+    private SpriteRenderer _rock;
 
 
     public void Init(Color startColor)
@@ -170,7 +177,7 @@ public class MapCell : MonoBehaviour
     // Превращение клетки в пропасть
     public void MakeAbyss()
     {
-        if (IsAbyss) return;
+        if (IsBlocked) return;
 
         if (_stepMarker)
         {
@@ -183,20 +190,32 @@ public class MapCell : MonoBehaviour
         IsAbyss = true;
     }
 
+    internal void MakeRock()
+    {
+        if (IsBlocked)
+        {
+            return;
+        }
+        _rock = new GameObject("Rock").AddComponent<SpriteRenderer>();
+        _rock.transform.SetParent(transform, false);
+        SagaArt.Fit(_rock, SagaArt.Landscape(3), 0.94f, 0.74f, 3);
+        Hollow = false;
+    }
+
 
     public void SetStartColor()
     {
         SetTint(ColorNow);
     }
 
-    internal void SetTint(Color color)
+    internal void SetTint(Color color, bool targetCrate = false)
     {
-        if (IsAbyss)
+        if (IsBlocked)
         {
             return;
         }
         bool selection = color != DefaultColor && color.g > color.r && color.g > color.b;
-        bool attack = EntityInside is Enemy enemy && enemy.IsAlife;
+        bool attack = targetCrate || (EntityInside is Enemy enemy && enemy.IsAlife);
         bool showStep = selection && !attack;
         if (showStep && !_stepMarker)
         {

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6552c6dd6d5c9247a5cc7b3dde175ff, type: 3}
+  m_Name: FirstLoot
+  m_EditorClassIdentifier:
+  id: FirstLoot
+  type: 0
+  rewards:
+  - {fileID: 11400000, guid: 0935473490714fdc8ab582b2637ea0d7, type: 2}
+  unlockPages:
+  - art: 12
+    title: "Скалы"
+    tip: "С 4-го этажа встречаются скалы.\nОбходи их, чтобы добраться до врага."
+    bonus: ""
+  description: "Подбери 3 бонуса, чтобы открыть скалы"
+  _goalTitle: "Подбери 3 бонуса"
+  _priority: 4
+  _recommendedFloor: 3
+  icon: {fileID: 0}
+  maxProgress: 3
+  nextArchivements: []
+  startArchivement: 0
+  hiddenArchivement: 0

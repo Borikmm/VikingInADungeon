@@ -9,6 +9,12 @@ public class AchievementData : ScriptableObject
     [SerializeField] public List<AchivementReward> rewards;
     [SerializeField] public UnlockPage[] unlockPages;
     [SerializeField] public string description; // Описание
+    [SerializeField] private string _goalTitle;
+    [SerializeField, Range(0, 5)] private int _priority;
+    [SerializeField, Min(1)] private int _recommendedFloor = 1;
+    public string GoalTitle => _goalTitle;
+    public int Priority => _priority;
+    public int RecommendedFloor => _recommendedFloor;
     [SerializeField] public Sprite icon; // Иконка достижения
     [SerializeField] public float maxProgress = 1f; // Максимальное значение прогресса
     [SerializeField] public List<AchievementData> nextArchivements; // какие следующие награды

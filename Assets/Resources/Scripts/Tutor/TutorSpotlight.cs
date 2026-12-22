@@ -1,0 +1,98 @@
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.UI;
+
+// A feathered opening in the full-screen shade, in canvas units.
+public sealed class TutorSpotlight : Image
+{
+    private const int Segments = 64;
+    private const float Shade = .84f;
+    private Vector3 _worldCentre;
+    private float _radius;
+    private float _opacity;
+    private float _scatter = 1;
+    private Tween _motion;
+
+    public void Focus(Transform focus, float radius, bool reading)
+    {
+        canvasRenderer.cullTransparentMesh = false;
+        raycastTarget = reading;
+        _motion?.Kill();
+        var centre = focus ? focus.position : _worldCentre;
+        if (focus && focus.TryGetComponent<Player>(out _))
+        {
+            centre.y += .18f;
+        }
+        var origin = _opacity == 0 ? centre : _worldCentre;
+        float oldRadius = _radius;
+        float oldOpacity = _opacity;
+        float newOpacity = reading ? Shade : 0f;
+        _scatter = 0;
+        _motion = DOTween.To(() => 0f, t =>
+        {
+            float u = Mathf.SmoothStep(0, 1, t * 1.8f);
+            _radius = Mathf.Lerp(oldRadius, focus ? radius : 0f, u);
+            _worldCentre = Vector3.Lerp(origin, centre, u);
+            _opacity = Mathf.Lerp(oldOpacity, newOpacity, u);
+            _scatter = t;
+            SetVerticesDirty();
+        }, 1f, .68f).SetEase(Ease.Linear).SetLink(gameObject);
+    }
+
+    protected override void OnPopulateMesh(VertexHelper mesh)
+    {
+        mesh.Clear();
+        // Both board and canvas use the same orthographic camera. Reproject on layout changes.
+        Vector2 centre = rectTransform.InverseTransformPoint(_worldCentre);
+        var shade = new Color(.004f, .045f, .055f, _opacity);
+        if (_opacity > .001f)
+        {
+            float extent = rectTransform.rect.size.magnitude * 1.1f;
+            for (int i = 0; i <= Segments; i++)
+            {
+                float a = i * (2 * Mathf.PI / Segments);
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                var light = new Color(1f, .72f, .25f, .75f * _opacity);
+                mesh.AddVert(centre + dir * (_radius * .83f), _radius > 1 ? Color.clear : shade, Vector2.zero);
+                mesh.AddVert(centre + dir * _radius, _radius > 1 ? light : shade, Vector2.zero);
+                mesh.AddVert(centre + dir * (_radius * 1.04f), shade, Vector2.zero);
+                mesh.AddVert(centre + dir * extent, shade, Vector2.zero);
+                if (i == 0)
+                {
+                    continue;
+                }
+                for (int j = i * 4; j < i * 4 + 3; j++)
+                {
+                    mesh.AddTriangle(j - 4, j, j - 3);
+                    mesh.AddTriangle(j, j + 1, j - 3);
+                }
+            }
+        }
+        if (_scatter >= 1)
+        {
+            return;
+        }
+        // Fixed directions keep the level randomizer independent of the UI.
+        float pulse = Mathf.Sin(_scatter * Mathf.PI);
+        for (int i = 0; i < 24; i++)
+        {
+            float a = i * 2.4f;
+            var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            Vector2 start = new Vector2(63 + (i % 2 == 0 ? -390 : 390), rectTransform.rect.yMax - 80);
+            if (i % 3 == 0 && _radius > 30)
+            {
+                start = centre + dir * _radius;
+            }
+            Vector2 p = start + dir * ((1 - Mathf.Pow(1 - _scatter, 2)) * (55 + i * 3));
+            float size = (4 + i % 5) * pulse;
+            var glow = new Color(1, .61f + .12f * (i % 4), .31f, pulse);
+            int k = mesh.currentVertCount;
+            mesh.AddVert(p + Vector2.up * size * 1.6f, glow, Vector2.zero);
+            mesh.AddVert(p + Vector2.right * size, glow, Vector2.zero);
+            mesh.AddVert(p + Vector2.down * size * 1.6f, glow, Vector2.zero);
+            mesh.AddVert(p + Vector2.left * size, glow, Vector2.zero);
+            mesh.AddTriangle(k, k + 1, k + 2);
+            mesh.AddTriangle(k, k + 2, k + 3);
+        }
+    }
+}

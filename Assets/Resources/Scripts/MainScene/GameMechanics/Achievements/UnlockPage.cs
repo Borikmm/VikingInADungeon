@@ -5,7 +5,8 @@ public sealed class UnlockPage
 {
     public enum Emblem
     {
-        Wait, Paths, Abyss, Axe, SkeletonArcher, Mage, Archer, Knife, Chasm, Boss
+        Wait, Paths, Abyss, Axe, SkeletonArcher, Mage, Archer, Knife, Chasm, Boss,
+        PowerRune, ShieldRune, Rocks
     }
 
     public Emblem art;
@@ -24,6 +25,9 @@ public sealed class UnlockPage
         Emblem.Archer => SagaArt.Actor(1),
         Emblem.Knife => SagaArt.ArcherAction(1),
         Emblem.Boss => SagaArt.Actor(5),
+        Emblem.PowerRune => SagaArt.Landscape(1),
+        Emblem.ShieldRune => SagaArt.Landscape(2),
+        Emblem.Rocks => SagaArt.Landscape(3),
         _ => null
     };
 }

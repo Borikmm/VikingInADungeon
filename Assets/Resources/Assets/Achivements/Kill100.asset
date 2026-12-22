@@ -16,6 +16,9 @@ MonoBehaviour:
   type: 0
   rewards: []
   description: "Победи 100 врагов"
+  _goalTitle: "Победи 100 врагов"
+  _priority: 2
+  _recommendedFloor: 18
   icon: {fileID: -4939191963492149463, guid: 492b7c3e4efde974090979d8193f8600, type: 3}
   maxProgress: 100
   nextArchivements: []

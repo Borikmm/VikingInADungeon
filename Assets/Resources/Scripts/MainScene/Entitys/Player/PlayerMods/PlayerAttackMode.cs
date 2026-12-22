@@ -13,6 +13,14 @@ public class PlayerAttackMode : PlayerMode
 
     public override async UniTask ModeAction(MapCell cell)
     {
+        if (cell.HasCrate)
+        {
+            _thisPlayer.Build.StopGuarding();
+            _map.Presenter.ClearPlayerMove();
+            await _thisPlayer.AttackAnimation(cell.transform, cell.Pickup.BreakCrate);
+            return;
+        }
+
         if (cell.EntityInside is not Enemy target || !target.IsAlife)
         {
             return;
@@ -29,24 +37,40 @@ public class PlayerAttackMode : PlayerMode
 
         int damage = _thisPlayer.Build.Attack(_model.HandDamage, _model.IsHaveWeapon);
         _map.Presenter.ClearPlayerMove();
+        // Apply both hits on contact. Recovery and any surviving target's flash overlap.
+        UniTask first = UniTask.CompletedTask;
+        UniTask second = UniTask.CompletedTask;
+        void Hit()
+        {
+            first = DamageAsync(targets[0], damage);
+            if (targets.Length > 1)
+            {
+                second = DamageAsync(targets[1], damage);
+            }
+        }
+
         if (targets.Length > 1 && _thisPlayer is PlayerViking viking)
         {
-            await viking.RadiusAttackAnimation((targets[0].transform.position + targets[1].transform.position) / 2f);
+            var centre = (targets[0].transform.position + targets[1].transform.position) / 2f;
+            await viking.RadiusAttackAnimation(centre, Hit);
         }
         else
         {
-            await _thisPlayer.AttackAnimation(target.transform);
+            await _thisPlayer.AttackAnimation(target.transform, Hit);
         }
-        foreach (var enemy in targets)
-        {
-            if (enemy && enemy.IsAlife)
-            {
-                await enemy.GetDamage(damage);
-            }
-        }
+        await first;
+        await second;
         if (targets.Length > 1)
         {
             AchievementsManager.Instance.AddProgress("DoubleStrike", 1);
+        }
+    }
+
+    private static async UniTask DamageAsync(BaseEntity enemy, int damage)
+    {
+        if (enemy && enemy.IsAlife)
+        {
+            await enemy.GetDamage(damage);
         }
     }
 
@@ -54,7 +78,7 @@ public class PlayerAttackMode : PlayerMode
     {
         foreach (var cell in _map.Presenter.GetNeighbors(_thisPlayer.ThisMapSell))
         {
-            if (cell.EntityInside is Enemy enemy && enemy.IsAlife)
+            if (cell.HasCrate || (cell.EntityInside is Enemy enemy && enemy.IsAlife))
             {
                 _map.Presenter.RecolorToGreenCell(cell);
             }

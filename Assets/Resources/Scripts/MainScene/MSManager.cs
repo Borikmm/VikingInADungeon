@@ -23,6 +23,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     public static AxeThrow PlayerAxe;
 
     protected int _stage = 1;
+    public int Floor => _stage;
     public int BossStage = 20;
     public static bool MapHollow;
     private bool _changingFloor;
@@ -121,6 +122,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         map.SpawnEnemys(archers, EnemyType.archer);
         map.SpawnEnemys(mages, EnemyType.mag);
         map.SpawnEnemys(RunFloors.EnemyCount(floor) - archers - mages, EnemyType.warrior);
+        map.SpawnLandscape(floor);
     }
 
     public void OnEvent(GameOver @event)

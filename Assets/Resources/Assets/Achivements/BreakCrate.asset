@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6552c6dd6d5c9247a5cc7b3dde175ff, type: 3}
+  m_Name: BreakCrate
+  m_EditorClassIdentifier:
+  id: BreakCrate
+  type: 0
+  rewards:
+  - {fileID: 11400000, guid: 7682a09b4aab44958b34c75604308183, type: 2}
+  unlockPages:
+  - art: 10
+    title: "Руна удара"
+    tip: "Шагни на руну. Следующая атака\nнанесёт на 2 урона больше."
+    bonus: "Иногда в ящике есть сердце!"
+  - art: 11
+    title: "Руна щита"
+    tip: "Щит ослабит удар по тебе на 1.\nМожно нести по 2 руны каждого вида."
+    bonus: ""
+  description: "Разбей ящик, чтобы открыть руны"
+  _goalTitle: "Шагни на ящик"
+  _priority: 5
+  _recommendedFloor: 2
+  icon: {fileID: 0}
+  maxProgress: 1
+  nextArchivements:
+  - {fileID: 11400000, guid: 71f00dba482c4f168106ce1a326558a7, type: 2}
+  - {fileID: 11400000, guid: 4efd18b2a72748e6a80e287b8ef6cc2f, type: 2}
+  - {fileID: 11400000, guid: be8fb03956d3474c971a106ca7166914, type: 2}
+  - {fileID: 11400000, guid: 75732fe952b749259f1ba42cc30d8073, type: 2}
+  startArchivement: 0
+  hiddenArchivement: 0
