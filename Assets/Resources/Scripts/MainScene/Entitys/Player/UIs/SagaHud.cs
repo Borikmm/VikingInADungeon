@@ -109,13 +109,18 @@ public static class SagaHud
         {
             menu.gameObject.SetActive(false);
             BootStrap.EventBus.Raise(new CanAction());
-        }).transform, 0.5f, 0.5f, 540, 130, 0, 225);
+        }).transform, 0.5f, 0.5f, 540, 130, 0, 296);
         Place(Button(menu.transform, "Achievements", "Достижения", 1, game.OnnAchivements).transform,
-            0.5f, 0.5f, 540, 130, 0, 75);
+            0.5f, 0.5f, 540, 130, 0, 148);
+        Place(Button(menu.transform, "Almanac", "Альманах", 1, () =>
+        {
+            BootStrap.MusicManager.PlaySound("Button");
+            EnemyAlmanac.Show(menu.transform);
+        }).transform, .5f, .5f, 540, 130);
         Place(Button(menu.transform, "Restart", "Начать заново", 1, game.ReloadLevel).transform,
-            0.5f, 0.5f, 540, 130, 0, -75);
+            0.5f, 0.5f, 540, 130, 0, -148);
         Place(Button(menu.transform, "Leave", "В главное меню", 2, game.ExitInMenu).transform,
-            0.5f, 0.5f, 540, 130, 0, -225);
+            0.5f, 0.5f, 540, 130, 0, -296);
 
         var panel = result.transform;
         var shade = panel.Find("Overlay");

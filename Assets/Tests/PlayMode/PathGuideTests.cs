@@ -67,6 +67,12 @@ namespace Viking.Tests
                         StringAssert.DoesNotContain("5-м", (string)Read(text, "text"));
                     }
                 }
+                if (path == "Guardian")
+                {
+                    var shield = card.Find("Example/Block").GetComponent<Image>();
+                    Assert.IsTrue(shield.useSpriteMesh);
+                    Assert.AreSame(GameType("GuardianShield").GetProperty("Icon").GetValue(null), shield.sprite);
+                }
                 if (path == "Thrower")
                 {
                     yield return CheckThrowReplay(card.Find("Example"));

@@ -25,6 +25,7 @@ public static class SagaArt
     private static readonly Dictionary<(string, int), Sprite> Sprites = new();
 
     public static Sprite Actor(int index) => Slice("Cast", index, Actors[index]);
+    public static Sprite Assassin => Slice("Assassin", 0, new Rect(53, 101, 1146, 1058), 1254, 1254);
     public static Sprite Item(int index) => Slice("Objects", index, Items[index]);
     public static Sprite Portrait(int index) => Slice("Portraits", index, new Rect(index * 256, 0, 256, 256));
 
@@ -119,7 +120,8 @@ public static class SagaArt
 
         float height = index switch { 1 => 1.13f, 5 => 1.32f, _ => 1.02f };
         float footX = index switch { 1 => 0.54f, 3 => 0.58f, 5 => 0.55f, _ => 0.5f };
-        FitActor(view, Actor(index), height, footX, index == 1 ? 60 : 40);
+        var sprite = entity is global::Assassin ? Assassin : Actor(index);
+        FitActor(view, sprite, height, footX, index == 1 ? 60 : 40);
         return view;
     }
 

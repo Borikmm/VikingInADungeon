@@ -34,7 +34,8 @@ public class MapCell : MonoBehaviour
     public FloorPickup Pickup { get; internal set; }
     public bool HasCrate => Pickup && Pickup.Kind == FloorObject.Crate;
     public bool CanHeroEnter => !IsBlocked && (!EntityInside || !EntityInside.IsAlife);
-    public bool CanEnemyEnter => CanHeroEnter && !Pickup;
+    internal GuardianShield DroppedShield { get; set; }
+    public bool CanEnemyEnter => CanHeroEnter && !Pickup && !DroppedShield;
 
 
     public int X;

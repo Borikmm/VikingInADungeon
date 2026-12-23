@@ -10,9 +10,13 @@ public class AchievementData : ScriptableObject
     [SerializeField] public UnlockPage[] unlockPages;
     [SerializeField] public string description; // Описание
     [SerializeField] private string _goalTitle;
+    [SerializeField] private HeroPath _path;
+    [SerializeField] private string _notice;
     [SerializeField, Range(0, 5)] private int _priority;
     [SerializeField, Min(1)] private int _recommendedFloor = 1;
     public string GoalTitle => _goalTitle;
+    public HeroPath Path => _path;
+    public string Notice => _notice;
     public int Priority => _priority;
     public int RecommendedFloor => _recommendedFloor;
     [SerializeField] public Sprite icon; // Иконка достижения

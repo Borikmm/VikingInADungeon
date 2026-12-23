@@ -45,9 +45,9 @@ namespace Viking.Tests
                 int dx = Math.Abs(targetX - x);
                 int dy = Math.Abs(2 * (targetY - y) + (targetX & 1) - (x & 1));
                 bool expected = enemyType == "Archer"
-                    ? dx == dy && dx is 1 or 2
+                    ? dx == dy && dx is 1 or 2 or 3
                     : (dx == 1 && dy == 1) || (dx == 0 && dy is 2 or 4) || (dx == 2 && dy == 0);
-                expected &= !(bool)Read(cell, "IsAbyss");
+                expected &= !(bool)Read(cell, "IsBlocked");
                 string where = $"{enemyType} ({x}, {y}) → ({targetX}, {targetY})";
                 Assert.AreEqual(expected, previews.Contains(cell), where);
                 Assert.AreEqual(expected, Call(enemy, "CanShootPlayer", origin, cell), where);

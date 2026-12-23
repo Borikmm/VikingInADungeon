@@ -156,6 +156,25 @@ public class AchievementsManager : MonoBehaviour
         return AchievementGoal.Recommend(achievements, progress, isOpen, player is PlayerArcher, player.Build.Path, floor);
     }
 
+    public void RecordSkill(string id) => AddProgress(id, 1);
+
+    public void PathKill(HeroPath path, bool hasAxe, bool boss)
+    {
+        if (path == HeroPath.None)
+        {
+            return;
+        }
+        RecordSkill(path + "Kills");
+        if (path == HeroPath.Berserker && hasAxe)
+        {
+            RecordSkill("BerserkerAxe");
+        }
+        if (boss)
+        {
+            RecordSkill(path + "Boss");
+        }
+    }
+
     public void AddProgress(string id, float amount)
     {
         if (amount <= 0 || !CheckAccessAchievement(id) || !achievementsDict.TryGetValue(id, out var item))

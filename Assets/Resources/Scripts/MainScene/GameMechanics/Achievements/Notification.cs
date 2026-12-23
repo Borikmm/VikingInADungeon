@@ -106,9 +106,9 @@ public class Notification : MonoBehaviour
                 "Kill50Range" => "50 побед издали!",
                 "Get50Damage" => "50 урона за все забеги",
                 "Get100Damage" => "100 урона за все забеги",
-                _ => null
+                _ => achievement.Notice
             };
-            if (message != null)
+            if (!string.IsNullOrEmpty(message))
             {
                 ShowNotification(AchievementUIItem.Emblem(achievement.id), message);
             }
@@ -243,6 +243,7 @@ public class Notification : MonoBehaviour
         }
         transform.parent.SetAsLastSibling();
         _badge.sprite = sprite;
+        _badge.useSpriteMesh = sprite == GuardianShield.Icon;
         _bannerLabel.text = text;
         _bannerLabel.enableAutoSizing = true;
         _bannerLabel.fontSizeMax = 45;

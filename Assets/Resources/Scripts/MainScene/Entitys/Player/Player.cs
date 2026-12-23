@@ -44,12 +44,13 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     public PlayerModel Model => _model;
     internal bool HasAxe => this is PlayerViking && _model.IsHaveWeapon;
-    internal int MeleePower => IsTutor || Build.IsBossFloor ? _model.HandDamage : 1;
+    internal int MeleePower => IsTutor || (Build.IsBossFloor && (HasAxe || this is PlayerArcher)) ? _model.HandDamage : 1;
     internal int ThrowPower => Build.IsBossFloor ? _model.RangeDamage : 2;
     public RunBuild Build { get; private set; } = new();
     public int MaxHealth => _playerXPBar.StartXP;
     public FloorBonus NextBonus { get; set; }
     private bool _healOnKill;
+    private bool _shieldPending;
     public bool IsBusy { get; private set; }
 
     public void ChoosePath(HeroPath path)
@@ -58,6 +59,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         {
             return;
         }
+        Build.SkillUsed += AchievementsManager.Instance.RecordSkill;
         Build.Choose(path);
         if (path == HeroPath.Berserker)
         {
@@ -85,6 +87,10 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     public void RefreshStatus()
     {
+        if (_shieldPending && _xp > 0)
+        {
+            _shieldPending = !GuardianShield.TryDrop(this, _spriteRenderer);
+        }
         _UIManager.Refresh(this);
     }
 
@@ -224,6 +230,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         if (Build.Path == HeroPath.Thrower && MSManager.PlayerAxe != null && this is PlayerViking viking)
         {
             viking.SetAxe(MSManager.PlayerAxe);
+            AchievementsManager.Instance.AddProgress("ThrowerReturn", 1);
         }
         RefreshStatus();
         NextIter();
@@ -243,6 +250,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     protected override void Dead()
     {
+        _isAlife = false;
         BootStrap.EventBus.Raise(new GameOver());
     }
 
@@ -253,7 +261,8 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     public virtual void ResetPlayer()
     {
-        Build = new RunBuild();
+        _shieldPending = false;
+        Build = new RunBuild { IsArcher = this is PlayerArcher };
         NextBonus = FloorBonus.None;
         _model.ResetModel();
 
@@ -282,6 +291,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
     /// </summary>
     public void OnEvent(EnemyDead @event)
     {
+        AchievementsManager.Instance.PathKill(Build.Path, HasAxe, Build.IsBossFloor);
         if (_healOnKill && _xp > 0)
         {
             _healOnKill = false;
@@ -298,7 +308,12 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
     public void NextStage(bool boss)
     {
         _healOnKill = NextBonus == FloorBonus.Strike;
+        _shieldPending = false;
         Build.Descend(boss, NextBonus);
+        if (Build.Path == HeroPath.Guardian)
+        {
+            GuardianShield.Equip(_spriteRenderer);
+        }
         NextBonus = FloorBonus.None;
         _speedManager.ResetRemain();
         RefreshStatus();
@@ -326,7 +341,12 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         {
             return true;
         }
+        int block = Build.ArmorPoints;
         int loss = Build.TakeHit(damage);
+        if (block > 0 && Build.ArmorPoints == 0 && loss < _xp && Build.Path == HeroPath.Guardian)
+        {
+            _shieldPending = true;
+        }
         RefreshStatus();
         if (loss == 0)
         {
@@ -335,7 +355,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         _playerXPBar.GetDamage(loss);
         int taken = _xp - _playerXPBar.XP;
         _xp = _playerXPBar.XP;
-        if (taken > 0)
+        if (taken > 0 && _xp > 0)
         {
             BootStrap.MusicManager.PlaySound("Hurt");
         }
@@ -353,6 +373,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     public virtual void InitPlayer()
     {
+        Build.IsArcher = this is PlayerArcher;
         _canvas = GameObject.Find("Canvas").transform;
         SpawnXPBar();
         SpawnPlayerUI();

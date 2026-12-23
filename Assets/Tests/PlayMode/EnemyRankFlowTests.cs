@@ -59,7 +59,7 @@ namespace Viking.Tests
                 var bounds = badge.Find("Rank " + rank).GetComponent<SpriteRenderer>().bounds;
                 Assert.IsFalse(badges.Any(other => bounds.Intersects(other)), "Overlapping ranks on floor " + floor);
                 var body = BodyBounds(actor);
-                Assert.That(body.size.y / heroHeight, Is.InRange(0.76f, 0.87f), key);
+                Assert.That(body.size.y / heroHeight, Is.EqualTo(0.85f).Within(0.005f), key);
                 Assert.Less(body.size.x, 1.05f);
                 Assert.IsFalse(badges.Any(other => body.Intersects(other)), "Helmet under a rank on floor " + floor);
                 Assert.IsFalse(bodies.Any(other => bounds.Intersects(other)), "Rank over a helmet on floor " + floor);
@@ -69,7 +69,7 @@ namespace Viking.Tests
                 bodies.Add(body);
                 badges.Add(bounds);
             }
-            foreach (var pair in new[] { ("archer", "Archers"), ("mag", "Mages"), ("tank", "Tanks") })
+            foreach (var pair in new[] { ("archer", "Archers"), ("mag", "Mages"), ("tank", "Tanks"), ("killer", "Assassins") })
             {
                 seen.TryGetValue(pair.Item1, out int actual);
                 Assert.AreEqual(Count(pair.Item2), actual, pair.Item1 + " on floor " + floor);
@@ -123,6 +123,99 @@ namespace Viking.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator ArcherKeepsDistanceAndAssassinCannotChargeAndHitTogether()
+        {
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("TutorScene");
+            Call(Find("TutorManager"), "SkipTutor");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+
+            // Work on the opening board so all six directions and the enemy factory are real.
+            object At(int x, int y) => Call(Map, "GetCellWithXY", x, y);
+            void Place(Component actor, int x, int y) =>
+                Call(Map, "MoveToCell", Cell(actor), At(x, y), actor.gameObject);
+            void Spawn(string type, int x, int y)
+            {
+                var types = new[] { GameType("EnemyType"), typeof(int), typeof(int) };
+                Map.GetType().GetMethod("SpawnEnemyOnCell", types).Invoke(Map,
+                    new[] { Enum.Parse(types[0], type), x, y });
+            }
+            Place((Component)Enemies[0], 10, 7);
+            Assert.AreSame(At(3, 0), Cell(Hero));
+            Spawn("archer", 8, 4);
+            Spawn("killer", 3, 3);
+            yield return null;
+            var archer = Find("Archer");
+            var assassin = Find("Assassin");
+            int health = (int)Read(Hero, "XP");
+            var sprite = assassin.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite;
+            Assert.AreEqual("Assassin0", sprite.name);
+            Assert.AreEqual(1, Read(assassin, "XP"));
+            Assert.AreEqual(2, Read(assassin, "Damage"));
+            Assert.Greater(sprite.texture.mipmapCount, 1);
+            yield return AwaitBoss(Call(archer, "Action"));
+            Assert.AreSame(At(8, 4), Cell(archer), "Distant archer holds its ground");
+
+            Place(archer, 6, 2);
+            Assert.AreEqual(true, Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)));
+            yield return AwaitBoss(Call(archer, "Action"));
+            Assert.AreSame(At(6, 2), Cell(archer));
+            Assert.AreEqual(--health, Read(Hero, "XP"), "A three-cell diagonal shot");
+
+            Place(archer, 4, 2);
+            yield return AwaitBoss(Call(archer, "Action"));
+            Assert.AreSame(At(5, 1), Cell(archer), "Sidestep to the diagonal without closing distance");
+            yield return Snapshot("archer-flank");
+
+            Place(archer, 4, 1);
+            yield return AwaitBoss(Call(archer, "Action"));
+            Assert.AreSame(At(5, 1), Cell(archer), "Back away before firing");
+            Assert.AreEqual(health, Read(Hero, "XP"));
+            Place(Hero, 4, 1);
+            Call(Presenter, "ChangePlayerPos", (4, 1));
+            yield return AwaitBoss(Call(archer, "Action"));
+            Assert.AreSame(At(5, 1), Cell(archer), "The pursuing hero can catch up");
+            Assert.AreEqual(--health, Read(Hero, "XP"));
+
+            Place(Hero, 3, 0);
+            Call(Presenter, "ChangePlayerPos", (3, 0));
+            Place(archer, 8, 4);
+            var size = BodyBounds(assassin).size;
+            float speed = Time.timeScale;
+            Time.timeScale = 0;
+            var dash = Call(assassin, "Action");
+            yield return null;
+            Assert.AreSame(assassin, Read(At(3, 2), "EntityInside"));
+            Assert.AreSame(At(3, 3), Cell(assassin));
+            Assert.AreEqual(0f, assassin.transform.Find("Enemy badge").localPosition.y, 0.001f,
+                "The next cell is reserved by this assassin, not another figure below it");
+            Time.timeScale = speed;
+            yield return AwaitBoss(dash);
+            Assert.AreSame(At(3, 1), Cell(assassin));
+            Assert.IsNull(Read(At(3, 2), "EntityInside"));
+            Assert.AreEqual(health, Read(Hero, "XP"), "Dash cannot also hit");
+            Assert.Less(Vector3.Distance(size, BodyBounds(assassin).size), 0.001f);
+            yield return Snapshot("assassin-dash");
+            yield return AwaitBoss(Call(assassin, "Action"));
+            health -= 2;
+            Assert.AreEqual(health, Read(Hero, "XP"), "Assassin hits on the following turn");
+
+            Place(assassin, 3, 3);
+            Call(At(3, 2), "MakeAbyss");
+            yield return AwaitBoss(Call(assassin, "Action"));
+            Assert.AreEqual(2, HexDistance(Cell(assassin), Cell(Hero)), "Detour around the pit");
+            Assert.AreEqual(health, Read(Hero, "XP"));
+            yield return AwaitBoss(Call(assassin, "Action"));
+            Assert.AreEqual(1, HexDistance(Cell(assassin), Cell(Hero)), "Stop when adjacent");
+            Assert.AreEqual(health, Read(Hero, "XP"));
+            Damage(assassin, 1);
+            Assert.IsFalse(Enemies.Contains(assassin), "Assassin falls after one point of damage");
+        }
+
         private static IEnumerator ConcurrentHitsOnGuardian()
         {
             var build = Read(Hero, "Build");
@@ -139,6 +232,11 @@ namespace Viking.Tests
             Call(Map, "MoveToCell", Cell(warrior), Call(Map, "GetCellWithXY", 2, 1), warrior.gameObject);
             yield return null;
             var plate = warrior.transform.Find("Enemy badge/Rank 3").GetComponent<SpriteRenderer>().bounds;
+            var stackedTank = BodyBounds(tank);
+            var centre = tank.transform.Find("Saga").localPosition;
+            var shield = tank.transform.Find("Enemy badge/Tower shield");
+            var shieldAnchor = tank.transform.InverseTransformPoint(shield.position);
+            Assert.AreEqual(1.02f, stackedTank.size.y, 0.001f, "Stacked tank retains full size");
             Assert.Less(BodyBounds(tank).max.y, plate.min.y);
             Click("Meele attack");
             Assert.Contains(Cell(tank), (IList)Read(Presenter, "GreenCells"));
@@ -164,7 +262,9 @@ namespace Viking.Tests
             Call(Map, "MoveToCell", Cell(warrior), Call(Map, "GetCellWithXY", 4, 0), warrior.gameObject);
             Tap(Cell(Hero));
             yield return null;
-            Assert.That(BodyBounds(tank).size.y, Is.InRange(1f, 1.06f), "Free space above tank");
+            Assert.Less(Vector3.Distance(stackedTank.size, BodyBounds(tank).size), 0.001f);
+            Assert.Less(Vector3.Distance(centre, tank.transform.Find("Saga").localPosition), 0.001f);
+            Assert.Less(Vector3.Distance(shieldAnchor, tank.transform.InverseTransformPoint(shield.position)), 0.001f);
             Assert.AreEqual(0f, warrior.transform.Find("Enemy badge").localPosition.y, 0.001f);
             int health = (int)Read(Hero, "XP");
             Click("SkipCycle");

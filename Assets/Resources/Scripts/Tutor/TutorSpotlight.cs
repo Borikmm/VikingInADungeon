@@ -14,6 +14,47 @@ public sealed class TutorSpotlight : Image
     private float _opacity;
     private float _scatter = 1;
     private Tween _motion;
+    private Transform _stat;
+    private float _pointerSide;
+    private float _pointerPhase;
+
+    public void FocusStat(Enemy enemy, bool damage)
+    {
+        Focus(enemy.transform, 88, true);
+        _pointerSide = damage ? 1 : -1;
+        DOVirtual.Float(0, 1, .52f, phase =>
+        {
+            // Badge creation can run after Player.Start, on the same frame.
+            if (!_stat && enemy)
+            {
+                _stat = enemy.transform.Find("Enemy badge/Rank " + enemy.Rank);
+            }
+            _pointerPhase = phase;
+            SetVerticesDirty();
+        }).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
+    }
+
+    private void DrawPointer(VertexHelper mesh)
+    {
+        // Use the same projection as the spotlight even when the canvas resized this frame.
+        Vector2 centre = rectTransform.InverseTransformPoint(_stat.position);
+        float edge = Mathf.Abs(rectTransform.InverseTransformVector(Vector3.right * .5f).x);
+        Vector2 dir = Vector2.right * _pointerSide;
+        Vector2 tip = centre + dir * (edge + 3 + 15 * _pointerPhase);
+        Triangle(tip, 53, new Color32(16, 11, 5, 255));
+        Triangle(tip + dir * 8, 41, SagaMenu.Gold);
+        Triangle(tip + dir * 15, 25, SagaMenu.Cream);
+
+        void Triangle(Vector2 corner, float size, Color tint)
+        {
+            int k = mesh.currentVertCount;
+            Vector2 tail = corner + dir * size;
+            mesh.AddVert(corner, tint, Vector2.zero);
+            mesh.AddVert(tail + Vector2.up * (.55f * size), tint, Vector2.zero);
+            mesh.AddVert(tail - Vector2.up * (.55f * size), tint, Vector2.zero);
+            mesh.AddTriangle(k, k + 1, k + 2);
+        }
+    }
 
     public void FocusPanel(RectTransform panel, Vector2 size)
     {
@@ -82,6 +123,10 @@ public sealed class TutorSpotlight : Image
                     mesh.AddTriangle(j, j + 1, j - 3);
                 }
             }
+        }
+        if (_stat)
+        {
+            DrawPointer(mesh);
         }
         if (_scatter >= 1)
         {

@@ -136,7 +136,7 @@ MonoBehaviour:
   MoveAnimSpeed: 0.4
   ThisMapSell: {fileID: 0}
   Map: {fileID: 0}
-  attackRange: 2
+  attackRange: 3
   _weapon: {fileID: 2974787191056733515}
   _arrowPrefub: {fileID: 3627453898419567124, guid: d363e8e44238edb409b79948a88f879a, type: 3}
   _arrowSpeed: 0.5

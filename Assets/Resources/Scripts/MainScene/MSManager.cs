@@ -122,10 +122,12 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         int archers = RunFloors.Archers(floor);
         int mages = RunFloors.Mages(floor);
         int tanks = RunFloors.Tanks(floor);
-        int warriors = RunFloors.EnemyCount(floor) - archers - mages - tanks;
+        int assassins = RunFloors.Assassins(floor);
+        int warriors = RunFloors.EnemyCount(floor) - archers - mages - tanks - assassins;
         map.SpawnEnemys(archers, EnemyType.archer, floor);
         map.SpawnEnemys(mages, EnemyType.mag, floor);
         map.SpawnEnemys(warriors, EnemyType.warrior, floor);
+        map.SpawnEnemys(assassins, EnemyType.killer, floor);
         map.SpawnEnemys(tanks, EnemyType.tank, floor);
         map.SpawnLandscape(floor);
     }
@@ -138,6 +140,22 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         }
         _ended = true;
         BootStrap.EventBus.Raise(new CanNotAction());
+        map.Presenter.ClearPlayerMove();
+        if (_player.XP <= 0)
+        {
+            BootStrap.MusicManager.BeginDefeat();
+            HeroFall.Play(_player).OnComplete(() =>
+            {
+                BootStrap.MusicManager.PlaySound("DefeatSong", oneSound: true);
+                ShowResult();
+            });
+            return;
+        }
+        ShowResult();
+    }
+
+    private void ShowResult()
+    {
         _gameOverPanel.transform.SetAsLastSibling();
         _gameOverPanel.SetActive(true);
         var group = _gameOverPanel.GetComponent<CanvasGroup>();

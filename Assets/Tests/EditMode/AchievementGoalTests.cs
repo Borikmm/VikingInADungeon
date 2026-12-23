@@ -68,11 +68,35 @@ namespace VikingInADungeon.Tests
             CollectionAssert.DoesNotContain(guardian, "Kill10Range");
             CollectionAssert.Contains(Goals(4, "Berserker"), "DoubleStrike");
             _progress["Stage4"] = 1;
-            CollectionAssert.Contains(Goals(4, "Thrower"), "Kill10Range");
-            CollectionAssert.Contains(Goals(4, "Guardian"), "Stage5");
+            CollectionAssert.Contains(Goals(2), "Kill10Range");
+            CollectionAssert.Contains(Goals(2), "Stage5");
             _progress["Stage5"] = 1;
-            CollectionAssert.Contains(Goals(5, "Thrower"), "Kill10Range");
-            Assert.AreEqual("ArcherKnife", Goals(5, "Scout", true).First());
+            CollectionAssert.DoesNotContain(Goals(5, "Thrower"), "Kill10Range");
+            Assert.AreEqual("ArcherKnife", Goals(2, "None", true).First());
+        }
+
+        [TestCase("Berserker", "BerserkerAxe", "DoubleStrike")]
+        [TestCase("Guardian", "GuardianBlock", "GuardianShield")]
+        [TestCase("Thrower", "ThrowerReturn", "ThrowerHit")]
+        [TestCase("Sniper", "SniperAim", "SniperShot")]
+        [TestCase("Scout", "ScoutArrow", "ScoutShot")]
+        public void AfterChoiceOnlyThisPathsFiveAchievementsAreShown(string path, string first, string second)
+        {
+            bool archer = path is "Sniper" or "Scout";
+            var talent = path + "Talent";
+            var kills = path + "Kills";
+            var boss = path + "Boss";
+            CollectionAssert.AreEqual(new[] { first, second, talent }, Goals(4, path, archer));
+            _progress[first] = _progress[second] = 100;
+            _progress[talent] = 1;
+            CollectionAssert.AreEqual(new[] { talent, kills, boss }, Goals(9, path, archer));
+            _progress[talent] = 2;
+            _progress[kills] = 60;
+            CollectionAssert.AreEqual(new[] { boss }, Goals(19, path, archer));
+            Assert.IsEmpty(Goals(20, path, archer));
+            _progress[boss] = 1;
+            Assert.IsEmpty(Goals(4, path, archer));
+            CollectionAssert.DoesNotContain(Goals(2, "None", archer), talent);
         }
 
         [Test]

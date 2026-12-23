@@ -55,11 +55,11 @@ namespace Viking.Tests
             Call(build, "TryStoreRune", Enum.Parse(GameType("FloorObject"), "Power"));
             Call(build, "Descend", false, Enum.Parse(GameType("FloorBonus"), "Strike"));
             Call(Hero, "RefreshStatus");
-            CheckDamage("Удар", 7);
+            CheckDamage("Удар", 8);
             Click("RangeAttack");
-            CheckDamage("Бросок", 8);
+            CheckDamage("Бросок", 9);
             Click("Meele attack");
-            CheckDamage("Удар", 7);
+            CheckDamage("Удар", 8);
             Click("RangeAttack");
             Assert.AreEqual(1, Read(build, "StrikeRunes"));
             Assert.AreEqual("Strike", Read(build, "Bonus").ToString());
@@ -71,12 +71,12 @@ namespace Viking.Tests
             Assert.AreEqual("None", Read(build, "Bonus").ToString());
             CheckDamage("Кулак", 1);
             yield return DescendWithoutCards();
-            CheckDamage("Удар", 2);
+            CheckDamage("Удар", 3);
             Call(build, "Descend", true, Enum.Parse(GameType("FloorBonus"), "None"));
             Click("Meele attack");
-            CheckDamage("Удар", 6);
+            CheckDamage("Удар", 7);
             Click("RangeAttack");
-            CheckDamage("Бросок", 8);
+            CheckDamage("Бросок", 9);
         }
 
         [UnityTest]
@@ -95,7 +95,7 @@ namespace Viking.Tests
             Click("Meele attack");
             CheckDamage("Нож", 6);
             Click("RangeAttack");
-            CheckDamage("Выстрел", 12);
+            CheckDamage("Выстрел", 13);
             Assert.AreEqual(5, Read(build, "Arrows"));
             Assert.AreEqual(true, Read(build, "IsAiming"));
             yield return Snapshot("damage-aim");
@@ -103,7 +103,7 @@ namespace Viking.Tests
             yield return Ready();
             Assert.IsEmpty(Enemies);
             Assert.AreEqual(4, Read(build, "Arrows"));
-            CheckDamage("Выстрел", 3);
+            CheckDamage("Выстрел", 4);
             for (int i = 0; i < 4; i++)
             {
                 Call(build, "TryShoot", 0);

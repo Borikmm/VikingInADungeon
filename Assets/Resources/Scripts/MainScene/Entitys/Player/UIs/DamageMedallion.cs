@@ -54,7 +54,7 @@ internal sealed class DamageMedallion
         else if (player.HasAxe && player.ModeNow is PlayerVikingRangeAttackMode)
         {
             action = "Бросок";
-            damage = build.PreviewAttack(player.ThrowPower, true);
+            damage = build.PreviewThrow(player.ThrowPower);
         }
         else
         {

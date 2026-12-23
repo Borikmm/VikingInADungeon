@@ -49,6 +49,7 @@ public class BootStrap : MonoBehaviour
     public static void LoadScene(int sceneId)
     {
 
+        MusicManager.ResumeAdventure();
         ClearEventBus();
         MainGameLoopMechanic.CanIter = true;
         MainGameLoopMechanic.IsTutor = false;

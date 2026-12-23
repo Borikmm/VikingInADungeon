@@ -17,8 +17,13 @@ public sealed class RunReward : BaseReward
             "Метатель" => SagaArt.Viking(HeroPath.Thrower),
             "Снайпер" => SagaArt.Item(4),
             "Следопыт" => SagaArt.Actor(1),
-            "Рывок" => SagaArt.Action(0),
-            "Заточка" => SagaArt.Item(3),
+            "Рывок" or "Прыть" or "Ловкость" => SagaArt.Action(0),
+            "Ярость" => SagaArt.VikingPortrait(HeroPath.Berserker),
+            "Отпор" => SagaArt.VikingPortrait(HeroPath.Guardian),
+            "Оплот" => GuardianShield.Icon,
+            "Размах" => SagaArt.Action(2),
+            "Засада" or "На бегу" => SagaArt.Item(4),
+            "Колчан" => SagaArt.Item(6),
             _ => SagaArt.Item(art switch
             {
                 "HealReward" => 8,

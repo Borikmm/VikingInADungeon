@@ -6,8 +6,7 @@ internal sealed class EnemyBadge
     private readonly Transform _root;
     private readonly TextMeshPro _health;
     private readonly Transform _shield;
-    private bool? _crowded;
-    private bool _aboveHero;
+    private float _rise;
 
     public EnemyBadge(Enemy enemy, SpriteRenderer actor)
     {
@@ -16,9 +15,15 @@ internal sealed class EnemyBadge
         if (enemy is TankSkeleton)
         {
             actor.color = new Color32(148, 208, 255, 255);
-            _shield = Place("Tower shield", EnemyArt.Shield, 0, 0, 0.54f, 0.6f, 41);
+            _shield = Place("Tower shield", EnemyArt.Shield, 0.245f, 0.065f, 0.54f, 0.6f, 41);
         }
-        FitToCell(enemy, actor);
+        // The figure and its equipment retain the same scale and origin on every step.
+        const float height = 1.02f;
+        var sprite = actor.sprite;
+        float width = _shield ? 1.03f : Mathf.Min(1.03f, height * sprite.rect.width / sprite.rect.height);
+        SagaArt.Fit(actor, sprite, width, height, 40);
+        actor.transform.localPosition = new Vector3(enemy is Archer ? -0.015f : 0f, 0.115f);
+        PlaceAboveNeighbour(enemy);
 
         // Draw above adjacent actors' tall hats, below projectiles and transient pickup notices.
         Place("Rank " + enemy.Rank, EnemyArt.Plate(enemy.Rank), 0, -0.28f, 1, 0.296875f, 66);
@@ -27,40 +32,24 @@ internal sealed class EnemyBadge
         Number("Damage", 0.368f, enemy.Damage);
     }
 
-    public void FitToCell(Enemy enemy, SpriteRenderer actor)
+    public void PlaceAboveNeighbour(Enemy enemy)
     {
+        // The row pitch is 0.918. Only the stat plate yields to the helmet in the row below.
         var cell = enemy.ThisMapSell;
-        var above = cell.Y + 1 < enemy.Map.Y ? enemy.Map.GetCellWithXY(cell.X, cell.Y + 1) : null;
-        bool crowded = !above || above.IsRock || above.Pickup || (above.EntityInside && above.EntityInside.IsAlife);
-        bool aboveHero = cell.Y > 0 && enemy.Map.GetCellWithXY(cell.X, cell.Y - 1).EntityInside is Player;
-        if (_crowded == crowded && _aboveHero == aboveHero)
+        var lowerCell = cell.Y > 0 ? enemy.Map.GetCellWithXY(cell.X, cell.Y - 1) : null;
+        var below = lowerCell ? lowerCell.EntityInside : null;
+        // A step reserves its destination before the sprite gets there, sometimes directly below itself.
+        bool occupied = below && below.IsAlife && below.ThisMapSell == lowerCell;
+        float rise = !occupied ? 0f : below is Player ? 0.31f : 0.16f;
+        if (_rise == rise)
         {
             return;
         }
-        _crowded = crowded;
-        _aboveHero = aboveHero;
-
-        // A row is 0.918 units tall. A free row above leaves room for a raised helmet or staff.
-        float height = crowded ? 0.92f : 1.02f;
-        float y = crowded ? 0f : 0.14f;
-        // Keep the hero's helmet visible without moving the enemy's face outside its own touch target.
-        float rise = 0f;
-        if (aboveHero)
-        {
-            rise = crowded ? 0.14f : 0.2f;
-            if (!crowded)
-            {
-                y += 0.045f;
-            }
-        }
+        _rise = rise;
         _root.localPosition = Vector3.up * rise;
-        var sprite = actor.sprite;
-        float width = _shield ? 1.03f : Mathf.Min(1.03f, height * sprite.rect.width / sprite.rect.height);
-        SagaArt.Fit(actor, sprite, width, height, 40);
-        actor.transform.localPosition = new Vector3(enemy is Archer ? -0.015f : 0f, y);
         if (_shield)
         {
-            _shield.localPosition = new Vector3(0.245f, y - 0.05f - rise);
+            _shield.localPosition = new Vector3(0.245f, 0.065f - rise);
         }
     }
 

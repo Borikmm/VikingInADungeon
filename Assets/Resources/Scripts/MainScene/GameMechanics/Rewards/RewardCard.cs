@@ -21,6 +21,7 @@ public class RewardCard : MonoBehaviour
         _name.font = _description.font = SagaHud.Font;
         _name.alignment = _description.alignment = TextAlignmentOptions.Center;
         _image.sprite = reward.Sprite;
+        _image.useSpriteMesh = reward.Sprite == GuardianShield.Icon;
         _image.preserveAspect = true;
         _name.enableAutoSizing = _description.enableAutoSizing = true;
         _name.fontSizeMin = 44;

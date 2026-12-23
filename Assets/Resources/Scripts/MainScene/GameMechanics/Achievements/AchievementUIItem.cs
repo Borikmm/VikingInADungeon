@@ -39,6 +39,7 @@ public class AchievementUIItem : MonoBehaviour
 
         Art(Place(transform.Find("BG")), SagaArt.Card(true));
         Art(Place(icon.transform, .28f, .59f, .72f, .87f), Emblem(achievement.id)).preserveAspect = true;
+        icon.useSpriteMesh = achievement.id == "GuardianShield";
         Label(Place(descriptionText.transform, .084f, .307f, .916f, .577f), achievement.description, 42, Cream);
         descriptionText.textWrappingMode = TextWrappingModes.Normal;
         descriptionText.lineSpacing = -9;
@@ -62,7 +63,21 @@ public class AchievementUIItem : MonoBehaviour
     {
         "Training" => SagaArt.Actor(0),
         "RewardScroll" => SagaArt.Item(7),
-        "FirstBlood" or "DoubleStrike" => SagaArt.Item(3),
+        "FirstBlood" or "BerserkerAxe" => SagaArt.Item(3),
+        "DoubleStrike" => SagaArt.Action(1),
+        "GuardianBlock" => SagaArt.VikingPortrait(HeroPath.Guardian),
+        "GuardianShield" => GuardianShield.Icon,
+        "ThrowerHit" => SagaArt.Action(2),
+        "ThrowerReturn" => SagaArt.Action(3),
+        "SniperAim" => SagaArt.Item(4),
+        "SniperShot" or "ScoutShot" => SagaArt.ArcherAction(0),
+        "ScoutArrow" => SagaArt.Item(6),
+        "BerserkerKills" => SagaArt.VikingPortrait(HeroPath.Berserker),
+        "GuardianKills" => SagaArt.VikingPortrait(HeroPath.Guardian),
+        "ThrowerKills" => SagaArt.VikingPortrait(HeroPath.Thrower),
+        "SniperKills" or "ScoutKills" => SagaArt.Portrait(1),
+        "BerserkerTalent" or "GuardianTalent" or "ThrowerTalent" or "SniperTalent" or "ScoutTalent" => SagaArt.Item(7),
+        "BerserkerBoss" or "GuardianBoss" or "ThrowerBoss" or "SniperBoss" or "ScoutBoss" => SagaArt.Actor(5),
         "BreakCrate" or "Break10Crates" => SagaArt.Landscape(0),
         "Power5" => SagaArt.Landscape(1),
         "Shield5" => SagaArt.Landscape(2),

@@ -46,7 +46,6 @@ public readonly struct AchievementGoal
             "Stage4" => !isArcher && floor <= 3,
             "RewardScroll" => floor <= 3 && (isArcher || Completed("Stage4")),
             "ArcherKnife" => isArcher,
-            "DoubleStrike" => !isArcher && path == HeroPath.Berserker,
             "Kill10Range" => isArcher || Completed("Stage4"),
             "Kill50Range" => (isArcher || Completed("Stage4")) && progress["Kill10Range"] >= 10,
             "Kill25Archers" => floor >= 5,
@@ -56,7 +55,7 @@ public readonly struct AchievementGoal
             _ => true
         };
 
-        return achievements.Where(data => data.Priority > 0 && !data.hiddenArchivement &&
+        return achievements.Where(data => data.Path == path && data.Priority > 0 && !data.hiddenArchivement &&
                 !string.IsNullOrEmpty(data.GoalTitle) && access.TryGetValue(data.id, out bool unlocked) &&
                 unlocked && progress[data.id] < data.maxProgress && CanPursue(data.id))
             .Select(data => new AchievementGoal(data, progress[data.id], floor))

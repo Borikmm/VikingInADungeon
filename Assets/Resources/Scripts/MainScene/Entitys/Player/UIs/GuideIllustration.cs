@@ -77,8 +77,9 @@ internal static class GuideIllustration
         }
         else if (path == HeroPath.Guardian)
         {
-            var shield = Picture(board, "Block", SagaArt.Item(5), At(-2, 1), 88);
-            Number(board, "1/1", At(-2, -1));
+            var shield = Picture(board, "Block", GuardianShield.Icon, At(-2, 1), 88);
+            shield.GetComponent<Image>().useSpriteMesh = true;
+            Number(board, $"{player.Build.ArmorPoints}/{player.Build.MaxArmor}", At(-2, -1));
             shield.DOScale(1.1f, .68f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo)
                 .SetLink(board.gameObject);
         }

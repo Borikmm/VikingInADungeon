@@ -61,7 +61,8 @@ namespace Viking.Tests
             // the other Vikings, retaining the fresh-profile run above as a separate baseline.
             foreach (var path in new[] { "Thrower", "Berserker", "Guardian", "Sniper", "Scout" })
             {
-                yield return Until(() => GameObject.Find("Canvas/GameOverPanel").GetComponent<CanvasGroup>().alpha >= 1,
+                yield return Until(() => GameObject.Find("Canvas/GameOverPanel") is GameObject panel &&
+                    panel.GetComponent<CanvasGroup>().alpha >= 1,
                     "End screen before " + path);
                 Click("Canvas/GameOverPanel/Return");
                 yield return Loaded("Menu");
@@ -306,9 +307,7 @@ namespace Viking.Tests
             var build = Read(hero, "Build");
             string path = Read(build, "Path").ToString();
             bool boss = targets[0].GetType().Name == "DungeonBoss";
-            int boost = ((int)Read(build, "StrikeRunes") > 0 ? 2 : 0) +
-                (Read(build, "Bonus").ToString() == "Strike" ? 3 : 0);
-            int weapon = (int)Read(build, "DamageUpgrades") + boost;
+            int Melee(int value, bool armed) => (int)Call(build, "PreviewAttack", value, armed);
 
             // Avoid losing a turn to a tank if a more dangerous foe can be removed now.
             Component Target(int range, int damage) => targets.Where(enemy => Distance(enemy) <= range)
@@ -331,9 +330,9 @@ namespace Viking.Tests
             if (archer)
             {
                 int arrows = (int)Read(build, "Arrows");
-                int knife = (boss ? 2 : 1) + boost;
+                int knife = Melee(boss ? 2 : 1, false);
                 bool canStab = distance == 1 && GameObject.Find("Meele attack");
-                int shot = (boss ? 5 : 2) + weapon + ((bool)Read(build, "IsAiming") ? 4 : 0);
+                int shot = (int)Read(build, "ShotDamage");
                 var aim = Target(2, shot);
                 bool shield = boss && (int)Read(targets[0].GetComponent(GameType("TankStage")), "_armorRemain") > 0;
                 if (canStab && (shield || arrows == 0 || (Distance(aim) == 1 && Health(aim) <= knife)))
@@ -356,8 +355,8 @@ namespace Viking.Tests
             {
                 bool armed = (bool)Read(Read(hero, "Model"), "IsHaveWeapon");
                 bool thrower = path == "Thrower";
-                int axe = (boss ? 5 : 1) + weapon;
-                int hand = (boss ? 2 : 1) + boost;
+                int axe = Melee(boss ? 5 : 1, true);
+                int hand = Melee(1, false);
                 var close = Target(1, armed ? axe : hand);
                 if (thrower && !armed && (!close || Health(close) > hand))
                 {
@@ -369,10 +368,10 @@ namespace Viking.Tests
                 }
                 if (armed && GameObject.Find("RangeAttack"))
                 {
-                    int thrown = (boss ? 7 : 2) + weapon;
+                    int thrown = (int)Call(build, "PreviewThrow", boss ? 7 : 2);
                     var target = Target(thrower ? 3 : 2, thrown);
                     bool canFinish = target && Health(target) <= thrown;
-                    bool saveAxe = path == "Berserker" && !tactical;
+                    bool saveAxe = path == "Berserker" && !tactical && targets.Length > 1;
                     if (target && (thrower || (canFinish && !saveAxe &&
                         (targets.Length == 1 || (Shooter(target) && Threatens(target, current) &&
                         targets.All(enemy => enemy == target || Health(enemy) == 1))))))
@@ -425,6 +424,13 @@ namespace Viking.Tests
             string[] priorities = tactical
                 ? new[] { pathTitle, "Лечение", "Закалка", "Заточка", "Оберег" }
                 : new[] { pathTitle, "Лечение", "Заточка", "Закалка", "Оберег" };
+            if (floor is 4 or 8 or 12 or 16)
+            {
+                var upgrades = new[] { "Оплот", "Стойкость", "Размах", "Засада", "На бегу",
+                    "Отпор", "Ярость", "Ловкость", "Колчан", "Прыть" };
+                priorities = upgrades.SelectMany(skill => cards.Keys.Where(key => key.StartsWith(skill)))
+                    .Concat(priorities).ToArray();
+            }
             foreach (string name in priorities)
             {
                 if (!cards.TryGetValue(name, out var button))

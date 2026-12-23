@@ -131,7 +131,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
         }
 
         var cell = _mapModel.MapCells[y][x];
-        if (MSManager.MapHollow && !_mapModel.Player.IsTutor &&
+        if (MSManager.MapHollow &&
             cell.GiveInteractAllObjectsInside().OfType<Stair>().FirstOrDefault() is Stair exit)
         {
             ClearPlayerMove();
@@ -176,7 +176,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
 
         // A ranged threat is a preview only. A warned boss tile can still be selected.
         var tint = SeeEnemysMove ? new Color(1f, 0.53f, 0.1f) : _cellMoveColor;
-        bool targetCrate = cell.HasCrate && _mapModel.Player.ModeNow is PlayerAttackMode;
+        bool targetCrate = cell.HasCrate && _mapModel.Player.ModeNow is PlayerAttackMode or PlayerVikingRangeAttackMode;
         cell.SetTint(cell.ColorNow == Color.red ? new Color(1f, 0.32f, 0.1f) : tint, targetCrate);
         GreenCells.Add(cell);
     }

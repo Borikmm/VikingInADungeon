@@ -10,6 +10,7 @@ public class MusicManager : MonoBehaviour
     private readonly Dictionary<string, int> _lastFrames = new();
     private AudioSource _soundtrack;
     private float _volume;
+    private bool _defeated;
 
     public void Init()
     {
@@ -26,6 +27,29 @@ public class MusicManager : MonoBehaviour
         _soundtrack = CreateSource(Resources.Load<AudioClip>("Music/Runelight"), MusicGain);
         _soundtrack.loop = true;
         _soundtrack.Play();
+    }
+
+    public void BeginDefeat()
+    {
+        if (_defeated)
+        {
+            return;
+        }
+        _defeated = true;
+        _soundtrack.Pause();
+        PlaySound("HeroFall", .46f, oneSound: true);
+    }
+
+    public void ResumeAdventure()
+    {
+        if (!_defeated)
+        {
+            return;
+        }
+        _defeated = false;
+        _sources["HeroFall"].Stop();
+        _sources["DefeatSong"].Stop();
+        _soundtrack.UnPause();
     }
 
     public void SetVolume(float volume)

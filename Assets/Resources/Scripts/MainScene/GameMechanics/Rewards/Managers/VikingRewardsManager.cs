@@ -28,6 +28,7 @@ public class VikingRewardsManager : BaseRewardsManager
     {
         if (_player is PlayerArcher)
         {
+            Heading.text = "Выбери свой путь. Лук получит +1 к урону";
             Offer("Снайпер", "Пропусти ход, чтобы усилить следующий выстрел на 4.", Axe, Blue,
                 () => _player.ChoosePath(HeroPath.Sniper));
             Offer("Следопыт", "В бою за два шага\nполучи стрелу.", Step, Green,
@@ -35,12 +36,48 @@ public class VikingRewardsManager : BaseRewardsManager
             return;
         }
 
+        Heading.text = "Выбери свой путь. Топор получит +1 к урону";
         Offer("Берсерк", "+3 сердца. Вблизи\nтопор бьёт двоих и\nлечит на 2 за победу.\nУрон по тебе удвоен.", Axe, Red,
             () => _player.ChoosePath(HeroPath.Berserker));
-        Offer("Страж", "+2 сердца.\nЩит на 1 за этаж.\nПри ранении\nотвечаешь ударом.", Shield, Blue,
+        Offer("Страж", "+2 сердца. Отбей удар\nи подбери щит снова.\nПри ранении\nотвечаешь ударом.", Shield, Blue,
             () => _player.ChoosePath(HeroPath.Guardian));
         Offer("Метатель", "Бросай на 3 клетки.\nНажми «Ждать», чтобы\nвернуть топор.", Step, Green,
             () => _player.ChoosePath(HeroPath.Thrower));
+    }
+
+    private void OfferTalents(RunBuild build)
+    {
+        Heading.text = $"{PathGuide.Title(_player)}. Таланты действуют до конца забега";
+        if (build.CanUpgrade(PathTalent.Attack))
+        {
+            int rank = build.AttackRank + 1;
+            var (name, detail) = build.Path switch
+            {
+                HeroPath.Berserker => ("Ярость", $"После ранения\nследующая атака\nтопором сильнее на {rank}."),
+                HeroPath.Guardian => ("Отпор", $"Ответный удар\nнаносит {1 + rank} урона.\nПо боссу — {2 + rank}."),
+                HeroPath.Thrower => ("Размах", $"Урон броска\nвырастет на {rank}."),
+                HeroPath.Sniper => ("Засада", rank == 1 ? "Первый выстрел\nна каждом этаже\nсразу с прицелом." :
+                    "Первые 2 выстрела\nна каждом этаже\nсразу с прицелом."),
+                HeroPath.Scout => ("На бегу", $"Выстрел сразу\nпосле шага\nсильнее на {rank}."),
+                _ => throw new System.InvalidOperationException()
+            };
+            Offer(name, $"Талант {rank}/2\n{detail}", Axe, Red, () => build.Upgrade(PathTalent.Attack));
+        }
+        if (build.CanUpgrade(PathTalent.Support))
+        {
+            int rank = build.SupportRank + 1;
+            var (name, detail) = build.Path switch
+            {
+                HeroPath.Berserker => ("Стойкость", $"Первый удар по тебе\nна каждом этаже\nслабее на {rank}."),
+                HeroPath.Guardian => ("Оплот", rank == 1 ? "Щит выдержит\nдва удара, прежде\nчем упадёт." :
+                    "Щит выдержит\nдва удара и ослабит\nкаждый на 2."),
+                HeroPath.Sniper => ("Колчан", $"«Ждать» вернёт\n{1 + rank} стрелы. В колчане\nдо {RunBuild.Capacity} стрел."),
+                HeroPath.Thrower or HeroPath.Scout => (build.Path == HeroPath.Scout ? "Прыть" : "Ловкость",
+                    rank == 1 ? "На каждом этаже\nпервый шаг\nне тратит ход." : "На каждом этаже\nпервые 2 шага\nне тратят ход."),
+                _ => throw new System.InvalidOperationException()
+            };
+            Offer(name, $"Талант {rank}/2\n{detail}", Shield, Green, () => build.Upgrade(PathTalent.Support));
+        }
     }
 
     protected override List<BaseReward> GetRewardsForSet()
@@ -54,9 +91,14 @@ public class VikingRewardsManager : BaseRewardsManager
 
         bool upgrade = RunFloors.IsUpgrade(Floor);
         var build = _player.Build;
+        if (build.Path != HeroPath.None && Floor is 4 or 8 or 12 or 16)
+        {
+            OfferTalents(build);
+        }
         if (upgrade && build.DamageUpgrades < 2)
         {
-            Offer("Заточка", "+1 к урону оружия до конца забега.", Axe, Red, build.UpgradeDamage);
+            string weapon = _player is PlayerArcher ? "лука" : "топора";
+            Offer("Заточка", $"+1 к урону {weapon}\nдо конца забега.", Axe, Red, build.UpgradeDamage);
         }
         if (upgrade && build.HealthUpgrades < 2)
         {

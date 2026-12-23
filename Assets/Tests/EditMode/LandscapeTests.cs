@@ -131,11 +131,11 @@ namespace VikingInADungeon.Tests
             Assert.AreEqual(0, Call(build, "TakeHit", 1));
             Assert.AreEqual(1, Call(build, "TakeHit", 1));
             Call(build, "Descend", true, Value("FloorBonus", "Strike"));
-            Assert.AreEqual(10, Call(build, "Attack", 5, true));
+            Assert.AreEqual(11, Call(build, "Attack", 5, true));
             var shot = new object[] { 0 };
             Assert.AreEqual(true, Call(build, "TryShoot", shot));
-            Assert.AreEqual(7, shot[0]);
-            Assert.AreEqual(5, Call(build, "Attack", 5, true));
+            Assert.AreEqual(8, shot[0]);
+            Assert.AreEqual(6, Call(build, "Attack", 5, true));
         }
     }
 }

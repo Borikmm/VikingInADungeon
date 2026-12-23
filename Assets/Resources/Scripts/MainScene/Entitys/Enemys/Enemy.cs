@@ -46,7 +46,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     private void LateUpdate()
     {
         // A neighbour can arrive or leave while this enemy stands still.
-        _badge?.FitToCell(this, _spriteRenderer);
+        _badge?.PlaceAboveNeighbour(this);
     }
 
     protected override UniTask GetDamageAnimation(float duration)

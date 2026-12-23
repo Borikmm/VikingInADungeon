@@ -57,7 +57,7 @@ internal sealed class EnemyDeath
         }
         else
         {
-            burst.ScatterBones(enemy is Archer, enemy is TankSkeleton);
+            burst.ScatterBones(enemy);
         }
 
         // One scaled clock for all fragments. Nothing here participates in the turn queue.
@@ -69,18 +69,24 @@ internal sealed class EnemyDeath
             .OnKill(burst.CleanUp);
     }
 
-    private void ScatterBones(bool archer, bool tank)
+    private void ScatterBones(Enemy enemy)
     {
         Sparks(6, 0.28f, new Color32(255, 160, 47, 255));
         Toss(DeathArt.Bone, 0.24f, new(-0.11f, -0.17f), new(-0.31f, -0.23f), 0.05f, -159, 0.37f);
         Toss(DeathArt.Bone, 0.21f, new(0.14f, 0.1f), new(0.36f, 0.04f), 0.16f, 226, 0.41f);
         Toss(DeathArt.Bone, 0.22f, new(-0.29f, -0.05f), new(-0.46f, -0.07f), 0.065f, -268, 0.39f);
-        if (archer)
+        if (enemy is Archer)
         {
             Toss(SagaArt.Item(4), 0.15f, new(0.25f, 0.02f), new(0.28f, -0.19f), 0.08f, 87, 0.45f);
         }
+        else if (enemy is Assassin)
+        {
+            Toss(DeathArt.Blade, 0.26f, new(-0.3f, 0.02f), new(-0.44f, -0.19f), 0.11f, -155, 0.42f);
+            Toss(DeathArt.Blade, 0.26f, new(0.28f, -0.09f), new(0.45f, -0.2f), 0.12f, 220, 0.44f);
+        }
         else
         {
+            bool tank = enemy is TankSkeleton;
             Toss(tank ? EnemyArt.Shield : SagaArt.Item(5), tank ? 0.38f : 0.28f, new(0.28f, 0.01f),
                 new(0.355f, -0.15f), 0.055f, 129, 0.42f);
             Toss(DeathArt.Helmet, 0.31f, new(-0.185f, 0.24f), new(-0.31f, -0.08f), 0.105f, 216, 0.46f);

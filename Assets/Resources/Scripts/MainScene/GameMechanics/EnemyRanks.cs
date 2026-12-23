@@ -10,6 +10,7 @@ public static class EnemyRanks
         {
             EnemyType.warrior => rank == 1 ? (1, 1) : (2, rank == 2 ? 1 : 2),
             EnemyType.tank => (rank * 2, rank == 3 ? 2 : 1),
+            EnemyType.killer => (rank == 1 ? 1 : 2, rank == 3 ? 3 : 2),
             EnemyType.archer or EnemyType.mag => (rank, 1),
             _ => throw new System.ArgumentOutOfRangeException(nameof(type))
         };

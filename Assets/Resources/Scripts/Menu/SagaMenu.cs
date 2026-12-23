@@ -20,9 +20,12 @@ public static class SagaMenu
         buttons.Find("Tavern").gameObject.SetActive(false);
         var settings = buttons.Find("Settings");
         ConfigureSettings(canvas, settings);
-        Action(Place(buttons.Find("Start"), .35f, .374f, .65f, .514f), "Играть", 0);
-        Action(Place(buttons.Find("Arhives"), .36f, .23f, .64f, .36f), "Достижения", 1);
-        Action(Place(settings, .36f, .088f, .64f, .218f), "Настройки", 1);
+        Action(Place(buttons.Find("Start"), .35f, .392f, .65f, .514f), "Играть", 0);
+        Action(Place(buttons.Find("Arhives"), .36f, .277f, .64f, .385f), "Достижения", 1);
+        var almanac = Place(Create(buttons, "Almanac"), .36f, .159f, .64f, .268f);
+        Action(almanac, "Альманах", 1);
+        almanac.GetComponent<Button>().onClick.AddListener(() => EnemyAlmanac.Show(buttons));
+        Action(Place(settings, .36f, .041f, .64f, .151f), "Настройки", 1);
         ConfigureHeroes(selection.transform);
     }
 
@@ -53,7 +56,7 @@ public static class SagaMenu
         Art(Place(confirm), SagaArt.Background(false), true);
         Label(Place(Create(confirm, "Heading"), .14f, .64f, .86f, .82f), "Сбросить прогресс?", 92, Gold);
         Label(Place(confirm.Find("Text (TMP)"), .19f, .43f, .81f, .62f),
-            "Достижения и открытые умения исчезнут.\nИгра начнётся с обучения.", 49, Cream);
+            "Достижения, умения и записи в альманахе исчезнут.\nИгра начнётся с обучения.", 49, Cream);
         Action(Place(confirm.Find("No"), .21f, .205f, .49f, .34f), "Отмена", 0);
         Action(Place(confirm.Find("Yes"), .51f, .205f, .79f, .34f), "Сбросить", 2);
     }

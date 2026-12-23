@@ -15,7 +15,8 @@ MonoBehaviour:
   id: DoubleStrike
   type: 2
   rewards: []
-  description: "Порази двоих одним взмахом топора"
+  description: "Берсерком порази двоих одним взмахом топора"
+  _path: 1
   _goalTitle: "Задень двоих топором"
   _priority: 4
   _recommendedFloor: 4

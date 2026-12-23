@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6552c6dd6d5c9247a5cc7b3dde175ff, type: 3}
+  m_Name: ThrowerReturn
+  m_EditorClassIdentifier:
+  id: ThrowerReturn
+  type: 2
+  rewards: []
+  unlockPages: []
+  description: "Метателем верни топор через «Ждать» 5 раз"
+  _goalTitle: "Верни топор через «Ждать» 5 раз"
+  _path: 3
+  _notice: "5 возвратов топора!"
+  _priority: 5
+  _recommendedFloor: 4
+  icon: {fileID: 0}
+  maxProgress: 5
+  nextArchivements: []
+  startArchivement: 1
+  hiddenArchivement: 0

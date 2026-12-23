@@ -7,6 +7,7 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -153,10 +154,55 @@ namespace Viking.Tests
             Assert.AreEqual(true, Read(Presenter, "ReadingStory"));
             Assert.AreEqual(false, Read(Hero, "CanAction"));
             yield return new WaitForSeconds(.45f);
+            if (name is "EnemyHealth" or "EnemyDamage")
+            {
+                var stat = GameObject.Find("Guide-" + name + "/Lesson/Rank 1").transform;
+                Assert.AreEqual(Read(Enemies[0], "XP").ToString(), Read(stat.Find("Health").GetComponent("TextMeshProUGUI"), "text"));
+                Assert.AreEqual(Read(Enemies[0], "Damage").ToString(), Read(stat.Find("Damage").GetComponent("TextMeshProUGUI"), "text"));
+                bool damage = name == "EnemyDamage";
+                var focus = Find("TutorSpotlight");
+                Assert.AreSame(((Component)Enemies[0]).transform.Find("Enemy badge/Rank 1"), Read(focus, "_stat"));
+                Assert.AreEqual(damage, (float)Read(focus, "_pointerSide") > 0);
+                Assert.AreEqual(damage, ((RectTransform)stat.Find("Dim")).anchorMin.x < .5f);
+                var cell = Cell(Hero);
+                Tap(cell);
+                Assert.AreSame(cell, Cell(Hero));
+                Assert.AreEqual(false, Read(Hero, "CanAction"));
+                var guide = GameObject.Find("Guide-" + name);
+                var button = GameObject.Find("LessonOK").GetComponent<Button>();
+                var pointerData = new PointerEventData(EventSystem.current);
+                button.OnPointerDown(pointerData);
+                ExecuteEvents.ExecuteHierarchy(guide, pointerData, ExecuteEvents.pointerUpHandler);
+                button.OnPointerUp(pointerData);
+                ExecuteEvents.ExecuteHierarchy(guide, pointerData, ExecuteEvents.pointerClickHandler);
+                Assert.IsTrue(button.IsInteractable());
+            }
             yield return Snapshot("lesson-" + name);
             Click("LessonOK");
+            if (name == "EnemyHealth")
+            {
+                yield return Until(() => GameObject.Find("Guide-EnemyDamage"), "follow-up damage guide");
+                Assert.AreEqual(true, Read(Presenter, "ReadingStory"));
+                Assert.AreEqual(false, Read(Hero, "CanAction"));
+                yield break;
+            }
             yield return Until(() => !GameObject.Find("LessonOK"), name + " closed");
             Assert.AreEqual(false, Read(Presenter, "ReadingStory"));
+        }
+
+        private static IEnumerator CheckStairSignal()
+        {
+            var stairs = Find("Stair").transform;
+            var pulse = stairs.Find("Exit pulse").GetComponent<SpriteRenderer>();
+            var arrow = stairs.Find("Exit arrow").GetComponent<SpriteRenderer>();
+            var position = stairs.position;
+            Assert.IsEmpty(arrow.GetComponents<Collider2D>());
+            Assert.IsEmpty(pulse.GetComponents<Collider2D>());
+            var glow = pulse.color.a;
+            var y = arrow.transform.localPosition.y;
+            yield return Until(() => Mathf.Abs(glow - pulse.color.a) > .01f &&
+                !Mathf.Approximately(y, arrow.transform.localPosition.y), "animated stair marker");
+            Assert.AreEqual(position, stairs.position, "the exit stays on its tile");
         }
 
         private static IEnumerator WalkTo(object goal)
@@ -268,13 +314,14 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             var sources = Find("MusicManager").GetComponents<AudioSource>().Where(s => s.clip).ToArray();
-            Assert.AreEqual(18, sources.Length);
+            Assert.AreEqual(21, sources.Length);
             var music = sources.Single(s => s.loop);
             Assert.AreEqual("Runelight", music.clip.name);
             Assert.Greater(music.clip.length, 59f);
             Assert.IsTrue(music.isPlaying);
             CollectionAssert.IsSubsetOf(new[] { "Step", "Bones", "Crumble", "Arrow", "LockClick", "LockAppear",
-                "Unlock", "Button", "Hurt", "Heal", "Magic", "Rattle", "Break", "Pickup", "AxeCast" },
+                "Unlock", "Button", "Hurt", "Heal", "Magic", "Rattle", "Break", "Pickup", "AxeCast",
+                "HeroFall", "DefeatSong", "ShieldDrop" },
                 sources.Select(s => s.clip.name).ToArray());
             Click("Canvas/Buttons/Start");
             yield return Loaded("TutorScene");
@@ -353,7 +400,7 @@ namespace Viking.Tests
             yield return Ready();
             Assert.IsEmpty(Enemies);
             yield return Story("Victory", "20-м этаже", "tutorial-goal");
-            yield return Story("Leave", "лестницы", "tutorial-exit", false);
+            yield return Story("Leave", "Нажми на лестницу", "tutorial-exit", false);
             Tap(Cell(Hero));
             Assert.Contains(formerTarget, (IList)Read(Presenter, "GreenCells"));
             var marker = formerTarget.transform.Find("Step marker");
@@ -362,19 +409,14 @@ namespace Viking.Tests
             yield return Snapshot("tutorial-free");
             var exit = ((int, int))Read(Model, "StairPosition");
             var stairs = Call(Map, "GetCellWithXY", exit.Item1, exit.Item2);
-            for (int i = 0; i < 14 && SceneManager.GetActiveScene().name == "TutorScene"; i++)
-            {
-                Tap(Cell(Hero));
-                var moves = ((IList)Read(Presenter, "GreenCells")).Cast<Component>();
-                var next = moves.OrderBy(c => Vector3.Distance(c.transform.position, ((Component)stairs).transform.position)).First();
-                Tap(next);
-                if (ReferenceEquals(next, stairs))
-                {
-                    break;
-                }
-                yield return Ready();
-            }
+            yield return CheckStairSignal();
+            Assert.AreNotSame(stairs, Cell(Hero));
+            Tap(stairs);
             yield return Loaded("SampleScene");
+            Assert.AreEqual(false, GameType("MSManager").GetField("MapHollow").GetValue(null));
+            yield return Lesson("EnemyHealth");
+            yield return Lesson("EnemyDamage");
+            yield return Ready();
             Assert.AreEqual(88, (int)Read(Map, "Size"));
             Assert.IsNull(GameObject.Find("RangeAttack"));
             Assert.IsNull(GameObject.Find("SkipCycle"));
@@ -406,6 +448,8 @@ namespace Viking.Tests
             Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
             Assert.IsNull(Find("RewardCard"));
             yield return Lesson("Exit");
+            yield return CheckStairSignal();
+            yield return Snapshot("stair-lit");
             Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
             yield return Lesson("Reward");
             yield return Snapshot("rewards");

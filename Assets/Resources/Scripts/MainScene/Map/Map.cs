@@ -33,6 +33,7 @@ public class Map : MonoBehaviour
     public int X => _x;
     public int Y => _y;
     public int Size => _y * _x;
+    internal bool IsExit(MapCell cell) => _model.StairPosition == (cell.X, cell.Y);
 
 
     [SerializeField] private float _mag1 = 0.5f;

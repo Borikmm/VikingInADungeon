@@ -29,6 +29,7 @@ namespace VikingInADungeon.Tests
             int archersSeen = 0;
             int magesSeen = 0;
             int tanksSeen = 0;
+            int killersSeen = 0;
             var upgrades = new List<int>();
             for (int floor = 1; floor <= LastOrdinaryFloor; floor++)
             {
@@ -36,8 +37,10 @@ namespace VikingInADungeon.Tests
                 int archers = Floor<int>("Archers", floor);
                 int mages = Floor<int>("Mages", floor);
                 int tanks = Floor<int>("Tanks", floor);
+                int killers = Floor<int>("Assassins", floor);
+                Assert.That(killers, Is.EqualTo(floor < 7 ? 0 : 1), $"Floor {floor}");
                 Assert.That(enemies, Is.InRange(1, 10), $"Floor {floor}");
-                Assert.That(enemies - archers - mages - tanks, Is.Positive, $"No warriors on floor {floor}");
+                Assert.That(enemies - archers - mages - tanks - killers, Is.Positive, $"No warriors on floor {floor}");
                 Assert.That(archers, Is.InRange(0, 2), $"Floor {floor}");
                 Assert.That(mages, Is.InRange(0, 1), $"Floor {floor}");
                 Assert.That(tanks, Is.InRange(0, 2), $"Floor {floor}");
@@ -45,6 +48,7 @@ namespace VikingInADungeon.Tests
                 archersSeen += archers;
                 magesSeen += mages;
                 tanksSeen += tanks;
+                killersSeen += killers;
                 if (Floor<bool>("IsUpgrade", floor))
                 {
                     upgrades.Add(floor);
@@ -57,16 +61,19 @@ namespace VikingInADungeon.Tests
             Assert.That(Floor<int>("Tanks", 4), Is.EqualTo(1));
             Assert.That(Floor<int>("EnemyCount", 18), Is.EqualTo(10));
             Assert.That(Floor<int>("EnemyCount", 20), Is.EqualTo(1));
-            Assert.That(Floor<int>("Archers", 20) + Floor<int>("Mages", 20) + Floor<int>("Tanks", 20), Is.Zero);
+            Assert.That(Floor<int>("Archers", 20) + Floor<int>("Mages", 20) +
+                Floor<int>("Tanks", 20) + Floor<int>("Assassins", 20), Is.Zero);
             Assert.That(total, Is.EqualTo(114));
             Assert.That(archersSeen, Is.EqualTo(18));
             Assert.That(magesSeen, Is.EqualTo(10));
+            Assert.That(killersSeen, Is.EqualTo(13));
             Assert.That(tanksSeen, Is.EqualTo(15));
             Assert.That(upgrades, Is.EqualTo(new[] { 6, 10, 14, 18 }));
         }
 
         [TestCase("warrior", 1, 1, 2, 1, 2, 2)]
         [TestCase("tank", 2, 1, 4, 1, 6, 2)]
+        [TestCase("killer", 1, 2, 2, 2, 2, 3)]
         [TestCase("archer", 1, 1, 2, 1, 3, 1)]
         [TestCase("mag", 1, 1, 2, 1, 3, 1)]
         public void AllRanksHaveDistinctCombatStats(string type, int hp1, int hit1, int hp2, int hit2, int hp3, int hit3)
@@ -78,7 +85,7 @@ namespace VikingInADungeon.Tests
         }
 
         [Test]
-        public void OrdinaryWavesKeepAWeakOpenerAndLimitHighDamageEnemies()
+        public void OrdinaryWavesIntroduceArmourBeforeHeavyDamageAndLimitHeavyHits()
         {
             var seen = new HashSet<(string, int)>();
             for (int floor = 1; floor <= LastOrdinaryFloor; floor++)
@@ -86,29 +93,43 @@ namespace VikingInADungeon.Tests
                 int archers = Floor<int>("Archers", floor);
                 int mages = Floor<int>("Mages", floor);
                 int tanks = Floor<int>("Tanks", floor);
-                int warriors = Floor<int>("EnemyCount", floor) - archers - mages - tanks;
+                int killers = Floor<int>("Assassins", floor);
+                int warriors = Floor<int>("EnemyCount", floor) - archers - mages - tanks - killers;
                 int heavyHits = 0;
-                foreach (var (type, count) in new[] { ("warrior", warriors), ("tank", tanks), ("archer", archers), ("mag", mages) })
+                foreach (var (type, count) in new[]
+                {
+                    ("warrior", warriors), ("tank", tanks), ("archer", archers), ("mag", mages), ("killer", killers)
+                })
                 {
                     object enemy = Enum.Parse(EnemyType, type);
                     for (int index = 0; index < count; index++)
                     {
                         int rank = (int)FloorsType.GetMethod("Rank").Invoke(null, new[] { floor, enemy, index });
-                        Assert.That(rank, Is.InRange(1, floor < 7 ? 1 : floor < 12 ? 2 : 3), $"Floor {floor}");
-                        if (type == "warrior" && index == 0)
+                        Assert.That(rank, Is.InRange(1, floor < 3 ? 1 : floor < 6 ? 2 : 3), $"Floor {floor}");
+                        if (floor <= 4 && type == "warrior" && index == 0)
                         {
                             Assert.That(rank, Is.EqualTo(1), $"First warrior on floor {floor}");
                         }
-                        if (Stats(enemy, rank).damage == 2)
+                        if (Stats(enemy, rank).damage >= 2)
                         {
                             heavyHits++;
                         }
                         seen.Add((type, rank));
                     }
                 }
-                Assert.That(heavyHits, Is.LessThanOrEqualTo(floor == 18 ? 2 : 1), $"Floor {floor}");
+                if (floor == 3)
+                {
+                    Assert.That(seen, Does.Contain(("warrior", 2)));
+                }
+                if (floor == 6)
+                {
+                    Assert.That(seen, Does.Contain(("warrior", 3)));
+                }
+                int minimum = floor < 6 ? 0 : floor < 8 ? 1 : 2;
+                int maximum = floor < 13 ? minimum : 3;
+                Assert.That(heavyHits, Is.InRange(minimum, maximum), $"Floor {floor}");
             }
-            Assert.That(seen.Count, Is.EqualTo(12), "All four enemy types should appear at all three ranks");
+            Assert.That(seen.Count, Is.EqualTo(15), "All five enemy types should appear at all three ranks");
         }
 
         private static (int hp, int damage) Stats(object enemy, int rank)
@@ -215,13 +236,13 @@ namespace VikingInADungeon.Tests
             Descend("Strike");
             Call("Wait");
             Call("Wait");
-            Assert.That(Shoot(), Is.EqualTo(9));
-            Assert.That(Shoot(), Is.EqualTo(2));
+            Assert.That(Shoot(), Is.EqualTo(10));
+            Assert.That(Shoot(), Is.EqualTo(3));
             Call("Wait");
             Descend();
-            Assert.That(Shoot(), Is.EqualTo(2));
+            Assert.That(Shoot(), Is.EqualTo(3));
             Descend(boss: true);
-            Assert.That(Shoot(), Is.EqualTo(5));
+            Assert.That(Shoot(), Is.EqualTo(6));
         }
 
         [Test]
@@ -285,10 +306,148 @@ namespace VikingInADungeon.Tests
             Assert.That(Read<object>("Path").ToString(), Is.EqualTo("Thrower"));
             Assert.That(Read<int>("HealthUpgrades"), Is.EqualTo(2));
             Assert.That(Read<int>("Reflection"), Is.Zero);
-            Assert.That(Call("Attack", 7, true), Is.EqualTo(9));
-            Assert.That(Call("Attack", 2, false), Is.EqualTo(2));
-            Assert.That(Call("Attack", 5, true), Is.EqualTo(7));
+            Assert.That(Call("Throw", 7), Is.EqualTo(10));
+            Assert.That(Call("Attack", 2, false), Is.EqualTo(1));
+            Assert.That(Call("Attack", 5, true), Is.EqualTo(8));
         }
+
+        [Test]
+        public void FistsPreserveRunesAndStrikeWhileAKnifeSpendsBoth()
+        {
+            foreach (bool archer in new[] { false, true })
+            {
+                _build = Activator.CreateInstance(BuildType);
+                BuildType.GetProperty("IsArcher").SetValue(_build, archer);
+                Descend("Strike");
+                Call("TryStoreRune", Enum.Parse(Type.GetType("FloorObject, Assembly-CSharp", true), "Power"));
+                Assert.That(Call("PreviewAttack", 1, false), Is.EqualTo(archer ? 6 : 1));
+                Assert.That(Call("Attack", 1, false), Is.EqualTo(archer ? 6 : 1));
+                Assert.That(Call("Attack", 1, true), Is.EqualTo(archer ? 1 : 6));
+            }
+        }
+
+        [Test]
+        public void GuardianCanOnlyRecoverASpentShieldAndImprovesCounterAndBlockSeparately()
+        {
+            Choose("Guardian");
+            var events = RecordSkills();
+            Upgrade("Support");
+            Descend();
+            Assert.That(Read<int>("MaxArmor"), Is.EqualTo(2));
+            Assert.That(TakeHit(2), Is.EqualTo(1));
+            Assert.That(Call("RecoverShield"), Is.False);
+            Assert.That(TakeHit(1), Is.Zero);
+            Assert.That(Call("RecoverShield"), Is.True);
+            Assert.That(Read<int>("ArmorPoints"), Is.EqualTo(2));
+            Assert.That(Call("RecoverShield"), Is.False);
+            CollectionAssert.AreEqual(new[] { "GuardianTalent", "GuardianBlock", "GuardianBlock", "GuardianShield" }, events);
+            Upgrade("Support");
+            Upgrade("Attack");
+            Descend();
+            Assert.That(Read<int>("Reflection"), Is.EqualTo(2));
+            Assert.That(TakeHit(1), Is.Zero);
+            Assert.That(TakeHit(3), Is.EqualTo(1));
+            Upgrade("Attack");
+            Descend(boss: true);
+            Assert.That(Read<int>("Reflection"), Is.EqualTo(4));
+        }
+
+        [Test]
+        public void BerserkerNeedsAnActualWoundForFuryAndFistsCannotSpendIt()
+        {
+            Choose("Berserker");
+            Upgrade("Attack");
+            Upgrade("Support");
+            Upgrade("Support");
+            Descend();
+            Assert.That(TakeHit(1), Is.Zero);
+            Assert.That(Call("Attack", 1, true), Is.EqualTo(2));
+            Assert.That(TakeHit(1), Is.EqualTo(2));
+            Assert.That(Call("Attack", 1, false), Is.EqualTo(1));
+            Assert.That(Call("PreviewThrow", 2), Is.EqualTo(4));
+            Assert.That(Call("Throw", 2), Is.EqualTo(4));
+            Assert.That(Call("Attack", 1, true), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ThrowerUpgradeOnlyAffectsThrowsAndFreeStepsStackWithFloorBonus()
+        {
+            Choose("Thrower");
+            var events = RecordSkills();
+            for (int i = 0; i < 3; i++)
+            {
+                Upgrade("Attack");
+                Upgrade("Support");
+            }
+            Assert.That(events, Has.Count.EqualTo(4));
+            Descend("FreeStep");
+            Assert.That(Call("PreviewAttack", 1, true), Is.EqualTo(2));
+            Assert.That(Call("PreviewThrow", 2), Is.EqualTo(5));
+            Assert.That(events, Has.Count.EqualTo(4));
+            Assert.That(Call("Throw", 2), Is.EqualTo(5));
+            Assert.That(events[4], Is.EqualTo("ThrowerHit"));
+            Assert.That(Step(false), Is.False);
+            Assert.That(Step(true), Is.True);
+            Assert.That(Step(true), Is.True);
+            Assert.That(Step(true), Is.True);
+            Assert.That(Step(true), Is.False);
+        }
+
+        [Test]
+        public void SniperAmbushDoesNotStackWithWaitAndReloadNeverOverfillsQuiver()
+        {
+            Choose("Sniper");
+            Upgrade("Attack");
+            Upgrade("Attack");
+            Upgrade("Support");
+            Upgrade("Support");
+            var events = RecordSkills();
+            Descend();
+            Call("Wait");
+            Assert.That(Shoot(), Is.EqualTo(7));
+            Assert.That(Shoot(), Is.EqualTo(7));
+            Assert.That(Shoot(), Is.EqualTo(3));
+            Assert.That(events.FindAll(id => id == "SniperAim"), Has.Count.EqualTo(2));
+            Assert.That(events.FindAll(id => id == "SniperShot"), Has.Count.EqualTo(3));
+            Call("Wait");
+            Assert.That(Read<int>("Arrows"), Is.EqualTo(5));
+            Assert.That(Shoot(), Is.EqualTo(7));
+            Assert.That(Shoot(), Is.EqualTo(3));
+            Call("Wait");
+            Assert.That(Read<int>("Arrows"), Is.EqualTo(5));
+        }
+
+        [Test]
+        public void ScoutNeedsCombatStepsAndRoomInQuiverToEarnArrowCredit()
+        {
+            Choose("Scout");
+            Upgrade("Attack");
+            Upgrade("Support");
+            var events = RecordSkills();
+            Descend();
+            Assert.That(Step(true), Is.True);
+            Assert.That(Step(true), Is.False);
+            Assert.That(events, Is.Empty);
+            Assert.That(Shoot(), Is.EqualTo(4));
+            Assert.That(Shoot(), Is.EqualTo(3));
+            Step(true);
+            Step(true);
+            Call("Wait");
+            Assert.That(Shoot(), Is.EqualTo(3));
+            Step(false);
+            Assert.That(Shoot(), Is.EqualTo(3));
+            CollectionAssert.AreEqual(new[] { "ScoutShot", "ScoutArrow" }, events);
+        }
+
+        private List<string> RecordSkills()
+        {
+            var events = new List<string>();
+            BuildType.GetEvent("SkillUsed").AddEventHandler(_build, new Action<string>(events.Add));
+            return events;
+        }
+
+        private void Upgrade(string talent) =>
+            Call("Upgrade", Enum.Parse(Type.GetType("PathTalent, Assembly-CSharp", true), talent));
 
         [Test]
         public void FreeStepOnlyWorksOnceInCombatAndUnusedStrikeExpiresOnDescent()

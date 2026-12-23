@@ -59,6 +59,13 @@ public sealed class RunGuidance : MonoBehaviour
     public void EnteredFloor(int floor)
     {
         RefreshClass();
+        foreach (var actor in _map.entitiesOnMap)
+        {
+            if (actor is Enemy enemy)
+            {
+                Profile.RecordEncounter(enemy is DungeonBoss ? EnemyType.Boss : enemy.Type);
+            }
+        }
         _watchExit = floor == 1 && NeedsLesson("Exit");
         if (floor == 2 && NeedsLesson("Tasks"))
         {
@@ -75,10 +82,48 @@ public sealed class RunGuidance : MonoBehaviour
         // available from the portrait, and opens automatically on explicit selection.
         bool chosenHero = floor == 1 && (_player is PlayerArcher ||
             AchievementsManager.Instance.CheckReward("PlayerArcher"));
+        if (_watchExit && !chosenHero && AchievementsManager.Instance.CheckAchievement("Training") &&
+            ShowEnemyLesson())
+        {
+            return;
+        }
         if ((chosenHero || floor == 4 && _player.Build.Path != HeroPath.None) && !Profile.HasRead(ClassKey))
         {
             OpenClass();
         }
+    }
+
+    private bool ShowEnemyLesson()
+    {
+        if (_map.entitiesOnMap.Count == 0 || _map.entitiesOnMap[0] is not Enemy enemy || enemy.Rank < 1)
+        {
+            return false;
+        }
+        bool damage = !NeedsLesson("EnemyHealth");
+        if (damage && !NeedsLesson("EnemyDamage"))
+        {
+            return false;
+        }
+        Begin(damage ? "EnemyDamage" : "EnemyHealth", true);
+        _page.gameObject.AddComponent<TutorSpotlight>().FocusStat(enemy, damage);
+
+        // Place the lesson and its button on the opposite half from the first warrior.
+        float y = enemy.transform.position.y < Camera.main.transform.position.y ? .5f : 0;
+        var banner = SagaHud.Image(_page, "Lesson", SagaArt.Frame(1)).rectTransform;
+        SagaMenu.Place(banner, .108f, y + .162f, .892f, y + .438f);
+        var plate = EnemyStatPlate.Create(banner, enemy.Rank, enemy.XP, enemy.Damage);
+        SagaMenu.Place(plate, .135f, .31f, .376f, .69f);
+        EnemyStatPlate.Highlight(plate, damage);
+        var title = damage ? "Меч — сила атаки" : "Сердце — здоровье";
+        var line = damage ? "Столько урона скелет\nнанесёт тебе за один удар." :
+            "Нанеси столько урона,\nчтобы победить скелета.";
+        SagaMenu.Label(SagaMenu.Place(SagaMenu.Create(banner, "Meaning"), .385f, .54f, .87f, .83f),
+            title, 58, SagaMenu.Gold);
+        SagaMenu.Label(SagaMenu.Place(SagaMenu.Create(banner, "Hint"), .385f, .138f, .87f, .54f),
+            line, 47, SagaMenu.Cream);
+        var next = ShowLesson(banner, damage ? "Понятно" : "Дальше");
+        SagaMenu.Place(next.transform, .384f, y + .035f, .616f, y + .141f);
+        return true;
     }
 
     private void LateUpdate()
@@ -91,7 +136,7 @@ public sealed class RunGuidance : MonoBehaviour
         // Wait for the first victory's unlock to finish before highlighting the stair.
         _watchExit = false;
         var (x, y) = _map.Model.StairPosition;
-        Explain("Exit", "Это лестница", "Нажми на неё, чтобы спуститься ниже.",
+        Explain("Exit", "Нажми на лестницу", "Ты спустишься сразу, даже издалека!",
             _map.GetCellWithXY(x, y).transform, Vector2.zero);
     }
 
@@ -157,7 +202,13 @@ public sealed class RunGuidance : MonoBehaviour
         SagaHud.Place(heading.transform, .5f, .5f, 950, 75, 0, 29);
         var prompt = SagaHud.Text(caption.transform, line, 44);
         SagaHud.Place(prompt.transform, .5f, .5f, 955, 73, 0, -29);
-        var next = SagaHud.Button(_page, "LessonOK", "Понятно", 0, () =>
+        var next = ShowLesson(caption.transform, "Понятно");
+        SagaHud.Place(next.transform, .5f, reward ? 0 : .5f, 438, 116, 0, reward ? 93 : -226);
+    }
+
+    private Button ShowLesson(Transform caption, string label)
+    {
+        var next = SagaHud.Button(_page, "LessonOK", label, 0, () =>
         {
             if (_closing)
             {
@@ -167,13 +218,13 @@ public sealed class RunGuidance : MonoBehaviour
             BootStrap.MusicManager.PlaySound("Button");
             _page.GetComponent<CanvasGroup>().DOFade(0, .14f).OnComplete(Close).SetLink(_page.gameObject);
         });
-        SagaHud.Place(next.transform, .5f, reward ? 0 : .5f, 438, 116, 0, reward ? 93 : -226);
         var group = _page.gameObject.AddComponent<CanvasGroup>();
         group.alpha = 0;
         next.interactable = false;
-        caption.transform.localScale = Vector3.one * .78f;
-        caption.transform.DOScale(1, .34f).SetEase(Ease.OutBack).SetLink(_page.gameObject);
+        caption.localScale = Vector3.one * .78f;
+        caption.DOScale(1, .34f).SetEase(Ease.OutBack).SetLink(_page.gameObject);
         group.DOFade(1, .35f).OnComplete(() => next.interactable = true).SetLink(_page.gameObject);
+        return next;
     }
 
     private void Close()
@@ -195,6 +246,10 @@ public sealed class RunGuidance : MonoBehaviour
         if (_events)
         {
             _events.sendNavigationEvents = _navigation;
+        }
+        if (_key == "EnemyHealth" && ShowEnemyLesson())
+        {
+            return;
         }
         if (_onBoard)
         {

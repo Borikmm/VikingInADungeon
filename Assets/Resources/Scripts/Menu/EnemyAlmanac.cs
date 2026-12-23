@@ -1,0 +1,197 @@
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+internal static class EnemyAlmanac
+{
+    private static readonly (EnemyType type, int floor, string name, string title,
+        string behavior, string tip)[] Entries =
+    {
+        (EnemyType.warrior, 1, "Воин", "Скелет-воин",
+            "Идёт к тебе по одной клетке.\nБьёт мечом, если ты рядом.",
+            "Дай ему подойти и ударь первым."),
+        (EnemyType.tank, 4, "Танк", "Скелет-танк",
+            "У него много здоровья. Идёт на одну\nклетку и атакует вблизи.",
+            "Ослабь его издалека, пока он идёт."),
+        (EnemyType.archer, 5, "Лучник", "Скелет-лучник",
+            "Стреляет по диагонали на 1–3 клетки\nдаже через ямы. Вблизи отступает.",
+            "Сойди с линии выстрела."),
+        (EnemyType.killer, 7, "Убийца", "Скелет-убийца",
+            "За ход проходит до двух клеток.\nБьёт сильно, но лишь вблизи.",
+            "После его рывка успей ударить первым!"),
+        (EnemyType.mag, 10, "Маг", "Скелет-маг",
+            "Бьёт соседей, а через клетку —\nпо вертикали и горизонтали.",
+            "Держись вне оранжевых клеток."),
+        (EnemyType.Boss, 20, "Босс", "Страж подземелья",
+            "Сначала бьёт вблизи. Затем закрывается\nщитами, а под конец бросает топор.",
+            "Выходи из красной зоны до удара!")
+    };
+
+    private static readonly Color Mint = new Color32(115, 255, 202, 255);
+    private static readonly Color Locked = new Color32(97, 112, 121, 255);
+
+    public static void Show(Transform buttons)
+    {
+        // Remove the previous set of controls from pointer and keyboard navigation.
+        buttons.gameObject.SetActive(false);
+        var page = SagaMenu.Place(SagaMenu.Create(buttons.parent, "Almanac"));
+        SagaMenu.Art(page, SagaArt.Background(false), true);
+        Label(page, "Heading", "Альманах врагов", 83, SagaMenu.Gold, .258f, .833f, .742f, .986f);
+        var back = SagaMenu.Place(SagaMenu.Create(page, "Back"), .07f, .848f, .253f, .964f);
+        SagaMenu.Action(back, "Назад", 1);
+        back.GetComponent<Button>().onClick.AddListener(() =>
+        {
+            page.gameObject.SetActive(false);
+            Object.Destroy(page.gameObject);
+            buttons.gameObject.SetActive(true);
+        });
+
+        RectTransform details = null;
+        var tiles = new Image[Entries.Length];
+        int knownCount = 0;
+        int selected = 0;
+        for (int i = 0; i < Entries.Length; i++)
+        {
+            int index = i;
+            var entry = Entries[i];
+            bool known = BootStrap.GameInfoManager.HasEncountered(entry.type);
+            if (known)
+            {
+                selected = i;
+                knownCount++;
+            }
+            float x = .102f + .159f * (i % 2);
+            float y = .828f - .262f * (i / 2);
+            var tile = SagaMenu.Place(SagaMenu.Create(page, "Entry-" + entry.type), x, y - .247f, x + .15f, y);
+            tiles[i] = SagaMenu.Art(tile, SagaArt.Card(false), true);
+            tiles[i].color = known ? Color.white : Locked;
+            var button = tile.gameObject.AddComponent<Button>();
+            button.targetGraphic = tiles[i];
+            button.onClick.AddListener(() =>
+            {
+                BootStrap.MusicManager.PlaySound("Button");
+                Select(index);
+            });
+            if (known)
+            {
+                Portrait(SagaMenu.Place(SagaMenu.Create(tile, "Portrait"), .184f, .283f, .816f, .89f), entry.type);
+            }
+            else
+            {
+                Padlock(SagaMenu.Place(SagaMenu.Create(tile, "Locked"), .31f, .35f, .69f, .77f));
+            }
+
+            Label(tile, "Name", known ? entry.name : $"Этаж {entry.floor}", 41,
+                known ? SagaMenu.Cream : new Color32(193, 205, 215, 255), .12f, .082f, .88f, .307f);
+        }
+        Label(page, "Count", $"Встречено {knownCount}/{Entries.Length}", 48, SagaMenu.Cream,
+            .739f, .846f, .954f, .966f);
+
+        Select(selected);
+
+        void Select(int index)
+        {
+            if (details)
+            {
+                if (selected == index)
+                {
+                    return;
+                }
+                tiles[selected].sprite = SagaArt.Card(false);
+                tiles[selected].color = BootStrap.GameInfoManager.HasEncountered(Entries[selected].type)
+                    ? Color.white : Locked;
+                details.gameObject.SetActive(false);
+                Object.Destroy(details.gameObject);
+            }
+
+            selected = index;
+            tiles[index].sprite = SagaArt.Card(true);
+            tiles[index].color = Color.white;
+            details = SagaMenu.Place(SagaMenu.Create(page, "Details"), .432f, .056f, .9f, .828f);
+            SagaMenu.Art(details, SagaArt.Card(true));
+            Describe(details, index);
+            details.localScale = Vector3.one * .955f;
+            details.DOScale(1, .19f).SetEase(Ease.OutCubic).SetLink(details.gameObject);
+        }
+    }
+
+    private static void Describe(RectTransform card, int index)
+    {
+        var entry = Entries[index];
+        if (!BootStrap.GameInfoManager.HasEncountered(entry.type))
+        {
+            Padlock(SagaMenu.Place(SagaMenu.Create(card, "Locked"), .387f, .52f, .613f, .766f));
+            Label(card, "Title", "Незнакомый враг", 66, SagaMenu.Gold, .12f, .377f, .88f, .5f);
+            Label(card, "Hint", $"Спустись на {entry.floor}-й этаж.\nПосле встречи с врагом здесь\nпоявятся его приёмы.", 49,
+                SagaMenu.Cream, .106f, .122f, .894f, .365f);
+            return;
+        }
+
+        Label(card, "Title", entry.title, 64, SagaMenu.Gold, .276f, .783f, .724f, .915f);
+        Portrait(SagaMenu.Place(SagaMenu.Create(card, "Portrait"), .294f, .486f, .706f, .786f), entry.type);
+        if (entry.type == EnemyType.Boss)
+        {
+            Label(card, "Phases", "40 здоровья   •   Три фазы", 53, SagaMenu.Gold, .077f, .34f, .923f, .492f);
+        }
+        else
+        {
+            for (int rank = 1; rank <= 3; rank++)
+            {
+                var (hp, damage) = EnemyRanks.Stats(entry.type, rank);
+                var plate = EnemyStatPlate.Create(card, rank, hp, damage);
+                float left = .085f + (rank - 1) * .283f;
+                SagaMenu.Place(plate, left, .394f, left + .264f, .479f);
+            }
+            Label(card, "Legend", "Сердце — здоровье, меч — урон", 35, SagaMenu.Gold,
+                .062f, .32f, .938f, .394f);
+        }
+        Label(card, "Behavior", entry.behavior, 46, SagaMenu.Cream, .062f, .202f, .938f, .333f);
+        Label(card, "Tip", entry.tip, 43, Mint, .06f, .075f, .94f, .195f);
+    }
+
+    private static void Portrait(RectTransform area, EnemyType type)
+    {
+        Sprite sprite = type switch
+        {
+            EnemyType.archer => SagaArt.Actor(3),
+            EnemyType.mag => SagaArt.Actor(4),
+            EnemyType.killer => SagaArt.Assassin,
+            EnemyType.Boss => SagaArt.Actor(5),
+            _ => SagaArt.Actor(2)
+        };
+        var body = SagaMenu.Art(area, sprite);
+        body.preserveAspect = true;
+        if (type == EnemyType.tank)
+        {
+            body.color = new Color32(148, 208, 255, 255);
+            var shield = SagaMenu.Place(SagaMenu.Create(area, "Shield"), .49f, .032f, 1.03f, .648f);
+            SagaMenu.Art(shield, EnemyArt.Shield).preserveAspect = true;
+        }
+    }
+
+    private static void Padlock(Transform area)
+    {
+        // The padlock atlas stores the shackle and the body on separate rows.
+        var sheet = Resources.Load<Texture2D>("Saga/Lock");
+        var steel = SagaMenu.Place(SagaMenu.Create(area, "Shackle"), .169f, .38f, .831f, 1f)
+            .gameObject.AddComponent<RawImage>();
+        steel.raycastTarget = false;
+        steel.texture = sheet;
+        steel.uvRect = new Rect(.20f, .53f, .59f, .47f);
+        var gold = SagaMenu.Place(SagaMenu.Create(area, "Gold"), 0, 0, 1, .531f)
+            .gameObject.AddComponent<RawImage>();
+        gold.raycastTarget = false;
+        gold.texture = sheet;
+        gold.uvRect = new Rect(.06f, 0, .88f, .46f);
+    }
+
+    private static void Label(Transform parent, string name, string value, float size, Color tint,
+        float left, float bottom, float right, float top)
+    {
+        var area = SagaMenu.Place(SagaMenu.Create(parent, name), left, bottom, right, top);
+        var label = SagaMenu.Label(area, value, size, tint);
+        label.alignment = TextAlignmentOptions.Midline;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+    }
+}

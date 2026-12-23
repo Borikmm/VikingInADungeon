@@ -1,5 +1,4 @@
 ﻿using Cysharp.Threading.Tasks;
-using DG.Tweening;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -44,10 +43,7 @@ public class PlayerVikingMoveMode : PlayerMode
                 // Проверяем, что это за объект для взаимодействия
                 if (interact is Stair stair && _thisPlayer.IsTutor)
                 {
-                    DOTween.KillAll();
-                    BootStrap.GameInfoManager.ChangeProperty("newGame", false);
-                    AchievementsManager.Instance.AddProgress("Training", 1);
-                    BootStrap.LoadScene(1);
+                    stair.Interact();
                     return;
                 }
 

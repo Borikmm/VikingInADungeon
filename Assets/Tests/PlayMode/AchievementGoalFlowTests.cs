@@ -13,6 +13,65 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         [UnityTest]
+        public IEnumerator GuardianTasksTrackTheChosenTalentAndPersistBetweenRuns()
+        {
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("TutorScene");
+            Call(Find("TutorManager"), "SkipTutor");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            yield return ClearWave();
+            yield return DescendWithoutCards();
+            yield return ClearWave();
+            yield return DescendWithoutCards();
+            yield return ClearWave();
+
+            void Exit()
+            {
+                var stairs = ((int, int))Read(Model, "StairPosition");
+                Tap(Call(Map, "GetCellWithXY", stairs.Item1, stairs.Item2));
+            }
+            Button Card(string title) => GameObject.Find("Canvas/RewardsPanel/Grid")
+                .GetComponentsInChildren<Button>().Single(button =>
+                    (string)Read(Read(button.GetComponent(GameType("RewardCard")), "_reward"), "Name") == title);
+            Exit();
+            yield return ReadDiscoveries("Бросок топора", "Выбор пути");
+            yield return Until(() => Find("RewardCard"), "path choice");
+            Card("Страж").onClick.Invoke();
+            yield return Ready();
+            var progress = Find("AchievementsManager");
+            object[] Goals() => ((IEnumerable)Call(progress, "GetRecommended", Hero,
+                Read(Find("MSManager"), "Floor"))).Cast<object>().ToArray();
+            CollectionAssert.AreEqual(new[] { "GuardianBlock", "GuardianShield", "GuardianTalent" },
+                Goals().Select(goal => Read(goal, "Id")).ToArray());
+            yield return Snapshot("guardian-goals");
+            yield return ClearWave();
+            Exit();
+            yield return Until(() => Find("RewardCard"), "first two talents");
+            Assert.IsNotNull(Card("Отпор"));
+            yield return Snapshot("guardian-talents");
+            Card("Оплот").onClick.Invoke();
+            yield return Ready();
+            var build = Read(Hero, "Build");
+            Assert.AreEqual(2, Read(build, "ArmorPoints"));
+            Assert.AreEqual(1, Read(Goals().Single(goal => (string)Read(goal, "Id") == "GuardianTalent"), "Current"));
+            yield return Snapshot("guardian-trained");
+            var saved = System.IO.File.ReadAllText(System.IO.Path.Combine(_profile, "achievements.json"));
+            StringAssert.IsMatch(@"""GuardianTalent""\s*:\s*1", saved);
+            StringAssert.IsMatch(@"""GuardianKills""\s*:\s*[1-9]", saved);
+            StringAssert.IsMatch(@"""ThrowerKills""\s*:\s*0", saved);
+            var manager = Find("MSManager");
+            Call(manager, "ReloadLevel");
+            yield return Until(() => Find("MSManager") != manager && Map && Hero, "new run");
+            Assert.AreEqual("None", Read(Read(Hero, "Build"), "Path").ToString());
+            Assert.AreEqual(0, Read(Read(Hero, "Build"), "SupportRank"));
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+            Assert.AreEqual(1, Read(Goals().Single(goal => (string)Read(goal, "Id") == "GuardianTalent"), "Current"));
+        }
+
+        [UnityTest]
         public IEnumerator GoalsFollowUnlocksAndAllVikingPathsRemainAvailable()
         {
             SceneManager.LoadScene("Menu");

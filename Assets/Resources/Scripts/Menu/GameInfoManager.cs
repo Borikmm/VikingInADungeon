@@ -87,11 +87,25 @@ public class GameInfoManager
         }
     }
 
+    public bool HasEncountered(EnemyType enemy)
+    {
+        return _gamePropertys.TryGetValue("almanac." + enemy, out var value) && value is true;
+    }
+
+    public void RecordEncounter(EnemyType enemy)
+    {
+        if (!HasEncountered(enemy))
+        {
+            ChangeProperty("almanac." + enemy, true);
+        }
+    }
+
     public void ResetTutorial()
     {
         foreach (string key in new List<string>(_gamePropertys.Keys))
         {
-            if (key.StartsWith("guide.", System.StringComparison.Ordinal))
+            if (key.StartsWith("guide.", System.StringComparison.Ordinal) ||
+                key.StartsWith("almanac.", System.StringComparison.Ordinal))
             {
                 _gamePropertys.Remove(key);
             }
