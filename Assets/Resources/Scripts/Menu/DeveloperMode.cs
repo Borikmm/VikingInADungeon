@@ -167,6 +167,15 @@ internal static class DeveloperMode
         {
             Fellowship.Recruit(1);
         }
+        // Прямой вход за арену подразумевает, что прошлый босс уже встречался.
+        if (floor > 20)
+        {
+            profile.RecordEncounter(EnemyType.Boss);
+        }
+        if (floor > 50)
+        {
+            profile.RecordSpecial("frost");
+        }
         profile.ChangeProperty("newGame", false);
         profile.PlayerClassNow = archer ? PlayerClasses.archer : PlayerClasses.viking;
         AchievementsManager.Instance.CompleteForTest(id => Reached(id, floor));

@@ -170,6 +170,42 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator DeveloperApproachToJarlDoesNotTeachTheFirstBoss()
+        {
+            yield return OpenDeveloperPanel();
+            PressVisibleButton("DevLate");
+            yield return null;
+            PressVisibleButton("DevRecruit");
+            yield return null;
+            PressVisibleButton("DevQuick");
+            yield return null;
+            PressVisibleButton("DevFloor50");
+            yield return null;
+            PressVisibleButton("DevMinus1");
+            yield return null;
+            PressVisibleButton("DevPathThrower");
+            yield return null;
+            PressVisibleButton("DevStrong");
+            yield return null;
+            PressVisibleButton("DevStart");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Assert.AreEqual(49, JourneyValue("CurrentFloor"));
+            var boss = System.Enum.Parse(GameType("EnemyType"), "Boss");
+            Assert.IsTrue((bool)Call(ProfileForParty(), "HasEncountered", boss));
+            Assert.IsFalse((bool)Call(ProfileForParty(), "HasSpecial", "frost"));
+            yield return OpenRewardChoice();
+            RewardButtons()[0].onClick.Invoke();
+            yield return Until(() => (int)JourneyValue("CurrentFloor") == 50 && (bool)Read(Hero, "CanAction"),
+                "Jarl without first boss tutorial");
+            yield return new WaitForSeconds(.45f);
+            Assert.IsFalse((bool)Read(Presenter, "ReadingStory"));
+            Assert.IsTrue((bool)Call(ProfileForParty(), "HasSpecial", "frost"));
+            Assert.IsNotNull(Find("DungeonBoss"));
+            yield return Snapshot("dev-jarl");
+        }
+
+        [UnityTest]
         public IEnumerator DeveloperBossShortcutReturnsToHallWithTheNextFloorSaved()
         {
             yield return OpenDeveloperPanel();
@@ -236,6 +272,7 @@ namespace Viking.Tests
             Assert.IsTrue(WaitingForRescue);
             Assert.AreEqual(2, Read(Find("AllyUnit"), "Id"));
             Assert.IsTrue((bool)Read(ExpeditionState(), "Bone"));
+            Assert.IsTrue((bool)Call(ProfileForParty(), "HasSpecial", "frost"));
         }
 
         [UnityTest]
