@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -97,6 +98,9 @@ namespace Viking.Tests
             var label = seed.HasValue ? path : "FirstGuardian";
             bool tactical = path == "Berserker" && Environment.GetEnvironmentVariable("VIKING_TACTICAL_BERSERKER") == "1";
             if (tactical) label = "TacticalBerserker";
+            var archerPolicy = archer ? Environment.GetEnvironmentVariable("VIKING_CAUTIOUS_ARCHER") : null;
+            if (archerPolicy == "1") label = "Cautious" + path;
+            if (archerPolicy == "hybrid") label = "Hybrid" + path;
             int totalTurns = 0;
             int shots = 0;
             int melee = 0;
@@ -120,10 +124,42 @@ namespace Viking.Tests
                 int turns = 0;
                 int waits = 0;
                 bool waited = false;
+                var approaches = new HashSet<string>();
+                Component chase = null;
+                string Position(object cell) => $"{Read(cell, "X")},{Read(cell, "Y")}";
                 while (Enemies.Count > 0 && (int)Read(hero, "XP") > 0)
                 {
-                    Assert.Less(turns, TurnLimitPerFloor, $"Stuck on floor {floor} with {Enemies.Count} enemies");
-                    var action = PlayTurn(hero, archer, waited, tactical);
+                    // When a safe detour returns to the same board, commit to a shortest legal route.
+                    var foes = Enemies.Cast<Component>().ToArray();
+                    var board = Position(Cell(hero)) + " vs " + string.Join(" ", foes.Select(foe =>
+                        $"{foe.GetType().Name}@{Position(Cell(foe))}/{Read(foe, "XP")}"));
+                    if (turns >= TurnLimitPerFloor)
+                    {
+                        yield return Snapshot($"limit-{label}-{floor}");
+                        Assert.Fail($"Stuck on floor {floor} after {turns} turns: {board}");
+                    }
+                    if (turns >= TurnLimitPerFloor - 10)
+                    {
+                        Debug.Log($"Playtest long turn={turns} floor={floor} path={label} board={board}");
+                    }
+                    // Reflected damage can kill a pursuer's target mid-move. Pooled enemies remain non-null.
+                    if (chase && !foes.Contains(chase))
+                    {
+                        chase = null;
+                        approaches.Clear();
+                    }
+                    if (!waited && !chase && !approaches.Add(board))
+                    {
+                        chase = foes.OrderBy(foe => HexDistance(Cell(hero), Cell(foe))).First();
+                        Debug.Log($"Playtest pursuit path={label} floor={floor} turn={turns} board={board}");
+                        yield return Snapshot($"pursuit-{label}-{floor}-{turns}");
+                    }
+                    var action = PlayTurn(hero, archer, waited, tactical, chase);
+                    if (action is Turn.Melee or Turn.Ranged)
+                    {
+                        chase = null;
+                        approaches.Clear();
+                    }
                     turns++;
                     if (action == Turn.Ranged) shots++;
                     if (action == Turn.Melee) melee++;
@@ -178,7 +214,7 @@ namespace Viking.Tests
                 // Reset only the layout seed so a longer fight does not shift all subsequent maps.
                 if (seed.HasValue) UnityEngine.Random.InitState(seed.Value + floor);
                 yield return ReadDiscoveries();
-                ChooseReward(floor, (int)Read(hero, "XP"), path, tactical);
+                ChooseReward(floor, (int)Read(hero, "XP"), path, tactical, archerPolicy);
                 yield return Ready();
                 Assert.AreEqual(floor + 1, Read(manager, "_stage"));
                 if (floor >= 3)
@@ -218,7 +254,7 @@ namespace Viking.Tests
                 {
                     continue;
                 }
-                while (Cell(hero) != item && steps < 8)
+                while (!ReferenceEquals(Cell(hero), item) && steps < 8)
                 {
                     var current = Cell(hero);
                     var next = Call(Presenter, "NextStepToward", current, item);
@@ -258,18 +294,29 @@ namespace Viking.Tests
             : HexDistance(Cell(enemy), cell) == 1;
 
         // Use the enemy's visible firing pattern. Commit to an approach after waiting once.
-        private static Turn Approach(object current, Component[] targets, bool waited, bool tactical)
+        private static Turn Approach(object current, Component[] targets, bool waited, bool tactical, Component chase, int range)
         {
             int Exposure(object cell) => targets.Where(enemy => Threatens(enemy, cell))
                 .Sum(enemy => (int)Read(enemy, "Damage"));
             int danger = Exposure(current);
-            if (!waited && danger == 0 && GameObject.Find("SkipCycle") &&
+            if (!chase && !waited && danger == 0 && GameObject.Find("SkipCycle") &&
                 targets.Any(enemy => !Shooter(enemy) && HexDistance(Cell(enemy), current) == 2))
             {
                 return WaitTurn();
             }
             Tap(current);
             var moves = ((IList)Read(Presenter, "GreenCells")).Cast<object>().ToArray();
+            if (chase)
+            {
+                // A shooter on the opposite lip of a chasm may be in range after a single step.
+                var direct = moves.Where(cell => HexDistance(cell, Cell(chase)) <= range)
+                    .OrderBy(Exposure).FirstOrDefault() ?? Call(Presenter, "NextStepToward", current, Cell(chase));
+                if (direct != null && moves.Contains(direct))
+                {
+                    Tap(direct);
+                    return Turn.Move;
+                }
+            }
             foreach (var target in targets.OrderByDescending(enemy => Threatens(enemy, current))
                          .ThenByDescending(enemy => tactical && Shooter(enemy)))
             {
@@ -297,7 +344,7 @@ namespace Viking.Tests
             return Turn.Move;
         }
 
-        private static Turn PlayTurn(Component hero, bool archer, bool waited, bool tactical)
+        private static Turn PlayTurn(Component hero, bool archer, bool waited, bool tactical, Component chase)
         {
             var current = Cell(hero);
             int Distance(Component enemy) => HexDistance(current, Cell(enemy));
@@ -372,6 +419,11 @@ namespace Viking.Tests
                     var target = Target(thrower ? 3 : 2, thrown);
                     bool canFinish = target && Health(target) <= thrown;
                     bool saveAxe = path == "Berserker" && !tactical && targets.Length > 1;
+                    // End a chase over a ravine with a throw, even if a distant shooter is still alive.
+                    if (chase && canFinish && targets.All(Shooter))
+                    {
+                        return AttackCell(Cell(target), Turn.Ranged);
+                    }
                     if (target && (thrower || (canFinish && !saveAxe &&
                         (targets.Length == 1 || (Shooter(target) && Threatens(target, current) &&
                         targets.All(enemy => enemy == target || Health(enemy) == 1))))))
@@ -393,7 +445,10 @@ namespace Viking.Tests
                 Tap(safe);
                 return Turn.Move;
             }
-            return Approach(current, targets, waited, tactical);
+            int reach = archer || (bool)Read(Read(hero, "Model"), "IsHaveWeapon") && CanPress("RangeAttack")
+                ? path == "Thrower" ? 3 : 2
+                : 1;
+            return Approach(current, targets, waited, tactical, chase, reach);
         }
 
         private static int HexDistance(object from, object to)
@@ -405,7 +460,7 @@ namespace Viking.Tests
             return Math.Max(dx, (dx + dy) / 2);
         }
 
-        private static void ChooseReward(int floor, int health, string path, bool tactical)
+        private static void ChooseReward(int floor, int health, string path, bool tactical, string archerPolicy)
         {
             var grid = GameObject.Find("Canvas/RewardsPanel/Grid");
             Assert.IsNotNull(grid, $"Rewards on floor {floor}");
@@ -421,7 +476,9 @@ namespace Viking.Tests
                 "Scout" => "Следопыт",
                 _ => throw new ArgumentOutOfRangeException(nameof(path))
             };
-            string[] priorities = tactical
+            bool cautious = archerPolicy is "1" or "hybrid";
+            bool prioritizeHealth = tactical || archerPolicy == "1" || (archerPolicy == "hybrid" && floor > 6);
+            string[] priorities = prioritizeHealth
                 ? new[] { pathTitle, "Лечение", "Закалка", "Заточка", "Оберег" }
                 : new[] { pathTitle, "Лечение", "Заточка", "Закалка", "Оберег" };
             if (floor is 4 or 8 or 12 or 16)
@@ -431,6 +488,11 @@ namespace Viking.Tests
                 priorities = upgrades.SelectMany(skill => cards.Keys.Where(key => key.StartsWith(skill)))
                     .Concat(priorities).ToArray();
             }
+            // Use existing cards only. Compare a larger health pool and emergency healing to extra damage.
+            if (cautious && health <= 2 && cards.ContainsKey("Лечение"))
+            {
+                priorities = new[] { "Лечение" }.Concat(priorities).ToArray();
+            }
             foreach (string name in priorities)
             {
                 if (!cards.TryGetValue(name, out var button))
@@ -438,7 +500,7 @@ namespace Viking.Tests
                     continue;
                 }
                 // Seven hearts only cover three unblocked enemy hits for a Berserker.
-                if (name == "Лечение" && health > (tactical ? 7 : 3) && cards.ContainsKey("Закалка"))
+                if (name == "Лечение" && health > (tactical ? 7 : cautious ? 2 : 3) && cards.ContainsKey("Закалка"))
                 {
                     continue;
                 }

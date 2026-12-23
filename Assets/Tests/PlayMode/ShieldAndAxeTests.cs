@@ -67,7 +67,7 @@ namespace Viking.Tests
             yield return Snapshot("dropped-shield");
             Damage(Hero, 1);
             Assert.AreEqual(health - 1, Read(Hero, "XP"));
-            for (int i = 0; i < 2 && Cell(Hero) != landing; i++)
+            for (int i = 0; i < 2 && !ReferenceEquals(Cell(Hero), landing); i++)
             {
                 Tap(Cell(Hero));
                 var step = Call(Presenter, "NextStepToward", Cell(Hero), landing);
