@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 public class QuizzObject : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private string tooltipText = "Описание предмета"; // Текст подсказки
-    private string tooltipTextName = "Имя предмета"; // Текст подсказки
+    private string tooltipText = DataBook.Text("QuizzObject.01", "Описание предмета"); // Текст подсказки
+    private string tooltipTextName = DataBook.Text("QuizzObject.02", "Имя предмета"); // Текст подсказки
     private Coroutine tooltipCoroutine;
     [SerializeField] private Image _image;
     [SerializeField] private Outline _outline;

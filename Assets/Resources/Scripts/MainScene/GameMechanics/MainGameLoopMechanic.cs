@@ -45,6 +45,7 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
     public async void NewIter()
     {
         BootStrap.EventBus.Raise(new CanNotAction());
+        bool inCombat = !MSManager.MapHollow;
         // Запускаем все действия одновременно и ждём их завершения
 
         await UniTask.WhenAll(_map.entitiesOnMap.ToArray()
@@ -53,6 +54,10 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
 
         if (IsTutor || !_player || _player.XP <= 0) return;
 
+        if (inCombat)
+        {
+            _player.Build.EndTurn();
+        }
         _player.RedrawMayBeMove();
         _player.RefreshStatus();
 

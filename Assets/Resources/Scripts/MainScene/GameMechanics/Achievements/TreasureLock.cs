@@ -34,7 +34,7 @@ public sealed class TreasureLock : MonoBehaviour, IPointerEnterHandler, IPointer
         SagaHud.Place(body.transform, .5f, .5f, 340, 177, 0, -75);
         var ribbon = SagaHud.Image(transform, "Prompt", SagaArt.Frame(1));
         SagaHud.Place(ribbon.transform, .5f, .5f, 590, 134, 0, -207);
-        SagaHud.Place(SagaHud.Text(ribbon.transform, "Нажми на замок", 56).transform, .5f, .5f, 460, 110);
+        SagaHud.Place(SagaHud.Text(ribbon.transform, DataBook.Text("TreasureLock.01", "Нажми на замок"), 56).transform, .5f, .5f, 460, 110);
         for (int i = 0; i < _sparks.Length; i++)
         {
             var spark = SagaHud.Image(transform, "Spark", DeathArt.Spark);

@@ -14,7 +14,7 @@ internal sealed class DamageMedallion
         var sword = SagaHud.Image(disc, "Sword", SagaArt.Symbol(4));
         sword.preserveAspect = true;
         SagaHud.Place(sword.transform, .5f, .5f, 85, 84, -102);
-        Caption(disc, "Урон", 35, -4, 17, 107).color = Color.white;
+        Caption(disc, DataBook.Text("DamageMedallion.01", "Урон"), 35, -4, 17, 107).color = Color.white;
         _amount = Caption(disc, "", 55, 87, 0, 72);
         _amount.name = "DamageValue";
         _amount.fontSizeMin = 38;
@@ -44,17 +44,17 @@ internal sealed class DamageMedallion
         bool useKnife = knifeUnlocked && (player.ModeNow is PlayerAttackMode || !build.CanShoot);
         if (player is PlayerArcher && !useKnife)
         {
-            action = "Выстрел";
+            action = DataBook.Text("DamageMedallion.02", "Выстрел");
             damage = build.ShotDamage;
         }
         else if (player.HasAxe && player.ModeNow is PlayerVikingRangeAttackMode)
         {
-            action = "Бросок";
+            action = DataBook.Text("DamageMedallion.03", "Бросок");
             damage = build.PreviewThrow(player.ThrowPower);
         }
         else
         {
-            action = player is PlayerArcher ? "Нож" : player.HasAxe ? "Удар" : "Кулак";
+            action = player is PlayerArcher ? DataBook.Text("DamageMedallion.04", "Нож") : player.HasAxe ? DataBook.Text("DamageMedallion.05", "Удар") : DataBook.Text("DamageMedallion.06", "Кулак");
             damage = build.PreviewAttack(player.MeleePower, player.HasAxe);
         }
 

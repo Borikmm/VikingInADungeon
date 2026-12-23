@@ -42,15 +42,15 @@ public readonly struct AchievementGoal
         bool Completed(string id) => progress.TryGetValue(id, out float value) && value >= 1;
         bool CanPursue(string id) => id switch
         {
-            // Both discoveries have the same staircase. Keep only one reminder for that action.
+            // Introduce throwing before the path reminder.
             "Stage4" => !isArcher && floor <= 3,
-            "RewardScroll" => floor <= 3 && (isArcher || Completed("Stage4")),
+            "RewardScroll" => floor <= 4 && (isArcher || Completed("Stage4")),
             "ArcherKnife" => isArcher,
             "Kill10Range" => isArcher || Completed("Stage4"),
-            "Kill50Range" => (isArcher || Completed("Stage4")) && progress["Kill10Range"] >= 10,
+            "Kill50Range" => (isArcher || Completed("Stage4")) && progress["Kill10Range"] >= DataBook.Int("ach.Kill10Range.target", 10),
             "Kill25Archers" => floor >= 5,
-            "Kill50" => progress["Kill20"] >= 20,
-            "Kill100" => progress["Kill50"] >= 50,
+            "Kill50" => progress["Kill20"] >= DataBook.Int("ach.Kill20.target", 20),
+            "Kill100" => progress["Kill50"] >= DataBook.Int("ach.Kill50.target", 50),
             "BreakCrate" or "FirstLoot" or "Break10Crates" or "Power5" or "Shield5" => floor >= 2,
             _ => true
         };

@@ -17,14 +17,50 @@ public enum PathTalent
 
 public sealed class RunBuild
 {
-    public const int Capacity = 5;
-    public const int RuneCapacity = 2;
-    public const int HeartChanceDenominator = 30;
+    public static int Capacity => DataBook.Int("archer.quiver", 5); // Вместимость колчана
+    public static int RuneCapacity => DataBook.Int("rune.capacity", 2); // Максимум рун каждого вида
+    public static int HeartChanceDenominator => DataBook.Int("crate.healOdds", 30); // Один шанс на это число ящиков, если герой ранен
+    public static int PathDamage => DataBook.Int("path.weapon", 1); // Бонус оружия за выбор пути
+    public static int BerserkerHealth => DataBook.Int("berserker.health", 3); // Бонус здоровья Берсерка
+    public static int GuardianHealth => DataBook.Int("guardian.health", 2); // Бонус здоровья Стража
+    public static int Counter => DataBook.Int("guardian.counter", 1); // Ответный удар Стража до талантов
+    public static int CounterBoss => DataBook.Int("guardian.bossCounter", 2); // Ответный удар по боссу до талантов
+    public static int AimDamage => DataBook.Int("sniper.aim", 4); // Бонус прицельного выстрела
+    public static int ScoutSteps => DataBook.Int("scout.steps", 2); // Шагов до стрелы у Следопыта
+    public static int StrikeDamage => DataBook.Int("reward.strike", 3); // Натиск, бонус к первой атаке
+    public static int StrikeHeal => DataBook.Int("reward.strikeHeal", 1); // Натиск, лечение за первую победу
+    public static int FloorWard => DataBook.Int("reward.ward", 2); // Оберег, синих сердец на этаж
+    public static int WardUpgrades => DataBook.Int("reward.armorCap", 2); // Доспех, предел постоянных синих сердец
+    public static int MaxDamageUpgrades => DataBook.Int("reward.edgeCap", 2); // Предел заточек
+    public static int MaxHealthUpgrades => DataBook.Int("reward.heartCap", 2); // Предел закалок
+    public int WeaponPower { get; set; }
+    public static int FuryBonus => DataBook.Int("berserker.fury", 1); // Ярость, бонус к следующему удару за ранг
+    public static int GuardBonus => DataBook.Int("berserker.guard", 1); // Стойкость, снижение первого урона за ранг
+    public static int ScoutBonus => DataBook.Int("scout.shot", 1); // Бонус Следопыта к выстрелу после шага за ранг
+    public static int ReturnBonus => DataBook.Int("guardian.riposte", 1); // Бонус к ответному удару за ранг Отпора
+    public static int ThrowBonus => DataBook.Int("thrower.throw", 1); // Бонус к броску за ранг Размаха
+    public static int WaitArrows => DataBook.Int("archer.wait", 1); // Стрел за ожидание
+    public static int Fist => DataBook.Int("viking.fist", 1); // Урон рукой без топора
+    public static int RuneDamage => DataBook.Int("rune.power", 2); // Руна удара, бонус к атаке
+    public static int RuneShield => DataBook.Int("rune.shield", 1); // Руна щита, поглощение за заряд
+
+    public int WardLimit { get; set; } = 5;
+    public int WardCapacity { get; private set; }
+    public int Ward { get; private set; }
+    public int ProtectedTurns { get; private set; }
+    public int EmpoweredTurns { get; private set; }
+    public int ExtraDamage { get; private set; }
+    public bool DashReady { get; private set; }
     public event Action<string> SkillUsed;
     public bool IsArcher { get; set; }
     public HeroPath Path { get; private set; }
     public FloorBonus Bonus { get; private set; }
-    public int Arrows { get; private set; } = Capacity;
+    private int? _arrows;
+    public int Arrows
+    {
+        get => _arrows ?? Capacity;
+        private set => _arrows = value;
+    }
     public int DamageUpgrades { get; private set; }
     public int HealthUpgrades { get; private set; }
     public int AttackRank { get; private set; }
@@ -38,12 +74,63 @@ public sealed class RunBuild
     public int ShieldRunes { get; private set; }
     public bool IsAiming => AimedShots > 0;
     public int ArmorPoints { get; private set; }
-    public int MaxArmor => Path == HeroPath.Guardian ? (SupportRank > 0 ? 2 : 1) : 0;
-    public int BlockPower => Path == HeroPath.Guardian && SupportRank == 2 ? 2 : 1;
+    public static int ShieldUses => DataBook.Int("guardian.strength", 2);
+    public static int ShieldBlock => DataBook.Int("guardian.block", 2);
+    public static int AimCharges => DataBook.Int("sniper.shots", 1);
+    public int MaxArmor => Path == HeroPath.Guardian ? (SupportRank > 0 ? ShieldUses : 1) : 0;
+    public int BlockPower => Path == HeroPath.Guardian && SupportRank == 2 ? ShieldBlock : 1;
     public bool IsBossFloor { get; private set; }
     public int Steps { get; private set; }
     public bool CanShoot => Arrows > 0;
-    public int Reflection => Path == HeroPath.Guardian ? (IsBossFloor ? 2 : 1) + AttackRank : 0;
+    public int Reflection => Path == HeroPath.Guardian ? (IsBossFloor ? CounterBoss : Counter) + AttackRank * ReturnBonus : 0;
+
+    public void AddArmor(int amount)
+    {
+        Ward = Math.Min(WardLimit, Ward + Math.Max(0, amount));
+    }
+
+    public void UpgradeArmor()
+    {
+        WardCapacity = Math.Min(Math.Min(WardLimit, WardUpgrades), WardCapacity + 1);
+    }
+
+    public void Protect(int turns)
+    {
+        ProtectedTurns += Math.Max(0, turns);
+    }
+
+    public void Empower(int turns, int amount)
+    {
+        if (turns <= 0 || amount <= 0)
+        {
+            return;
+        }
+        EmpoweredTurns += turns;
+        ExtraDamage = amount;
+    }
+
+    // Only completed rounds count. This happens after the last enemy has resolved its hit.
+    public void EndTurn()
+    {
+        if (ProtectedTurns > 0)
+        {
+            ProtectedTurns--;
+        }
+        if (EmpoweredTurns > 0 && --EmpoweredTurns == 0)
+        {
+            ExtraDamage = 0;
+        }
+    }
+
+    public void ToggleDash()
+    {
+        DashReady = Bonus == FloorBonus.FreeStep && !DashReady;
+    }
+
+    public void CancelDash()
+    {
+        DashReady = false;
+    }
 
     public void Choose(HeroPath path)
     {
@@ -117,36 +204,45 @@ public sealed class RunBuild
 
     public void UpgradeDamage()
     {
-        DamageUpgrades = Math.Min(2, DamageUpgrades + 1);
+        DamageUpgrades = Math.Min(MaxDamageUpgrades, DamageUpgrades + 1);
     }
 
     public void UpgradeHealth()
     {
-        HealthUpgrades = Math.Min(2, HealthUpgrades + 1);
+        HealthUpgrades = Math.Min(MaxHealthUpgrades, HealthUpgrades + 1);
     }
 
     public void Descend(bool boss, FloorBonus bonus)
     {
         Bonus = bonus;
+        Ward = Math.Min(WardLimit, WardCapacity);
+        if (bonus == FloorBonus.Block)
+        {
+            AddArmor(FloorWard);
+            Bonus = FloorBonus.None;
+        }
+        CancelDash();
         ArmorPoints = MaxArmor;
         IsBossFloor = boss;
-        Guard = Path == HeroPath.Berserker ? SupportRank : 0;
+        Guard = Path == HeroPath.Berserker ? SupportRank * GuardBonus : 0;
         Fury = 0;
-        AimedShots = Path == HeroPath.Sniper ? AttackRank : 0;
+        AimedShots = Path == HeroPath.Sniper ? AttackRank * AimCharges : 0;
         FreeSteps = Path is HeroPath.Thrower or HeroPath.Scout ? SupportRank : 0;
         _afterStep = false;
         Steps = 0;
-        Arrows = boss ? Capacity : Math.Min(Capacity, Arrows + 3);
+        int refill = DataBook.Int("archer.descent", 3); // Стрел на следующем этаже
+        Arrows = boss ? Capacity : Math.Min(Capacity, Arrows + refill);
     }
 
     public void Wait()
     {
+        CancelDash();
         _afterStep = false;
         if (Path == HeroPath.Sniper)
         {
             AimedShots = Math.Max(1, AimedShots);
         }
-        Arrows = Math.Min(Capacity, Arrows + 1 + (Path == HeroPath.Sniper ? SupportRank : 0));
+        Arrows = Math.Min(Capacity, Arrows + WaitArrows + (Path == HeroPath.Sniper ? SupportRank : 0));
     }
 
     public bool Step(bool inCombat)
@@ -156,7 +252,7 @@ public sealed class RunBuild
             return false;
         }
         _afterStep = Path == HeroPath.Scout;
-        if (_afterStep && ++Steps == 2)
+        if (_afterStep && ++Steps >= ScoutSteps)
         {
             Steps = 0;
             if (Arrows < Capacity)
@@ -166,17 +262,18 @@ public sealed class RunBuild
             }
         }
 
+        if (DashReady)
+        {
+            Bonus = FloorBonus.None;
+            CancelDash();
+            return true;
+        }
         if (FreeSteps > 0)
         {
             FreeSteps--;
             return true;
         }
-        if (Bonus != FloorBonus.FreeStep)
-        {
-            return false;
-        }
-        Bonus = FloorBonus.None;
-        return true;
+        return false;
     }
 
     // The HUD and the actual hit use the same calculation. Only committing a hit spends charges.
@@ -184,15 +281,15 @@ public sealed class RunBuild
     {
         if (!armed && !IsArcher)
         {
-            return 1;
+            return Fist;
         }
-        int weapon = armed ? DamageUpgrades + (Path == HeroPath.None ? 0 : 1) + Fury : 0;
-        int rune = StrikeRunes > 0 ? 2 : 0;
-        int bonus = Bonus == FloorBonus.Strike ? 3 : 0;
-        return power + weapon + rune + bonus;
+        int weapon = armed ? WeaponPower + DamageUpgrades + (Path == HeroPath.None ? 0 : PathDamage) + Fury : 0;
+        int rune = StrikeRunes > 0 ? RuneDamage : 0;
+        int bonus = Bonus == FloorBonus.Strike ? StrikeDamage : 0;
+        return power + weapon + rune + bonus + ExtraDamage;
     }
 
-    public int PreviewThrow(int power) => PreviewAttack(power, true) + (Path == HeroPath.Thrower ? AttackRank : 0);
+    public int PreviewThrow(int power) => PreviewAttack(power, true) + (Path == HeroPath.Thrower ? AttackRank * ThrowBonus : 0);
 
     public int Throw(int power)
     {
@@ -205,8 +302,11 @@ public sealed class RunBuild
         return damage;
     }
 
+    private int ArrowPower => IsBossFloor
+        ? DataBook.Int("archer.bossDamage", 5) // Урон выстрела по боссу
+        : DataBook.Int("archer.damage", 2); // Урон выстрела
     public int ShotDamage => CanShoot
-        ? PreviewAttack(IsBossFloor ? 5 : 2, true) + (IsAiming ? 4 : 0) + (_afterStep ? AttackRank : 0)
+        ? PreviewAttack(ArrowPower, true) + (IsAiming ? AimDamage : 0) + (_afterStep ? AttackRank * ScoutBonus : 0)
         : 0;
 
     public bool TryShoot(out int damage)
@@ -260,13 +360,13 @@ public sealed class RunBuild
 
     public int TakeHit(int damage)
     {
-        if (damage <= 0)
+        if (damage <= 0 || ProtectedTurns > 0)
         {
             return 0;
         }
         if (Path == HeroPath.Berserker)
         {
-            damage = Math.Max(0, damage * 2 - Guard);
+            damage = Math.Max(0, damage * DataBook.Int("berserker.penalty", 2) - Guard);
             Guard = 0;
         }
         if (ArmorPoints > 0)
@@ -275,19 +375,17 @@ public sealed class RunBuild
             damage = Math.Max(0, damage - BlockPower);
             SkillUsed?.Invoke("GuardianBlock");
         }
-        if (damage > 0 && Bonus == FloorBonus.Block)
-        {
-            Bonus = FloorBonus.None;
-            damage--;
-        }
         if (damage > 0 && ShieldRunes > 0)
         {
             ShieldRunes--;
-            damage--;
+            damage = Math.Max(0, damage - RuneShield);
         }
+        int absorbed = Math.Min(Ward, damage);
+        damage -= absorbed;
+        Ward -= absorbed;
         if (Path == HeroPath.Berserker && damage > 0)
         {
-            Fury = AttackRank;
+            Fury = AttackRank * FuryBonus;
         }
         return damage;
     }

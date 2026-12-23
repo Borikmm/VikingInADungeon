@@ -58,6 +58,16 @@ namespace VikingInADungeon.Tests
         }
 
         [Test]
+        public void PathReminderComesAfterThrowAndLastsThroughFloorFour()
+        {
+            _progress["FirstBlood"] = 1;
+            CollectionAssert.DoesNotContain(Goals(3), "RewardScroll");
+            _progress["Stage4"] = 1;
+            CollectionAssert.Contains(Goals(4), "RewardScroll");
+            CollectionAssert.DoesNotContain(Goals(5), "RewardScroll");
+        }
+
+        [Test]
         public void HeroAndWeaponFilterOutUnusableActions()
         {
             _open["ArcherKnife"] = true;

@@ -10,15 +10,18 @@ internal static class EncounterGuide
     {
         var strip = SagaHud.Image(parent, "NewInAlmanac", SagaArt.Frame(0)).rectTransform;
         SagaHud.Place(strip, .5f, 1, 858, 105, 0, -64);
-        Label(strip, "Notice", "Новый враг в альманахе!", 46, 0, SagaMenu.Cream, 683);
+        Label(strip, "Notice", DataBook.Text("EncounterGuide.01", "Новый враг в альманахе!"), 46, 0, SagaMenu.Cream, 683);
         strip.DOAnchorPosY(65, .34f).From().SetEase(Ease.OutBack).SetLink(parent.gameObject);
     }
 
-    internal static void Show(RectTransform page, EnemyType type, Player hero, System.Action close)
+    internal static void Show(RectTransform page, EnemyType type, Player hero, System.Action close, bool isReplay = false)
     {
         var shade = SagaMenu.Art(page, null, true);
         shade.color = new Color(.004f, .022f, .035f, .965f);
-        Announce(page);
+        if (!isReplay)
+        {
+            Announce(page);
+        }
 
         var card = SagaHud.Image(page, "EncounterCard", SagaArt.Card(true)).rectTransform;
         SagaHud.Place(card, .5f, .5f, 1226, 898, 0, -49);
@@ -30,7 +33,7 @@ internal static class EncounterGuide
         description.lineSpacing = -14;
         Label(card, "Tip", tip, 47, -214, new Color32(123, 255, 202, 255), 1020);
         Button button = null;
-        button = SagaHud.Button(card, "EncounterOK", "Понятно", 0, () =>
+        button = SagaHud.Button(card, "EncounterOK", DataBook.Text("EncounterGuide.02", "Понятно"), 0, () =>
         {
             if (!button.interactable) return;
             button.interactable = false;
@@ -97,11 +100,12 @@ internal static class EncounterGuide
         }
 
         var height = Vector2.up * 16;
-        var player = Picture("Hero", hero is PlayerArcher ? SagaArt.Actor(1) : SagaArt.Viking(hero.Build.Path),
+        var player = Picture("Hero", hero is PlayerArcher ? SagaArt.Actor(1) : SagaArt.Viking(hero ? hero.Build.Path : HeroPath.None),
             start + height, 146);
         var enemy = Picture("Foe", EnemyAlmanac.Illustration(type), home + height, type == EnemyType.Boss ? 178 : 147);
         var weapon = Picture("Projectile", type == EnemyType.archer ? SagaArt.Item(6) :
-            type == EnemyType.mag ? DeathArt.Spark : SagaArt.Item(3), Vector2.zero, 96);
+            type == EnemyType.mag ? MageFlame.Frame(0) : SagaArt.Item(3), Vector2.zero, type == EnemyType.mag ? 152 : 96);
+        var projectile = weapon.GetComponent<Image>();
         var flash = Picture("Impact", DeathArt.Spark, Vector2.zero, 119);
         var charge = Picture("Charge", EnemyArt.Windup, home + new Vector2(108, 36), 108);
         var playerView = player.GetComponent<Image>();
@@ -140,7 +144,12 @@ internal static class EncounterGuide
                 fired = flight > 0 && flight < 1;
                 hit = Phase(1.56f, .1f) - Phase(1.66f, .35f);
                 weapon.anchoredPosition = Vector2.Lerp(home, start, flight) + height;
-                weapon.localRotation = Quaternion.Euler(0, 0, type == EnemyType.archer ? 205 : time * 220);
+                weapon.localRotation = Quaternion.Euler(0, 0, type == EnemyType.archer ? 205 : 180);
+                if (fired && type == EnemyType.mag)
+                {
+                    projectile.sprite = MageFlame.Frame(time - 1.04f);
+                    weapon.localScale = Vector3.one * Mathf.Lerp(.5f, 1.25f, flight);
+                }
             }
             else if (windup)
             {

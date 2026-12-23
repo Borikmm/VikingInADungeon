@@ -29,6 +29,8 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     private bool _changingFloor;
     private bool _ended;
     private RunGuidance _guidance;
+    private ExpeditionBar _bag;
+    private bool _unlocking;
 
     protected virtual void Start()
     {
@@ -42,6 +44,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         loop.InitPlayer(_player);
         _overlay.gameObject.SetActive(false);
         SagaHud.Game(this, _player, _gameOverPanel);
+        _bag = ExpeditionBar.Create(this, _player, _gameOverPanel);
         _guidance = map.gameObject.AddComponent<RunGuidance>();
     }
 
@@ -141,6 +144,8 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
         _ended = true;
+        bool insured = Expedition.Finish(_player.XP > 0);
+        _bag.Finish(insured, _player.XP > 0);
         BootStrap.EventBus.Raise(new CanNotAction());
         map.Presenter.ClearPlayerMove();
         if (_player.XP <= 0)
@@ -214,7 +219,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     public void OnEvent(GiveRewards @event)
     {
-        if (_ended || _changingFloor || rewardsManager.gameObject.activeSelf || AchievementsManager.Instance.IsRevealing)
+        if (_ended || _unlocking || _changingFloor || rewardsManager.gameObject.activeSelf || AchievementsManager.Instance.IsRevealing)
         {
             return;
         }
@@ -225,7 +230,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
 
-        if (_stage == 3)
+        if (_stage == 3 || _stage == 4)
         {
             BeginPathChoiceAsync().Forget();
             return;
@@ -235,20 +240,27 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     private async UniTask BeginPathChoiceAsync()
     {
-        // Confirming the staircase commits the descent. Queue both unlocks in order before
-        // constructing any path cards, so the first Thrower choice already has its weapon.
+        _unlocking = true;
         var progress = AchievementsManager.Instance;
-        if (_player is PlayerViking)
+        if (_stage == 3 && _player is PlayerViking)
         {
             progress.AddProgress("Stage4", 1);
         }
-        progress.AddProgress("RewardScroll", 1);
+        if (_stage == 4)
+        {
+            progress.AddProgress("RewardScroll", 1);
+        }
         if (progress.IsRevealing)
         {
             await UniTask.WaitUntil(() => !progress || !progress.IsRevealing,
                 cancellationToken: destroyCancellationToken);
         }
-        if (this && progress && !_ended && !_changingFloor && _stage == 3)
+        if (this && _stage == 3 && _player is PlayerViking)
+        {
+            await _guidance.TeachThrowAsync();
+        }
+        _unlocking = false;
+        if (this && progress && !_ended && !_changingFloor && (_stage == 3 || _stage == 4))
         {
             ShowRewards();
         }
@@ -259,6 +271,16 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         rewardsManager.gameObject.SetActive(true);
         rewardsManager.SetRewards(_stage);
         _guidance.ShowRewards(rewardsManager, _stage);
+    }
+
+    public void VisitHub()
+    {
+        if (!_ended)
+        {
+            return;
+        }
+        MenuManager.ReturnToHub = true;
+        ExitInMenu();
     }
 
     public void ExitInMenu()

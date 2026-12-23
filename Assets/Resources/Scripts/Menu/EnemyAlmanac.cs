@@ -8,27 +8,27 @@ internal static class EnemyAlmanac
     private static readonly (EnemyType type, int floor, string name, string title,
         string behavior, string tip)[] Entries =
     {
-        (EnemyType.warrior, 1, "Воин", "Скелет-воин",
-            "Идёт к тебе по одной клетке.\nБьёт мечом, если ты рядом.",
-            "Дай ему подойти и ударь первым."),
-        (EnemyType.tank, 4, "Танк", "Скелет-танк",
-            "У него много здоровья. Идёт на одну\nклетку и атакует вблизи.",
-            "Ослабь его издалека, пока он идёт."),
-        (EnemyType.archer, 5, "Лучник", "Скелет-лучник",
-            "Стреляет по диагонали на 1–3 клетки\nдаже через ямы. Вблизи отступает.",
-            "Сойди с линии выстрела."),
-        (EnemyType.killer, 7, "Убийца", "Скелет-убийца",
-            "За ход проходит до двух клеток.\nБьёт сильно, но лишь вблизи.",
-            "После его рывка успей ударить первым!"),
-        (EnemyType.brute, 8, "Громила", "Скелет-громила",
-            "Рядом с тобой заносит дубину.\nСледующим ходом бьёт вдвое сильнее.",
-            "Отойди, и он опустит дубину."),
-        (EnemyType.mag, 10, "Маг", "Скелет-маг",
-            "Бьёт соседей, а через клетку —\nпо вертикали и горизонтали.",
-            "Держись вне оранжевых клеток."),
-        (EnemyType.Boss, 20, "Босс", "Страж подземелья",
-            "Сначала бьёт вблизи. Затем закрывается\nщитами, а под конец бросает топор.",
-            "Выходи из красной зоны до удара!")
+        (EnemyType.warrior, 1, DataBook.Text("EnemyAlmanac.01", "Воин"), DataBook.Text("EnemyAlmanac.02", "Скелет-воин"),
+            DataBook.Text("EnemyAlmanac.03", "Идёт к тебе по одной клетке.\nБьёт мечом, если ты рядом."),
+            DataBook.Text("EnemyAlmanac.04", "Дай ему подойти и ударь первым.")),
+        (EnemyType.tank, 4, DataBook.Text("EnemyAlmanac.05", "Танк"), DataBook.Text("EnemyAlmanac.06", "Скелет-танк"),
+            DataBook.Text("EnemyAlmanac.07", "У него много здоровья. Идёт на одну\nклетку и атакует вблизи."),
+            DataBook.Text("EnemyAlmanac.08", "Ослабь его издалека, пока он идёт.")),
+        (EnemyType.archer, 5, DataBook.Text("EnemyAlmanac.09", "Лучник"), DataBook.Text("EnemyAlmanac.10", "Скелет-лучник"),
+            DataBook.Text("EnemyAlmanac.11", "Стреляет по диагонали на 1–3 клетки\nдаже через ямы. Вблизи отступает."),
+            DataBook.Text("EnemyAlmanac.12", "Сойди с линии выстрела.")),
+        (EnemyType.killer, 7, DataBook.Text("EnemyAlmanac.13", "Убийца"), DataBook.Text("EnemyAlmanac.14", "Скелет-убийца"),
+            DataBook.Text("EnemyAlmanac.15", "За ход проходит до двух клеток.\nБьёт сильно, но лишь вблизи."),
+            DataBook.Text("EnemyAlmanac.16", "После его рывка успей ударить первым!")),
+        (EnemyType.brute, 8, DataBook.Text("EnemyAlmanac.17", "Громила"), DataBook.Text("EnemyAlmanac.18", "Скелет-громила"),
+            DataBook.Text("EnemyAlmanac.19", "Рядом с тобой заносит дубину.\nСледующим ходом бьёт вдвое сильнее."),
+            DataBook.Text("EnemyAlmanac.20", "Отойди, и он опустит дубину.")),
+        (EnemyType.mag, 10, DataBook.Text("EnemyAlmanac.21", "Маг"), DataBook.Text("EnemyAlmanac.22", "Скелет-маг"),
+            DataBook.Text("EnemyAlmanac.23", "Бьёт соседей, а через клетку —\nпо вертикали и горизонтали."),
+            DataBook.Text("EnemyAlmanac.24", "Держись вне оранжевых клеток.")),
+        (EnemyType.Boss, 20, DataBook.Text("EnemyAlmanac.25", "Босс"), DataBook.Text("EnemyAlmanac.26", "Страж подземелья"),
+            DataBook.Text("EnemyAlmanac.27", "Сначала бьёт вблизи. Затем закрывается\nщитами, а под конец бросает топор."),
+            DataBook.Text("EnemyAlmanac.28", "Выходи из красной зоны до удара!"))
     };
 
     private static readonly Color Mint = new Color32(115, 255, 202, 255);
@@ -40,9 +40,9 @@ internal static class EnemyAlmanac
         buttons.gameObject.SetActive(false);
         var page = SagaMenu.Place(SagaMenu.Create(buttons.parent, "Almanac"));
         SagaMenu.Art(page, SagaArt.Background(false), true);
-        Label(page, "Heading", "Альманах врагов", 83, SagaMenu.Gold, .258f, .833f, .742f, .986f);
+        Label(page, "Heading", DataBook.Text("EnemyAlmanac.29", "Альманах врагов"), 83, SagaMenu.Gold, .258f, .833f, .742f, .986f);
         var back = SagaMenu.Place(SagaMenu.Create(page, "Back"), .07f, .848f, .253f, .964f);
-        SagaMenu.Action(back, "Назад", 1);
+        SagaMenu.Action(back, DataBook.Text("EnemyAlmanac.30", "Назад"), 1);
         back.GetComponent<Button>().onClick.AddListener(() =>
         {
             page.gameObject.SetActive(false);
@@ -86,10 +86,10 @@ internal static class EnemyAlmanac
                 Padlock(SagaMenu.Place(SagaMenu.Create(tile, "Locked"), .31f, .35f, .69f, .77f));
             }
 
-            Label(tile, "Name", known ? entry.name : $"Этаж {entry.floor}", 39,
+            Label(tile, "Name", known ? entry.name : DataBook.Format("EnemyAlmanac.31", $"Этаж {entry.floor}"), 39,
                 known ? SagaMenu.Cream : new Color32(193, 205, 215, 255), .095f, .06f, .905f, .321f);
         }
-        Label(page, "Count", $"Встречено {knownCount}/{Entries.Length}", 48, SagaMenu.Cream,
+        Label(page, "Count", DataBook.Format("EnemyAlmanac.32", $"Встречено {knownCount}/{Entries.Length}"), 48, SagaMenu.Cream,
             .739f, .846f, .954f, .966f);
 
         Select(selected);
@@ -126,8 +126,8 @@ internal static class EnemyAlmanac
         if (!BootStrap.GameInfoManager.HasEncountered(entry.type))
         {
             Padlock(SagaMenu.Place(SagaMenu.Create(card, "Locked"), .387f, .52f, .613f, .766f));
-            Label(card, "Title", "Незнакомый враг", 66, SagaMenu.Gold, .12f, .377f, .88f, .5f);
-            Label(card, "Hint", $"Спустись на {entry.floor}-й этаж.\nПосле встречи с врагом здесь\nпоявятся его приёмы.", 49,
+            Label(card, "Title", DataBook.Text("EnemyAlmanac.33", "Незнакомый враг"), 66, SagaMenu.Gold, .12f, .377f, .88f, .5f);
+            Label(card, "Hint", DataBook.Format("EnemyAlmanac.34", $"Спустись на {entry.floor}-й этаж.\nПосле встречи с врагом здесь\nпоявятся его приёмы."), 49,
                 SagaMenu.Cream, .106f, .122f, .894f, .365f);
             return;
         }
@@ -136,7 +136,7 @@ internal static class EnemyAlmanac
         Portrait(SagaMenu.Place(SagaMenu.Create(card, "Portrait"), .294f, .486f, .706f, .786f), entry.type);
         if (entry.type == EnemyType.Boss)
         {
-            Label(card, "Phases", "40 здоровья   •   Три фазы", 53, SagaMenu.Gold, .077f, .34f, .923f, .492f);
+            Label(card, "Phases", DataBook.Format("EnemyAlmanac.35", $"{DungeonBoss.MaxHealth} здоровья   •   Три фазы"), 53, SagaMenu.Gold, .077f, .34f, .923f, .492f);
         }
         else
         {
@@ -147,7 +147,7 @@ internal static class EnemyAlmanac
                 float left = .085f + (rank - 1) * .283f;
                 SagaMenu.Place(plate, left, .394f, left + .264f, .479f);
             }
-            Label(card, "Legend", "Сердце — здоровье, меч — урон", 35, SagaMenu.Gold,
+            Label(card, "Legend", DataBook.Text("EnemyAlmanac.36", "Сердце — здоровье, меч — урон"), 35, SagaMenu.Gold,
                 .062f, .32f, .938f, .394f);
         }
         Label(card, "Behavior", entry.behavior, 46, SagaMenu.Cream, .062f, .202f, .938f, .333f);

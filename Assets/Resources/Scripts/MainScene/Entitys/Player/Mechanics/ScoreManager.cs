@@ -25,12 +25,12 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
     private void DisplayStage()
     {
         _stageScoreEnd.text = _stage.ToString();
-        _stageScoreMain.text = $"ЭТАЖ <color=#FFD279><size=160%><b>{_stage}</b></size></color>";
+        _stageScoreMain.text = DataBook.Format("ScoreManager.01", $"ЭТАЖ <color=#FFD279><size=160%><b>{_stage}</b></size></color>");
     }
 
     public void Win()
     {
-        _finallText.text = "Победа!";
+        _finallText.text = DataBook.Text("ScoreManager.02", "Победа!");
     }
 
     public void Init(GameObject button, int bossStage = 20)
@@ -47,12 +47,19 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
         DisplayStage();
         if (_stage == _bossStage)
         {
-            _stageScoreMain.text = "Победи босса";
+            _stageScoreMain.text = DataBook.Text("ScoreManager.03", "Победи босса");
         }
     }
 
     public void OnEvent(EnemyDead @event)
     {
+        var enemy = @event.Enemy;
+        if (enemy.Type != EnemyType.warriorTutor)
+        {
+            int amount = EnemyRanks.Gold(enemy.Type, enemy.Rank);
+            Expedition.Collect(amount);
+            CombatFloat.Coin(enemy, amount);
+        }
         if (@event.Enemy is DungeonBoss)
         {
             DisplayStage();

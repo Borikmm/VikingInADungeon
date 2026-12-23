@@ -6,7 +6,7 @@ public class TutorManager : MSManager, IEventReceiver<TutorGiveAxe>,
 {
     [SerializeField] private StepMenager _firstStep;
 
-    private enum Beat
+    internal enum Beat
     {
         Wake, Axe, Walk, Noise, Skeleton, Health, Danger, Turns, Approach, Strike, Victory, Leave
     }
@@ -50,9 +50,28 @@ public class TutorManager : MSManager, IEventReceiver<TutorGiveAxe>,
         Enter(_beat + 1);
     }
 
+    internal static (string title, string line) Lines(Beat beat) => beat switch
+    {
+        Beat.Wake => (DataBook.Text("TutorManager.01", "Где я?.. Кто я?"), DataBook.Text("TutorManager.02", "Кругом одни камни…")),
+        Beat.Axe => (DataBook.Text("TutorManager.03", "Ой, что там блестит?"), DataBook.Text("TutorManager.04", "Да это же мой топор!")),
+        Beat.Walk => (DataBook.Text("TutorManager.05", "Нажми на викинга."), DataBook.Text("TutorManager.06", "Иди по точкам к топору.")),
+        Beat.Noise => (DataBook.Text("TutorManager.07", "Топор у меня! Пора в путь."), DataBook.Text("TutorManager.08", "Тише… Что за шум?")),
+        Beat.Skeleton => (DataBook.Text("TutorManager.09", "Скелет!"), DataBook.Text("TutorManager.10", "Надо быть осторожнее.")),
+        Beat.Health => (DataBook.Text("TutorManager.11", "Сердца — твоё здоровье."), DataBook.Text("TutorManager.12", "Враги отнимают их ударами.")),
+        Beat.Danger => (DataBook.Text("TutorManager.13", "Если здоровье на нуле,"), DataBook.Text("TutorManager.14", "ты проиграешь.")),
+        Beat.Turns => (DataBook.Text("TutorManager.15", "Вы ходите по очереди."), DataBook.Text("TutorManager.16", "Сначала ты, затем скелет.")),
+        Beat.Approach => (DataBook.Text("TutorManager.17", "Твой ход!"), DataBook.Text("TutorManager.18", "Шагни к скелету.")),
+        Beat.Strike => (DataBook.Text("TutorManager.19", "Скелет рядом!"), DataBook.Text("TutorManager.20", "Жми «Удар», затем на скелета.")),
+        Beat.Victory => (DataBook.Text("TutorManager.21", "Внизу прячется босс."), DataBook.Text("TutorManager.22", "Победи его на 20-м этаже!")),
+        Beat.Leave => (DataBook.Text("TutorManager.23", "Шагни на лестницу."), DataBook.Text("TutorManager.24", "Она ведёт вниз.")),
+        _ => throw new System.ArgumentOutOfRangeException(nameof(beat))
+    };
+
     private void Enter(Beat beat)
     {
         _beat = beat;
+        var (title, line) = Lines(beat);
+        BootStrap.GameInfoManager.MarkRead("Intro-" + beat);
         bool reading = beat is not (Beat.Walk or Beat.Approach or Beat.Strike or Beat.Leave);
         map.Presenter.ReadingStory = reading;
         if (reading)
@@ -62,47 +81,47 @@ public class TutorManager : MSManager, IEventReceiver<TutorGiveAxe>,
         switch (beat)
         {
             case Beat.Wake:
-                _firstStep.Present("Где я?.. Кто я?", "Кругом одни камни…", true, _player.transform);
+                _firstStep.Present(title, line, true, _player.transform);
                 break;
             case Beat.Axe:
-                _firstStep.Present("Ой, что там блестит?", "Да это же мой топор!", true,
+                _firstStep.Present(title, line, true,
                     map.GetCellWithXY(3, 3).transform, 82);
                 break;
             case Beat.Walk:
-                _firstStep.Present("Нажми на викинга.", "Иди по точкам к топору.", false);
+                _firstStep.Present(title, line, false);
                 break;
             case Beat.Noise:
-                _firstStep.Present("Топор у меня! Пора в путь.", "Тише… Что за шум?", true, _player.transform);
+                _firstStep.Present(title, line, true, _player.transform);
                 BootStrap.MusicManager.PlaySound("Rattle");
                 break;
             case Beat.Skeleton:
                 map.SpawnEnemyOnCell(EnemyType.warriorTutor, 6, 4);
-                _firstStep.Present("Скелет!", "Надо быть осторожнее.", true, map.GetCellWithXY(6, 4).transform);
+                _firstStep.Present(title, line, true, map.GetCellWithXY(6, 4).transform);
                 break;
             case Beat.Health:
-                _firstStep.Present("Сердца — твоё здоровье.", "Враги отнимают их ударами.", true, hearts: true);
+                _firstStep.Present(title, line, true, hearts: true);
                 break;
             case Beat.Danger:
-                _firstStep.Present("Если здоровье на нуле,", "ты проиграешь.", true, hearts: true);
+                _firstStep.Present(title, line, true, hearts: true);
                 break;
             case Beat.Turns:
-                _firstStep.Present("Вы ходите по очереди.", "Сначала ты, затем скелет.", true, map.GetCellWithXY(6, 4).transform);
+                _firstStep.Present(title, line, true, map.GetCellWithXY(6, 4).transform);
                 break;
             case Beat.Approach:
-                _firstStep.Present("Твой ход!", "Шагни к скелету.", false);
+                _firstStep.Present(title, line, false);
                 BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
                 break;
             case Beat.Strike:
-                _firstStep.Present("Скелет рядом!", "Жми «Удар», затем на скелета.", false);
+                _firstStep.Present(title, line, false);
                 _firstStep.RevealAttack(((PlayerViking)_player).MilleeButton);
                 break;
             case Beat.Victory:
                 var (x, y) = map.Model.StairPosition;
-                _firstStep.Present("Внизу прячется босс.", "Победи его на 20-м этаже!", true,
+                _firstStep.Present(title, line, true,
                     map.GetCellWithXY(x, y).transform, 85);
                 break;
             case Beat.Leave:
-                _firstStep.Present("Шагни на лестницу.", "Она ведёт вниз.", false);
+                _firstStep.Present(title, line, false);
                 BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
                 break;
         }

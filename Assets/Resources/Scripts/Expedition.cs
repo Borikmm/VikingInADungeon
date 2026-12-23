@@ -1,0 +1,257 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public enum GearKind
+{
+    Skin, Axe, Insurance, Bomb, Immunity, Power, Armor, Slot
+}
+
+public sealed class GearItem
+{
+    public readonly string Id;
+    public readonly string Name;
+    public readonly string Description;
+    public readonly GearKind Kind;
+    public readonly int Tier;
+    public readonly int Bonus;
+    public readonly int Life;
+    private readonly int _price;
+
+    public int Price => Kind == GearKind.Slot ? Expedition.SlotPrice : _price;
+    public bool IsGear => Kind is GearKind.Axe or GearKind.Skin;
+
+    internal GearItem(string id, string name, string description, GearKind kind, int price, int bonus = 0,
+        int tier = 0, int life = 0)
+    {
+        Id = id;
+        Name = name;
+        Description = description;
+        Kind = kind;
+        Tier = tier;
+        _price = DataBook.Int("shop." + id + ".price", price);
+        Bonus = DataBook.Int("shop." + id + ".bonus", bonus);
+        Life = DataBook.Int("shop." + id + ".life", life);
+    }
+}
+
+[Serializable]
+public sealed class ExpeditionPack
+{
+    public int Gold;
+    public int Slots = 1;
+    public string Skin;
+    public string Axe;
+    public List<string> Stock = new();
+    public List<string> Bag = new();
+    public List<string> Wear = new();
+
+    internal void Restore()
+    {
+        Gold = Math.Max(0, Gold);
+        Slots = Math.Clamp(Slots, 1, 3);
+        Stock ??= new List<string>();
+        Stock.RemoveAll(id => Expedition.Item(id) == null);
+        if (!Stock.Contains(Skin) || Expedition.Item(Skin)?.Kind != GearKind.Skin) Skin = null;
+        if (!Stock.Contains(Axe) || Expedition.Item(Axe)?.Kind != GearKind.Axe) Axe = null;
+        Wear ??= new List<string>();
+        Wear.RemoveAll(id => !Stock.Contains(id));
+        var packed = Bag;
+        Bag = new List<string>();
+        if (packed == null)
+        {
+            return;
+        }
+        foreach (var id in packed)
+        {
+            var item = Expedition.Item(id);
+            if (item != null && !item.IsGear && item.Kind != GearKind.Slot)
+            {
+                TryEquip(item);
+            }
+        }
+    }
+
+    public int Life(GearItem item)
+    {
+        return Stock.Contains(item.Id) ? Math.Max(0, item.Life - Wear.Count(id => id == item.Id)) : 0;
+    }
+
+    public bool TryBuy(GearItem item, int cost)
+    {
+        if (cost < 0 || Gold < cost || (item.IsGear && Stock.Contains(item.Id)) ||
+            (item.Kind == GearKind.Slot && Slots >= 3))
+        {
+            return false;
+        }
+        Gold -= cost;
+        if (item.Kind == GearKind.Slot)
+        {
+            Slots++;
+        }
+        else
+        {
+            Stock.Add(item.Id);
+            TryEquip(item);
+        }
+        return true;
+    }
+
+    public bool TryEquip(GearItem item)
+    {
+        if (!Stock.Contains(item.Id))
+        {
+            return false;
+        }
+        if (item.Kind == GearKind.Skin)
+        {
+            Skin = Skin == item.Id ? null : item.Id;
+        }
+        else if (item.Kind == GearKind.Axe)
+        {
+            Axe = Axe == item.Id ? null : item.Id;
+        }
+        else if (Bag.Count < Slots && Stock.Count(id => id == item.Id) > Bag.Count(id => id == item.Id) &&
+            (item.Kind != GearKind.Insurance || !Bag.Contains(item.Id)))
+        {
+            Bag.Add(item.Id);
+        }
+        else
+        {
+            return false;
+        }
+        return true;
+    }
+
+    public bool Take(int index, bool spend)
+    {
+        if (index < 0 || index >= Bag.Count)
+        {
+            return false;
+        }
+        if (spend)
+        {
+            Stock.Remove(Bag[index]);
+        }
+        Bag.RemoveAt(index);
+        return true;
+    }
+
+    public bool Finish(bool won)
+    {
+        if (!won && Take(Bag.IndexOf("insurance"), true))
+        {
+            return true;
+        }
+        if (!won)
+        {
+            while (Take(Bag.Count - 1, true)) { }
+        }
+        Skin = Resolve(Skin, won);
+        Axe = Resolve(Axe, won);
+        return false;
+    }
+
+    private string Resolve(string id, bool won)
+    {
+        var item = Expedition.Item(id);
+        if (item == null)
+        {
+            return null;
+        }
+        if (won && Life(item) > 1)
+        {
+            Wear.Add(id);
+            return id;
+        }
+        Stock.Remove(id);
+        Wear.RemoveAll(value => value == id);
+        return null;
+    }
+}
+
+public static class Expedition
+{
+    private static ExpeditionPack Pack => BootStrap.GameInfoManager.Pack;
+    private static GearItem[] _items;
+    private static bool _archer;
+    public static IReadOnlyList<GearItem> Catalog
+    {
+        get
+        {
+            bool archer = BootStrap.GameInfoManager?.PlayerClassNow == PlayerClasses.archer;
+            if (_items == null || archer != _archer)
+            {
+                _archer = archer;
+                _items = Create(archer);
+            }
+            return _items;
+        }
+    }
+
+    public static GearItem Item(string id) => string.IsNullOrEmpty(id) ? null : Catalog.FirstOrDefault(g => g.Id == id);
+    public static int Gold => Pack.Gold;
+    public static int Slots => Pack.Slots;
+    public static int SlotPrice => Slots == 1 ? DataBook.Int("shop.bag2", 80) :
+        Slots == 2 ? DataBook.Int("shop.bag3", 220) : 0;
+    public static GearItem Skin => Item(BootStrap.GameInfoManager?.Pack?.Skin);
+    public static GearItem Axe => Item(BootStrap.GameInfoManager?.Pack?.Axe);
+    public static int AxePower => Axe?.Bonus ?? 0;
+    public static int ExtraHealth => Skin?.Bonus ?? 0;
+    public static IReadOnlyList<GearItem> Bag => Pack.Bag.Select(Item).ToArray();
+    public static int Owned(GearItem item) => Pack.Stock.Count(id => id == item.Id);
+    public static int Packed(GearItem item) => Pack.Bag.Count(id => id == item.Id);
+    public static int Durability(GearItem item) => Pack.Life(item);
+    public static bool Equipped(GearItem item) => Pack.Skin == item.Id || Pack.Axe == item.Id || Packed(item) > 0;
+    public static bool Buy(GearItem item) => Save(Pack.TryBuy(item, item.Price));
+    public static bool Equip(GearItem item) => Save(Pack.TryEquip(item));
+    public static bool Unpack(int index) => Save(Pack.Take(index, false));
+    public static bool Use(int index) => Save(Pack.Take(index, true));
+
+    public static void Collect(int amount)
+    {
+        Pack.Gold = (int)Math.Min(int.MaxValue, (long)Pack.Gold + Math.Max(0, amount));
+        Save(true);
+    }
+
+    public static bool Finish(bool won)
+    {
+        bool insured = Pack.Finish(won);
+        Save(true);
+        return insured;
+    }
+
+    private static bool Save(bool changed)
+    {
+        if (changed)
+        {
+            BootStrap.GameInfoManager.ChangeProperty("pack", JsonUtility.ToJson(Pack));
+        }
+        return changed;
+    }
+
+    internal static void Reload()
+    {
+        _items = null;
+    }
+
+    private static GearItem[] Create(bool archer)
+    {
+        int damage = DataBook.Int("potion.power", 3);
+        int radius = DataBook.Int("bomb.radius", 1);
+        return new[]
+        {
+            new GearItem("skin1", DataBook.Text("Expedition.01", "Дружинник"), DataBook.Text("Expedition.02", "Кольчуга и плащ дружины."), GearKind.Skin, 55, 1, 1, 3),
+            new GearItem("skin2", DataBook.Text("Expedition.03", "Ярл севера"), DataBook.Text("Expedition.04", "Золотые доспехи ярла."), GearKind.Skin, 170, 3, 2, 5),
+            new GearItem("axe1", archer ? DataBook.Text("Expedition.05", "Ледяной лук") : DataBook.Text("Expedition.06", "Ледоруб"), DataBook.Text("Expedition.07", "Оружие из синей стали."), GearKind.Axe, 100, 1, 1, 3),
+            new GearItem("axe2", archer ? DataBook.Text("Expedition.08", "Лук грома") : DataBook.Text("Expedition.09", "Громобой"), DataBook.Text("Expedition.10", "Оружие с рунами грома."), GearKind.Axe, 285, 2, 2, 5),
+            new GearItem("insurance", DataBook.Text("Expedition.11", "Страховка"), DataBook.Text("Expedition.12", "Спасёт вещи при поражении. Сработает сама."), GearKind.Insurance, 60),
+            new GearItem("bomb", DataBook.Text("Expedition.13", "Бомба"), DataBook.Format("Expedition.14", $"Взрывается вокруг врага. Радиус — {radius}."), GearKind.Bomb, 28, 3),
+            new GearItem("immunity", DataBook.Text("Expedition.15", "Бессмертие"), DataBook.Text("Expedition.16", "Не получаешь урон."), GearKind.Immunity, 48, 3),
+            new GearItem("power", DataBook.Text("Expedition.17", "Сила"), DataBook.Format("Expedition.18", $"Усиливает атаки на {damage} хода."), GearKind.Power, 23, 2),
+            new GearItem("armor", DataBook.Text("Expedition.19", "Броня"), DataBook.Text("Expedition.20", "Даёт синие сердца до конца этажа."), GearKind.Armor, 20, 3),
+            new GearItem("slot", DataBook.Text("Expedition.21", "Новый слот"), DataBook.Text("Expedition.22", "Бери на один предмет больше. Навсегда."), GearKind.Slot, 0)
+        };
+    }
+}

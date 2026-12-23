@@ -28,11 +28,11 @@ public class AchivementUI
 
         var page = Place(buttons.transform.parent);
         Art(page, SagaArt.Background(false), true);
-        Label(Place(Create(page, "Title"), .25f, .853f, .75f, .993f), "Достижения", 92, Gold);
+        Label(Place(Create(page, "Title"), .25f, .853f, .75f, .993f), DataBook.Text("AchivementUI.01", "Достижения"), 92, Gold);
         var back = Place(page.Find("Close"), .785f, .866f, .985f, .978f);
         back.Find("Image").gameObject.SetActive(false);
         back.Find("Image (1)").gameObject.SetActive(false);
-        Action(Place(back.Find("Button")), "Назад", 1);
+        Action(Place(back.Find("Button")), DataBook.Text("AchivementUI.02", "Назад"), 1);
 
         Art(Place(_scroll.transform, .147f, .034f, .867f, .713f), null, true).color = Color.clear;
         _scroll.movementType = ScrollRect.MovementType.Clamped;
@@ -46,7 +46,7 @@ public class AchivementUI
         Art(Place(bar.handleRect), null, true).color = Gold;
 
         _empty = Label(Place(Create(page, "Empty"), .15f, .32f, .85f, .54f),
-            "Новые цели откроются в бою", 56, Cream).gameObject;
+            DataBook.Text("AchivementUI.03", "Новые цели откроются в бою"), 56, Cream).gameObject;
     }
 
     public void ChangeTypeAch(AchievementTypeInfoHolder newType)

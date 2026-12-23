@@ -28,6 +28,7 @@ public class GameInfoManager
 
     private Dictionary<string, object> _gamePropertys = new Dictionary<string, object>();
 
+    public ExpeditionPack Pack { get; private set; } = new();
     public PlayerClasses PlayerClassNow = PlayerClasses.viking;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -37,6 +38,21 @@ public class GameInfoManager
         savePath = Path.Combine(SaveDirectory, savePath);
 
         LoadProgress();
+        if (_gamePropertys.TryGetValue("pack", out var value) && value is string json)
+        {
+            try
+            {
+                Pack = JsonUtility.FromJson<ExpeditionPack>(json) ?? new();
+                Pack.Restore();
+            }
+            catch (System.ArgumentException)
+            {
+                File.Copy(savePath, savePath + ".invalid", true);
+                Debug.LogWarning("Не удалось прочитать инвентарь. Остальные достижения сохранены.");
+                Pack = new ExpeditionPack();
+            }
+        }
+        Expedition.Reload();
     }
 
 
@@ -110,6 +126,9 @@ public class GameInfoManager
                 _gamePropertys.Remove(key);
             }
         }
+        Pack = new ExpeditionPack();
+        _gamePropertys.Remove("pack");
+        PlayerClassNow = PlayerClasses.viking;
         ChangeProperty("newGame", true);
     }
 

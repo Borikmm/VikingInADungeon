@@ -98,7 +98,9 @@ public class AchievementsManager : MonoBehaviour
         {
             if (achievement != null)
             {
-                achievements.Add(achievement);
+                var configured = Instantiate(achievement);
+                configured.ApplyBook();
+                achievements.Add(configured);
             }
         }
     }

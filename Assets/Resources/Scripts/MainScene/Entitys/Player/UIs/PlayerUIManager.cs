@@ -54,16 +54,16 @@ public abstract class PlayerUIManager : MonoBehaviour
                 BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
             }
         });
-        ActionButton(row.transform, _move, 0, "ШАГ");
-        ActionButton(row.transform, _melee, 1, player is PlayerArcher ? "НОЖ" : "УДАР");
-        ActionButton(row.transform, _ranged, 2, player is PlayerArcher ? "ВЫСТРЕЛ" : "БРОСОК");
+        ActionButton(row.transform, _move, 0, DataBook.Text("PlayerUIManager.01", "ШАГ"));
+        ActionButton(row.transform, _melee, 1, player is PlayerArcher ? DataBook.Text("PlayerUIManager.02", "НОЖ") : DataBook.Text("PlayerUIManager.03", "УДАР"));
+        ActionButton(row.transform, _ranged, 2, player is PlayerArcher ? DataBook.Text("PlayerUIManager.04", "ВЫСТРЕЛ") : DataBook.Text("PlayerUIManager.05", "БРОСОК"));
         if (!player.IsTutor)
         {
             var skip = transform.parent.Find("SkipCycle");
             if (skip)
             {
                 _wait = skip.GetComponent<Button>();
-                ActionButton(row.transform, _wait, 3, "ЖДАТЬ");
+                ActionButton(row.transform, _wait, 3, DataBook.Text("PlayerUIManager.06", "ЖДАТЬ"));
             }
         }
         foreach (Transform child in transform)

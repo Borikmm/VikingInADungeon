@@ -1,0 +1,92 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using NUnit.Framework;
+
+namespace Viking.Tests
+{
+    public sealed class ExpeditionTests
+    {
+        private static readonly Type Pack = Type.GetType("ExpeditionPack, Assembly-CSharp", true);
+        private static readonly Type Shop = Type.GetType("Expedition, Assembly-CSharp", true);
+        private object _state;
+
+        private static object Item(string id) => Shop.GetMethod("Item").Invoke(null, new object[] { id });
+        private T Value<T>(string field) => (T)Pack.GetField(field).GetValue(_state);
+
+        private T Apply<T>(string method, params object[] args) =>
+            (T)Pack.GetMethod(method).Invoke(_state, args);
+
+        private void Buy(string id)
+        {
+            var item = Item(id);
+            int price = (int)item.GetType().GetProperty("Price").GetValue(item);
+            int before = Value<int>("Gold");
+            Assert.True(Apply<bool>("TryBuy", item, price));
+            Assert.AreEqual(before - price, Value<int>("Gold"));
+        }
+
+        [SetUp]
+        public void SetUp()
+        {
+            _state = Activator.CreateInstance(Pack);
+            Pack.GetField("Gold").SetValue(_state, 5000);
+        }
+
+        [Test]
+        public void InsuranceCoversOneDeathAndLeavesStoredItemsAlone()
+        {
+            Buy("skin1");
+            Buy("skin2");
+            Buy("axe2");
+            Buy("insurance");
+            Buy("bomb");
+            int remaining = Value<int>("Gold");
+            CollectionAssert.AreEqual(new[] { "insurance" }, Value<List<string>>("Bag"));
+            Assert.True(Apply<bool>("Finish", false));
+            Assert.AreEqual("skin2", Value<string>("Skin"));
+            Assert.AreEqual("axe2", Value<string>("Axe"));
+            Assert.AreEqual(0, Value<List<string>>("Bag").Count);
+            Assert.False(Apply<bool>("Finish", false));
+            Assert.IsNull(Value<string>("Skin"));
+            Assert.IsNull(Value<string>("Axe"));
+            CollectionAssert.AreEquivalent(new[] { "skin1", "bomb" }, Value<List<string>>("Stock"));
+            Assert.AreEqual(remaining, Value<int>("Gold"));
+        }
+
+        [Test]
+        public void OnlyEquippedWeaponsWearDownAndReplacementsAreNew()
+        {
+            Buy("axe1");
+            var weapon = Item("axe1");
+            int life = Apply<int>("Life", weapon);
+            Assert.Greater(life, 0);
+            Assert.True(Apply<bool>("TryEquip", weapon));
+            Assert.False(Apply<bool>("Finish", true));
+            Assert.AreEqual(life, Apply<int>("Life", weapon));
+            Assert.True(Apply<bool>("TryEquip", weapon));
+            for (int i = life; i > 0; i--)
+            {
+                Assert.False(Apply<bool>("Finish", true));
+                Assert.AreEqual(i - 1, Apply<int>("Life", weapon));
+            }
+            Assert.IsNull(Value<string>("Axe"));
+            Buy("axe1");
+            Assert.AreEqual(life, Apply<int>("Life", weapon));
+        }
+
+        [Test]
+        public void WorkbooksAreValidAndResourcesContainAllRows()
+        {
+            var importer = Type.GetType("BalanceWorkbookImporter, Assembly-CSharp-Editor", true);
+            importer.GetMethod("Validate").Invoke(null, null);
+            var lookup = Type.GetType("DataBook, Assembly-CSharp", true).GetMethod("Text");
+            foreach (string key in new[] { "warrior.1.gold", "wave.19.count", "shop.bomb.price",
+                "viking.health", "GuardianShield.01", "ach.Stage4.0.tip", "TutorManager.01" })
+            {
+                Assert.IsNotEmpty((string)lookup.Invoke(null, new object[] { key, null }), key);
+            }
+        }
+    }
+}
+#endif

@@ -11,9 +11,9 @@ public enum StagesBoss
 
 public class DungeonBoss : Enemy
 {
-    private const int MaxHealth = 40;
-    private const int ShieldThreshold = 26;
-    private const int KillerThreshold = 13;
+    internal static int MaxHealth => DataBook.Int("boss.hp", 40);
+    private static int ShieldThreshold => DataBook.Int("boss.shield", 26);
+    private static int KillerThreshold => DataBook.Int("boss.fury", 13);
 
     [SerializeField] private GameObject _axe;
     [SerializeField] private GameObject _UIPrefub;
@@ -80,6 +80,7 @@ public class DungeonBoss : Enemy
             return false;
         }
 
+        CombatFloat.Damage(this, Mathf.Min(_xp, damage));
         _xp = Mathf.Max(0, _xp - damage);
         _xpSlider.normalizedValue = (float)_xp / MaxHealth;
         if (_xp == 0)

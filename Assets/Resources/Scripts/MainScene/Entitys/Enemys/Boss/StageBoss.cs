@@ -13,6 +13,12 @@ public abstract class StageBoss : MonoBehaviour
     protected GameObject _axe;
     public virtual void Init(DungeonBoss enemy, GameObject axe)
     {
+        _damage = this switch
+        {
+            TankStage => DataBook.Int("boss.tankDamage", 1),
+            KillerStage => DataBook.Int("boss.killerDamage", 1),
+            _ => DataBook.Int("boss.damage", 1)
+        };
         _enemy = enemy;
         _axe = axe;
     }

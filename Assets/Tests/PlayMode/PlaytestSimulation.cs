@@ -214,10 +214,11 @@ namespace Viking.Tests
                 // Reset only the layout seed so a longer fight does not shift all subsequent maps.
                 if (seed.HasValue) UnityEngine.Random.InitState(seed.Value + floor);
                 yield return ReadDiscoveries();
+                if (floor == 3) yield return AfterThirdFloor();
                 ChooseReward(floor, (int)Read(hero, "XP"), path, tactical, archerPolicy);
                 yield return Ready();
                 Assert.AreEqual(floor + 1, Read(manager, "_stage"));
-                if (floor >= 3)
+                if (floor >= 4)
                 {
                     Assert.AreEqual(path, Read(Read(hero, "Build"), "Path").ToString());
                 }
@@ -466,7 +467,7 @@ namespace Viking.Tests
             Assert.IsNotNull(grid, $"Rewards on floor {floor}");
             var cards = grid.GetComponentsInChildren<Button>().ToDictionary(
                 button => (string)Read(Read(button.GetComponent(GameType("RewardCard")), "_reward"), "Name"));
-            Assert.AreEqual(floor == 3 && IsArcherPath(path) ? 2 : 3, cards.Count);
+            Assert.AreEqual(floor == 4 && IsArcherPath(path) ? 2 : 3, cards.Count);
             string pathTitle = path switch
             {
                 "Guardian" => "Страж",
@@ -479,9 +480,9 @@ namespace Viking.Tests
             bool cautious = archerPolicy is "1" or "hybrid";
             bool prioritizeHealth = tactical || archerPolicy == "1" || (archerPolicy == "hybrid" && floor > 6);
             string[] priorities = prioritizeHealth
-                ? new[] { pathTitle, "Лечение", "Закалка", "Заточка", "Двойной ход", "Оберег" }
-                : new[] { pathTitle, "Лечение", "Заточка", "Закалка", "Двойной ход", "Оберег" };
-            if (floor is 4 or 8 or 12 or 16)
+                ? new[] { pathTitle, "Лечение", "Закалка", "Заточка", "Двойной ход", "Доспех", "Оберег" }
+                : new[] { pathTitle, "Лечение", "Заточка", "Закалка", "Двойной ход", "Доспех", "Оберег" };
+            if (floor is 5 or 8 or 12 or 16)
             {
                 var upgrades = new[] { "Оплот", "Стойкость", "Размах", "Засада", "На бегу",
                     "Отпор", "Ярость", "Ловкость", "Колчан", "Прыть" };

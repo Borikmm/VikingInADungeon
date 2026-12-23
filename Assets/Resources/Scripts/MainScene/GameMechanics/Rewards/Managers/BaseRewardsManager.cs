@@ -74,11 +74,111 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         _subtitle.fontStyle = FontStyles.Bold;
         _subtitle.color = Color.white;
         SagaHud.Place(_subtitle.transform, .5f, .5f, 714, 48, 0, -36);
-        _adButton = SagaHud.Button(transform, "HealAd", "+1 сердце за рекламу", 0, RequestHeal);
+        _adButton = SagaHud.Button(transform, "HealAd", DataBook.Text("BaseRewardsManager.01", "+1 сердце за рекламу"), 0, RequestHeal);
         SagaHud.Place(_adButton.transform, 0.5f, 0.5f, 680, 122, 0, -442);
         _adButton.gameObject.SetActive(false);
+        CreateInspectButtons(shade);
         InitHandlers();
         BootStrap.EventBus.Register(this as IEventReceiver<PlayerChouseReward>);
+    }
+
+    private Button _eye;
+    private Button _back;
+    private Button _inspectClass;
+    private Image _shade;
+    private Color _shadeColor;
+    private RectTransform _lesson;
+    private bool _canNavigate;
+    private bool _hadAd;
+    public bool Inspecting { get; private set; }
+
+    private void CreateInspectButtons(Image shade)
+    {
+        _shade = shade;
+        _shadeColor = shade.color;
+        _eye = InspectButton("InspectBoard", DataBook.Text("BaseRewardsManager.02", "Осмотр"), false);
+        _back = InspectButton("BackToRewards", DataBook.Text("BaseRewardsManager.03", "К наградам"), true);
+        _back.gameObject.SetActive(false);
+
+        // Only the face and the class label are live through the input shield.
+        var portrait = SagaHud.Image(transform, "InspectClass", null);
+        portrait.color = new Color(0, 0, 0, .01f);
+        portrait.raycastTarget = true;
+        SagaHud.Place(portrait.transform, 0, 1, 150, 145, 78, -74);
+        var label = SagaHud.Image(portrait.transform, "Name", null);
+        label.color = portrait.color;
+        label.raycastTarget = true;
+        SagaHud.Place(label.transform, .5f, .5f, 311, 78, 93, -111);
+        _inspectClass = portrait.gameObject.AddComponent<Button>();
+        _inspectClass.transition = Selectable.Transition.None;
+        _inspectClass.targetGraphic = portrait;
+        _inspectClass.onClick.AddListener(InspectClass);
+        _inspectClass.gameObject.SetActive(false);
+    }
+
+    private Button InspectButton(string id, string label, bool back)
+    {
+        var button = SagaHud.Button(transform, id, label, 0, () => SetInspection(!back));
+        button.image.sprite = SagaArt.Plate(back ? 0 : 4);
+        SagaHud.Place(button.transform, 1, 1, back ? 375 : 290, 115, back ? -195 : -160, -65);
+        var icon = SagaHud.Image(button.transform, "Eye", RewardArt.Eye);
+        SagaHud.Place(icon.transform, .5f, .5f, 91, 91, back ? -117 : -75);
+        var text = button.GetComponentInChildren<TMP_Text>();
+        text.font = SagaHud.Readable;
+        text.fontStyle = FontStyles.Bold;
+        text.fontSize = 34;
+        SagaHud.Place(text.transform, .5f, .5f, back ? 206 : 149, 70, 43);
+        return button;
+    }
+
+    private void SetInspection(bool inspect)
+    {
+        if (_showingAd || Inspecting == inspect || _lesson || !gameObject.activeInHierarchy ||
+            _player.Map.Presenter.ReadingStory)
+        {
+            return;
+        }
+        BootStrap.MusicManager.PlaySound("Button");
+        if (inspect)
+        {
+            _hadAd = _adButton.gameObject.activeSelf;
+            _canNavigate = EventSystem.current && EventSystem.current.sendNavigationEvents;
+        }
+        if (EventSystem.current)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+            EventSystem.current.sendNavigationEvents = !inspect && _canNavigate;
+        }
+        Inspecting = inspect;
+        _eye.gameObject.SetActive(!inspect);
+        _back.gameObject.SetActive(inspect);
+        _inspectClass.gameObject.SetActive(inspect);
+        _shade.color = inspect ? new Color(0, 0, 0, .02f) : _shadeColor;
+        _heading.transform.parent.gameObject.SetActive(!inspect);
+        _rewardsGrid.gameObject.SetActive(!inspect);
+        _adButton.gameObject.SetActive(!inspect && _hadAd);
+    }
+
+    private void InspectClass()
+    {
+        if (!Inspecting || _lesson)
+        {
+            return;
+        }
+        _lesson = SagaMenu.Place(SagaMenu.Create(transform, "InspectPath"));
+        _lesson.gameObject.AddComponent<PathGuide>().Show(_player, () =>
+        {
+            Destroy(_lesson.gameObject);
+            _lesson = null;
+        });
+    }
+
+    private void OnDisable()
+    {
+        if (Inspecting && EventSystem.current)
+        {
+            EventSystem.current.sendNavigationEvents = _canNavigate;
+        }
     }
 
     public static void Shuffle<T>(List<T> list)
@@ -104,7 +204,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     private void RequestHeal()
     {
-        if (_showingAd || _healUsed || _player.XP >= _player.MaxHealth)
+        if (Inspecting || _showingAd || _healUsed || _player.XP >= _player.MaxHealth)
         {
             return;
         }
@@ -154,7 +254,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         transform.SetAsLastSibling();
         Floor = floor;
         _adButton.gameObject.SetActive(!_healUsed && _player.XP < _player.MaxHealth && YandexGameBridge.CanOfferHeal);
-        SetHeading("Выбери одну награду", $"Этаж {floor} пройден");
+        SetHeading(DataBook.Text("BaseRewardsManager.04", "Выбери одну награду"), DataBook.Format("BaseRewardsManager.05", $"Этаж {floor} пройден"));
         var rewards = GetRewardsForSet();
         foreach (var previous in _accessCardsList)
         {
@@ -226,7 +326,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     {
         var events = EventSystem.current;
         var keys = Keyboard.current;
-        if (!events || !events.sendNavigationEvents || _showingAd || keys == null || _cards == null ||
+        if (Inspecting || !events || !events.sendNavigationEvents || _showingAd || keys == null || _cards == null ||
             _cards.Length == 0 || (events.currentSelectedGameObject && events.currentSelectedGameObject.activeInHierarchy))
         {
             return;
@@ -273,7 +373,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     public void OnEvent(PlayerChouseReward @event)
     {
-        if (!_showingAd)
+        if (!Inspecting && !_showingAd)
         {
             ProcessingPlayerRewardChouse(@event);
         }

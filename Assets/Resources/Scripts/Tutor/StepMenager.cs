@@ -30,7 +30,7 @@ public class StepMenager : MonoBehaviour
         SagaMenu.Art(SagaMenu.Place(_panel.transform, 0, -.047f, 1, 1.047f), SagaArt.Frame(1));
         SagaMenu.Art(SagaMenu.Place(_skip.transform, .808f, .879f, .996f, .98f), SagaArt.Frame(0), true);
         SagaMenu.Label(SagaMenu.Place(_skip.GetComponentInChildren<TMP_Text>().transform,
-            .13f, .09f, .87f, .91f), "Пропустить", 45, SagaMenu.Cream);
+            .13f, .09f, .87f, .91f), DataBook.Text("StepMenager.01", "Пропустить"), 45, SagaMenu.Cream);
 
         SagaMenu.Label(SagaMenu.Place(_text1.transform, .13f, .50f, .87f, .852f), "", 48, SagaMenu.Gold);
         _text1.enableAutoSizing = false;
@@ -49,7 +49,7 @@ public class StepMenager : MonoBehaviour
 
     public void Bind(UnityEngine.Events.UnityAction advance)
     {
-        var button = SagaHud.Button(transform.parent, "ContinueStory", "Дальше", 0, advance);
+        var button = SagaHud.Button(transform.parent, "ContinueStory", DataBook.Text("StepMenager.02", "Дальше"), 0, advance);
         SagaHud.Place(button.transform, .5f, 0, 420, 116, 0, 86);
         _next = button.gameObject.AddComponent<CanvasGroup>();
         _next.alpha = 0;

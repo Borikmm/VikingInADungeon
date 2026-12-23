@@ -137,7 +137,7 @@ namespace Viking.Tests
             Assert.That(Read(Read(crate, "Pickup"), "Kind").ToString(), Is.EqualTo("Power").Or.EqualTo("Shield"));
             Assert.AreEqual(0, Runes());
             Assert.AreEqual(2, Enemies.Count);
-            CheckPickupSize(crate, 0.73f, 0.78f);
+            CheckPickupSize(crate, 0.84f, 0.86f);
             yield return Snapshot("rune");
 
             // Isolate collection from a shield being consumed on the enemies' very next hit.
@@ -178,7 +178,7 @@ namespace Viking.Tests
                 {
                     if (!(bool)Read(cell, "HasCrate"))
                     {
-                        CheckPickupSize(cell, 0.73f, 0.78f);
+                        CheckPickupSize(cell, 0.84f, 0.86f);
                     }
                     yield return WalkTo(cell);
                 }

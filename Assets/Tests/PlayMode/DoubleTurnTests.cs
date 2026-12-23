@@ -26,6 +26,7 @@ namespace Viking.Tests
             Call(Map, "MoveToCell", Cell(warrior), At(10, 7), warrior.gameObject);
             Call(Hero, "AddSpeed", 1);
             Call(Read(Hero, "Build"), "Descend", false, Enum.Parse(GameType("FloorBonus"), "FreeStep"));
+            Call(Read(Hero, "Build"), "ToggleDash");
             Tap(Cell(Hero));
             Tap(At(4, 0));
             yield return Ready();
@@ -76,7 +77,7 @@ namespace Viking.Tests
             yield return new WaitForSeconds(.3f);
             var cards = (Component)Read(Find("MSManager"), "rewardsManager");
             cards.gameObject.SetActive(true);
-            foreach (int floor in new[] { 5, 9, 13, 17 })
+            foreach (int floor in new[] { 7, 9, 13, 17 })
             {
                 Call(cards, "SetRewards", floor);
                 var choices = ((IList)Read(cards, "_options")).Cast<object>()
@@ -84,7 +85,7 @@ namespace Viking.Tests
                 Assert.AreEqual(3, choices.Count);
                 Assert.IsTrue(choices.ContainsKey("Лечение"));
                 Assert.AreEqual(floor < 13, choices.ContainsKey("Двойной ход"));
-                if (floor == 5)
+                if (floor == 7)
                 {
                     yield return new WaitForSeconds(.45f);
                     yield return Snapshot("double-turn-cards");
@@ -92,7 +93,7 @@ namespace Viking.Tests
                 if (floor < 13)
                 {
                     Call(choices["Двойной ход"], "Action");
-                    StringAssert.Contains(floor == 5 ? "через 4 хода" : "через 3 хода", DoubleTurnText());
+                    StringAssert.Contains(floor == 7 ? "через 4 хода" : "через 3 хода", DoubleTurnText());
                 }
             }
             Assert.AreEqual(2, Read(Read(Hero, "Model"), "Speed"));

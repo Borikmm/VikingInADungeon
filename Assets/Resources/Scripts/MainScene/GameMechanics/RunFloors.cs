@@ -30,65 +30,55 @@ public static class RunFloors
 
     public static int EnemyCount(int floor)
     {
-        return floor > Waves.Length ? 1 : Waves[System.Math.Max(floor, 1) - 1].Count;
+        floor = System.Math.Max(floor, 1);
+        return floor > Waves.Length ? 1 : DataBook.Int("wave." + floor + ".count", Waves[floor - 1].Count);
     }
 
-    public static int Archers(int floor)
+    private static int At(int floor, string key, int fallback)
     {
-        if (floor < 1 || floor > Waves.Length || Waves[floor - 1].Archer == 0)
+        return DataBook.Int("wave." + floor + "." + key, fallback);
+    }
+
+    private static int Count(int floor, EnemyType type)
+    {
+        if (floor < 1 || floor > Waves.Length || Rank(floor, type, 0) == 0)
         {
             return 0;
         }
-        // The heavier tanks take the place of a second archer on floors 16 and 18.
-        return floor >= 15 && Waves[floor - 1].Tank != 3 ? 2 : 1;
+        bool canPair = type is EnemyType.archer or EnemyType.tank;
+        return canPair && Rank(floor, type, 1) != 0 ? 2 : 1;
     }
 
-    public static int Mages(int floor)
-    {
-        return floor >= 1 && floor <= Waves.Length && Waves[floor - 1].Mage > 0 ? 1 : 0;
-    }
-
-    public static int Tanks(int floor)
-    {
-        if (floor < 1 || floor > Waves.Length || Waves[floor - 1].Tank == 0)
-        {
-            return 0;
-        }
-        return floor is 13 or 18 ? 2 : 1;
-    }
-
-    public static int Assassins(int floor)
-    {
-        return floor >= 1 && floor <= Waves.Length && Waves[floor - 1].Assassin > 0 ? 1 : 0;
-    }
-
-    public static int Brutes(int floor)
-    {
-        return floor >= 1 && floor <= Waves.Length && Waves[floor - 1].Brute > 0 ? 1 : 0;
-    }
+    public static int Archers(int floor) => Count(floor, EnemyType.archer);
+    public static int Mages(int floor) => Count(floor, EnemyType.mag);
+    public static int Tanks(int floor) => Count(floor, EnemyType.tank);
+    public static int Assassins(int floor) => Count(floor, EnemyType.killer);
+    public static int Brutes(int floor) => Count(floor, EnemyType.brute);
 
     public static int Rank(int floor, EnemyType type, int index)
     {
         var wave = Waves[floor - 1];
         if (type == EnemyType.warrior)
         {
-            // Place the toughest warriors last, away from the initial approach on early floors.
-            int warriors = wave.Count - Archers(floor) - Mages(floor) - Tanks(floor) - Assassins(floor) - Brutes(floor);
+            int warriors = EnemyCount(floor) - Archers(floor) - Mages(floor) - Tanks(floor) - Assassins(floor) - Brutes(floor);
             int fromEnd = warriors - index;
-            if (fromEnd <= wave.WarriorsIII)
+            int highest = At(floor, "iii", wave.WarriorsIII);
+            if (fromEnd <= highest)
             {
                 return 3;
             }
-            return fromEnd <= wave.WarriorsIII + wave.WarriorsII ? 2 : 1;
+            return fromEnd <= highest + At(floor, "ii", wave.WarriorsII) ? 2 : 1;
         }
 
         return type switch
         {
-            EnemyType.tank => index == 0 ? wave.Tank : 2,
-            EnemyType.archer => index == 0 ? wave.Archer : 2,
-            EnemyType.mag => wave.Mage,
-            EnemyType.killer => wave.Assassin,
-            EnemyType.brute => wave.Brute,
+            EnemyType.tank when index != 0 => At(floor, "tank2", floor is 13 or 18 ? 2 : 0),
+            EnemyType.archer when index != 0 => At(floor, "archer2", floor >= 15 && wave.Tank != 3 ? 2 : 0),
+            EnemyType.tank => At(floor, "tank", wave.Tank),
+            EnemyType.archer => At(floor, "archer", wave.Archer),
+            EnemyType.mag => At(floor, "mag", wave.Mage),
+            EnemyType.killer => At(floor, "killer", wave.Assassin),
+            EnemyType.brute => At(floor, "brute", wave.Brute),
             _ => throw new System.ArgumentOutOfRangeException(nameof(type))
         };
     }

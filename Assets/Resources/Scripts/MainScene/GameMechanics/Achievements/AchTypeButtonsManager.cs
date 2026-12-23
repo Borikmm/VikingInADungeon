@@ -18,9 +18,9 @@ public class AchTypeButtonsManager : MonoBehaviour
         {
             var (index, label) = category.name switch
             {
-                nameof(AchievementType.Warrior) => (1, "Викинг"),
-                nameof(AchievementType.Archer) => (2, "Лучник"),
-                _ => (0, "Общие")
+                nameof(AchievementType.Warrior) => (1, DataBook.Text("AchTypeButtonsManager.01", "Викинг")),
+                nameof(AchievementType.Archer) => (2, DataBook.Text("AchTypeButtonsManager.02", "Лучник")),
+                _ => (0, DataBook.Text("AchTypeButtonsManager.03", "Общие"))
             };
             var rect = SagaMenu.Place(category.transform, index / 3f + .007f, 0, (index + 1) / 3f - .007f, 1);
             SagaMenu.Action(rect, label, 1);

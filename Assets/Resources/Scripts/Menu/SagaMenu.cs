@@ -20,12 +20,15 @@ public static class SagaMenu
         buttons.Find("Tavern").gameObject.SetActive(false);
         var settings = buttons.Find("Settings");
         ConfigureSettings(canvas, settings);
-        Action(Place(buttons.Find("Start"), .35f, .392f, .65f, .514f), "Играть", 0);
-        Action(Place(buttons.Find("Arhives"), .36f, .277f, .64f, .385f), "Достижения", 1);
-        var almanac = Place(Create(buttons, "Almanac"), .36f, .159f, .64f, .268f);
-        Action(almanac, "Альманах", 1);
+        Action(Place(buttons.Find("Start"), .35f, .416f, .65f, .526f), DataBook.Text("SagaMenu.01", "Играть"), 0);
+        Action(Place(buttons.Find("Arhives"), .36f, .216f, .64f, .312f), DataBook.Text("SagaMenu.02", "Достижения"), 1);
+        var almanac = Place(Create(buttons, "Almanac"), .36f, .117f, .64f, .213f);
+        Action(almanac, DataBook.Text("SagaMenu.03", "Альманах"), 1);
         almanac.GetComponent<Button>().onClick.AddListener(() => EnemyAlmanac.Show(buttons));
-        Action(Place(settings, .36f, .041f, .64f, .151f), "Настройки", 1);
+        Action(Place(settings, .36f, .018f, .64f, .114f), DataBook.Text("SagaMenu.04", "Настройки"), 1);
+        var hub = Place(Create(buttons, "OpenHub"), .36f, .315f, .64f, .411f);
+        Action(hub, DataBook.Text("SagaMenu.05", "Хаб"), 2);
+        hub.GetComponent<Button>().onClick.AddListener(() => Object.FindFirstObjectByType<MenuManager>().ShowHub());
         ConfigureHeroes(selection.transform);
     }
 
@@ -39,7 +42,7 @@ public static class SagaMenu
         Place(panel);
         var page = Place(panel.Find("BG"));
         Art(page, SagaArt.Background(false), true);
-        Label(Place(Create(page, "Heading"), .2f, .71f, .8f, .9f), "Настройки", 104, Gold);
+        Label(Place(Create(page, "Heading"), .2f, .71f, .8f, .9f), DataBook.Text("SagaMenu.06", "Настройки"), 104, Gold);
         var audio = Place(Create(page, "Sound"), .307f, .50f, .693f, .655f);
         bool audible = PlayerPrefs.GetFloat("SoundVolume", 1) > 0;
         var state = Action(audio, SoundLabel(audible), 0, false);
@@ -50,33 +53,33 @@ public static class SagaMenu
             PlayClick();
             state.text = SoundLabel(audible);
         });
-        Action(Place(page.Find("ResetProgress"), .307f, .328f, .693f, .483f), "Сбросить прогресс", 2);
+        Action(Place(page.Find("ResetProgress"), .307f, .328f, .693f, .483f), DataBook.Text("SagaMenu.07", "Сбросить прогресс"), 2);
         BackButton(page);
 
         Art(Place(confirm), SagaArt.Background(false), true);
-        Label(Place(Create(confirm, "Heading"), .14f, .64f, .86f, .82f), "Сбросить прогресс?", 92, Gold);
+        Label(Place(Create(confirm, "Heading"), .14f, .64f, .86f, .82f), DataBook.Text("SagaMenu.08", "Сбросить прогресс?"), 92, Gold);
         Label(Place(confirm.Find("Text (TMP)"), .19f, .43f, .81f, .62f),
-            "Достижения, умения и записи в альманахе исчезнут.\nИгра начнётся с обучения.", 49, Cream);
-        Action(Place(confirm.Find("No"), .21f, .205f, .49f, .34f), "Отмена", 0);
-        Action(Place(confirm.Find("Yes"), .51f, .205f, .79f, .34f), "Сбросить", 2);
+            DataBook.Text("SagaMenu.09", "Достижения, умения и записи в альманахе исчезнут.\nИгра начнётся с обучения."), 49, Cream);
+        Action(Place(confirm.Find("No"), .21f, .205f, .49f, .34f), DataBook.Text("SagaMenu.10", "Отмена"), 0);
+        Action(Place(confirm.Find("Yes"), .51f, .205f, .79f, .34f), DataBook.Text("SagaMenu.11", "Сбросить"), 2);
     }
 
-    private static string SoundLabel(bool audible) => audible ? "Звук включён" : "Звук выключен";
+    private static string SoundLabel(bool audible) => audible ? DataBook.Text("SagaMenu.12", "Звук включён") : DataBook.Text("SagaMenu.13", "Звук выключен");
 
     private static void ConfigureHeroes(Transform selection)
     {
         Place(selection);
         var page = Place(selection.Find("BG"));
         Art(page, SagaArt.Background(false), true);
-        Label(Place(page.Find("UpText"), .2f, .825f, .8f, .98f), "Выбери героя", 92, Gold);
+        Label(Place(page.Find("UpText"), .2f, .825f, .8f, .98f), DataBook.Text("SagaMenu.14", "Выбери героя"), 92, Gold);
         var cards = Place(page.Find("Cards"), .173f, .209f, .827f, .805f);
         cards.Find("Test").gameObject.SetActive(false);
-        Hero(cards.Find("Viking"), 0, "Викинг",
-            "Бей вблизи или бросай топор.\nПодбирай топор после броска.",
-            "Берсерк, Страж, Метатель");
-        Hero(cards.Find("Archer"), 1, "Лучник",
-            "Стреляй на 1–2 клетки. Нажми «Ждать», чтобы вернуть стрелу.",
-            "Снайпер, Следопыт");
+        Hero(cards.Find("Viking"), 0, DataBook.Text("SagaMenu.15", "Викинг"),
+            DataBook.Text("SagaMenu.16", "Бей вблизи или бросай топор.\nПодбирай топор после броска."),
+            DataBook.Text("SagaMenu.17", "Берсерк, Страж, Метатель"));
+        Hero(cards.Find("Archer"), 1, DataBook.Text("SagaMenu.18", "Лучник"),
+            DataBook.Text("SagaMenu.19", "Стреляй на 1–2 клетки. Нажми «Ждать», чтобы вернуть стрелу."),
+            DataBook.Text("SagaMenu.20", "Снайпер, Следопыт"));
 
         var arrows = Place(page.Find("Buttons"));
         SwitchButton(Place(arrows.Find("Left"), .044f, .42f, .165f, .566f), true);
@@ -107,9 +110,9 @@ public static class SagaMenu
 
         Label(Place(card.Find("Name"), .48f, .80f, 1f, 1f), name, 76, Cream);
         Label(Place(card.Find("Description"), .48f, .51f, 1f, .79f), description, 41, Cream);
-        Label(Place(card.Find("Classes"), .48f, .39f, 1f, .5f), "Пути развития", 40, Gold);
+        Label(Place(card.Find("Classes"), .48f, .39f, 1f, .5f), DataBook.Text("SagaMenu.21", "Пути развития"), 40, Gold);
         Label(Place(card.Find("ClassesText"), .48f, .27f, 1f, .40f), paths, 43, Cream);
-        Action(Place(card.Find("Play"), .516f, .02f, .964f, .235f), "В бой", 0);
+        Action(Place(card.Find("Play"), .516f, .02f, .964f, .235f), DataBook.Text("SagaMenu.22", "В бой"), 0);
     }
 
     private static void SwitchButton(RectTransform button, bool left)
@@ -129,7 +132,7 @@ public static class SagaMenu
         var close = Place(page.Find("Close"), .388f, .047f, .612f, .162f);
         close.Find("Image").gameObject.SetActive(false);
         close.Find("Image (1)").gameObject.SetActive(false);
-        Action(Place(close.Find("Button")), "Назад", 1);
+        Action(Place(close.Find("Button")), DataBook.Text("SagaMenu.23", "Назад"), 1);
     }
 
     private static void PlayClick()

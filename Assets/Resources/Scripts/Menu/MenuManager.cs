@@ -6,11 +6,27 @@ public class MenuManager : MonoBehaviour
     [SerializeField] PlayerClassSelectManager _classManager;
 
 
+    internal static bool ReturnToHub;
+
     private void Start()
     {
         _classManager.Init();
         _classManager.gameObject.SetActive(false);
         SagaMenu.Apply(_classManager);
+        if (ReturnToHub)
+        {
+            ReturnToHub = false;
+            ShowHub();
+        }
+    }
+
+    public void ShowHub()
+    {
+        Transform canvas = _classManager.transform.parent;
+        if (!canvas.Find("Hub"))
+        {
+            HubView.Show(canvas, Depart, () => { });
+        }
     }
 
     private bool CheckClasses()
@@ -29,6 +45,11 @@ public class MenuManager : MonoBehaviour
             return;
         }
 
+        Depart();
+    }
+
+    private static void Depart()
+    {
         if ((bool)BootStrap.GameInfoManager.GetProperty("newGame") == true)
         {
             BootStrap.LoadScene(2);

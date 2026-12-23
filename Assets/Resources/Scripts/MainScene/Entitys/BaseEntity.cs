@@ -110,6 +110,7 @@ public abstract class BaseEntity : MonoBehaviour
 
     public virtual async UniTask GetDamage(int damage, BaseEntity whoAttacked)
     {
+        CombatFloat.Damage(this, Mathf.Min(_xp, damage));
         if (_xp - damage <= 0)
         {
             Dead();
@@ -129,6 +130,7 @@ public abstract class BaseEntity : MonoBehaviour
 
     public virtual async UniTask<bool> GetDamage(int damage)
     {
+        CombatFloat.Damage(this, Mathf.Min(_xp, damage));
         if (_xp - damage <= 0)
         {
             Dead();

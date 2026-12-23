@@ -102,17 +102,17 @@ public class Notification : MonoBehaviour
             // Training and the final fight already have dedicated endings.
             string message = achievement.id switch
             {
-                "DoubleStrike" => "Двойной удар!",
-                "Break10Crates" => "10 ящиков разбито!",
-                "Power5" => "5 рун удара!",
-                "Shield5" => "5 рун щита!",
-                "Kill20" => "20 побед!",
-                "Kill50" => "50 побед!",
-                "Kill100" => "100 побед!",
-                "Kill25Archers" => "25 лучников побеждено!",
-                "Kill50Range" => "50 побед издали!",
-                "Get50Damage" => "50 урона за все забеги",
-                "Get100Damage" => "100 урона за все забеги",
+                "DoubleStrike" => DataBook.Text("Notification.01", "Двойной удар!"),
+                "Break10Crates" => DataBook.Text("Notification.02", "10 ящиков разбито!"),
+                "Power5" => DataBook.Text("Notification.03", "5 рун удара!"),
+                "Shield5" => DataBook.Text("Notification.04", "5 рун щита!"),
+                "Kill20" => DataBook.Text("Notification.05", "20 побед!"),
+                "Kill50" => DataBook.Text("Notification.06", "50 побед!"),
+                "Kill100" => DataBook.Text("Notification.07", "100 побед!"),
+                "Kill25Archers" => DataBook.Text("Notification.08", "25 лучников побеждено!"),
+                "Kill50Range" => DataBook.Text("Notification.09", "50 побед издали!"),
+                "Get50Damage" => DataBook.Text("Notification.10", "50 урона за все забеги"),
+                "Get100Damage" => DataBook.Text("Notification.11", "100 урона за все забеги"),
                 _ => achievement.Notice
             };
             if (!string.IsNullOrEmpty(message))
@@ -149,7 +149,7 @@ public class Notification : MonoBehaviour
         _page = 0;
         _panel.gameObject.SetActive(true);
         _panel.localScale = Vector3.one * .001f;
-        _heading.text = "Новое открытие!";
+        _heading.text = DataBook.Text("Notification.12", "Новое открытие!");
         _details.gameObject.SetActive(false);
         _lock.gameObject.SetActive(true);
         _lock.ResetLock();
@@ -192,7 +192,7 @@ public class Notification : MonoBehaviour
     {
         var pages = _pending.Peek();
         var page = pages[_page];
-        _heading.text = pages.Length == 1 ? "Открыто!" : $"Открыто!   {_page + 1} / {pages.Length}";
+        _heading.text = pages.Length == 1 ? DataBook.Text("Notification.13", "Открыто!") : DataBook.Format("Notification.14", $"Открыто!   {_page + 1} / {pages.Length}");
         _title.text = page.title;
         _sprite.enabled = !page.IsEnemy;
         _question.gameObject.SetActive(page.IsEnemy);
@@ -203,7 +203,7 @@ public class Notification : MonoBehaviour
         _title.rectTransform.anchoredPosition = new Vector2(0, hasBonus ? 0 : -20);
         _text.rectTransform.anchoredPosition = new Vector2(0, hasBonus ? -113 : -145);
         _bonus.text = page.bonus;
-        _nextLabel.text = _page + 1 < pages.Length || _pending.Count > 1 ? "Дальше" : "Понятно";
+        _nextLabel.text = _page + 1 < pages.Length || _pending.Count > 1 ? DataBook.Text("Notification.15", "Дальше") : DataBook.Text("Notification.16", "Понятно");
         _details.gameObject.SetActive(true);
         _next.interactable = false;
         _details.localScale = Vector3.one * .35f;

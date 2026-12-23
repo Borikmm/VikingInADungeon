@@ -16,6 +16,11 @@ public sealed class QuestPanel : MonoBehaviour
     private TMP_Text _shield;
     private TMP_Text _stance;
     private TMP_Text _talent;
+    private TMP_Text _strike;
+    private TMP_Text _dash;
+    private TMP_Text _protected;
+    private TMP_Text _empowered;
+    private readonly TMP_Text[] _visible = new TMP_Text[10];
     private int _floor;
     private HeroPath _path;
     private bool _refresh = true;
@@ -27,7 +32,7 @@ public sealed class QuestPanel : MonoBehaviour
         _progress = AchievementsManager.Instance;
         _progress.ProgressChanged += OnProgressChanged;
         _panel = SagaHud.Image(transform, "Goals", SagaArt.TaskPanel);
-        var title = SagaHud.Text(_panel.transform, "Задачи", 38);
+        var title = SagaHud.Text(_panel.transform, DataBook.Text("QuestPanel.01", "Задачи"), 38);
         title.color = SagaMenu.Cream;
         title.font = SagaHud.Readable;
         title.fontStyle = FontStyles.Bold;
@@ -45,10 +50,21 @@ public sealed class QuestPanel : MonoBehaviour
 
         _armor = Badge("Armor", GuardianShield.Icon);
         _ammo = Badge("Quiver", SagaArt.Item(6));
-        _power = Badge("Power", SagaArt.Landscape(1));
-        _shield = Badge("Shield", SagaArt.Landscape(2));
+        _power = Badge("Power", HubArt.Rune(1));
+        _shield = Badge("Shield", HubArt.Rune(2));
         _stance = Badge("Stance", SagaArt.Item(5));
         _talent = Badge("Talent", SagaArt.Action(0));
+        _strike = Badge("OpeningStrike", SagaArt.Symbol(1));
+        _protected = Badge("Invulnerable", HubArt.Icon(Expedition.Item("immunity")));
+        _empowered = Badge("Empowered", HubArt.Icon(Expedition.Item("power")));
+        _dash = Badge("Dash", SagaArt.Symbol(0));
+        var back = _dash.transform.parent.GetComponent<Image>();
+        back.raycastTarget = true;
+        var dash = back.gameObject.AddComponent<Button>();
+        dash.targetGraphic = back;
+        dash.navigation = new Navigation { mode = Navigation.Mode.None };
+        dash.onClick.AddListener(_player.ToggleDash);
+        SagaFocus.Create(back.transform);
         Refresh();
     }
 
@@ -57,8 +73,9 @@ public sealed class QuestPanel : MonoBehaviour
         int style = id switch
         {
             "Armor" or "Shield" => 6,
-            "Power" => 5,
-            "Quiver" => 7,
+            "Power" or "OpeningStrike" or "Empowered" => 5,
+            "Quiver" or "Dash" => 7,
+            "Invulnerable" => 6,
             _ => 4
         };
         var badge = SagaHud.Image(transform, id, SagaArt.Plate(style));
@@ -134,11 +151,13 @@ public sealed class QuestPanel : MonoBehaviour
             if (value != null)
             {
                 label.text = value;
-                SagaHud.Place(badge, 0, 1, 309, 111, 171, -393 - 106 * index++);
+                _visible[index++] = label;
             }
         }
 
-        string block = build.ArmorPoints == 0 ? "Подбери" : $"Блок {build.ArmorPoints}/{build.MaxArmor}";
+        Set(_dash, build.Bonus == FloorBonus.FreeStep ? (build.DashReady ? DataBook.Text("QuestPanel.02", "Иди ×2") : DataBook.Text("QuestPanel.03", "Рывок")) : null);
+        _dash.color = build.DashReady ? new Color32(94, 255, 195, 255) : SagaMenu.Cream;
+        string block = build.ArmorPoints == 0 ? DataBook.Text("QuestPanel.04", "Подбери") : DataBook.Format("QuestPanel.05", $"Блок {build.ArmorPoints}/{build.MaxArmor}");
         Set(_armor, build.Path == HeroPath.Guardian ? block : null);
         if (build.Path == HeroPath.Guardian)
         {
@@ -147,23 +166,37 @@ public sealed class QuestPanel : MonoBehaviour
                 ? Color.white : new Color(.68f, .68f, .68f);
         }
         Set(_ammo, _player is PlayerArcher ? $"{build.Arrows}/{RunBuild.Capacity}" : null);
-        Set(_power, build.StrikeRunes > 0 ? $"Сила ×{build.StrikeRunes}" : null);
-        Set(_shield, build.ShieldRunes > 0 ? $"Щит ×{build.ShieldRunes}" : null);
-        string stance = build.IsAiming ? (build.AimedShots > 1 ? "Прицел ×2" : "Прицел") :
-            build.Path == HeroPath.Scout ? $"{build.Steps}/2" : null;
+        Set(_power, build.StrikeRunes > 0 ? DataBook.Format("QuestPanel.06", $"Сила ×{build.StrikeRunes}") : null);
+        Set(_shield, build.ShieldRunes > 0 ? DataBook.Format("QuestPanel.07", $"Щит ×{build.ShieldRunes}") : null);
+        string stance = build.IsAiming ? (build.AimedShots > 1 ? DataBook.Format("QuestPanel.08", $"Прицел ×{build.AimedShots}") : DataBook.Text("QuestPanel.09", "Прицел")) :
+            build.Path == HeroPath.Scout ? $"{build.Steps}/{RunBuild.ScoutSteps}" : null;
         if (stance != null)
         {
             _stance.transform.parent.GetChild(0).GetComponent<Image>().sprite = build.IsAiming ? SagaArt.Item(4) : SagaArt.Action(0);
         }
         Set(_stance, stance);
-        string talent = build.FreeSteps > 0 ? $"Шаг ×{build.FreeSteps}" :
-            build.Guard > 0 ? $"Броня {build.Guard}" : build.Fury > 0 ? $"Ярость +{build.Fury}" : null;
+        string talent = build.FreeSteps > 0 ? DataBook.Format("QuestPanel.10", $"Шаг ×{build.FreeSteps}") :
+            build.Guard > 0 ? DataBook.Format("QuestPanel.11", $"Броня {build.Guard}") : build.Fury > 0 ? DataBook.Format("QuestPanel.12", $"Ярость +{build.Fury}") : null;
         if (talent != null)
         {
             _talent.transform.parent.GetChild(0).GetComponent<Image>().sprite = build.Guard > 0 ? SagaArt.Item(5) :
                 build.Fury > 0 ? SagaArt.Item(3) : SagaArt.Action(0);
         }
         Set(_talent, talent);
+        Set(_strike, build.Bonus == FloorBonus.Strike ? DataBook.Format("QuestPanel.13", $"Урон +{RunBuild.StrikeDamage}") : null);
+        Set(_protected, build.ProtectedTurns > 0 ? DataBook.Format("QuestPanel.14", $"Неуязв. ×{build.ProtectedTurns}") : null);
+        Set(_empowered, build.EmpoweredTurns > 0 ? DataBook.Format("QuestPanel.15", $"+{build.ExtraDamage} ×{build.EmpoweredTurns} х.") : null);
+
+        // Stay between the damage dial and the three inventory slots on either hero.
+        float stride = Mathf.Min(106, 444f / Mathf.Max(index, 1));
+        float size = Mathf.Min(87, stride - 5);
+        for (int i = 0; i < index; i++)
+        {
+            var badge = _visible[i].transform.parent;
+            SagaHud.Place(badge, 0, 1, 309, stride, 171, -348 - (i + .5f) * stride);
+            SagaHud.Place(badge.GetChild(0), .5f, .5f, size, size, -103);
+            SagaHud.Place(_visible[i].transform, .5f, .5f, 190, stride - 10, 32);
+        }
     }
 
     private sealed class GoalRow
@@ -237,7 +270,8 @@ public sealed class QuestPanel : MonoBehaviour
 
             var (current, total) = goal.Id switch
             {
-                "Stage4" or "RewardScroll" => (floor - 1, 3),
+                "Stage4" => (floor - 1, 3),
+                "RewardScroll" => (floor - 1, 4),
                 "Stage5" => (floor, 5),
                 "Stage10" => (floor, 10),
                 "Stage15" => (floor, 15),
@@ -246,14 +280,14 @@ public sealed class QuestPanel : MonoBehaviour
             };
             _title.text = goal.Id switch
             {
-                "Stage4" => "Пройди 3 этажа",
-                "BreakCrate" => "Разбей ящик",
-                "GuardianBlock" => "Отбей 4 удара",
-                "ThrowerReturn" => "Верни топор через «Ждать» 5 раз",
-                "ThrowerHit" => "Попади 10 раз издали",
-                "ScoutShot" => "8 выстрелов после шага",
-                "SniperAim" => "6 выстрелов с прицелом",
-                "GuardianShield" => "Подбери щит 2 раза",
+                "Stage4" => DataBook.Text("QuestPanel.16", "Пройди 3 этажа"),
+                "BreakCrate" => DataBook.Text("QuestPanel.17", "Разбей ящик"),
+                "GuardianBlock" => DataBook.Text("QuestPanel.18", "Отбей 4 удара"),
+                "ThrowerReturn" => DataBook.Text("QuestPanel.19", "Верни топор через «Ждать» 5 раз"),
+                "ThrowerHit" => DataBook.Text("QuestPanel.20", "Попади 10 раз издали"),
+                "ScoutShot" => DataBook.Text("QuestPanel.21", "8 выстрелов после шага"),
+                "SniperAim" => DataBook.Text("QuestPanel.22", "6 выстрелов с прицелом"),
+                "GuardianShield" => DataBook.Text("QuestPanel.23", "Подбери щит 2 раза"),
                 _ => goal.Title
             };
             _icon.sprite = goal.Id switch
@@ -267,17 +301,17 @@ public sealed class QuestPanel : MonoBehaviour
             _icon.useSpriteMesh = goal.Id == "GuardianShield";
             (_prize.text, _token.sprite) = goal.Id switch
             {
-                "BreakCrate" => ("Руны", SagaArt.Landscape(1)),
-                "FirstLoot" => ("Скалы", SagaArt.Landscape(3)),
-                "FirstBlood" => ("Ожидание", SagaArt.Symbol(3)),
-                "ArcherKnife" => ("Нож", SagaArt.Symbol(6)),
-                "Kill10Range" => ("Лучник", SagaArt.Portrait(1)),
-                "Stage4" => ("Бросок", SagaArt.Symbol(2)),
-                "RewardScroll" => ("Выбор пути", SagaArt.Item(7)),
-                "Stage5" or "Stage10" => ("+1 Викингу", SagaArt.Item(8)),
-                "Stage15" => ("Ущелья", SagaArt.Item(1)),
-                "Stage20" => ("Новый враг", SagaArt.Item(7)),
-                _ => ("Достижение", SagaArt.Insignia(1))
+                "BreakCrate" => (DataBook.Text("QuestPanel.24", "Руны"), HubArt.Rune(1)),
+                "FirstLoot" => (DataBook.Text("QuestPanel.25", "Скалы"), SagaArt.Landscape(3)),
+                "FirstBlood" => (DataBook.Text("QuestPanel.26", "Ожидание"), SagaArt.Symbol(3)),
+                "ArcherKnife" => (DataBook.Text("QuestPanel.27", "Нож"), SagaArt.Symbol(6)),
+                "Kill10Range" => (DataBook.Text("QuestPanel.28", "Лучник"), SagaArt.Portrait(1)),
+                "Stage4" => (DataBook.Text("QuestPanel.29", "Бросок"), SagaArt.Symbol(2)),
+                "RewardScroll" => (DataBook.Text("QuestPanel.30", "Выбор пути"), SagaArt.Item(7)),
+                "Stage5" or "Stage10" => (DataBook.Text("QuestPanel.31", "+1 Викингу"), SagaArt.Item(8)),
+                "Stage15" => (DataBook.Text("QuestPanel.32", "Ущелья"), SagaArt.Item(1)),
+                "Stage20" => (DataBook.Text("QuestPanel.33", "Новый враг"), SagaArt.Item(7)),
+                _ => (DataBook.Text("QuestPanel.34", "Достижение"), SagaArt.Insignia(1))
             };
 
             _count.text = $"{current}/{total}";

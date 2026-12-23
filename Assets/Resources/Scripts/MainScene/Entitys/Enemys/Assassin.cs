@@ -1,6 +1,6 @@
 public sealed class Assassin : Warrior
 {
-    protected override int StepsPerTurn => 2;
+    protected override int StepsPerTurn => DataBook.Int("killer.steps", 2);
 
     protected override void InitEntity()
     {

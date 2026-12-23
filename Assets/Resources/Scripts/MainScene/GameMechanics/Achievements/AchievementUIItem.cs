@@ -25,7 +25,7 @@ public class AchievementUIItem : MonoBehaviour
         }
 
         bool complete = currentProgress >= achievement.maxProgress;
-        progressText.text = complete ? "Выполнено" : $"{currentProgress:0} / {achievement.maxProgress:0}";
+        progressText.text = complete ? DataBook.Text("AchievementUIItem.01", "Выполнено") : $"{currentProgress:0} / {achievement.maxProgress:0}";
         progressText.color = complete ? new Color32(101, 240, 191, 255) : Gold;
         _fill.color = progressText.color;
         progressBar.value = currentProgress / achievement.maxProgress;

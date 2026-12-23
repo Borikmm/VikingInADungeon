@@ -282,6 +282,8 @@ namespace VikingInADungeon.Tests
             Assert.That(Read<int>("Reflection"), Is.EqualTo(1));
             Assert.That(TakeHit(0), Is.Zero);
             Assert.That(TakeHit(1), Is.Zero);
+            Assert.That(Read<int>("Ward"), Is.EqualTo(2));
+            Assert.That(TakeHit(1), Is.Zero);
             Assert.That(TakeHit(1), Is.Zero);
             Assert.That(TakeHit(1), Is.EqualTo(1));
             Call("Wait");
@@ -290,11 +292,11 @@ namespace VikingInADungeon.Tests
         }
 
         [Test]
-        public void BerserkerDoublesDamageBeforeConsumingOnePointOfBlock()
+        public void BerserkerDoublesDamageBeforeConsumingBlueHearts()
         {
             Choose("Berserker");
             Descend("Block");
-            Assert.That(TakeHit(2), Is.EqualTo(3));
+            Assert.That(TakeHit(2), Is.EqualTo(2));
             Assert.That(TakeHit(2), Is.EqualTo(4));
             Assert.That(Read<int>("Reflection"), Is.Zero);
         }
@@ -396,6 +398,8 @@ namespace VikingInADungeon.Tests
             Assert.That(Step(false), Is.False);
             Assert.That(Step(true), Is.True);
             Assert.That(Step(true), Is.True);
+            Assert.That(Step(true), Is.False);
+            Call("ToggleDash");
             Assert.That(Step(true), Is.True);
             Assert.That(Step(true), Is.False);
         }
@@ -460,12 +464,66 @@ namespace VikingInADungeon.Tests
         public void FreeStepOnlyWorksOnceInCombatAndUnusedStrikeExpiresOnDescent()
         {
             Descend("FreeStep");
+            Assert.That(Step(true), Is.False);
+            Call("ToggleDash");
+            Call("ToggleDash");
+            Assert.That(Step(true), Is.False);
+            Call("ToggleDash");
+            Call("Wait");
+            Assert.That(Step(true), Is.False);
+            Call("ToggleDash");
             Assert.That(Step(false), Is.False);
             Assert.That(Step(true), Is.True);
+            Assert.That(Read<bool>("DashReady"), Is.False);
+            Call("ToggleDash");
             Assert.That(Step(true), Is.False);
             Descend("Strike");
             Descend();
             Assert.That(Call("Attack", 5, true), Is.EqualTo(5));
+        }
+
+        [Test]
+        public void PotionWardRespectsRedCapacityAndOnlyPermanentHeartsRecoverOnDescent()
+        {
+            Call("AddArmor", 3);
+            Call("AddArmor", 3);
+            Assert.That(Read<int>("Ward"), Is.EqualTo(5));
+            Assert.That(TakeHit(7), Is.EqualTo(2));
+            Call("UpgradeArmor");
+            Descend("Block");
+            Assert.That(Read<int>("Ward"), Is.EqualTo(3));
+            Call("AddArmor", 3);
+            Assert.That(Read<int>("Ward"), Is.EqualTo(5));
+            Assert.That(TakeHit(4), Is.Zero);
+            Assert.That(TakeHit(1), Is.Zero);
+            Descend();
+            Assert.That(Read<int>("Ward"), Is.EqualTo(1));
+            Call("AddArmor", 3);
+            Descend();
+            Assert.That(Read<int>("Ward"), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void PotionsCountEnemyRoundsAndDoNotSpendGuardianShieldOrUpgradeFists()
+        {
+            Choose("Guardian");
+            BuildType.GetProperty("WeaponPower").SetValue(_build, 2);
+            Call("Protect", 3);
+            Call("Empower", 3, 2);
+            for (int turn = 3; turn > 0; turn--)
+            {
+                Assert.That(Read<int>("ProtectedTurns"), Is.EqualTo(turn));
+                Assert.That(TakeHit(1), Is.Zero);
+                Assert.That(TakeHit(3), Is.Zero);
+                Assert.That(Call("Attack", 1, true), Is.EqualTo(6));
+                Assert.That(Call("Attack", 1, false), Is.EqualTo(1));
+                Call("EndTurn");
+            }
+            Assert.That(Read<int>("ArmorPoints"), Is.EqualTo(1));
+            Assert.That(Read<int>("ProtectedTurns"), Is.Zero);
+            Assert.That(Read<int>("EmpoweredTurns"), Is.Zero);
+            Assert.That(TakeHit(3), Is.EqualTo(2));
+            Assert.That(Call("Attack", 1, true), Is.EqualTo(4));
         }
 
         private void Choose(string path)

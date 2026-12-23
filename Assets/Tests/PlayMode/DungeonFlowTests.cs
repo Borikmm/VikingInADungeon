@@ -128,15 +128,26 @@ namespace Viking.Tests
             UnityEngine.Object.Destroy(texture);
         }
 
+        private static IEnumerator AfterThirdFloor()
+        {
+            yield return Until(() => CanPress("LessonOK") || Find("RewardCard"), "throw lesson or regular reward");
+            if (CanPress("LessonOK"))
+            {
+                yield return Lesson("AxeThrow");
+            }
+            yield return Until(() => Find("RewardCard"), "reward after throw example");
+        }
+
         private static IEnumerator Ready()
         {
             bool HasControl() => (bool)Read(Hero, "CanAction") && !(bool)Read(Hero, "IsBusy");
             yield return Until(() => HasControl() || CanPress("GuideOK") || CanPress("EncounterOK"), "player control or path guide");
-            if (CanPress("GuideOK"))
+            yield return ReadDiscoveries();
+            var guidance = Find("RunGuidance");
+            if (guidance && ((bool)Read(guidance, "_pendingPath") || GameObject.Find("GuideOK")))
             {
                 yield return ConfirmGuide();
             }
-            yield return ReadDiscoveries();
             yield return ReadEncounters();
         }
 
@@ -196,6 +207,11 @@ namespace Viking.Tests
             }
             yield return Snapshot("lesson-" + name);
             Click("LessonOK");
+            if (name == "Tasks")
+            {
+                yield return Lesson("Danger");
+                yield break;
+            }
             if (name == "EnemyHealth")
             {
                 yield return Until(() => GameObject.Find("Guide-EnemyDamage"), "follow-up damage guide");
@@ -277,7 +293,8 @@ namespace Viking.Tests
             yield return Loaded("TutorScene");
             Call(Find("TutorManager"), "SkipTutor");
             yield return Loaded("SampleScene");
-
+            yield return Ready();
+            yield return DescendWithoutCards();
             yield return DescendWithoutCards();
             yield return DescendWithoutCards();
             Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
@@ -285,6 +302,8 @@ namespace Viking.Tests
             var next = GameType("NextLevel");
             bus.GetType().GetMethod("Raise").MakeGenericMethod(next)
                 .Invoke(bus, new[] { Activator.CreateInstance(next) });
+            yield return Until(() => CanPress("OpenLock") || CanPress("GuideOK"), "discoveries on floor five");
+            yield return ReadDiscoveries();
             yield return Until(() => CanPress("GuideOK"), "Guardian guide after choice");
             Assert.AreEqual("Страж", Read(GameObject.Find("GuideTitle").GetComponent("TextMeshProUGUI"), "text"));
             Assert.IsNotNull(GameObject.Find("Guide-Guardian"));
@@ -302,14 +321,18 @@ namespace Viking.Tests
             yield return Loaded("Menu");
             Click("Canvas/Buttons/Start");
             yield return Loaded("SampleScene");
+            yield return Ready();
+            yield return DescendWithoutCards();
             yield return DescendWithoutCards();
             yield return DescendWithoutCards();
             Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
             bus = GameType("BootStrap").GetField("EventBus").GetValue(null);
             bus.GetType().GetMethod("Raise").MakeGenericMethod(next)
                 .Invoke(bus, new[] { Activator.CreateInstance(next) });
-            yield return Until(() => (int)Read(Find("MSManager"), "Floor") == 4 &&
+            yield return Until(() => (int)Read(Find("MSManager"), "Floor") == 5 &&
                 !(bool)Read(Find("MSManager"), "_changingFloor"), "Guardian replay");
+            yield return ReadDiscoveries();
+            yield return ReadEncounters();
             Assert.IsNull(GameObject.Find("Guide-Guardian"));
             Assert.AreEqual(true, Read(Hero, "CanAction"));
             foreach (string button in new[] { "Canvas/Health/Hero", "ClassName" })
@@ -349,8 +372,8 @@ namespace Viking.Tests
             Assert.AreSame(music, Find("MusicManager").GetComponents<AudioSource>().Single(s => s.loop));
             Assert.IsTrue(music.isPlaying);
             Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
-            Assert.AreEqual("Paths1", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
-            Assert.AreEqual("Paths4", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("Trainees2", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
+            Assert.AreEqual("TraineesPortraits2", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);
             yield return Snapshot("guardian");
         }
 

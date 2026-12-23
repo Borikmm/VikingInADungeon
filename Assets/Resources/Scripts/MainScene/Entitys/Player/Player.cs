@@ -44,14 +44,42 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     public PlayerModel Model => _model;
     internal bool HasAxe => this is PlayerViking && _model.IsHaveWeapon;
-    internal int MeleePower => IsTutor || (Build.IsBossFloor && (HasAxe || this is PlayerArcher)) ? _model.HandDamage : 1;
-    internal int ThrowPower => Build.IsBossFloor ? _model.RangeDamage : 2;
+    internal int MeleePower => IsTutor ? _model.HandDamage : this is PlayerArcher
+        ? Build.IsBossFloor ? DataBook.Int("archer.bossKnife", 2) // Урон ножа по боссу
+            : DataBook.Int("archer.knife", 1) // Урон ножа
+        : Build.IsBossFloor ? DataBook.Int("viking.bossMelee", 5) // Урон топора вблизи по боссу
+            : DataBook.Int("viking.melee", 1); // Урон топора вблизи
+    internal int ThrowPower => Build.IsBossFloor
+        ? DataBook.Int("viking.bossThrow", 7) // Урон броска по боссу
+        : DataBook.Int("viking.throw", 2); // Урон броска
     public RunBuild Build { get; private set; } = new();
     public int MaxHealth => _playerXPBar.StartXP;
     public FloorBonus NextBonus { get; set; }
     private bool _healOnKill;
     private bool _shieldPending;
     public bool IsBusy { get; private set; }
+    public bool CanUseItem => CanAction && !IsBusy && !IsTutor && _xp > 0 && !MSManager.MapHollow &&
+        Map && !Map.Presenter.ReadingStory && !AchievementsManager.Instance.IsRevealing && Time.timeScale > 0;
+
+    public void EndItemTurn()
+    {
+        Build.CancelDash();
+        CompleteAction(false);
+    }
+
+    public void ToggleDash()
+    {
+        if (!CanUseItem || Build.Bonus != FloorBonus.FreeStep)
+        {
+            return;
+        }
+        Build.ToggleDash();
+        if (Build.DashReady)
+        {
+            BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
+        }
+        RefreshStatus();
+    }
 
     public void ChoosePath(HeroPath path)
     {
@@ -63,12 +91,12 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         Build.Choose(path);
         if (path == HeroPath.Berserker)
         {
-            PlusMaxXP(3);
+            PlusMaxXP(RunBuild.BerserkerHealth);
             _model.RadiusAttack = 2;
         }
         else if (path == HeroPath.Guardian)
         {
-            PlusMaxXP(2);
+            PlusMaxXP(RunBuild.GuardianHealth);
         }
         else if (path == HeroPath.Thrower)
         {
@@ -77,6 +105,11 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         if (this is PlayerViking viking)
         {
             viking.RefreshPath();
+        }
+        else if (this is PlayerArcher)
+        {
+            SagaArt.FitArcher(_spriteRenderer, path);
+            _portrait.sprite = HubArt.Portrait(path, true, Expedition.Skin?.Tier ?? 0);
         }
         if (Map.TryGetComponent<RunGuidance>(out var guidance))
         {
@@ -91,6 +124,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         {
             _shieldPending = !GuardianShield.TryDrop(this, _spriteRenderer);
         }
+        _playerXPBar.DisplayWard(Build.Ward, Build.WardCapacity);
         _UIManager.Refresh(this);
         _doubleTurnBadge?.Refresh(_speedManager);
     }
@@ -275,9 +309,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
         _playerXPBar.ResetInit();
 
-        _xp = _xpPlayer;
-
-        ChangeStartXP();
+        SetInitialStats();
 
 
         _speedManager.Init(0);
@@ -302,7 +334,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         if (_healOnKill && _xp > 0)
         {
             _healOnKill = false;
-            Heal(1);
+            Heal(RunBuild.StrikeHeal);
         }
         if (this is PlayerArcher)
         {
@@ -362,6 +394,10 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         _playerXPBar.GetDamage(loss);
         int taken = _xp - _playerXPBar.XP;
         _xp = _playerXPBar.XP;
+        if (taken > 0)
+        {
+            CombatFloat.Damage(this, taken);
+        }
         if (taken > 0 && _xp > 0)
         {
             BootStrap.MusicManager.PlaySound("Hurt");
@@ -413,11 +449,24 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
     protected abstract void ChangeStartXP();
 
 
-    protected override void InitEntity()
+    private void SetInitialStats()
     {
         _xp = _xpPlayer;
-
+        if (!IsTutor)
+        {
+            _xp = this is PlayerArcher
+                ? DataBook.Int("archer.health", 4) // Начальное здоровье Лучника
+                : DataBook.Int("viking.health", 5); // Начальное здоровье Викинга
+            _xp += Expedition.ExtraHealth;
+            Build.WeaponPower = Expedition.AxePower;
+        }
         ChangeStartXP();
+        Build.WardLimit = _xp;
+    }
+
+    protected override void InitEntity()
+    {
+        SetInitialStats();
 
         _playerXPBar.Armor = _model.Armor;
         _playerXPBar.SetXp(_xp);
@@ -439,6 +488,11 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     public virtual void OnEvent(ChangePlayerMode @event)
     {
+        if (@event.Mode != PlayerMods.Move && Build.DashReady)
+        {
+            Build.CancelDash();
+            RefreshStatus();
+        }
         _modsManager.ChangeMode(@event.Mode);
         _UIManager.MarkSelection();
     }
@@ -458,6 +512,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
     {
         _xp += col;
         _playerXPBar.PlusMaxXP(col);
+        Build.WardLimit = MaxHealth;
     }
 
 

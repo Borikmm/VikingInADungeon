@@ -16,7 +16,7 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
 
     public void Init(float range)
     {
-        SagaArt.Fit(GetComponent<SpriteRenderer>(), SagaArt.Item(3), 0.43f, 0.67f, 80);
+        SagaArt.Fit(GetComponent<SpriteRenderer>(), HubArt.Weapon(Expedition.Axe?.Tier ?? 0), 0.53f, 0.69f, 80);
         _damage = 5;
         _rangeDamage = 7;
         _rangeDistance = range;

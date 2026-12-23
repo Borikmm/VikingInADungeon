@@ -37,7 +37,13 @@ namespace Viking.Tests
                 .GetComponentsInChildren<Button>().Single(button =>
                     (string)Read(Read(button.GetComponent(GameType("RewardCard")), "_reward"), "Name") == title);
             Exit();
-            yield return ReadDiscoveries("Бросок топора", "Выбор пути");
+            yield return ReadDiscoveries("Бросок топора");
+            yield return AfterThirdFloor();
+            GameObject.Find("Canvas/RewardsPanel/Grid").GetComponentsInChildren<Button>()[0].onClick.Invoke();
+            yield return Ready();
+            yield return ClearWave();
+            Exit();
+            yield return ReadDiscoveries("Выбор пути");
             yield return Until(() => Find("RewardCard"), "path choice");
             Card("Страж").onClick.Invoke();
             yield return Ready();
@@ -116,7 +122,7 @@ namespace Viking.Tests
                 cards.gameObject.SetActive(true);
                 void CheckPaths()
                 {
-                    Call(cards, "SetRewards", 3);
+                    Call(cards, "SetRewards", 4);
                     var names = GameObject.Find("Canvas/RewardsPanel/Grid").GetComponentsInChildren<Button>()
                         .Select(button => Read(Read(button.GetComponent(GameType("RewardCard")), "_reward"), "Name"));
                     CollectionAssert.AreEqual(new[] { "Берсерк", "Страж", "Метатель" }, names.ToArray());

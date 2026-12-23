@@ -19,6 +19,13 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     private TMP_Text _effect;
     private TMP_Text _footer;
     private TMP_Text _take;
+    private TMP_Text _tier;
+    private Image _ribbon;
+    private Image _halo;
+    private readonly Image[] _sparks = new Image[8];
+    private int _sparkCount;
+    private float _nextFrame;
+    private float _phase;
 
     private void Awake()
     {
@@ -33,21 +40,36 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
         _name.font = SagaHud.Font;
         _name.color = new Color32(255, 242, 194, 255);
-        Layout(_name, 410, 94, 79, 54);
+        Layout(_name, 404, 80, 72, 54);
+        _tier = Caption(transform, "Rarity");
+        SagaHud.Place(_tier.transform, .5f, .5f, 226, 40, 70, 277);
+        _tier.fontSize = 29;
+        _tier.enableAutoSizing = true;
+        _tier.fontSizeMin = 23;
+        _tier.fontSizeMax = 29;
+        _halo = SagaHud.Image(transform, "Halo", RewardArt.Halo);
+        _halo.transform.SetSiblingIndex(_image.transform.GetSiblingIndex());
+        SagaHud.Place(_halo.transform, .5f, .5f, 168, 111, 0, 201);
+        for (int i = 0; i < _sparks.Length; i++)
+        {
+            _sparks[i] = SagaHud.Image(transform, "Gleam", RewardArt.Spark);
+            SagaHud.Place(_sparks[i].transform, .5f, .5f, 39, 39);
+        }
+        _ribbon = SagaHud.Image(transform, "TypeBand", RewardArt.Ribbon);
+        SagaHud.Place(_ribbon.transform, .5f, .5f, 274, 33, 0, 127);
         _category = Caption(transform, "Category");
         _category.color = new Color32(255, 249, 226, 255);
         _category.characterSpacing = 3;
-        Layout(_category, 280, 45, 277, 33);
         _effect = Caption(transform, "Effect");
         _description.font = SagaHud.Readable;
         _description.fontStyle = FontStyles.Bold;
         _description.color = Color.white;
         _footer = Caption(transform, "Duration");
-        Layout(_footer, 424, 44, -196, 31);
+        Layout(_footer, 396, 44, -196, 31);
 
         _take = Caption(transform, "Choose");
         Layout(_take, 234, 48, -253, 34);
-        _take.text = "Выбрать";
+        _take.text = DataBook.Text("RewardCard.01", "Выбрать");
         _take.color = new Color32(57, 25, 6, 255);
         _focus = SagaFocus.Create(transform);
         _focus.Banner = true;
@@ -89,24 +111,88 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         var card = reward as RunReward;
         var (category, plate, accent) = (card?.Category ?? RewardCategory.Health) switch
         {
-            RewardCategory.Protection => ("ЗАЩИТА", 2, new Color32(166, 230, 255, 255)),
-            RewardCategory.Damage => ("УРОН", 1, new Color32(255, 180, 140, 255)),
-            RewardCategory.Health => ("ЗДОРОВЬЕ", 3, new Color32(255, 197, 250, 255)),
-            RewardCategory.Range => ("ДАЛЬНОСТЬ", 0, new Color32(144, 255, 201, 255)),
-            RewardCategory.Arrows => ("СТРЕЛЫ", 0, new Color32(144, 255, 201, 255)),
-            _ => ("ЛОВКОСТЬ", 0, new Color32(144, 255, 201, 255))
+            RewardCategory.Protection => (DataBook.Text("RewardCard.02", "ЗАЩИТА"), 2, new Color32(166, 230, 255, 255)),
+            RewardCategory.Damage => (DataBook.Text("RewardCard.03", "УРОН"), 1, new Color32(255, 180, 140, 255)),
+            RewardCategory.Health => (DataBook.Text("RewardCard.04", "ЗДОРОВЬЕ"), 3, new Color32(255, 197, 250, 255)),
+            RewardCategory.Range => (DataBook.Text("RewardCard.05", "ДАЛЬНОСТЬ"), 0, new Color32(144, 255, 201, 255)),
+            RewardCategory.Arrows => (DataBook.Text("RewardCard.06", "СТРЕЛЫ"), 0, new Color32(144, 255, 201, 255)),
+            _ => (DataBook.Text("RewardCard.07", "ЛОВКОСТЬ"), 0, new Color32(144, 255, 201, 255))
         };
-        _bg.sprite = SagaArt.RewardPlate(plate);
+        bool path = card && card.IsPath;
+        _bg.sprite = path ? SagaArt.RewardPlate(plate) : RewardArt.Banner(reward.Rarity);
+        _ribbon.gameObject.SetActive(!path);
+        _tier.gameObject.SetActive(!path);
+        if (!path)
+        {
+            _tier.text = RewardArt.Tier(reward.Rarity);
+            _ribbon.color = card?.Category switch
+            {
+                RewardCategory.Protection => new Color32(16, 75, 156, 255),
+                RewardCategory.Health => new Color32(178, 20, 54, 255),
+                RewardCategory.Damage => new Color32(157, 60, 4, 255),
+                RewardCategory.Arrows => new Color32(107, 55, 169, 255),
+                _ => new Color32(4, 102, 65, 255)
+            };
+        }
+        Layout(_category, 263, path ? 45 : 36, path ? 277 : 128, path ? 33 : 27);
+        SagaHud.Place(_image.transform, .5f, .5f, path ? 146 : 116, path ? 146 : 101, 0, path ? 183 : 201);
+        _phase = plate * 1.4f;
+        _sparkCount = path ? 0 : (int)reward.Rarity switch
+        {
+            4 => 8,
+            3 => 6,
+            2 => 3,
+            _ => 1
+        };
+        _halo.gameObject.SetActive(_sparkCount >= 6);
+        for (int i = 0; i < _sparks.Length; i++)
+        {
+            _sparks[i].gameObject.SetActive(i < _sparkCount);
+        }
+        AnimateIcon();
         _category.text = card ? category : "";
         _effect.color = accent;
         _effect.text = card?.Effect ?? "";
         bool longEffect = card?.Category == RewardCategory.Range;
-        Layout(_effect, 424, longEffect ? 88 : 64, longEffect ? -19 : 0, longEffect ? 36 : 42, longEffect);
-        Layout(_description, 424, 153, longEffect ? -140 : -104, 35, true);
+        Layout(_effect, 390, longEffect ? 88 : 64, longEffect ? -22 : -7, longEffect ? 36 : 42, longEffect);
+        Layout(_description, 396, 141, longEffect ? -133 : -104, 35, true);
         _footer.text = card?.Warning ?? card?.Duration ?? "";
         _footer.color = card?.Warning != null
             ? new Color32(255, 145, 135, 255)
             : new Color32(255, 222, 146, 255);
+    }
+
+    private void Update()
+    {
+        if (_reward && Time.time >= _nextFrame)
+        {
+            _nextFrame = Time.time + 1f / 30;
+            AnimateIcon();
+        }
+    }
+
+    private void AnimateIcon()
+    {
+        float t = Time.time * 2.7f + _phase;
+        bool radiant = _sparkCount >= 6;
+        float pulse = .5f + .5f * Mathf.Sin(t);
+        _image.transform.localScale = Vector3.one * (1 + (radiant ? .085f : .03f) * pulse);
+        if (radiant)
+        {
+            _halo.transform.localScale = Vector3.one * (1 + pulse * .3f);
+            _halo.color = new Color(1f, .84f, .6f, .32f - pulse * .19f);
+        }
+        for (int i = 0; i < _sparkCount; i++)
+        {
+            float phase = Mathf.Repeat(t * .22f + i * .38197f, 1);
+            float strength = Mathf.Sin(phase * Mathf.PI);
+            float x = (1 - 2 * (i % 2)) * (63 + i * 14 + 19 * Mathf.Sin(t * .7f + i));
+            var rect = _sparks[i].rectTransform;
+            rect.anchoredPosition = new Vector2(x, 163 + 71 * phase);
+            rect.localScale = Vector3.one * (strength * (radiant ? 1f : .68f));
+            rect.localRotation = Quaternion.Euler(0, 0, 90 * phase);
+            _sparks[i].color = new Color(1, .95f, .72f, strength);
+        }
     }
 
     private void SetFocus(bool active)

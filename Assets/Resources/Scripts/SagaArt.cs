@@ -84,7 +84,7 @@ public static class SagaArt
     public static Sprite Background(bool menu) =>
         Slice(menu ? "Menu" : "Dungeon", 0, new Rect(0, 0, 1672, 941));
 
-    private static Sprite Slice(string sheet, int index, Rect area, int sourceWidth = 0, int sourceHeight = 0)
+    internal static Sprite Slice(string sheet, int index, Rect area, int sourceWidth = 0, int sourceHeight = 0)
     {
         if (Sprites.TryGetValue((sheet, index), out var cached) && cached)
         {
@@ -136,12 +136,18 @@ public static class SagaArt
         view.transform.SetParent(entity.transform, false);
         if (entity is PlayerViking viking)
         {
-            FitViking(view, viking.Build.Path);
+            FitViking(view, viking.Build.Path, viking.IsTutor);
             return view;
         }
 
-        float height = index switch { 1 => 1.13f, 5 => 1.32f, _ => 1.02f };
-        float footX = index switch { 1 => 0.54f, 3 => 0.58f, 5 => 0.55f, _ => 0.5f };
+        if (entity is PlayerArcher archer)
+        {
+            FitArcher(view, archer.Build.Path);
+            return view;
+        }
+
+        float height = index == 5 ? 1.32f : 1.02f;
+        float footX = index switch { 3 => 0.58f, 5 => 0.55f, _ => 0.5f };
         var sprite = entity switch
         {
             global::Assassin => Assassin,
@@ -149,20 +155,24 @@ public static class SagaArt
             TankSkeleton => Tank,
             _ => Actor(index)
         };
-        FitActor(view, sprite, height, footX, index == 1 ? 60 : 40);
+        FitActor(view, sprite, height, footX, 40);
         return view;
     }
 
-    public static void FitViking(SpriteRenderer view, HeroPath path)
+    public static void FitViking(SpriteRenderer view, HeroPath path, bool tutor = false)
     {
-        float footX = path switch
-        {
-            HeroPath.Berserker => .455f,
-            HeroPath.Guardian => .525f,
-            HeroPath.Thrower => .535f,
-            _ => .55f
-        };
-        FitActor(view, Viking(path), 1.2f, footX, 60);
+        int tier = Expedition.Skin?.Tier ?? 0;
+        float footX = tutor ? .55f : HubArt.FootX(path, false, tier);
+        var actor = tutor ? Viking(path) : HubArt.Hero(path, false, tier);
+        FitActor(view, actor, 1.2f, footX, 60);
+    }
+
+    public static void FitArcher(SpriteRenderer view, HeroPath path)
+    {
+        int tier = Expedition.Skin?.Tier ?? 0;
+        var (body, bow, offset) = BowSkin.Outfit(path, tier);
+        FitActor(view, body, 1.13f, HubArt.FootX(path, true, tier), 60);
+        BowSkin.Attach(view, bow, offset, 1.13f);
     }
 
     public static Vector3 AxeOffset(HeroPath path) => path switch

@@ -24,6 +24,7 @@ public class Archer : Enemy, IShowRangeAttack
 
     protected override void InitEntity()
     {
+        attackRange = DataBook.Int("archer.range", attackRange);
         InitRanked(EnemyType.archer);
     }
 

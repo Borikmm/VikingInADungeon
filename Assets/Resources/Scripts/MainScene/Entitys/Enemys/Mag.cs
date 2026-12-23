@@ -14,6 +14,7 @@ public class Mag : Enemy, IShowRangeAttack
 
     protected override void InitEntity()
     {
+        attackRange = DataBook.Int("mag.range", attackRange);
         InitRanked(EnemyType.mag);
     }
 
@@ -21,39 +22,30 @@ public class Mag : Enemy, IShowRangeAttack
     {
 
     }
-    private async UniTask ShoutAnimation(Transform target)
+    private async UniTask CastAsync(Transform target)
     {
         BootStrap.MusicManager.PlaySound("Magic");
-        // Создаем фаербол
-        _fireball = Instantiate(_fireballPrefub, transform.position, Quaternion.identity);
-
-        // Вычисляем угол между fireball и целью в радианах, затем преобразуем в градусы
-        float angle = Mathf.Atan2(target.position.y - _fireball.transform.position.y,
-                                  target.position.x - _fireball.transform.position.x) * Mathf.Rad2Deg;
-
-        // Добавляем 90 градусов к углу по оси Z
-        angle += 90f;
-
-        // Применяем поворот, сохраняя текущие углы X и Y
-        _fireball.transform.rotation = Quaternion.Euler(_fireball.transform.rotation.eulerAngles.x,
-                                                        _fireball.transform.rotation.eulerAngles.y,
-                                                        angle);
-
-        Vector3 startPos = transform.position;
-        Vector3 attackPos = target.position;
-
-        // Находим точку перед целью
-        float stopDistance = 0.5f; // Расстояние, на котором останавливаемся перед целью
-        Vector3 stopBeforeTarget = Vector3.MoveTowards(attackPos, startPos, stopDistance);
-
-        // Вычисляем расстояние от начальной точки до точки остановки
-        float distance = Vector3.Distance(startPos, stopBeforeTarget);
-
-        // Вычисляем длительность анимации: время = расстояние / скорость
-        float duration = distance / _fireballSpeed;
-
-        // Выполняем анимацию с вычисленной длительностью
-        await _fireball.transform.DOMove(stopBeforeTarget, duration).AsyncWaitForCompletion();
+        Vector3 launch = transform.position;
+        Vector3 direction = target.position - launch;
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        _fireball = Instantiate(_fireballPrefub, launch, Quaternion.Euler(0, 0, angle));
+        // Retain the prefab's render layer, but use the same animation as the lesson.
+        if (_fireball.TryGetComponent<Animator>(out var animation))
+        {
+            animation.enabled = false;
+        }
+        var image = _fireball.GetComponent<SpriteRenderer>();
+        image.sprite = MageFlame.Frame(0);
+        float duration = Mathf.Clamp(direction.magnitude / Mathf.Max(.1f, _fireballSpeed), .28f, .58f);
+        Vector3 end = Vector3.MoveTowards(target.position, launch, .17f);
+        await DOVirtual.Float(0, 1, duration, progress =>
+        {
+            image.sprite = MageFlame.Frame(progress * duration);
+            image.transform.position = Vector3.Lerp(launch, end, progress);
+            float scale = .43f + .62f * Mathf.SmoothStep(0, 1, progress * 4);
+            scale += .25f * Mathf.SmoothStep(0, 1, (progress - .8f) * 5);
+            image.transform.localScale = Vector3.one * scale;
+        }).SetEase(Ease.InQuad).SetLink(_fireball).AsyncWaitForCompletion();
     }
 
     public async override UniTask Action()
@@ -89,7 +81,7 @@ public class Mag : Enemy, IShowRangeAttack
 
         if (CanShootPlayer(thisCell, playerCell))
         {
-            await ShoutAnimation(playerCell.transform);
+            await CastAsync(playerCell.transform);
             if (this)
             {
                 Destroy(_fireball);
@@ -123,8 +115,15 @@ public class Mag : Enemy, IShowRangeAttack
     {
         List<MapCell> result = new List<MapCell>();
 
-        AddNotNull(result, Map.Presenter.GetLeftDoubleCell(cellId));
-        AddNotNull(result, Map.Presenter.GetRightDoubleCell(cellId));
+        var left = Map.GetCellWithNumber(cellId);
+        var right = left;
+        for (int i = 2; i <= attackRange; i += 2)
+        {
+            left = left ? Map.Presenter.GetLeftDoubleCell(left.Number) : null;
+            right = right ? Map.Presenter.GetRightDoubleCell(right.Number) : null;
+            AddNotNull(result, left);
+            AddNotNull(result, right);
+        }
 
         return result;
     }

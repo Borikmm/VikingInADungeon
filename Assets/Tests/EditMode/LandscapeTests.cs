@@ -127,7 +127,7 @@ namespace VikingInADungeon.Tests
             Call(build, "Wait");
             Assert.AreEqual(0, Call(build, "TakeHit", 1));
             Assert.AreEqual(0, Call(build, "TakeHit", 1));
-            Assert.AreEqual(1, Call(build, "TakeHit", 2));
+            Assert.AreEqual(0, Call(build, "TakeHit", 2));
             Assert.AreEqual(0, Call(build, "TakeHit", 1));
             Assert.AreEqual(1, Call(build, "TakeHit", 1));
             Call(build, "Descend", true, Value("FloorBonus", "Strike"));

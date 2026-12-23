@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -22,11 +23,11 @@ public sealed class RunGuidance : MonoBehaviour
     private bool _watchExit;
     private bool _closing;
     private bool _onBoard;
+    private bool _pendingPath;
     private string _key;
 
     private static GameInfoManager Profile => BootStrap.GameInfoManager;
-    private string ClassKey => _player.Build.Path != HeroPath.None
-        ? _player.Build.Path.ToString() : _player is PlayerArcher ? "Archer" : "Viking";
+    private string ClassKey => PathGuide.Key(_player.Build.Path, _player is PlayerArcher);
 
     public void Init(Map map, Player player, Image portrait)
     {
@@ -45,7 +46,44 @@ public sealed class RunGuidance : MonoBehaviour
         _className.fontSize = 37;
         _className.alignment = TextAlignmentOptions.Midline;
         SagaHud.Place(_className.transform, .5f, .5f, 228, 70);
-        EnteredFloor(1);
+        var help = SagaHud.Button(_canvas, "Help", "?", 0, OpenLessons);
+        help.image.sprite = SagaArt.Plate(0);
+        SagaHud.Place(help.transform, 1, 1, 128, 100, -324, -57);
+        var symbol = help.GetComponentInChildren<TMP_Text>();
+        symbol.color = SagaMenu.Gold;
+        LessonCard.Readable(symbol, 68);
+        SagaHud.Place(symbol.transform, .5f, .5f, 90, 81);
+        RefreshClass();
+        Begin("Arrival", true);
+        LessonBook.Arrival(_page, Close);
+    }
+
+    private void OpenLessons()
+    {
+        if (!CanOpen || _map.Presenter.ReadingStory)
+        {
+            return;
+        }
+        Begin("Lessons", true);
+        LessonBook.Show(_page, _player, Close);
+    }
+
+    public async UniTask TeachThrowAsync()
+    {
+        if (Profile.HasRead("AxeThrow"))
+        {
+            return;
+        }
+        // The staircase already disabled commands. Return directly to its reward choice.
+        Begin("AxeThrow", false);
+        LessonCard.Show(_page, new[] { TacticsLesson.Throw }, Close);
+        await UniTask.WaitUntil(() => !_page, cancellationToken: destroyCancellationToken);
+    }
+
+    private void TeachRange()
+    {
+        Begin("Danger", true);
+        LessonCard.Show(_page, new[] { TacticsLesson.Danger }, Close);
     }
 
     private static bool NeedsLesson(string key)
@@ -89,9 +127,15 @@ public sealed class RunGuidance : MonoBehaviour
             if (goals)
             {
                 var panel = (RectTransform)goals.transform;
-                Explain("Tasks", "Твои задачи", "Выполняй их, чтобы открывать награды.",
+                Explain("Tasks", DataBook.Text("RunGuidance.01", "Твои задачи"), DataBook.Text("RunGuidance.02", "Выполняй их, чтобы открывать награды."),
                     panel, panel.rect.size + new Vector2(8, 16));
+                return;
             }
+        }
+        if (floor == 2 && NeedsLesson("Danger"))
+        {
+            TeachRange();
+            return;
         }
         // The basic Viking already has a playable introduction. His card remains
         // available from the portrait, and opens automatically on explicit selection.
@@ -102,16 +146,28 @@ public sealed class RunGuidance : MonoBehaviour
         {
             return;
         }
-        if ((chosenHero || floor == 4 && _player.Build.Path != HeroPath.None) && !Profile.HasRead(ClassKey))
-        {
-            OpenClass();
-        }
+        _pendingPath = (chosenHero || floor == 5 && _player.Build.Path != HeroPath.None) &&
+            !Profile.HasRead(ClassKey);
         TryEncounter();
     }
 
     private void TryEncounter()
     {
-        if (!HasPendingEncounter || !CanOpen || _map.Presenter.ReadingStory) return;
+        if (!CanOpen || _map.Presenter.ReadingStory)
+        {
+            return;
+        }
+        // A fifth-floor unlock may still own the foreground while a new path waits behind it.
+        if (_pendingPath)
+        {
+            _pendingPath = false;
+            OpenClass();
+            return;
+        }
+        if (!HasPendingEncounter)
+        {
+            return;
+        }
         var type = _encounters.Dequeue();
         Begin("Encounter-" + type, true);
         EncounterGuide.Show(_page, type, _player, Close);
@@ -145,21 +201,21 @@ public sealed class RunGuidance : MonoBehaviour
         var plate = EnemyStatPlate.Create(banner, enemy.Rank, enemy.XP, enemy.Damage);
         SagaMenu.Place(plate, .135f, .31f, .376f, .69f);
         EnemyStatPlate.Highlight(plate, damage);
-        var title = damage ? "Меч — сила атаки" : "Сердце — здоровье";
-        var line = damage ? "Столько урона скелет\nнанесёт тебе за один удар." :
-            "Нанеси столько урона,\nчтобы победить скелета.";
+        var title = damage ? DataBook.Text("RunGuidance.03", "Меч — сила атаки") : DataBook.Text("RunGuidance.04", "Сердце — здоровье");
+        var line = damage ? DataBook.Text("RunGuidance.05", "Столько урона скелет\nнанесёт тебе за один удар.") :
+            DataBook.Text("RunGuidance.06", "Нанеси столько урона,\nчтобы победить скелета.");
         SagaMenu.Label(SagaMenu.Place(SagaMenu.Create(banner, "Meaning"), .385f, .54f, .87f, .83f),
             title, 58, SagaMenu.Gold);
         SagaMenu.Label(SagaMenu.Place(SagaMenu.Create(banner, "Hint"), .385f, .138f, .87f, .54f),
             line, 47, SagaMenu.Cream);
-        var next = ShowLesson(banner, damage ? "Понятно" : "Дальше");
+        var next = ShowLesson(banner, damage ? DataBook.Text("RunGuidance.07", "Понятно") : DataBook.Text("RunGuidance.08", "Дальше"));
         SagaMenu.Place(next.transform, .384f, y + .035f, .616f, y + .141f);
         return true;
     }
 
     private void LateUpdate()
     {
-        if (HasPendingEncounter)
+        if (_pendingPath || HasPendingEncounter)
         {
             TryEncounter();
             return;
@@ -172,7 +228,7 @@ public sealed class RunGuidance : MonoBehaviour
         // Wait for the first victory's unlock to finish before highlighting the stair.
         _watchExit = false;
         var (x, y) = _map.Model.StairPosition;
-        Explain("Exit", "Нажми на лестницу", "Спустишься сразу, даже издалека!",
+        Explain("Exit", DataBook.Text("RunGuidance.09", "Нажми на лестницу"), DataBook.Text("RunGuidance.10", "Спустишься сразу, даже издалека!"),
             _map.GetCellWithXY(x, y).transform, Vector2.zero);
     }
 
@@ -184,7 +240,7 @@ public sealed class RunGuidance : MonoBehaviour
         }
         _rewardHeading = rewards.Heading;
         _rewardHeading.transform.parent.gameObject.SetActive(false);
-        Explain("Reward", "За каждый этаж — награда!", "Выбери одну из трёх карт.",
+        Explain("Reward", DataBook.Text("RunGuidance.11", "За каждый этаж — награда!"), DataBook.Text("RunGuidance.12", "Выбери одну из трёх карт."),
             rewards.Cards, new Vector2(1590, 704));
     }
 
@@ -241,7 +297,7 @@ public sealed class RunGuidance : MonoBehaviour
         prompt.fontStyle = FontStyles.Bold;
         prompt.fontSize = 37;
         SagaHud.Place(prompt.transform, .5f, .5f, 930, 73, 0, -36);
-        var next = ShowLesson(caption.transform, "Понятно");
+        var next = ShowLesson(caption.transform, DataBook.Text("RunGuidance.13", "Понятно"));
         SagaHud.Place(next.transform, .5f, reward ? 0 : .5f, 438, 116, 0, reward ? 93 : -226);
     }
 
@@ -272,7 +328,10 @@ public sealed class RunGuidance : MonoBehaviour
         {
             return;
         }
-        Profile.MarkRead(_key);
+        if (_key != "Lessons" && _key != ClassKey)
+        {
+            Profile.MarkRead(_key);
+        }
         _page.gameObject.SetActive(false);
         Destroy(_page.gameObject);
         _page = null;
@@ -290,9 +349,19 @@ public sealed class RunGuidance : MonoBehaviour
         {
             return;
         }
+        if (_key == "Tasks" && NeedsLesson("Danger"))
+        {
+            TeachRange();
+            return;
+        }
         if (_onBoard)
         {
             BootStrap.EventBus.Raise(new CanAction());
+            if (_key == "Arrival")
+            {
+                EnteredFloor(1);
+                return;
+            }
             TryEncounter();
         }
     }

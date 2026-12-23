@@ -8,19 +8,19 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
     private Player _owner;
     private MapCell _cell;
     private SpriteRenderer _actor;
-    private static Sprite _disc;
+    private Sprite _disc;
+    private static readonly Dictionary<int, (Sprite disc, Sprite bare, Sprite hand, Sprite mail)> Layers = new();
 
-    public static Sprite Icon
+    // The class guide always demonstrates the original blue armor.
+    public static Sprite Icon => Parts(1).disc;
+    internal static (Sprite bare, Sprite hand, Sprite mail) Illustration
     {
         get
         {
-            PrepareSprites();
-            return _disc;
+            var set = Parts(1);
+            return (set.bare, set.hand, set.mail);
         }
     }
-    private static Sprite _unguarded;
-    private static Sprite _bracer;
-    private static Sprite _mail;
 
     private static MapCell Landing(Player owner)
     {
@@ -79,21 +79,22 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
 
     private void Fly()
     {
-        PrepareSprites();
-        _actor.sprite = _unguarded;
+        var set = Parts(Expedition.Skin?.Tier ?? 0);
+        _disc = set.disc;
+        _actor.sprite = set.bare;
         var hand = _actor.transform.Find("Bracer");
         if (!hand)
         {
             var arm = new GameObject("Bracer").AddComponent<SpriteRenderer>();
             arm.transform.SetParent(_actor.transform, false);
-            SagaArt.Fit(arm, _bracer, .49f, .42f, 59);
+            SagaArt.Fit(arm, set.hand, .49f, .42f, 59);
             hand = arm.transform;
             hand.position = _owner.transform.position + new Vector3(-.263f, .114f);
             hand.localRotation = Quaternion.Euler(0, 0, -69);
             var mail = new GameObject("Chainmail").AddComponent<SpriteRenderer>();
             mail.transform.SetParent(hand, false);
             mail.transform.rotation = Quaternion.identity;
-            SagaArt.Fit(mail, _mail, .43f, .62f, 58);
+            SagaArt.Fit(mail, set.mail, .43f, .62f, 58);
             mail.flipX = true;
             mail.transform.position = _owner.transform.position + new Vector3(-.114f, .005f);
         }
@@ -124,7 +125,7 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
         {
             Equip(_actor);
             BootStrap.MusicManager.PlaySound("Pickup");
-            PickupEffect.Label(_cell, _disc, "Блок +" + _owner.Build.ArmorPoints);
+            PickupEffect.Label(_cell, _disc, DataBook.Text("GuardianShield.01", "Блок +") + _owner.Build.ArmorPoints);
             _owner.RefreshStatus();
         }
         Destroy(gameObject);
@@ -132,7 +133,7 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
 
     internal static void Equip(SpriteRenderer actor)
     {
-        actor.sprite = SagaArt.Viking(HeroPath.Guardian);
+        actor.sprite = HubArt.Hero(HeroPath.Guardian, false, Expedition.Skin?.Tier ?? 0);
         var arm = actor.transform.Find("Bracer");
         if (arm)
         {
@@ -140,35 +141,51 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
         }
     }
 
-    // Submeshes of the original atlas separate the blue sun shield from the knight.
-    // The bracer behind it uses the matching gauntlet on his other arm.
-    private static void PrepareSprites()
+    private static (Sprite disc, Sprite bare, Sprite hand, Sprite mail) Parts(int tier)
     {
-        if (_disc)
+        if (Layers.TryGetValue(tier, out var cached) && cached.disc)
         {
-            return;
+            return cached;
         }
-        var original = SagaArt.Viking(HeroPath.Guardian);
-        Rect region = original.rect;
-        var scale = region.size / new Vector2(483, 489);
-        var disc = new Rect(region.position + new Vector2(7, 51) * scale, new Vector2(239, 251) * scale);
-        _disc = Strip(original.texture, disc, 24, t =>
+        // Disc, hip and gauntlet rectangles, in local pixels from the bottom left of each guard.
+        var (size, shield, hip, glove) = tier switch
+        {
+            0 => (new Vector2(440, 478), new Rect(5, 55, 199, 236),
+                new Rect(207, 48, 132, 235), new Rect(315, 167, 123, 108)),
+            2 => (new Vector2(487, 502), new Rect(10, 59, 219, 239),
+                new Rect(233, 38, 135, 231), new Rect(365, 195, 119, 106)),
+            _ => (new Vector2(483, 489), new Rect(7, 51, 239, 251),
+                new Rect(250, 34, 136, 232), new Rect(348, 155, 134, 121))
+        };
+        var original = HubArt.Hero(HeroPath.Guardian, false, tier);
+        var region = original.rect;
+        var scale = region.size / size;
+        Rect Local(Rect r) => new(region.position + r.position * scale, r.size * scale);
+
+        var disc = Strip(original.texture, Local(shield), 24, t =>
         {
             float radius = Mathf.Sqrt(Mathf.Max(0, t * (1 - t))) * .99f;
             return (.5f - radius, .5f + radius);
         });
-        _unguarded = Strip(original.texture, region, 64, t =>
+        var bare = Strip(original.texture, region, 64, t =>
         {
-            float y = (t * 489 - 176) / 128;
-            float left = Mathf.Abs(y) > 1 ? 0 : (127 + 122 * Mathf.Sqrt(1 - y * y)) / 483;
+            if (tier == 2 && t < .13f)
+            {
+                // Hide the disconnected tip of the Jarl's cloak below the removed shield.
+                return (.274f, 1);
+            }
+            float y = (t * size.y - shield.center.y) / (shield.height * .5f + 3);
+            float left = Mathf.Abs(y) > 1 ? 0
+                : (shield.center.x + (shield.width * .5f + 3) * Mathf.Sqrt(1 - y * y)) / size.x;
             return (left, 1);
         });
+        bare.name = original.name;
+
         // Mirror the guard's other armoured hip beneath the hand when the shield is on the ground.
-        _mail = Sprite.Create(original.texture,
-            new Rect(region.position + new Vector2(250, 34) * scale, new Vector2(136, 232) * scale),
-            Vector2.one * .5f, 100, 0, SpriteMeshType.FullRect);
-        var hand = new Rect(region.position + new Vector2(348, 155) * scale, new Vector2(134, 121) * scale);
-        _bracer = Strip(original.texture, hand, 12, t => (t * .46f, 1f));
+        var mail = Sprite.Create(original.texture, Local(hip), Vector2.one * .5f, 100, 0, SpriteMeshType.FullRect);
+        var hand = Strip(original.texture, Local(glove), 12, t => (t * .46f, 1f));
+        Layers[tier] = (disc, bare, hand, mail);
+        return Layers[tier];
     }
 
     private static Sprite Strip(Texture2D atlas, Rect rect, int rows, System.Func<float, (float, float)> span)

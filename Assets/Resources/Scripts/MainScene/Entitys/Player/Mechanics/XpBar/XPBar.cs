@@ -26,6 +26,53 @@ public class XPBar : MonoBehaviour
     private readonly List<Image> _emptyHearts = new();
     private GridLayoutGroup _grid;
     private TMP_Text _count;
+    private readonly List<Image> _armorHearts = new();
+    private TMP_Text _armorCount;
+    private int _ward;
+    private int _capacity;
+
+    public void DisplayWard(int amount, int capacity)
+    {
+        if (!_count || (_ward == amount && _capacity == capacity))
+        {
+            return;
+        }
+
+        _ward = amount;
+        _capacity = capacity;
+        int slots = Mathf.Max(amount, capacity);
+        bool show = slots > 0;
+        var plate = _count.transform.parent;
+        if (!_armorCount)
+        {
+            _armorCount = SagaHud.Text(plate, "", 36);
+            _armorCount.name = "WardCount";
+            _armorCount.font = SagaHud.Readable;
+            _armorCount.fontStyle = FontStyles.Bold;
+            _armorCount.color = new Color32(120, 236, 255, 255);
+            _armorCount.alignment = TextAlignmentOptions.Midline;
+            SagaHud.Place(_armorCount.transform, 0, .5f, 105, 45, 443, -35);
+        }
+
+        _armorCount.gameObject.SetActive(show);
+        _armorCount.text = $"+{amount}";
+        SagaHud.Place(_count.transform, 0, .5f, 105, show ? 60 : 84, 443, show ? 21 : 0);
+        SagaHud.Place(transform, 0, .5f, 295, show ? 68 : 102, 240, show ? 20 : 0);
+        while (_armorHearts.Count < slots)
+        {
+            _armorHearts.Add(SagaHud.Image(plate, "WardHeart", RewardArt.Armor));
+        }
+        float stride = Mathf.Min(44f, 290f / Mathf.Max(slots, 1));
+        for (int i = 0; i < _armorHearts.Count; i++)
+        {
+            var heart = _armorHearts[i];
+            heart.gameObject.SetActive(i < slots);
+            heart.color = i < amount ? Color.white : new Color32(103, 134, 168, 180);
+            float x = 240 + (i - (slots - 1) * .5f) * stride;
+            SagaHud.Place(heart.transform, 0, .5f, stride - 2, stride - 2, x, -36);
+        }
+        RefreshHud();
+    }
 
     private bool _isInit = false;
 
@@ -56,6 +103,10 @@ public class XPBar : MonoBehaviour
         int columns = Mathf.Max(1, Mathf.CeilToInt((float)_startXp / rows));
         float available = ((RectTransform)transform).rect.width - _grid.spacing.x * (columns - 1);
         float size = Mathf.Min(rows == 1 ? 62 : 49, available / columns);
+        if (_capacity > 0 || _ward > 0)
+        {
+            size = Mathf.Min(rows == 1 ? 56 : 33, size);
+        }
         _grid.constraintCount = columns;
         _grid.cellSize = new Vector2(size, size);
 

@@ -96,7 +96,7 @@ public static class SagaHud
         menu.rectTransform.sizeDelta = Vector2.zero;
         menu.raycastTarget = true;
         menu.gameObject.SetActive(false);
-        var settings = Button(canvas, "Pause", "Меню", 1, () =>
+        var settings = Button(canvas, "Pause", DataBook.Text("SagaHud.01", "Меню"), 1, () =>
         {
             if (player.IsBusy || !player.CanAction)
             {
@@ -112,21 +112,21 @@ public static class SagaHud
         menuTitle.fontStyle = FontStyles.Bold;
         menuTitle.fontSize = 36;
         Place(settings.transform, 1, 1, 219, 100, -134, -57);
-        Place(Button(menu.transform, "Continue", "Продолжить", 0, () =>
+        Place(Button(menu.transform, "Continue", DataBook.Text("SagaHud.02", "Продолжить"), 0, () =>
         {
             menu.gameObject.SetActive(false);
             BootStrap.EventBus.Raise(new CanAction());
         }).transform, 0.5f, 0.5f, 540, 130, 0, 296);
-        Place(Button(menu.transform, "Achievements", "Достижения", 1, game.OnnAchivements).transform,
+        Place(Button(menu.transform, "Achievements", DataBook.Text("SagaHud.03", "Достижения"), 1, game.OnnAchivements).transform,
             0.5f, 0.5f, 540, 130, 0, 148);
-        Place(Button(menu.transform, "Almanac", "Альманах", 1, () =>
+        Place(Button(menu.transform, "Almanac", DataBook.Text("SagaHud.04", "Альманах"), 1, () =>
         {
             BootStrap.MusicManager.PlaySound("Button");
             EnemyAlmanac.Show(menu.transform);
         }).transform, .5f, .5f, 540, 130);
-        Place(Button(menu.transform, "Restart", "Начать заново", 1, game.ReloadLevel).transform,
+        Place(Button(menu.transform, "Restart", DataBook.Text("SagaHud.05", "Начать заново"), 1, game.ReloadLevel).transform,
             0.5f, 0.5f, 540, 130, 0, -148);
-        Place(Button(menu.transform, "Leave", "В главное меню", 2, game.ExitInMenu).transform,
+        Place(Button(menu.transform, "Leave", DataBook.Text("SagaHud.06", "В главное меню"), 2, game.ExitInMenu).transform,
             0.5f, 0.5f, 540, 130, 0, -296);
 
         var panel = result.transform;
@@ -144,7 +144,7 @@ public static class SagaHud
         againImage.color = Color.white;
         Place(again, 0.5f, 0.5f, 500, 120, 0, -112);
         var againText = again.GetComponentInChildren<TMP_Text>();
-        againText.text = "Ещё раз";
+        againText.text = DataBook.Text("SagaHud.07", "Ещё раз");
         Place(againText.transform, 0.5f, 0.5f, 420, 88);
         foreach (var text in result.GetComponentsInChildren<TMP_Text>(true))
         {
@@ -163,17 +163,18 @@ public static class SagaHud
             }
             else if (text.text.Contains("счет"))
             {
-                text.text = "Твой этаж";
+                text.text = DataBook.Text("SagaHud.08", "Твой этаж");
                 text.color = new Color32(255, 185, 66, 255);
                 Place(text.transform, 0.5f, 0.5f, 500, 83, 0, 103);
             }
             else
             {
+                text.text = DataBook.Text("SagaHud.09", "Игра закончена");
                 text.fontSize = 74;
                 Place(text.transform, 0.5f, 0.5f, 760, 146, 0, 210);
             }
         }
-        Place(Button(panel, "Return", "В меню", 1, game.ExitInMenu).transform,
+        Place(Button(panel, "Return", DataBook.Text("SagaHud.10", "В меню"), 1, game.ExitInMenu).transform,
             0.5f, 0.5f, 500, 120, 0, -246);
     }
 
@@ -190,7 +191,8 @@ public static class SagaHud
         }
         plate.transform.SetAsFirstSibling();
 
-        var face = player is PlayerArcher ? SagaArt.Portrait(1) : SagaArt.VikingPortrait(player.Build.Path);
+        var face = compact ? SagaArt.Portrait(0)
+            : HubArt.Portrait(player.Build.Path, player is PlayerArcher, Expedition.Skin?.Tier ?? 0);
         var portrait = Image(plate.transform, "Hero", face);
         Place(portrait.transform, 0, .5f, 145, 145, 11);
 

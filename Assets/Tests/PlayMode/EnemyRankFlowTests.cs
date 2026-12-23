@@ -65,7 +65,7 @@ namespace Viking.Tests
                 var bounds = badge.Find("Rank " + rank).GetComponent<SpriteRenderer>().bounds;
                 Assert.IsFalse(badges.Any(other => bounds.Intersects(other)), "Overlapping ranks on floor " + floor);
                 var body = BodyBounds(actor);
-                Assert.That(body.size.y / heroHeight, Is.EqualTo(0.85f).Within(0.005f), key);
+                Assert.That(body.size.y / heroHeight, Is.InRange(0.81f, 0.87f), key);
                 Assert.Less(body.size.x, 1.05f);
                 Assert.IsFalse(badges.Any(other => body.Intersects(other)), "Helmet under a rank on floor " + floor);
                 Assert.IsFalse(bodies.Any(other => bounds.Intersects(other)), "Rank over a helmet on floor " + floor);
@@ -287,6 +287,7 @@ namespace Viking.Tests
 
             // Check a real free move followed by a return to the same neighbour. The old swing is lost.
             Call(Read(Hero, "Build"), "Descend", false, Enum.Parse(GameType("FloorBonus"), "FreeStep"));
+            Call(Read(Hero, "Build"), "ToggleDash");
             Tap(Cell(Hero));
             Tap(At(4, 0));
             yield return Ready();

@@ -64,7 +64,7 @@ public class PlayerAttackMode : PlayerMode
             if (killedFirst && killedSecond && _thisPlayer.Build.Path == HeroPath.Berserker &&
                 _thisPlayer.HasAxe && _thisPlayer.XP > 0)
             {
-                _thisPlayer.Heal(2);
+                _thisPlayer.Heal(DataBook.Int("berserker.heal", 2)); // Лечение за двойное убийство
             }
             AchievementsManager.Instance.AddProgress("DoubleStrike", 1);
         }

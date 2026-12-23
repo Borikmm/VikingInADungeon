@@ -6,7 +6,7 @@ public static class EnemyRanks
         {
             throw new System.ArgumentOutOfRangeException(nameof(rank));
         }
-        return type switch
+        (int hp, int damage) = type switch
         {
             EnemyType.warrior => rank == 1 ? (1, 1) : (2, rank == 2 ? 1 : 2),
             EnemyType.tank => (rank * 2, rank == 3 ? 2 : 1),
@@ -15,5 +15,17 @@ public static class EnemyRanks
             EnemyType.archer or EnemyType.mag => (rank, 1),
             _ => throw new System.ArgumentOutOfRangeException(nameof(type))
         };
+        string key = type + "." + rank;
+        return (DataBook.Int(key + ".hp", hp), DataBook.Int(key + ".damage", damage));
+    }
+
+    public static int Gold(EnemyType type, int rank)
+    {
+        if (type == EnemyType.warriorTutor)
+        {
+            return 0;
+        }
+        return type == EnemyType.Boss ? DataBook.Int("boss.gold", 65) :
+            DataBook.Int(type + "." + System.Math.Max(1, rank) + ".gold", 2);
     }
 }

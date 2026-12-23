@@ -44,8 +44,8 @@ namespace Viking.Tests
             yield return new WaitForSeconds(0.4f);
             Assert.AreEqual(4, Read(Hero, "XP"));
             Click("Meele attack");
-            Assert.AreEqual("Paths0", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
-            Assert.AreEqual("Paths3", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("Trainees1", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
+            Assert.AreEqual("TraineesPortraits1", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);
             yield return Snapshot("berserker");
             Tap(Cell(Enemies[0]));
             yield return Ready();
@@ -146,11 +146,20 @@ namespace Viking.Tests
 
                 if (floor == 4)
                 {
+                    Assert.AreEqual("None", Read(Read(hero, "Build"), "Path").ToString());
                     Assert.AreEqual(false, Call(progress, "CheckAchievement", "Stage5"));
                     Assert.AreEqual(false, Call(progress, "CheckReward", "Health"));
                     Assert.AreEqual(false, Call(progress, "CheckReward", "Abbyss"));
                     Assert.AreEqual(false, Call(progress, "CheckReward", "EnemyArcher"));
                     Assert.IsTrue(CanPress("RangeAttack"));
+                }
+                if (floor == 5)
+                {
+                    // On floor five every enemy spawns beyond throwing distance.
+                    var foe = (Component)Enemies[0];
+                    var spot = LandscapeCells().First(c => (bool)Read(c, "CanEnemyEnter") &&
+                        (bool)Read(c, "Hollow") && HexDistance(Cell(hero), c) == 3);
+                    Call(Map, "MoveToCell", Cell(foe), spot, foe.gameObject);
                     Click("RangeAttack");
                     var legal = (IList)Read(Presenter, "GreenCells");
                     Assert.IsNotEmpty(legal);
@@ -174,10 +183,10 @@ namespace Viking.Tests
                     Assert.AreEqual(5, Read(Read(hero, "Model"), "HandDamage"));
                     yield return Snapshot("axe-returned");
                 }
-                if (floor == 4)
+                if (floor == 5)
                 {
-                    Assert.AreEqual("Paths2", hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
-                    Assert.AreEqual("Paths5", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);
+                    Assert.AreEqual("Trainees3", hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
+                    Assert.AreEqual("TraineesPortraits3", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);
                     yield return Snapshot("thrower");
                 }
                 if (floor == 17)
@@ -202,8 +211,14 @@ namespace Viking.Tests
                     Assert.IsNull(Find("RewardCard"), "No cards behind the throw discovery");
                     StringAssert.IsMatch(@"""AxeRangeAttack""\s*:\s*true", System.IO.File.ReadAllText(
                         System.IO.Path.Combine(_profile, "rewards.json")));
-                    yield return ReadDiscoveries("Бросок топора", "Выбор пути");
-                    yield return Until(() => Find("RewardCard"), "path cards after both discoveries");
+                    yield return ReadDiscoveries("Бросок топора");
+                    Assert.IsNull(Find("RewardCard"));
+                    yield return AfterThirdFloor();
+                }
+                else if (floor == 4)
+                {
+                    yield return ReadDiscoveries("Выбор пути");
+                    yield return Until(() => Find("RewardCard"), "path cards at floor five");
                 }
                 else
                 {
@@ -211,13 +226,13 @@ namespace Viking.Tests
                 }
                 var options = GameObject.Find("Canvas/RewardsPanel/Grid").GetComponentsInChildren<Button>();
                 Assert.AreEqual(3, options.Length);
-                if (floor == 3)
+                if (floor == 4)
                 {
                     yield return Snapshot("paths");
                 }
-                options[floor == 3 ? 2 : 0].onClick.Invoke();
+                options[floor == 4 ? 2 : 0].onClick.Invoke();
                 yield return Ready();
-                if (floor >= 3)
+                if (floor >= 4)
                 {
                     Assert.AreEqual("Thrower", Read(Read(hero, "Build"), "Path").ToString());
                 }
@@ -254,6 +269,7 @@ namespace Viking.Tests
             Assert.AreEqual("None", Read(Read(Hero, "Build"), "Path").ToString());
             Assert.AreEqual(7, Read(Hero, "XP"));
             Assert.IsNotNull(GameObject.Find("RangeAttack"));
+            yield return Ready();
             Click("Pause");
             yield return Snapshot("pause");
             Click("PausePanel/Achievements");

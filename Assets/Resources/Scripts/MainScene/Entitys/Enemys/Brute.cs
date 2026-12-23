@@ -53,7 +53,7 @@ public sealed class Brute : Warrior
         await AttackAnimation(player.transform);
         if (this && player && player.IsAlife)
         {
-            await player.GetDamage(_damage * 2, this);
+            await player.GetDamage(_damage * DataBook.Int("brute.factor", 2), this);
         }
     }
 

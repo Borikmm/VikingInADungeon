@@ -56,7 +56,7 @@ public class TankStage : StageBoss
         spawnedObjects.Clear();
         angles.Clear();
 
-        _armorRemain = _armor;
+        _armorRemain = DataBook.Int("boss.armor", _armor);
 
         for (int i = 0; i < _armorRemain; i++)
         {

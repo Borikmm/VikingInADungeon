@@ -20,11 +20,20 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
     private void Show(FloorObject kind)
     {
         Kind = kind;
-        Sprite sprite = kind == FloorObject.Heart ? SagaArt.Item(8) : SagaArt.Landscape((int)kind);
-        float width = kind == FloorObject.Crate ? 0.82f : 0.75f;
+        Sprite sprite = kind switch
+        {
+            FloorObject.Heart => SagaArt.Item(8),
+            FloorObject.Crate => SagaArt.Landscape(0),
+            _ => HubArt.Rune(kind == FloorObject.Power ? 1 : 2)
+        };
+        float width = kind == FloorObject.Crate ? 0.82f : 0.85f;
         SagaArt.Fit(_view, sprite, width, width * sprite.rect.height / sprite.rect.width, 4);
         // Leave the bottom edge clear of the helmet of a hero standing one row below.
-        _view.transform.localPosition = Vector3.up * (kind == FloorObject.Crate ? 0.025f : 0.055f);
+        _view.transform.localPosition = Vector3.up * (kind == FloorObject.Crate ? 0.025f : -0.024f);
+        if (kind == FloorObject.Power || kind == FloorObject.Shield)
+        {
+            HubArt.Shine(_view);
+        }
     }
 
     public void BreakCrate()
@@ -61,7 +70,7 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
         {
             // Both movement modes remove the item before calling Interact. Leave it for a later step.
             _cell.SetObjectInside(gameObject);
-            PickupEffect.Label(_cell, _view.sprite, "Запас полон");
+            PickupEffect.Label(_cell, _view.sprite, DataBook.Text("FloorPickup.01", "Запас полон"));
             return;
         }
 
@@ -79,7 +88,7 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
             progress.AddProgress(Kind == FloorObject.Power ? "Power5" : "Shield5", 1f);
         }
         _player.RefreshStatus();
-        string title = heart ? "+1 жизнь" : Kind == FloorObject.Power ? "+2 к удару" : "+1 щит";
+        string title = heart ? DataBook.Text("FloorPickup.02", "+1 жизнь") : Kind == FloorObject.Power ? DataBook.Format("FloorPickup.03", $"+{RunBuild.RuneDamage} к удару") : DataBook.Format("FloorPickup.04", $"+{RunBuild.RuneShield} щит");
         PickupEffect.Label(_cell, _view.sprite, title);
         Destroy(gameObject);
     }

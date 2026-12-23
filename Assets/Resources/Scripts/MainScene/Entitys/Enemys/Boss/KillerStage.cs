@@ -235,7 +235,7 @@ public class KillerStage : StageBoss
             return;
         }
 
-        if (distance >= _distanceToShout)
+        if (distance >= DataBook.Int("boss.throw", _distanceToShout))
         {
             _axe.transform.SetParent(playerCell.transform);
             await ThrowAxeProcess(_axe, playerCell);

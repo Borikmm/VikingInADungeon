@@ -18,9 +18,10 @@ public sealed class RunReward : BaseReward
     public string Effect { get; private set; }
     public string Duration { get; private set; }
     public string Warning { get; private set; }
+    public bool IsPath { get; private set; }
 
     public static RunReward Create(string title, RewardCategory category, Sprite icon, string effect,
-        string detail, string duration, System.Action action, string warning = null)
+        string detail, string duration, System.Action action, string warning = null, Rarity? rarity = null)
     {
         var card = CreateInstance<RunReward>();
         card._name = title;
@@ -30,6 +31,8 @@ public sealed class RunReward : BaseReward
         card._description = detail;
         card.Duration = duration;
         card.Warning = warning;
+        card.IsPath = !rarity.HasValue;
+        card._rarity = rarity.GetValueOrDefault();
         card._apply = action;
         return card;
     }

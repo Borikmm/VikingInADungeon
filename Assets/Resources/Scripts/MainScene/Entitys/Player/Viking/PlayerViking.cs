@@ -158,8 +158,9 @@ public class PlayerViking : Player
 
     public void RefreshPath()
     {
-        SagaArt.FitViking(_spriteRenderer, Build.Path);
-        _portrait.sprite = SagaArt.VikingPortrait(Build.Path);
+        SagaArt.FitViking(_spriteRenderer, Build.Path, IsTutor);
+        _portrait.sprite = IsTutor ? SagaArt.VikingPortrait(Build.Path)
+            : HubArt.Portrait(Build.Path, false, Expedition.Skin?.Tier ?? 0);
         // A path may be chosen while the axe is still on the last enemy's tile.
         if (Model.IsHaveWeapon && _vikingUIManager.WeaponNow)
         {
@@ -169,7 +170,9 @@ public class PlayerViking : Player
 
     private void PlaceAxeInHand(Transform axe)
     {
-        axe.position = transform.position + SagaArt.AxeOffset(Build.Path);
+        var offset = IsTutor ? SagaArt.AxeOffset(Build.Path)
+            : HubArt.AxeOffset(Build.Path, Expedition.Skin?.Tier ?? 0);
+        axe.position = transform.position + offset;
         axe.rotation = Quaternion.identity;
     }
 
