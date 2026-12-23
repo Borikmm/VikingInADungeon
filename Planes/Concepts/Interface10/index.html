@@ -7,11 +7,13 @@
   <title>Резная сага · Выбор оформления</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./gold-tasks.css">
+  <link rel="stylesheet" href="./gold-cards.css">
   <script defer src="./preview.js"></script>
 </head>
 <body>
   <header>
-    <nav aria-label="Вариант интерфейса">
+    <nav id="variants" aria-label="Вариант интерфейса">
       <button data-version="1">1 · Золото</button>
       <button data-version="2">2 · Сияние</button>
       <button data-version="3">3 · Свиток</button>
@@ -94,6 +96,21 @@
       </symbol>
       <symbol id="mark" viewBox="0 0 46 46">
         <path d="M23 1l4 15 14-7-9 11 13 3-13 4 9 11-14-7-4 14-4-14-14 7 9-11-13-4 13-3L5 9l14 7z" fill="#fff9a6"/>
+      </symbol>
+      <symbol id="medal" viewBox="0 0 68 78">
+        <path d="M17 37L9 76l14-7 6 8 6-37m15-3 9 39-14-7-6 8-6-37" fill="#db4233" stroke="#351419" stroke-width="3"/>
+        <path d="M35 2l10 6 12 1 4 11 5 10-5 10-4 12-12 1-10 6-11-6-12-1-4-12-5-10 5-10 4-11 12-1z" fill="url(#gold)" stroke="#341c0f" stroke-width="3"/>
+        <circle cx="34" cy="30" r="20" fill="#963e11" stroke="#f8eda2" stroke-width="3"/>
+        <path d="M34 14l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="url(#gold)"/>
+      </symbol>
+      <symbol id="lock" viewBox="0 0 38 44">
+        <path d="M9 22v-8a10 10 0 1 1 20 0v8" fill="none" stroke="#ffe59e" stroke-width="6"/>
+        <rect x="2" y="16" width="34" height="26" rx="5" stroke="#62360f" stroke-width="2" fill="url(#gold)"/>
+        <path d="M16 36l1-6a4 4 0 1 1 4 0l1 6z" fill="#512511"/>
+      </symbol>
+      <symbol id="done" viewBox="0 0 50 50">
+        <path d="M6 22l13 13L44 9" stroke="#122e23" stroke-width="13" fill="none" stroke-linejoin="round"/>
+        <path d="M6 22l13 13L44 9" stroke="#95ffe0" stroke-width="7" fill="none" stroke-linejoin="round"/>
       </symbol>
     </defs>
   </svg>

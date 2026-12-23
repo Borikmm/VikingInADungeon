@@ -1,0 +1,168 @@
+@font-face {
+    font-family:Liberation;
+    src:url("../../../Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf") format("truetype");
+    font-display:swap;
+}
+.compare-gold header { gap:8px clamp(8px,2.4vw,36px) }
+.compare-gold .tasks {
+    --panel-width:221px;
+    top:93px; right:12px;
+    padding:9px 10px 12px;
+    font:700 20px/1.12 Liberation, Arial, sans-serif;
+    filter:drop-shadow(0 3px 2px #010610c9);
+}
+.compare-gold .tasks h2 {
+    height:46px; gap:13px;
+    font:700 27px/1.08 Liberation, Arial, sans-serif;
+    color:#fff1b7; text-shadow:0 2px 2px #090703;
+}
+.compare-gold .tasks h2 .knot { width:32px; height:32px }
+.compare-gold .tip p { font-family:Liberation, Arial, sans-serif }
+.job {
+    --fill:var(--ratio);
+    position:relative; isolation:isolate;
+    width:100%; height:145px;
+    display:block; font-size:20px; line-height:1.04;
+    color:#fffced; text-shadow:0 1px 2px #011314b8;
+    transition:transform .18s, filter .18s;
+}
+.job:hover,.job:focus-visible { transform:translateX(-4px); filter:brightness(1.15) }
+.job:focus-visible { outline:3px solid #fff3ad; outline-offset:0 }
+.job strong,.job .crest,.job .prize,.job .track,.job .score,.job > .mark { position:absolute }
+.job .crest,.job .prize,.job strong {
+    display:flex; align-items:center; justify-content:center;
+}
+.job strong {
+    font-weight:700; text-wrap:balance;
+    width:100%; height:42px; left:0; letter-spacing:-.4px;
+}
+.job .crest { height:72px; width:72px; font-size:63px }
+.job .crest > :first-child { filter:drop-shadow(0 3px 1px #0008) }
+.job .score { font-size:26px; font-variant-numeric:tabular-nums; white-space:nowrap; letter-spacing:-1px }
+.job .score b { font-size:31px; color:var(--sun) }
+.job .score b + b,.job .done,.job > .mark { display:none }
+.job .track {
+    height:11px; background:#051617; overflow:hidden;
+    border-radius:12px; box-shadow:inset 0 2px 2px #0007,0 1px 0 #fefccd4f;
+}
+.job .track::before {
+    content:""; position:absolute; inset:0;
+    border-radius:inherit; transform-origin:left;
+    background:linear-gradient(180deg,#fdffeb,var(--bright) 35%,var(--mid));
+    transform:scaleX(var(--fill)); transition:transform .38s;
+}
+.job .prize {
+    bottom:6px; height:29px; left:6px; right:6px;
+    gap:6px; font-size:17px; color:#ffe290;
+    background:#021515b3;
+    clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%);
+}
+.job .prize .icon:not(.lock) { font-size:26px }
+.job .prize .lock { font-size:18px }
+.job .prize .medal { font-size:28px; height:1.17em }
+.job .done {
+    position:absolute; bottom:-2px; right:-6px;
+    font-size:40px; filter:drop-shadow(0 2px 2px #0f5536);
+}
+.job > .mark { left:3px; top:4px; font-size:33px; animation:twinkle 1.8s ease-in-out infinite }
+.job[aria-pressed=true] { --fill:1; --bright:#a7ffcc; --mid:#19b889 }
+.job[aria-pressed=true] :is(.lock,.score b:first-child) { display:none }
+.job[aria-pressed=true] :is(.score b + b,.done,.mark) { display:inline-block }
+.job[aria-pressed=true] .prize { background:#046746; color:white; animation:reward-pop .45s ease-out }
+.job[aria-pressed=true] .prize .icon:not(.lock) { animation:float 1.7s ease-in-out infinite }
+@keyframes reward-pop { 0% { transform:scale(.88) } 60% { transform:scale(1.09) } }
+
+/* Резные щиты. A full shield and bar read as one horizontal progress meter. */
+.gold1 .tasks::after {
+    background:radial-gradient(ellipse at 50% 0,#257566,transparent 32%),linear-gradient(120deg,#0d423c,#042327 56%,#051f1e);
+}
+.gold1 .job { height:148px }
+.gold1 .job::before,.gold1 .job::after {
+    content:""; position:absolute; inset:0 0 3px;
+    clip-path:polygon(7% 0,93% 0,100% 9%,100% 91%,93% 100%,7% 100%,0 91%,0 9%);
+    z-index:-2; background:var(--gold);
+}
+.gold1 .job::after {
+    inset:2px 2px 5px; z-index:-1;
+    background:radial-gradient(circle at 21% 26%,var(--mid),transparent 30%),
+        linear-gradient(165deg,var(--deep),#071e21 68%);
+}
+.gold1 .crest {
+    left:6px; top:5px; border-radius:50%;
+    background:radial-gradient(circle at 40% 27%,var(--bright),var(--shade) 60%);
+    border:2px solid #ffdc7f; box-shadow:inset 0 0 0 2px #482a18,0 1px 2px #120f11;
+}
+.gold1 .job .score { left:80px; width:116px; top:14px }
+.gold1 .job .track { left:89px; width:96px; top:52px }
+.gold1 .job strong { top:73px; padding:0 6px }
+.gold1 .job .prize { bottom:7px; background-color:#0006 }
+.gold1 .job[aria-pressed=true] .prize { background:#03563e }
+
+/* Знамёна. The title sits beside the emblem, with a continuous progress rail below it. */
+.gold2 .tasks { padding:8px 7px 12px }
+.gold2 .tasks::after { background:linear-gradient(120deg,#59290f,#25161a 26%,#000f16) }
+.gold2 .job {
+    height:150px; color:white; text-shadow:0 2px 2px #000b;
+    --cloth:polygon(0 0,100% 0,100% 89%,50% 98%,0 89%);
+}
+.gold2 .job::before,.gold2 .job::after {
+    content:""; position:absolute; inset:0;
+    background:var(--gold); clip-path:var(--cloth); z-index:-2;
+}
+.gold2 .job::after {
+    inset:3px; z-index:-1;
+    background:linear-gradient(90deg,#ffdf8544 0 2%,transparent 2% 5%,#ffa3 5% 6%,transparent 6% 94%,#ffa3 94% 95%,transparent 95% 98%,#ffdf8544 98%),
+        repeating-linear-gradient(45deg,#00000008 0 2px,#ffffff03 2px 4px),
+        linear-gradient(140deg,var(--mid),var(--shade) 40%,var(--deep) 89%);
+}
+.gold2 .job .crest { top:8px; left:5px; font-size:68px }
+.gold2 .job strong { width:120px; height:65px; left:76px; top:12px; font-size:20px }
+.gold2 .job .track { top:84px; left:96px; right:19px; height:12px }
+.gold2 .job .score { left:11px; width:82px; top:76px; font-size:22px; color:#fff2cf }
+.gold2 .job .score b { font-size:26px; color:white }
+.gold2 .job .prize { bottom:13px; left:15px; right:15px; background-color:#03060c77; color:#fff2ba }
+.gold2 .job[aria-pressed=true] .prize { background:#049763 }
+
+/* Чертог. The illuminated seal marks the same fraction as the number underneath it. */
+.gold3 .tasks { padding:8px 11px 11px }
+.gold3 .tasks::after {
+    background:linear-gradient(125deg,#2c5062,#0e2736 20%,#121e24 98%);
+}
+.gold3 .job {
+    height:149px; color:#251805; text-shadow:0 1px #fff9;
+    --stone:polygon(0 8px,8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px));
+}
+.gold3 .job::after,.gold3 .job::before {
+    content:""; position:absolute;
+    inset:1px 0 5px; clip-path:var(--stone);
+    z-index:-2; background:var(--gold);
+}
+.gold3 .job::after {
+    z-index:-1; inset:3px 2px 7px;
+    background:
+        repeating-linear-gradient(38deg,#fff1 0 2px,#783b0904 2px 5px),
+        radial-gradient(ellipse at 75% 33%,#fff5d5,#ffdf9a 67%,#d19e50);
+    box-shadow:inset 0 0 0 3px #8e541e;
+}
+.gold3 .job .crest {
+    width:70px; height:70px; font-size:56px;
+    top:9px; left:14px; border-radius:50%;
+    background:radial-gradient(circle at 43% 43%,var(--shade),var(--deep) 68%);
+    box-shadow:0 0 0 2px #5c371c,0 1px 2px 1px #2b1017;
+}
+.gold3 .job .track {
+    top:9px; left:14px; height:70px; width:70px;
+    border-radius:50%; background:conic-gradient(var(--bright) calc(1turn * var(--fill)),#040c1b6b 0);
+    mask:radial-gradient(circle,transparent 59%,#000 61%);
+    box-shadow:none;
+}
+.gold3 .job .track::before { display:none }
+.gold3 .job .score { top:81px; left:4px; width:90px; font-size:23px; color:#291706 }
+.gold3 .job .score b { color:#983504; font-size:26px }
+.gold3 .job strong { width:101px; height:86px; top:12px; left:92px; font-size:20px }
+.gold3 .job .prize {
+    left:12px; right:12px; bottom:11px; height:26px;
+    background:#52331b; color:#fff4d3; text-shadow:0 1px 2px #000;
+}
+.gold3 .job[aria-pressed=true] .prize { background:#00503d }
+.gold3 .job .prize .icon:not(.lock) { font-size:23px }

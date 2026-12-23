@@ -96,6 +96,7 @@ main { flex: 1; position: relative; overflow: hidden }
 }
 .ground { position:absolute; inset:0; filter:drop-shadow(0 10px 0 #0005) }
 .hex { width:95px; height:63px; position:absolute; transform:translate(-50%,-50%) }
+.hex.hero,.hex.foe { z-index:1 }
 .hex > .icon { width:100%; height:100%; position:absolute }
 .hex .figure { position:absolute; bottom:11px; left:50%; transform:translateX(-50%); font-size:65px }
 .figure > .icon { display:block }
@@ -104,6 +105,8 @@ main { flex: 1; position: relative; overflow: hidden }
 .hero .figure { bottom:7px; font-size:83px; filter:drop-shadow(0 3px 1px #0006) }
 .hex .badge {
     position:absolute;
+    width:max-content;
+    white-space:nowrap;
     left:50%;
     bottom:0;
     transform: translateX(-50%);

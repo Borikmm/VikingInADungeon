@@ -3,8 +3,15 @@ const stage = document.querySelector("#game");
 const viewport = document.querySelector("main");
 const url = new URL(location.href);
 const scenes = ["battle", "reward", "class", "tasks"];
+const gold = [1,2,3].includes(+url.searchParams.get("gold"));
+if (gold) {
+    document.body.classList.add("compare-gold");
+    document.querySelector("#variants").innerHTML =
+        ["Резные щиты","Знамёна","Чертог"].map((title,i) =>
+            `<button data-version="${i+1}">${i+1} · ${title}</button>`).join("");
+}
 const state = {
-    version: [1, 2, 3].includes(+url.searchParams.get("v")) ? +url.searchParams.get("v") : 1,
+    version: gold ? +url.searchParams.get("gold") : [1,2,3].includes(+url.searchParams.get("v")) ? +url.searchParams.get("v") : 1,
     scene: scenes.includes(url.searchParams.get("scene")) ? url.searchParams.get("scene") : "battle",
     action: 0
 };
@@ -77,7 +84,7 @@ function cells(intro) {
             const near = ["3,5", "3,6", "4,4", "4,6", "5,5", "5,6"].includes(key);
             const target = enemy && near;
             const tile = pit ? "pit" : "tile";
-            field += `<div class="hex ${player ? "hero" : ""} ${near && !actor ? "reachable" : ""} ${target ? "target" : ""} ${actor === "crate" ? "breakable" : ""}"
+            field += `<div class="hex ${player ? "hero" : enemy ? "foe" : ""} ${near && !actor ? "reachable" : ""} ${target ? "target" : ""} ${actor === "crate" ? "breakable" : ""}"
                 style="left:${294 + 69.2*x}px; top:${154 + y*59.7 - (x%2)*29.85}px">
                 ${icon(tile)}
                 ${actor ? `<div class="figure">${icon(actor)}${player ? icon("axe") : ""}</div>` : ""}
@@ -107,6 +114,7 @@ function stats(intro) {
 }
 
 function tasks(intro) {
+    if (gold) return goldTasks(intro);
     const jobs = intro ? [
         ["crate", "Разбей ящик", 0, 1],
         ["axe", "Пройди 3 этажа", 1, 3],
@@ -117,6 +125,33 @@ function tasks(intro) {
             <div class="progress">${icon(pic)}<span><b>${done}</b> / ${count}</span></div>
             <strong>${name}</strong><i style="--amount:${100*done/count}%"></i>
         </div>`).join("")}
+        ${intro ? shimmer() : ""}
+    </section>`;
+}
+
+function goldTasks(intro) {
+    const jobs = intro ? [
+        ["crate", "Шагни на ящик", 0, 1, "Руны", "power"],
+        ["scroll", "Пройди 3 этажа", 1, 3, "Выбор пути", "guardian"],
+        ["pit", "Дойди до 5-го этажа", 2, 5, "+1 на старте", "heart"]
+    ] : [
+        ["ward", "Отбей 4 удара", 2, 4, "Достижение", "medal"],
+        ["disc", "Подбери щит 2 раза", 1, 2, "Достижение", "medal"],
+        ["chop", "Победи 60 врагов", 7, 60, "Достижение", "medal"]
+    ];
+    return `<section class="tasks" ${["reward","class"].includes(state.scene)?"inert":""}>
+        <h2>${icon("knot")}Задачи${icon("knot")}</h2>
+        ${jobs.map(([pic,name,done,count,prize,mark],i)=>
+            `<button class="job ${["leaf","water","fire"][i]}" data-job="${i}" aria-pressed="false"
+                aria-label="${name}. ${done} из ${count}. ${prize}. Показать выполнение задачи."
+                style="--ratio:${done/count}">
+                <span class="crest">${icon(pic)}${icon("done")}</span>
+                <strong>${name}</strong>
+                <span class="score"><b>${done}</b><b>${count}</b> / ${count}</span>
+                <span class="track"></span>
+                <span class="prize">${icon("lock")}${icon(mark)}<span>${prize}</span></span>
+                ${icon("mark")}
+            </button>`).join("")}
         ${intro ? shimmer() : ""}
     </section>`;
 }
@@ -164,7 +199,7 @@ function tutorial() {
 function draw() {
     const intro = state.scene === "tasks";
     const choosing = state.scene === "reward" || state.scene === "class";
-    stage.className = "v" + state.version + " " + (intro ? "tutorial" : state.scene);
+    stage.className = (gold ? "v1 gold" : "v") + state.version + " " + (intro ? "tutorial" : state.scene);
     stage.dataset.mode = state.action;
     stage.innerHTML = `<div class="world"><div class="ground">${cells(intro)}</div></div>
         <div class="noise"></div>
@@ -194,7 +229,7 @@ function switchTo(data) {
         state.scene = data.scene;
         state.action = 0;
     }
-    url.searchParams.set("v",state.version);
+    url.searchParams.set(gold?"gold":"v",state.version);
     url.searchParams.set("scene",state.scene);
     if (location.protocol !== "file:") history.replaceState(null,"",url);
     draw();
@@ -220,6 +255,7 @@ document.addEventListener("click", event=>{
     const button = event.target.closest("button");
     if (!button) return;
     if (button.dataset.version || button.dataset.scene) switchTo(button.dataset);
+    else if (button.dataset.job) button.setAttribute("aria-pressed",button.getAttribute("aria-pressed") !== "true");
     else if (button.dataset.action) act(+button.dataset.action);
     else if (button.dataset.option) select(button);
     else if (button.classList.contains("menu")) {

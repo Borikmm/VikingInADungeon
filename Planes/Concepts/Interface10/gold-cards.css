@@ -1,0 +1,216 @@
+/* Header, cards and focus for the three refinements of Gold. The board and
+   the first comparison use the original styles. */
+#game.v1:is(.gold1,.gold2,.gold3) .choice {
+    --shine:linear-gradient(125deg,#de832c,#fff3ab 18%,#ab5118 30%,#ffcb42 54%,#fff5b4 68%,#ba581a 83%,#f7b94e);
+    background:radial-gradient(ellipse at 50% 40%,#03201e35 35%,#000a0d99);
+    --banner-row:0;
+}
+#game.v1.gold2 .choice { --banner-row:50% }
+#game.v1.gold3 .choice { --banner-row:100% }
+.v1:is(.gold1,.gold2,.gold3) .choice::before {
+    content:"";
+    position:absolute;
+    inset:5px auto auto 50%;
+    transform:translateX(-50%);
+    width:920px;
+    height:132px;
+    background:url("golden-trim.svg") center var(--banner-row)/920px 396px no-repeat;
+    filter:drop-shadow(0 6px 5px #000b);
+    pointer-events:none;
+}
+.v1:is(.gold1,.gold2,.gold3) .choice h1 {
+    position:relative;
+    height:49px;
+    margin-top:33px;
+    font-size:48px;
+    line-height:1;
+    color:#fff1b1;
+    text-shadow:0 3px 1px #170b06,0 1px 5px #4e1704;
+}
+.v1:is(.gold1,.gold2,.gold3) .choice h1 .knot { display:none }
+.v1:is(.gold1,.gold2,.gold3) .choice .subtitle {
+    position:relative;
+    color:#fff7e6;
+    font:700 22px/1.18 Liberation,"Segoe UI",sans-serif;
+    text-shadow:0 2px 2px #160903;
+}
+.v1:is(.gold1,.gold2,.gold3) .cards { margin-top:49px; gap:47px }
+.v1:is(.gold1,.gold2,.gold3) .option {
+    --gold:var(--shine);
+    width:348px;
+    height:517px;
+    font-family:Liberation,"Segoe UI",sans-serif;
+    text-shadow:0 2px 1px #0008;
+}
+.v1:is(.gold1,.gold2,.gold3) .paths .option { height:539px }
+.v1:is(.gold1,.gold2,.gold3) .choice .water {
+    --bright:#a6e6ff; --shade:#145cc0; --mid:#218fec; --deep:#0f326d; --dark:#081833;
+}
+.v1:is(.gold1,.gold2,.gold3) .choice .fire {
+    --bright:#ffb48c; --shade:#c02e1e; --mid:#ef501c; --deep:#781411; --dark:#260908;
+}
+.v1:is(.gold1,.gold2,.gold3) .choice .leaf {
+    --bright:#90ffc9; --shade:#078553; --mid:#12ae6e; --deep:#074738; --dark:#031e19;
+}
+.v1:is(.gold1,.gold2,.gold3) .label {
+    font-size:21px;
+    font-weight:900;
+    text-shadow:0 1px 3px #24100a;
+    color:#fff9e2;
+    letter-spacing:1.75px;
+}
+.v1:is(.gold1,.gold2,.gold3) .label::before,
+.v1:is(.gold1,.gold2,.gold3) .label::after { background:var(--shine); box-shadow:1px 1px 1px #250e04 }
+.v1:is(.gold1,.gold2,.gold3) .name { color:#fff2c2; font-size:46px; text-shadow:0 3px 1px #160803,0 0 8px #0007 }
+.v1:is(.gold1,.gold2,.gold3) .detail { font-size:23px; width:298px; line-height:1.22; text-wrap:balance }
+.v1:is(.gold1,.gold2,.gold3) .paths .detail { font-size:21px; line-height:1.18; top:281px; width:304px }
+.v1:is(.gold1,.gold2,.gold3) .risk {
+    top:389px; color:#ff9187; font-size:20px; font-weight:900;
+    background:#270706; border:1px solid #ff765880; border-radius:6px; padding:6px 9px;
+}
+.v1:is(.gold1,.gold2,.gold3) .take {
+    bottom:39px;
+    color:#391f07;
+    text-shadow:0 1px 0 #fff7;
+    background:linear-gradient(#fff4c4 0 6%,#ffdf84 7%,#ed9829 94%,#ae511c 95%);
+    clip-path:polygon(0 50%,8% 0,92% 0,100% 50%,92% 100%,8% 100%);
+}
+.v1:is(.gold1,.gold2,.gold3) .highlight .take { background:linear-gradient(#fffde3,#ffcd5a) }
+.v1:is(.gold1,.gold2,.gold3) .option[aria-pressed=true] .take { background:#fff3bf }
+.v1:is(.gold1,.gold2,.gold3) .option.highlight .current { inset:-7px }
+.v1:is(.gold1,.gold2,.gold3) .option.highlight .spark { top:0; right:12%; font-size:43px }
+
+/* 1. Painted shields with a gilded boss, a hammered rim and corner rivets. */
+.v1.gold1 .option {
+    --frame:polygon(31px 0,calc(100% - 31px) 0,100% 31px,100% 87%,87% 96%,50% 100%,13% 96%,0 87%,0 31px);
+}
+.v1.gold1 .option .panel {
+    background:radial-gradient(ellipse at 46% 28%,var(--mid) 3%,var(--shade) 48%,var(--deep) 72%);
+}
+.v1.gold1 .option .panel::before {
+    inset:5px;
+    background:
+        radial-gradient(circle at 36px 36px,#ffe17b 2px,#bc5b1d 5px,#210d05 6px,transparent 7px),
+        radial-gradient(circle at calc(100% - 36px) 36px,#ffe17b 2px,#bc5b1d 5px,#210d05 6px,transparent 7px),
+        repeating-linear-gradient(90deg,transparent 0 37px,#00000022 38px,#ffffff17 40px,transparent 41px),
+        linear-gradient(90deg,#0306086b,transparent 39%,transparent 61%,#0306086b);
+    box-shadow:inset 0 0 0 2px #ffe2957a;
+}
+.v1.gold1 .option .panel::after {
+    inset:37% 7px 7px;
+    background:linear-gradient(var(--shade),var(--deep) 14%,var(--dark) 57%,var(--deep));
+    clip-path:polygon(0 0,50% 8%,100% 0,100% 81%,87% 93%,50% 100%,13% 93%,0 81%);
+}
+.v1.gold1 .symbol { font-size:123px; height:142px; top:61px }
+.v1.gold1 .paths .symbol { font-size:111px; top:58px; height:112px }
+.v1.gold1 .symbol::before {
+    position:absolute;
+    content:"";
+    width:1.08em;
+    height:1.08em;
+    border-radius:50%;
+    border:3px solid #ffda7c;
+    box-shadow:0 3px 0 3px #391909,0 0 0 8px #ffc66a36,inset 0 0 0 4px #0f0b0661;
+    background:radial-gradient(ellipse at center,var(--shade),var(--deep));
+}
+.v1.gold1 .symbol i { height:160%; mask-image:radial-gradient(ellipse,transparent 25%,black 42%,transparent 68%) }
+.v1.gold1 .paths .symbol i { height:183% }
+.v1.gold1 .paths .option .panel::after { top:32% }
+.v1.gold1 .take { bottom:46px }
+.v1.gold1 .paths .take { bottom:45px }
+
+/* 2. Banners hang from gold crossbars and carry a stitched border. */
+.v1.gold2 .option { --frame:polygon(0 0,100% 0,100% 99%,50% 93%,0 99%) }
+.v1.gold2 .option .panel {
+    background:
+        repeating-linear-gradient(90deg,transparent 0 3px,#1f0e090f 3px 4px),
+        linear-gradient(90deg,#1208074a,transparent 14%,#ffffff0d 25%,#1708001a 33%,transparent 55%,#fff1c013 77%,#0707074a),
+        linear-gradient(var(--deep),var(--shade) 9%,var(--mid) 31%,var(--shade) 43%,var(--deep) 55%,var(--dark) 77%,var(--shade));
+}
+.v1.gold2 .option .panel::before {
+    inset:9px 7px;
+    background:none;
+    border:2px dashed #ffe27985;
+    clip-path:none;
+}
+.v1.gold2 .option .panel::after {
+    height:13px;
+    inset:auto 0 14px;
+    clip-path:polygon(0 85%,50% 0,100% 85%,100% 100%,50% 15%,0 100%);
+    background:#fff3a7;
+    transform:scaleY(2.6);
+}
+.v1.gold2 .option::after {
+    content:"";
+    position:absolute;
+    inset:-1px -11px auto;
+    height:15px;
+    box-shadow:0 2px 3px 1px #351605;
+    border-radius:4px;
+    background:linear-gradient(90deg,#8b420e44 2%,#ffe8ae44 2% 5%,transparent 5% 95%,#ffe8ae44 95% 98%,#8b420e44 98%),
+        linear-gradient(#653919,#fff3b7 19%,#ffc353 43%,#944f16 74%,#f7b348);
+}
+.v1.gold2 .name {
+    width:calc(100% + 24px);
+    top:204px;
+    background:linear-gradient(90deg,var(--deep) 0%,var(--shade),var(--deep));
+    border-block:3px solid #ffc96a;
+    clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);
+}
+.v1.gold2 .label { top:29px }
+.v1.gold2 .symbol { font-size:140px; top:54px }
+.v1.gold2 .paths .symbol { top:59px; font-size:111px }
+.v1.gold2 .paths .name { top:174px }
+.v1.gold2 .option .effect { top:277px }
+.v1.gold2 .paths .option .effect { top:244px }
+.v1.gold2 .option .take { bottom:55px }
+.v1.gold2 .choice .option .spark { top:7px; right:3% }
+
+/* 3. A timber lintel, gold diamonds and an inset tablet below each crest. */
+.v1.gold3 .option {
+    --frame:polygon(50% 0,95% 0,95% 3%,100% 3%,100% 97%,95% 97%,95% 100%,5% 100%,5% 97%,0 97%,0 3%,5% 3%,5% 0);
+}
+.v1.gold3 .option .panel {
+    background:
+        repeating-linear-gradient(91deg,#42180710 0 2px,#ffeeb40f 3px 4px,transparent 5px 13px),
+        linear-gradient(90deg,#301209aa 1%,transparent 19% 81%,#301209aa 99%),
+        radial-gradient(ellipse at 50% 25%,var(--mid),var(--shade) 39%,var(--deep) 75%);
+}
+.v1.gold3 .option .panel::before {
+    clip-path:none;
+    background:transparent;
+    border:solid 2px #ffd879a1;
+    inset:17px 18px;
+}
+.v1.gold3 .option .panel::after {
+    inset:48% 9px 8px;
+    clip-path:polygon(0 14px,12% 0,88% 0,100% 14px,100% 92%,96% 92%,96% 100%,4% 100%,4% 92%,0 92%);
+    background:linear-gradient(var(--deep),var(--dark) 39%,#170f08 80%,#331a0a);
+    border-top:3px solid #ffdc7e;
+}
+.v1.gold3 .label {
+    padding:0 21px;
+    top:4px;
+    min-width:218px;
+    height:49px;
+    clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);
+    background:linear-gradient(#8c461b,#451d0d 28%,#2a0f06 74%,#8c461b);
+    border-block:3px solid #fcd278;
+}
+.v1.gold3 .name { top:198px }
+.v1.gold3 .symbol { top:52px; height:141px; font-size:130px }
+.v1.gold3 .symbol::before,.v1.gold3 .symbol::after {
+    position:absolute;
+    content:"";
+    width:88%;
+    height:37px;
+    background:var(--shine);
+    clip-path:polygon(0 50%,6% 0,12% 50%,19% 10%,23% 50%,77% 50%,81% 10%,88% 50%,94% 0,100% 50%,94% 100%,88% 50%,81% 90%,77% 50%,23% 50%,19% 90%,12% 50%,6% 100%);
+}
+.v1.gold3 .symbol::after { transform:scale(.94,.63); background:var(--deep) }
+.v1.gold3 .symbol > .icon { z-index:1 }
+.v1.gold3 .symbol i { height:140% }
+.v1.gold3 .paths .symbol { font-size:112px; height:115px; top:55px }
+.v1.gold3 .paths .name { top:171px }
+.v1.gold3 .paths .option .panel::after { top:41% }
+.v1.gold3 .option .take { bottom:34px }

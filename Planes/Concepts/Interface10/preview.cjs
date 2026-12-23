@@ -8,13 +8,17 @@ const assets = path.resolve(__dirname, "../../../Assets/Resources");
 const files = new Map([
     ["/", "index.html"], ["/index.html", "index.html"],
     ["/styles.css", "styles.css"], ["/preview.js", "preview.js"],
+    ["/gold-cards.css", "gold-cards.css"],
+    ["/golden-trim.svg", "golden-trim.svg"],
+    ["/gold-tasks.css", "gold-tasks.css"],
+    ["/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf", path.resolve(assets, "../TextMesh Pro/Fonts/LiberationSans.ttf")],
     ["/Assets/Resources/Fonts/Ponomr/Ponomar-Regular.ttf", path.join(assets, "Fonts/Ponomr/Ponomar-Regular.ttf")]
 ]);
 for (const name of ["Objects", "Cast", "Paths", "Dungeon", "Landscape"]) {
     files.set("/Assets/Resources/Saga/" + name + ".png", path.join(assets, "Saga", name + ".png"));
 }
 
-const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".ttf": "font/ttf", ".png": "image/png" };
+const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".ttf": "font/ttf", ".png": "image/png", ".svg": "image/svg+xml" };
 http.createServer((request, response) => {
     const file = files.get(request.url.split("?")[0]);
     if (!file || !["GET", "HEAD"].includes(request.method)) {

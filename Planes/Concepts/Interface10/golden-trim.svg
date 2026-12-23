@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="396" viewBox="0 0 920 396">
+  <defs>
+    <!-- Three 920 × 132 bands. All lettering is live text in the prototype. -->
+    <linearGradient id="brass" x2=".12" y2="1">
+      <stop stop-color="#fffaab"/><stop offset=".25" stop-color="#ffce55"/>
+      <stop offset=".5" stop-color="#df7b16"/><stop offset=".74" stop-color="#ffd867"/>
+      <stop offset="1" stop-color="#b66521"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".25" y2="1">
+      <stop stop-color="#fffab4"/><stop offset=".35" stop-color="#fde7ad"/>
+      <stop offset=".64" stop-color="#c88a37"/><stop offset="1" stop-color="#824411"/>
+    </linearGradient>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#955524"/><stop offset=".28" stop-color="#703515"/>
+      <stop offset=".56" stop-color="#48210f"/><stop offset="1" stop-color="#2b1209"/>
+    </linearGradient>
+    <linearGradient id="cloth" x2="0" y2="1">
+      <stop stop-color="#750e12"/><stop offset=".12" stop-color="#be2d11"/>
+      <stop offset=".5" stop-color="#91160a"/><stop offset="1" stop-color="#4f0807"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".2" y2="1">
+      <stop stop-color="white"/><stop offset=".34" stop-color="#c8e8ec"/>
+      <stop offset=".81" stop-color="#8f9796"/><stop offset="1" stop-color="#332d29"/>
+    </linearGradient>
+    <radialGradient id="sea" r=".7">
+      <stop stop-color="#125246"/><stop offset="1" stop-color="#031d23"/>
+    </radialGradient>
+    <radialGradient id="gem" cx=".35" cy=".2" r=".8">
+      <stop stop-color="white"/><stop offset=".21" stop-color="#ff7f3b"/>
+      <stop offset=".65" stop-color="#d9260c"/><stop offset="1" stop-color="#5a0805"/>
+    </radialGradient>
+    <radialGradient id="boss" cx=".32" cy=".19" r=".8">
+      <stop stop-color="#fff6ae"/><stop offset=".25" stop-color="#ffcf4f"/>
+      <stop offset=".68" stop-color="#c9640b"/><stop offset="1" stop-color="#763409"/>
+    </radialGradient>
+    <path id="weave" d="M37 87 69 55 95 81 62 114 14 66 64 16 114 66 146 34 174 62 142 94 67 19 43 43 78 78 147 9"/>
+    <g id="torc" stroke="#180f08" stroke-linejoin="round">
+      <path d="M7 64 60 10H165L194 64 162 122H60Z" fill="#072021" stroke-width="4"/>
+      <use href="#weave" stroke-width="16" stroke-linecap="round" fill="none"/>
+      <use href="#weave" stroke="url(#brass)" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M76 103 110 69 130 89 108 111Z" fill="url(#brass)" stroke-width="3"/>
+      <circle cx="92" cy="65" r="52" stroke-width="3" fill="url(#brass)"/>
+      <circle cx="92" cy="65" r="45" stroke-width="3" fill="url(#wood)"/>
+      <g transform="translate(92 65) rotate(-17)">
+        <path d="M-35-27V27M-21-38V38M0-42V42M21-38V38M35-27V27" stroke-width="3"/>
+        <path d="M-17-40-7-17-8 17-17 40 14 40 7 17 7-17 14-40Z" fill="#076854" stroke-width="3"/>
+        <path d="M-40-17-17-7 17-7 40-17 40 14 17 7-17 7-40 14Z" fill="#076854" stroke-width="3"/>
+        <circle r="49" stroke-dasharray=".1 19.14" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <circle r="26" fill="url(#edge)" stroke-width="3"/>
+        <circle r="21" fill="url(#boss)" stroke-width="2"/>
+        <path d="M0-15 12 0 0 15-12 0Z" fill="url(#gem)" stroke-width="3"/>
+      </g>
+      <path d="M163 12 181 34 181 98 163 120 148 105 165 83 165 49 148 26Z" fill="url(#brass)" stroke-width="4"/>
+      <path d="m169 55 8 11-8 11-8-11Z" fill="url(#gem)" stroke-width="2"/>
+    </g>
+    <g id="banner" stroke="#28110c" stroke-width="4" stroke-linejoin="round">
+      <path d="M6 22 136 12 170 99 128 123 14 112 46 68Z" fill="url(#cloth)"/>
+      <path d="M14 30 134 19M23 104 129 116" stroke="#ffb434" stroke-width="4"/>
+      <path d="M133 29 171 99 128 123Z" fill="#4a0f09"/>
+    </g>
+    <g id="axe" stroke="#190f0c" stroke-width="4" stroke-linejoin="round">
+      <path d="M56 96 151 12Q161 12 163 23L72 111Q56 119 56 96Z" fill="url(#wood)"/>
+      <path d="M54 91 76 109 62 121Q50 119 44 101Z" fill="url(#brass)"/>
+      <path d="m76 81 12 16m-2-26 13 16m-2-26 13 16m-1-26 13 15" stroke="#ba6320" stroke-width="5"/>
+      <path d="M97 5Q126 38 183 40Q179 77 146 91Q134 48 73 43Q74 19 97 5Z" fill="url(#steel)"/>
+      <path d="M97 5Q126 38 183 40M146 91Q134 48 73 43" fill="none" stroke="#fff1bc" stroke-width="4"/>
+      <path d="M104 21 91 32 155 63 165 49 150 54 156 68 102 37Z" stroke="#5b3e22" stroke-width="3" fill="none"/>
+      <path d="M120 45 131 29 147 41 133 57Z" fill="url(#brass)"/>
+    </g>
+    <g id="dragon" stroke="#1b0e08" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M170 114Q105 143 65 93L35 115 45 81 12 86 31 58Q1 40 4 9L46 28 41 8Q79 10 101 29L137 32 166 62 147 80 125 64 95 59Q96 87 154 84L178 104Z" fill="url(#brass)"/>
+      <path d="M59 38 26 26Q47 58 86 52L63 66Q85 118 145 108L133 98Q90 96 81 65L92 53 131 53 156 68 133 43 90 44 66 23 73 39Z" fill="#613013"/>
+      <path d="M106 61 125 62 117 77 115 66M127 66 140 74 134 82Z" fill="#fff6d2" stroke-width="2"/>
+      <path d="m103 32 15 13-21-1-12-9Z" fill="url(#gem)" stroke-width="3"/>
+      <path d="M52 52 41 69 60 61M65 70 56 85 71 80" fill="none"/>
+      <path d="M169 12 199 64 169 116 142 99 158 85 170 92 185 64 160 26Z" fill="url(#brass)"/>
+      <path d="m173 53 7 11-7 11-7-11Z" fill="#f43116" stroke-width="3"/>
+    </g>
+  </defs>
+
+  <g stroke-linejoin="round">
+    <path d="M106 12H373L386 6H534L547 12H814V120H547L534 126H386L373 120H106Z" fill="url(#brass)" stroke="#220c06" stroke-width="4"/>
+    <path d="M123 19H797V113H123Z" fill="url(#sea)" stroke="#432114" stroke-width="3"/>
+    <path d="M179 24H741M179 108H741" stroke="#ffd878" stroke-width="2" opacity=".78"/>
+    <use href="#torc"/>
+    <use href="#torc" transform="translate(920) scale(-1 1)"/>
+  </g>
+  <g transform="translate(0 132)">
+    <use href="#banner"/>
+    <use href="#banner" transform="translate(920) scale(-1 1)"/>
+    <path d="M122 8Q133 0 170 8Q460 35 750 8Q787 0 798 8L790 113Q460 126 130 113Z" fill="url(#cloth)" stroke="#1e0e05" stroke-width="6"/>
+    <path d="M140 12Q460 29 780 12M140 106Q460 118 780 106" fill="none" stroke="#ffce6d" stroke-width="4"/>
+    <use href="#axe"/>
+    <use href="#axe" transform="translate(920) scale(-1 1)"/>
+  </g>
+  <g transform="translate(0 264)" stroke-linejoin="round">
+    <path d="M116 25H301L326 8H594L619 25H804V107H590L565 125H355L330 107H116Z" fill="url(#edge)" stroke="#1b140b" stroke-width="4"/>
+    <path d="M132 20H788L747 66 788 112H132L173 66Z" fill="url(#wood)" stroke="#301c0e" stroke-width="5"/>
+    <path d="M155 24H765M155 107H765" stroke="#ffd781" stroke-width="3"/>
+    <path d="m415 115 14-7 16 7 15-7 15 7 16-7 14 7m-90-7 14 7 16-7 15 7 15-7 16 7 14-7" stroke="#6e3015" stroke-width="3" fill="none"/>
+    <use href="#dragon"/>
+    <use href="#dragon" transform="translate(920) scale(-1 1)"/>
+  </g>
+</svg>
