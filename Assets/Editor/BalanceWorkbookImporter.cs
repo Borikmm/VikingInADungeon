@@ -1,0 +1,224 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Xml;
+using System.Xml.Linq;
+using UnityEditor;
+using UnityEditor.AssetImporters;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+[ScriptedImporter(1, "xlsx")]
+public sealed class BalanceWorkbookImporter : ScriptedImporter
+{
+    private const string Folder = "Assets/Resources/Баланс/";
+    private static readonly string[] Books = { "Тексты", "Противники", "Баланс" };
+    private static readonly XNamespace X = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    private static readonly string[] WaveFields =
+        { "count", "ii", "iii", "tank", "archer", "mag", "killer", "brute", "tank2", "archer2" };
+
+
+    public override void OnImportAsset(AssetImportContext context)
+    {
+        if (!context.assetPath.StartsWith(Folder, StringComparison.Ordinal) ||
+            !Books.Contains(Path.GetFileNameWithoutExtension(context.assetPath)))
+        {
+            return;
+        }
+        try
+        {
+            var book = ScriptableObject.CreateInstance<DataBook>();
+            book.Fill(Read(context.assetPath));
+            context.AddObjectToAsset("data", book);
+            context.SetMainObject(book);
+        }
+        catch (Exception exception)
+        {
+            context.LogImportError(context.assetPath + " — " + exception.Message);
+        }
+    }
+
+
+    [MenuItem("Tools/Викинг/Проверить книги")]
+    public static void Validate()
+    {
+        var all = new Dictionary<string, string>();
+        foreach (string name in Books)
+        {
+            string path = Folder + name + ".xlsx";
+            var rows = Read(path);
+            var asset = AssetDatabase.LoadAssetAtPath<DataBook>(path);
+            if (!asset || asset.Count != rows.Count)
+            {
+                throw new BuildFailedException("Проверьте импорт " + path);
+            }
+            foreach (var row in rows)
+            {
+                all.Add(row.Key, row.Value);
+            }
+        }
+        DataBook.Reload();
+        foreach (var row in all)
+        {
+            if (DataBook.Text(row.Key, null) != row.Value)
+            {
+                throw new BuildFailedException("Повторите импорт Excel. Не совпала запись " + row.Key);
+            }
+        }
+        if (all["boss.hp"] == null || int.Parse(all["boss.shield"]) >= int.Parse(all["boss.hp"]) ||
+            int.Parse(all["boss.fury"]) >= int.Parse(all["boss.shield"]))
+        {
+            throw new BuildFailedException("У босса здоровье должно быть выше порога щита, затем идёт порог ярости.");
+        }
+        Debug.Log("Проверены книги Excel. Записей " + all.Count);
+    }
+
+    // Excel may store an inline string or an index into a shared rich text table.
+    private static string Content(XElement element)
+    {
+        return string.Concat(element.Descendants(X + "t").Select(part => part.Value));
+    }
+
+    private static XDocument Open(ZipArchiveEntry entry)
+    {
+        using var stream = entry.Open();
+        using var xml = XmlReader.Create(stream, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 8_000_000
+        });
+        return XDocument.Load(xml, LoadOptions.PreserveWhitespace);
+    }
+
+    public static Dictionary<string, string> Read(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
+        var strings = zip.GetEntry("xl/sharedStrings.xml");
+        string[] shared = strings == null ? Array.Empty<string>() :
+            Open(strings).Root.Elements(X + "si").Select(Content).ToArray();
+        var rows = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var sheet in zip.Entries.Where(e => e.FullName.StartsWith("xl/worksheets/sheet", StringComparison.Ordinal)
+            && e.FullName.EndsWith(".xml", StringComparison.Ordinal)))
+        {
+            string format = null;
+            foreach (var row in Open(sheet).Descendants(X + "row"))
+            {
+                var fields = new string[16];
+                foreach (var cell in row.Elements(X + "c"))
+                {
+                    string address = (string)cell.Attribute("r");
+                    if (string.IsNullOrEmpty(address) || !char.IsDigit(address[1]))
+                    {
+                        continue;
+                    }
+                    int pos = address[0] - 'A';
+                    if (pos < 0 || pos >= fields.Length)
+                    {
+                        continue;
+                    }
+                    string value = cell.Element(X + "v")?.Value;
+                    fields[pos] = (string)cell.Attribute("t") switch
+                    {
+                        "s" => shared[int.Parse(value, CultureInfo.InvariantCulture)],
+                        "inlineStr" => Content(cell),
+                        _ => value
+                    };
+                }
+                string id = fields[0]?.Trim();
+                if (string.IsNullOrEmpty(id))
+                {
+                    continue;
+                }
+                if (id == "Код")
+                {
+                    format = fields[2];
+                    continue;
+                }
+                string location = $"{sheet.Name}, строка {row.Attribute("r")?.Value}, {id}";
+                int Value(int column, int min, int max)
+                {
+                    if (!decimal.TryParse(fields[column], NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ||
+                        number != decimal.Truncate(number) || number < min || number > max)
+                    {
+                        throw new InvalidDataException($"{location} — столбец {(char)('A' + column)}, нужно целое от {min} до {max}.");
+                    }
+                    return (int)number;
+                }
+                void Put(string key, string value)
+                {
+                    if (string.IsNullOrWhiteSpace(value) || !rows.TryAdd(key, value))
+                    {
+                        throw new InvalidDataException(location + " — пустое значение или дубликат.");
+                    }
+                }
+                switch (format)
+                {
+                    case "Текст":
+                        string text = fields[2];
+                        if (int.TryParse(fields[3], out int count) && count > 0)
+                        {
+                            try
+                            {
+                                string.Format(text ?? "", new object[count]);
+                            }
+                            catch (FormatException)
+                            {
+                                throw new InvalidDataException(location + " — проверьте подстановки в фигурных скобках.");
+                            }
+                        }
+                        Put(id, text);
+                        break;
+                    case "Значение":
+                        Put(id, Value(2, Value(3, 0, 100000), Value(4, 1, 100000)).ToString());
+                        break;
+                    case "Здоровье":
+                        Put(id + ".hp", Value(2, 1, 999).ToString());
+                        Put(id + ".damage", Value(3, 1, 99).ToString());
+                        Put(id + ".gold", Value(4, 0, 9999).ToString());
+                        break;
+                    case "Всего":
+                        int countEnemies = Value(2, 1, 15);
+                        int assigned = 0;
+                        for (int i = 0; i < WaveFields.Length; i++)
+                        {
+                            int amount = Value(i + 2, 0, i < 3 ? 15 : 3);
+                            Put(id + "." + WaveFields[i], amount.ToString());
+                            if (i > 0)
+                            {
+                                assigned += i < 3 ? amount : Math.Min(1, amount);
+                            }
+                        }
+                        if (assigned > countEnemies || (fields[10] != "0" && fields[5] == "0") ||
+                            (fields[11] != "0" && fields[6] == "0"))
+                        {
+                            throw new InvalidDataException(location + " — проверьте общее число и ранги противников.");
+                        }
+                        break;
+                    default:
+                        throw new InvalidDataException(location + " — неизвестная шапка листа.");
+                }
+            }
+        }
+        if (rows.Count == 0)
+        {
+            throw new InvalidDataException(path);
+        }
+        return rows;
+    }
+}
+
+public sealed class CheckBalanceBeforeBuild : IPreprocessBuildWithReport
+{
+    public int callbackOrder => 0;
+
+    public void OnPreprocessBuild(BuildReport report)
+    {
+        BalanceWorkbookImporter.Validate();
+    }
+}
