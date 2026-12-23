@@ -8,7 +8,7 @@ public class TutorManager : MSManager, IEventReceiver<TutorGiveAxe>,
 
     internal enum Beat
     {
-        Wake, Axe, Walk, Noise, Skeleton, Health, Danger, Turns, Approach, Strike, Victory, Leave
+        Wake, Axe, Walk, Found, Skeleton, Health, Danger, Turns, Approach, Strike, Victory, Leave
     }
 
     private Beat _beat;
@@ -55,14 +55,14 @@ public class TutorManager : MSManager, IEventReceiver<TutorGiveAxe>,
         Beat.Wake => (DataBook.Text("TutorManager.01", "Где я?.. Кто я?"), DataBook.Text("TutorManager.02", "Кругом одни камни…")),
         Beat.Axe => (DataBook.Text("TutorManager.03", "Ой, что там блестит?"), DataBook.Text("TutorManager.04", "Да это же мой топор!")),
         Beat.Walk => (DataBook.Text("TutorManager.05", "Нажми на викинга."), DataBook.Text("TutorManager.06", "Иди по точкам к топору.")),
-        Beat.Noise => (DataBook.Text("TutorManager.07", "Топор у меня! Пора в путь."), DataBook.Text("TutorManager.08", "Тише… Что за шум?")),
-        Beat.Skeleton => (DataBook.Text("TutorManager.09", "Скелет!"), DataBook.Text("TutorManager.10", "Надо быть осторожнее.")),
+        Beat.Found => (DataBook.Text("TutorManager.07", "Ага, этот топор мне пригодится!"), DataBook.Text("TutorManager.08", "Нужно найти выход отсюда…")),
+        Beat.Skeleton => (DataBook.Text("TutorManager.09", "Что за шум?.. Скелет!"), DataBook.Text("TutorManager.10", "Надо быть осторожнее.")),
         Beat.Health => (DataBook.Text("TutorManager.11", "Сердца — твоё здоровье."), DataBook.Text("TutorManager.12", "Враги отнимают их ударами.")),
         Beat.Danger => (DataBook.Text("TutorManager.13", "Если здоровье на нуле,"), DataBook.Text("TutorManager.14", "ты проиграешь.")),
         Beat.Turns => (DataBook.Text("TutorManager.15", "Вы ходите по очереди."), DataBook.Text("TutorManager.16", "Сначала ты, затем скелет.")),
         Beat.Approach => (DataBook.Text("TutorManager.17", "Твой ход!"), DataBook.Text("TutorManager.18", "Шагни к скелету.")),
         Beat.Strike => (DataBook.Text("TutorManager.19", "Скелет рядом!"), DataBook.Text("TutorManager.20", "Жми «Удар», затем на скелета.")),
-        Beat.Victory => (DataBook.Text("TutorManager.21", "Внизу прячется босс."), DataBook.Text("TutorManager.22", "Победи его на 20-м этаже!")),
+        Beat.Victory => (DataBook.Text("TutorManager.21", "Внизу ждёт первый босс."), DataBook.Text("TutorManager.22", "Победи его на 20-м этаже!")),
         Beat.Leave => (DataBook.Text("TutorManager.23", "Шагни на лестницу."), DataBook.Text("TutorManager.24", "Она ведёт вниз.")),
         _ => throw new System.ArgumentOutOfRangeException(nameof(beat))
     };
@@ -90,11 +90,12 @@ public class TutorManager : MSManager, IEventReceiver<TutorGiveAxe>,
             case Beat.Walk:
                 _firstStep.Present(title, line, false);
                 break;
-            case Beat.Noise:
+            case Beat.Found:
                 _firstStep.Present(title, line, true, _player.transform);
-                BootStrap.MusicManager.PlaySound("Rattle");
+                BootStrap.MusicManager.PlaySound("AxeFound");
                 break;
             case Beat.Skeleton:
+                BootStrap.MusicManager.PlaySound("Rattle");
                 map.SpawnEnemyOnCell(EnemyType.warriorTutor, 6, 4);
                 _firstStep.Present(title, line, true, map.GetCellWithXY(6, 4).transform);
                 break;
@@ -131,7 +132,7 @@ public class TutorManager : MSManager, IEventReceiver<TutorGiveAxe>,
     {
         if (_beat == Beat.Walk)
         {
-            Enter(Beat.Noise);
+            Enter(Beat.Found);
         }
     }
 

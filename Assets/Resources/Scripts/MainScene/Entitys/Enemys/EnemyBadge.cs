@@ -45,7 +45,7 @@ internal sealed class EnemyBadge
 
     public void SetHealth(int value)
     {
-        _health.text = value.ToString();
+        SetNumber(_health, value);
     }
 
     public void Hide()
@@ -66,15 +66,20 @@ internal sealed class EnemyBadge
         var label = new GameObject(name, typeof(RectTransform)).AddComponent<TextMeshPro>();
         label.transform.SetParent(_root, false);
         label.transform.localPosition = new Vector3(x, -0.28f);
-        label.rectTransform.sizeDelta = new Vector2(0.18f, 0.25f);
         label.font = SagaHud.Font;
-        label.fontSize = 3.2f;
         label.fontStyle = FontStyles.Bold;
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.alignment = TextAlignmentOptions.Midline;
         label.sortingOrder = 68;
         label.color = new Color32(255, 247, 215, 255);
-        label.text = value.ToString();
+        SetNumber(label, value);
         return label;
+    }
+
+    private static void SetNumber(TextMeshPro label, int value)
+    {
+        label.fontSize = value >= 10 ? 2.45f : 3.2f;
+        label.rectTransform.sizeDelta = new Vector2(value >= 10 ? .28f : .18f, .25f);
+        label.text = value.ToString();
     }
 }

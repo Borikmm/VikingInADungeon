@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -15,17 +16,161 @@ namespace Viking.Tests
         private static object ExpeditionValue(string key) =>
             GameType("Expedition").GetProperty(key).GetValue(null);
 
-        [UnityTest]
-        public IEnumerator HubShowsUnaffordablePriceWithinTheFrame()
+        private static IEnumerator WalkInHub(int x, int y)
         {
+            string target = $"Tile-{x}-{y}";
+            var point = GameObject.Find(target).GetComponent<RectTransform>().anchoredPosition;
+            var hub = Find("HubView");
+            Click(target);
+            yield return Until(() => Read(hub, "_steps") == null, "finish walking to " + target);
+            var traveler = GameObject.Find("Traveler").GetComponent<RectTransform>();
+            Assert.Less(Vector2.Distance(traveler.anchoredPosition, point), .1f, target);
+        }
+
+        private static IEnumerator ApproachShop(string id)
+        {
+            switch (id)
+            {
+                case "Skin": yield return WalkInHub(9, 3); break;
+                case "Axe": yield return WalkInHub(3, 3); break;
+                case "Potions": yield return WalkInHub(4, 1); break;
+                case "Depart": yield return WalkInHub(8, 1); break;
+            }
+            Click(id == "Depart" ? "HubDepart" : "Shop-" + id);
+        }
+
+        [UnityTest]
+        public IEnumerator FirstHubTourRequiresVisitingEveryCounterWithoutSpending()
+        {
+            // Earlier versions stored only the slide deck. It must not hide the new guided walk.
             Directory.CreateDirectory(_profile);
             File.WriteAllText(Path.Combine(_profile, "gameInfo.json"), @"{""guide.ShopLesson"":true}");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
+            UnlockHub();
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 777 });
+            yield return null;
+            Click("OpenHub");
+            Assert.IsFalse(GameObject.Find("HubDepart").GetComponent<Button>().enabled);
+            yield return Snapshot("hub-first-visit");
+            Click("SkipTour");
+            yield return Snapshot("hub-skip");
+            var backdrop = GameObject.Find("ConfirmTour");
+            var submit = GameObject.Find("ConfirmSkip").GetComponent<Button>();
+            var pointer = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(submit.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.ExecuteHierarchy(backdrop, pointer, ExecuteEvents.pointerUpHandler);
+            submit.OnPointerUp(pointer);
+            ExecuteEvents.ExecuteHierarchy(backdrop, pointer, ExecuteEvents.pointerClickHandler);
+            Assert.IsTrue(backdrop.activeInHierarchy, "Dragging out of the window cannot skip the tour");
+            ExecuteEvents.ExecuteHierarchy(backdrop, pointer, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.ExecuteHierarchy(backdrop, pointer, ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.ExecuteHierarchy(backdrop, pointer, ExecuteEvents.pointerClickHandler);
+            Assert.IsTrue(backdrop.activeInHierarchy, "Only an explicit confirmation can skip the tour");
+            Click("CancelSkip");
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Tour"));
+            Assert.IsNull(GameObject.Find("TourOK"));
+
+            foreach (var (shop, sample) in new[] { ("Skin", "skin2"), ("Axe", "axe2"), ("Potions", "bomb") })
+            {
+                yield return ApproachShop(shop);
+                Assert.IsFalse(GameObject.Find("ShopBack").GetComponent<Button>().enabled);
+                Click("Item-" + sample);
+                yield return Snapshot("hub-trial-" + sample);
+                Click("Buy-" + sample);
+                Assert.AreEqual(777, ExpeditionValue("Gold"));
+                Assert.IsNull(ExpeditionValue("Skin"));
+                Assert.IsNull(ExpeditionValue("Axe"));
+                Assert.AreEqual(0, ((IList)ExpeditionValue("Bag")).Count);
+                Assert.IsNull(GameObject.Find("TourOK"));
+            }
+            yield return WalkInHub(8, 1);
+            yield return Snapshot("hub-gate-tour");
+            Click("TourOK");
+            Assert.IsNull(GameObject.Find("Tour"));
+            Assert.IsNotNull(GameObject.Find("Locked-1/Price"));
+            Assert.IsNotNull(GameObject.Find("Locked-2/Price"));
+            Assert.IsTrue(GameObject.Find("HubDepart").GetComponent<Button>().enabled);
+            Click("HubBack");
+            yield return null;
+            Click("OpenHub");
+            Assert.IsNull(GameObject.Find("Tour"), "The tour is not forced again");
+        }
+
+        [UnityTest]
+        public IEnumerator HubMasterworksKeepTheirAppearanceAndCompanionInBattle()
+        {
+            Directory.CreateDirectory(_profile);
+            File.WriteAllText(Path.Combine(_profile, "gameInfo.json"),
+                @"{""newGame"":false,""guide.SkipBasics"":true,""guide.ShopLesson"":true,""guide.HubTour"":true}");
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            Rescue(0);
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 20000 });
+            yield return null;
+            Click("OpenHub");
+            Click("Friend-0");
+            Assert.IsNull(GameObject.Find("CompanionPanel"), "Chat requires walking to the companion");
+            yield return WalkInHub(4, 4);
+            Click("Friend-0");
+            Click("TakeCompanion");
+            Click("LeaveCompanion");
+            yield return null;
+            Assert.AreEqual(0, GameType("Fellowship").GetProperty("Selected").GetValue(null));
+            yield return ApproachShop("Skin");
+            var sets = new[] { "Frost", "Dragon", "Asgard" };
+            for (int tier = 3; tier <= 5; tier++)
+            {
+                Click("Item-skin" + tier);
+                Click("PreviewPath");
+                var icon = GameObject.Find("Details/Icon").GetComponent<Image>();
+                Assert.AreEqual(sets[tier - 3] + "2", icon.sprite.name);
+                yield return Snapshot("hub-guard-" + tier);
+                Click("Buy-skin" + tier);
+            }
+            Click("ShopBack");
+            yield return ApproachShop("Axe");
+            for (int tier = 3; tier <= 5; tier++)
+            {
+                Click("Item-axe" + tier);
+                Click("Buy-axe" + tier);
+                var icon = GameObject.Find("Inventory-Axe/Item").GetComponent<Image>();
+                Assert.AreEqual("Arsenal" + tier, icon.sprite.name);
+            }
+            Click("ShopBack");
+            yield return Snapshot("hub-masterworks");
+            yield return ApproachShop("Depart");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Assert.AreEqual(0, GameType("Fellowship").GetProperty("Selected").GetValue(null));
+            Assert.AreEqual("Asgard0", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
+            Call(Hero, "ChoosePath", System.Enum.Parse(GameType("HeroPath"), "Guardian"));
+            var view = Hero.transform.Find("Saga").GetComponent<SpriteRenderer>();
+            var armed = view.sprite;
+            Assert.AreEqual("Asgard2", armed.name);
+            Assert.AreEqual("AsgardPortraits2", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);
+            Damage(Hero, 1);
+            Assert.AreNotSame(armed, view.sprite);
+            var shield = Find("GuardianShield").GetComponentInChildren<SpriteRenderer>();
+            Assert.AreSame(armed.texture, shield.sprite.texture);
+            yield return Until(() => shield.sortingOrder == 8, "Masterwork shield landed");
+            yield return Snapshot("hub-asgard-shield");
+        }
+
+        [UnityTest]
+        public IEnumerator HubShowsUnaffordablePriceWithinTheFrame()
+        {
+            Directory.CreateDirectory(_profile);
+            File.WriteAllText(Path.Combine(_profile, "gameInfo.json"), @"{""guide.ShopLesson"":true,""guide.HubTour"":true}");
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            UnlockHub();
+            yield return null;
             Click("Canvas/Buttons/OpenHub");
             foreach (var shop in new[] { "Axe", "Potions", "Skin", "Slot" })
             {
-                Click("Shop-" + shop);
+                yield return ApproachShop(shop);
                 yield return Snapshot("hub-price-" + shop);
                 var card = GameObject.Find("Details").GetComponent<RectTransform>();
                 var hint = (RectTransform)card.Find("Hint");
@@ -43,22 +188,24 @@ namespace Viking.Tests
         {
             Directory.CreateDirectory(_profile);
             File.WriteAllText(Path.Combine(_profile, "gameInfo.json"),
-                @"{""newGame"":false,""guide.SkipBasics"":true,""guide.ShopLesson"":true}");
+                @"{""newGame"":false,""guide.SkipBasics"":true,""guide.ShopLesson"":true,""guide.HubTour"":true}");
             File.WriteAllText(Path.Combine(_profile, "achievements.json"),
                 @"{""FirstBlood"":1,""Stage4"":1,""Stage5"":1,""Stage10"":1}");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 650 });
+            UnlockHub();
+            yield return null;
             Click("Canvas/Buttons/OpenHub");
-            Click("Shop-Skin");
+            yield return ApproachShop("Skin");
             Click("Item-skin2");
             Click("Buy-skin2");
             Click("ShopBack");
-            Click("Shop-Axe");
+            yield return ApproachShop("Axe");
             Click("Item-axe2");
             Click("Buy-axe2");
             Click("ShopBack");
-            Click("Shop-Potions");
+            yield return ApproachShop("Potions");
             Click("Item-insurance");
             Click("Buy-insurance");
             Click("ShopBack");
@@ -88,6 +235,14 @@ namespace Viking.Tests
             {
                 Damage(Hero, 200);
             }
+            if (full && SceneManager.GetActiveScene().name == "Menu")
+            {
+                yield return Until(() => CanPress("EnterHall"), "boss victory in the hub");
+                Click("EnterHall");
+                Assert.IsNotNull(ExpeditionValue("Skin"));
+                Assert.IsNotNull(ExpeditionValue("Axe"));
+                yield break;
+            }
             yield return Until(() => CanPress("VisitHub"), "insured end screen");
             yield return new WaitForSeconds(.4f);
             yield return Snapshot("hub-insured");
@@ -104,30 +259,33 @@ namespace Viking.Tests
         {
             Directory.CreateDirectory(_profile);
             File.WriteAllText(Path.Combine(_profile, "gameInfo.json"),
-                @"{""newGame"":false,""guide.SkipBasics"":true,""guide.ShopLesson"":true}");
+                @"{""newGame"":false,""guide.SkipBasics"":true,""guide.ShopLesson"":true,""guide.HubTour"":true}");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
+            Rescue(1);
             var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
             var field = profile.GetType().GetField("PlayerClassNow");
             field.SetValue(profile, System.Enum.Parse(field.FieldType, "archer"));
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1000 });
+            UnlockHub();
+            yield return null;
             Click("Canvas/Buttons/OpenHub");
-            Click("Shop-Axe");
+            yield return ApproachShop("Axe");
             Click("Buy-axe1");
             Click("ShopBack");
             Assert.AreEqual("Bows1", GameObject.Find("Traveler/Bow").GetComponent<Image>().sprite.name);
             yield return Snapshot("hub-ice-bow");
-            Click("Shop-Skin");
+            yield return ApproachShop("Skin");
             Click("Item-skin2");
             Click("Buy-skin2");
             Click("ShopBack");
-            Click("Shop-Axe");
+            yield return ApproachShop("Axe");
             Click("Item-axe2");
             Click("Buy-axe2");
             Click("ShopBack");
             Assert.AreEqual("Bows2", GameObject.Find("Traveler/Bow").GetComponent<Image>().sprite.name);
             yield return Snapshot("hub-thunder-bow");
-            Click("HubDepart");
+            yield return ApproachShop("Depart");
             yield return Loaded("SampleScene");
             yield return Ready();
             var actor = Hero.transform.Find("Saga");
@@ -149,18 +307,23 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1000 });
+            UnlockHub();
+            yield return null;
             Click("Canvas/Buttons/OpenHub");
-            yield return Until(() => CanPress("LessonOK"), "Market lesson");
-            Click("LessonOK");
-            yield return Until(() => !GameObject.Find("HubLessons"), "First visit lesson closed");
+            yield return Until(() => CanPress("SkipTour"), "Market lesson");
+            Click("SkipTour");
+            Click("ConfirmSkip");
+            Assert.IsNull(GameObject.Find("Tour"));
             Assert.IsNull(GameObject.Find("Canvas/Buttons/Start"), "Menu must not overlap the map");
-            var traveler = GameObject.Find("Traveler").GetComponent<RectTransform>();
-            var destination = GameObject.Find("Tile-5-3").GetComponent<RectTransform>();
-            Click(destination.name);
-            yield return Until(() => Vector2.Distance(traveler.anchoredPosition, destination.anchoredPosition) < .1f,
-                "Traveler reaches the selected hex");
-            yield return Snapshot("hub-market");
             Click("Shop-Skin");
+            Assert.IsNull(GameObject.Find("Counter"), "No shopping from across the map");
+            Click("Inventory-Skin");
+            Assert.IsNull(GameObject.Find("Counter"), "Equipment shortcuts respect the walking rule");
+            Click("HubDepart");
+            Assert.IsTrue(GameObject.Find("Traveler"), "No departure across the map");
+            yield return WalkInHub(5, 3);
+            yield return Snapshot("hub-market");
+            yield return ApproachShop("Skin");
             Click("Item-skin2");
             Click("PreviewPath");
             var example = GameObject.Find("Details/Icon").GetComponent<Image>();
@@ -173,14 +336,14 @@ namespace Viking.Tests
             Click("Equip-skin2");
             Click("ShopBack");
             Assert.AreEqual("Jarls0", GameObject.Find("Traveler/Hero").GetComponent<Image>().sprite.name);
-            Click("Shop-Axe");
+            yield return ApproachShop("Axe");
             Click("Item-axe2");
             Click("Buy-axe2");
             Click("Shop-Slot");
             Click("Buy-slot");
             Assert.IsNotNull(GameObject.Find("Empty-1"));
             Click("ShopBack");
-            Click("Shop-Potions");
+            yield return ApproachShop("Potions");
             Click("Item-bomb");
             Click("Buy-bomb");
             Click("Unpack-0");
@@ -191,7 +354,7 @@ namespace Viking.Tests
             int remaining = (int)ExpeditionValue("Gold");
             Assert.Less(remaining, 1000);
             Click("ShopBack");
-            Click("HubDepart");
+            yield return ApproachShop("Depart");
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual("Jarls0", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);

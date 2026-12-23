@@ -66,7 +66,7 @@ public sealed class Brute : Warrior
     }
 
     private bool IsAdjacent((int, int) position) =>
-        FlatHexGrid.Distance((ThisMapSell.X, ThisMapSell.Y), position) == 1;
+        FlatHexGrid.Distance((ThisMapSell.X, ThisMapSell.Y), position) <= (IsRare ? DataBook.Int("rare.bruteRange", 2) : 1);
 
     private void StartCharging()
     {

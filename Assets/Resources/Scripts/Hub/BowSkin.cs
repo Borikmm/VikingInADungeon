@@ -20,7 +20,7 @@ internal static class BowSkin
         var grip = armor switch
         {
             0 => new Vector2(scout ? .91f : .918f, .48f),
-            2 => new Vector2(scout ? .895f : .89f, .50f),
+            >= 2 => new Vector2(scout ? .895f : .89f, .50f),
             _ => new Vector2(.91f, .45f)
         };
         if (!Bodies.TryGetValue(original, out var body) || !body)
@@ -28,7 +28,7 @@ internal static class BowSkin
             body = Cut(original, grip, armor);
             Bodies[original] = body;
         }
-        var bow = SagaArt.Slice("Bows", weapon.Tier, new Rect((weapon.Tier - 1) * 256, 0, 256, 512), 512, 512);
+        var bow = HubArt.Weapon(weapon.Tier, true);
         float ratio = original.rect.width / original.rect.height;
         var offset = new Vector2((grip.x - .5f) * ratio - .043f, grip.y - .5f);
         return (body, bow, offset);
@@ -60,13 +60,13 @@ internal static class BowSkin
             0, SpriteMeshType.FullRect);
         body.name = original.name;
         float boot = armor switch { 0 => .846f, 1 => .851f, _ => .84f };
-        float hip = armor == 2 ? .798f : .825f;
-        float head = armor == 2 ? .64f : .732f;
+        float hip = armor >= 2 ? .798f : .825f;
+        float head = armor >= 2 ? .64f : .732f;
         var vertices = new Vector2[]
         {
             new(0, 0), new(boot, 0), new(boot, .026f), new(hip, .134f), new(hip, grip.y - .064f),
             new(1, grip.y - .064f), new(1, grip.y + .064f),
-            new(.79f, grip.y + .064f), new(.772f, .75f), new(head, armor == 2 ? .967f : .881f), new(head, 1),
+            new(.79f, grip.y + .064f), new(.772f, .75f), new(head, armor >= 2 ? .967f : .881f), new(head, 1),
             new(0, 1), new(0, grip.y)
         };
         for (int i = 0; i < vertices.Length; i++)

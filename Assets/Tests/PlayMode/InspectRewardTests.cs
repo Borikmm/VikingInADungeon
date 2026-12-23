@@ -54,12 +54,40 @@ namespace Viking.Tests
             Assert.AreEqual(navigation, EventSystem.current.sendNavigationEvents);
             CollectionAssert.AreEqual(offers, RewardButtons().Select(RewardOf));
 
+            float previousSpeed = Time.timeScale;
+            Time.timeScale = 1.5f;
             cards.Single(b => (string)Read(RewardOf(b), "Name") == "Оберег").onClick.Invoke();
+            yield return Until(() => CanPress("LessonOK"), "first blue hearts");
+            Assert.IsNotNull(GameObject.Find("Guide-Armor"));
+            Assert.IsFalse((bool)Read(Hero, "CanAction"));
+            var plate = GameObject.Find("Guide-Armor/GuideCard/Example/Health").transform;
+            var lost = plate.Find("Spent/Blue");
+            var red = plate.Cast<Transform>().Where(p => p.name == "Red").ToArray();
+            Assert.AreEqual(3, red.Length);
+            yield return Until(() => lost.localScale.x < .1f, "blue heart absorbs hit");
+            Assert.IsTrue(red.All(icon => icon.gameObject.activeSelf && icon.localScale.x > .95f));
+            yield return Snapshot("armor-hit");
+            yield return Until(() => lost.localScale.x > .99f, "armor regenerates on descent");
+            Assert.AreEqual("Новый этаж", Read(GameObject.Find("GuideCard/Example/Change")
+                .GetComponent("TextMeshProUGUI"), "text"));
+            yield return Snapshot("armor-refill");
+            Click("LessonOK");
+            Time.timeScale = previousSpeed;
+            yield return Until(() => !GameObject.Find("Guide-Armor"), "armor dismissed");
             yield return Ready();
             var build = Read(Hero, "Build");
             var hp = Read(Hero, "XP");
             Assert.AreEqual(2, Read(build, "Ward"));
             Assert.IsNotNull(GameObject.Find("WardHeart"));
+            Click("Help");
+            Click("Replay-Armor");
+            yield return Until(() => CanPress("LessonOK"), "replay armor");
+            yield return ReturnToBook("LessonOK");
+            Click("LessonsBack");
+            yield return Ready();
+            Assert.IsNull(GameObject.Find("Guide-Armor"));
+            Assert.AreEqual(2, Read(build, "Ward"));
+            Assert.AreEqual(hp, Read(Hero, "XP"));
             yield return Snapshot("blue-hearts");
             Damage(Hero, 1);
             Assert.AreEqual(hp, Read(Hero, "XP"));
@@ -71,13 +99,101 @@ namespace Viking.Tests
             Assert.IsNotNull(GameObject.Find("Goals"));
             yield return Snapshot("inspect-board");
             Click("InspectClass");
-            yield return Until(() => CanPress("GuideOK"), "class during inspection");
+            yield return Until(() => CanPress("GuideContinue"), "class during inspection");
             Assert.IsFalse((bool)Read(Hero, "CanAction"));
+            Assert.IsNull(GameObject.Find("GuideOK"));
+            Click("GuideContinue");
             Click("GuideOK");
             yield return Until(() => !GameObject.Find("InspectPath"), "back to inspection");
             Assert.IsFalse((bool)Read(Hero, "CanAction"));
             Click("BackToRewards");
             Assert.AreEqual(3, RewardButtons().Length);
+        }
+
+        [UnityTest]
+        public IEnumerator EachHealingCardKeepsItsOwnRarityAndRestoresItsListedAmount()
+        {
+            yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
+            var panel = (Component)Read(Find("MSManager"), "rewardsManager");
+            panel.gameObject.SetActive(true);
+            foreach (var (floor, id, amount, rarity) in new[]
+            {
+                (1, "heal2", 2, "Common"), (6, "heal3", 3, "Unusual"),
+                (21, "heal4", 4, "Rare"), (49, "heal4", 4, "Rare"), (14, "heal3", 3, "Unusual")
+            })
+            {
+                int lost = (int)Read(Hero, "XP") - 1;
+                Damage(Hero, lost);
+                Assert.AreEqual(1, Read(Hero, "XP"));
+                Call(panel, "SetRewards", floor);
+                var cards = RewardButtons().Select(RewardOf).ToArray();
+                Assert.AreEqual(3, cards.Length);
+                var healing = cards.Single(option => ((string)Read(option, "Id")).StartsWith("heal"));
+                Assert.AreEqual(id, Read(healing, "Id"));
+                Assert.AreEqual(rarity, Read(healing, "Rarity").ToString());
+                StringAssert.Contains(amount.ToString(), (string)Read(healing, "Effect"));
+                Call(healing, "Action");
+                Assert.AreEqual(1 + amount, Read(Hero, "XP"));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RogerKeepsTheThreeUsualChoicesAndCanBeTrainedOncePerReward()
+        {
+            yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
+            var state = ExpeditionState();
+            state.GetType().GetField("Bone").SetValue(state, true);
+            Rescue(2);
+            GameType("Fellowship").GetMethod("Select").Invoke(null, new object[] { 2 });
+            yield return OpenRewardChoice();
+            var panel = (Component)Read(Find("MSManager"), "rewardsManager");
+            Call(panel, "SetRewards", 4);
+            Assert.AreEqual(3, RewardButtons().Length);
+            Assert.IsTrue(RewardButtons().All(button => (bool)Read(RewardOf(button), "IsPath")));
+
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+            foreach (int floor in new[] { 22, 23, 24, 26, 99 })
+            {
+                Call(panel, "SetRewards", floor);
+                var ids = RewardButtons().Select(button => (string)Read(RewardOf(button), "Id")).ToArray();
+                Assert.AreEqual(4, ids.Distinct().Count());
+                Assert.AreEqual("roger", ids[3]);
+                if (floor == 22)
+                {
+                    CollectionAssert.IsSubsetOf(new[] { "riposte1", "bastion1" }, ids);
+                }
+                if (floor == 26)
+                {
+                    CollectionAssert.Contains(ids, "speed1");
+                }
+            }
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var cards = RewardButtons();
+            var bounds = ((RectTransform)panel.transform).rect;
+            float left = bounds.xMin;
+            foreach (var card in cards)
+            {
+                var corners = new Vector3[4];
+                ((RectTransform)card.transform).GetWorldCorners(corners);
+                var start = panel.transform.InverseTransformPoint(corners[0]);
+                var end = panel.transform.InverseTransformPoint(corners[2]);
+                Assert.Greater(start.x, left);
+                Assert.Less(end.x, bounds.xMax);
+                Assert.Greater(start.y, bounds.yMin);
+                Assert.Less(end.y, bounds.yMax);
+                left = end.x;
+            }
+            yield return Snapshot("rewards-roger");
+            Click("InspectBoard");
+            Click("BackToRewards");
+            CollectionAssert.AreEqual(cards, RewardButtons());
+            cards[3].onClick.Invoke();
+            cards[3].onClick.Invoke();
+            yield return Ready();
+            Assert.AreEqual(1, Read(state, "Roger"));
+            Assert.AreEqual(1, Read(state, "RogerPower"));
+            Assert.AreEqual(2, Read(Find("MSManager"), "Floor"));
         }
 
         [UnityTest]

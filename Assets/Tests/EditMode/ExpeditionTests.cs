@@ -82,7 +82,8 @@ namespace Viking.Tests
             importer.GetMethod("Validate").Invoke(null, null);
             var lookup = Type.GetType("DataBook, Assembly-CSharp", true).GetMethod("Text");
             foreach (string key in new[] { "warrior.1.gold", "wave.19.count", "shop.bomb.price",
-                "viking.health", "GuardianShield.01", "ach.Stage4.0.tip", "TutorManager.01" })
+                "wave.99.hp", "card.heal2.rarity", "card.heal4.rarity", "card.roger.rarity",
+                "ally.2.5.hp", "hound.splash", "shop.skin5.bonus", "viking.health", "GuardianShield.01", "ach.Stage4.0.tip", "TutorManager.01" })
             {
                 Assert.IsNotEmpty((string)lookup.Invoke(null, new object[] { key, null }), key);
             }

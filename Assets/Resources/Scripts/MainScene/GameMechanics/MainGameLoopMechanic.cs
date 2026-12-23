@@ -48,8 +48,16 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
         bool inCombat = !MSManager.MapHollow;
         // Запускаем все действия одновременно и ждём их завершения
 
+        if (inCombat)
+        {
+            await Allies.FightAsync(_map);
+            if (!this || !_map || !_player || _player.XP <= 0)
+            {
+                return;
+            }
+        }
         await UniTask.WhenAll(_map.entitiesOnMap.ToArray()
-            .Select(entity => ((IMainLoopAction)entity).Action()));
+            .Select(entity => Allies.RespondAsync(_map, entity)));
 
 
         if (IsTutor || !_player || _player.XP <= 0) return;

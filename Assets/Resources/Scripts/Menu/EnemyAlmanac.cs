@@ -40,7 +40,7 @@ internal static class EnemyAlmanac
         buttons.gameObject.SetActive(false);
         var page = SagaMenu.Place(SagaMenu.Create(buttons.parent, "Almanac"));
         SagaMenu.Art(page, SagaArt.Background(false), true);
-        Label(page, "Heading", DataBook.Text("EnemyAlmanac.29", "Альманах врагов"), 83, SagaMenu.Gold, .258f, .833f, .742f, .986f);
+        Label(page, "Heading", DataBook.Text("EnemyAlmanac.29", "Альманах врагов"), 69, SagaMenu.Gold, .261f, .838f, .542f, .981f);
         var back = SagaMenu.Place(SagaMenu.Create(page, "Back"), .07f, .848f, .253f, .964f);
         SagaMenu.Action(back, DataBook.Text("EnemyAlmanac.30", "Назад"), 1);
         back.GetComponent<Button>().onClick.AddListener(() =>
@@ -89,10 +89,35 @@ internal static class EnemyAlmanac
             Label(tile, "Name", known ? entry.name : DataBook.Format("EnemyAlmanac.31", $"Этаж {entry.floor}"), 39,
                 known ? SagaMenu.Cream : new Color32(193, 205, 215, 255), .095f, .06f, .905f, .321f);
         }
-        Label(page, "Count", DataBook.Format("EnemyAlmanac.32", $"Встречено {knownCount}/{Entries.Length}"), 48, SagaMenu.Cream,
+        var count = Label(page, "Count", DataBook.Format("EnemyAlmanac.32", $"Встречено {knownCount}/{Entries.Length}"), 48, SagaMenu.Cream,
             .739f, .846f, .954f, .966f);
 
         Select(selected);
+        var toggle = HubUi.Plate(page, "SpecialEntries", 6, 0, 0, 304, 92);
+        SagaMenu.Place(toggle, .551f, .853f, .731f, .958f);
+        var caption = Label(toggle, "Caption", DataBook.Text("EnemyAlmanac.38", "Особые"), 43, SagaMenu.Cream,
+            .25f, .13f, .91f, .87f);
+        var gem = SagaMenu.Art(SagaMenu.Place(SagaMenu.Create(toggle, "Stone"), .079f, .211f, .261f, .789f), Allies.Gem);
+        gem.preserveAspect = true;
+        RectTransform special = null;
+        HubUi.Bind(toggle, () =>
+        {
+            bool open = !special || !special.gameObject.activeSelf;
+            if (!special)
+            {
+                special = SpecialEnemies.Show(page);
+            }
+            caption.text = open ? DataBook.Text("EnemyAlmanac.39", "Обычные") : DataBook.Text("EnemyAlmanac.38", "Особые");
+            gem.sprite = open ? SagaArt.Actor(2) : Allies.Gem;
+            toggle.GetComponent<Image>().sprite = SagaArt.Plate(open ? 7 : 6);
+            special.gameObject.SetActive(open);
+            foreach (var tile in tiles)
+            {
+                tile.gameObject.SetActive(!open);
+            }
+            details.gameObject.SetActive(!open);
+            count.gameObject.SetActive(!open);
+        });
 
         void Select(int index)
         {
@@ -136,7 +161,8 @@ internal static class EnemyAlmanac
         Portrait(SagaMenu.Place(SagaMenu.Create(card, "Portrait"), .294f, .486f, .706f, .786f), entry.type);
         if (entry.type == EnemyType.Boss)
         {
-            Label(card, "Phases", DataBook.Format("EnemyAlmanac.35", $"{DungeonBoss.MaxHealth} здоровья   •   Три фазы"), 53, SagaMenu.Gold, .077f, .34f, .923f, .492f);
+            int health = DataBook.Int("boss.hp", 40);
+            Label(card, "Phases", DataBook.Format("EnemyAlmanac.35", $"{health} здоровья   •   Три фазы"), 53, SagaMenu.Gold, .077f, .34f, .923f, .492f);
         }
         else
         {
@@ -192,12 +218,13 @@ internal static class EnemyAlmanac
         gold.uvRect = new Rect(.06f, 0, .88f, .46f);
     }
 
-    private static void Label(Transform parent, string name, string value, float size, Color tint,
+    internal static TMP_Text Label(Transform parent, string name, string value, float size, Color tint,
         float left, float bottom, float right, float top)
     {
         var area = SagaMenu.Place(SagaMenu.Create(parent, name), left, bottom, right, top);
         var label = SagaMenu.Label(area, value, size, tint);
         label.alignment = TextAlignmentOptions.Midline;
         label.textWrappingMode = TextWrappingModes.NoWrap;
+        return label;
     }
 }

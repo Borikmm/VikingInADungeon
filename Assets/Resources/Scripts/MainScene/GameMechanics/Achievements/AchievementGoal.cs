@@ -34,7 +34,7 @@ public readonly struct AchievementGoal
         bool isArcher, HeroPath path, int floor)
     {
         // The boss arena has its own objective and no ordinary enemies or objects.
-        if (floor < 1 || floor >= 20)
+        if (floor < 1 || floor > Campaign.Last || Campaign.IsBoss(floor))
         {
             return Array.Empty<AchievementGoal>();
         }

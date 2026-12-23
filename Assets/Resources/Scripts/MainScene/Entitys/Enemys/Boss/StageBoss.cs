@@ -15,9 +15,9 @@ public abstract class StageBoss : MonoBehaviour
     {
         _damage = this switch
         {
-            TankStage => DataBook.Int("boss.tankDamage", 1),
-            KillerStage => DataBook.Int("boss.killerDamage", 1),
-            _ => DataBook.Int("boss.damage", 1)
+            TankStage => DungeonBoss.Setting("tankDamage", 1, 2, 3),
+            KillerStage => DungeonBoss.Setting("killerDamage", 1, 3, 4),
+            _ => DungeonBoss.Setting("damage", 1, 2, 3)
         };
         _enemy = enemy;
         _axe = axe;

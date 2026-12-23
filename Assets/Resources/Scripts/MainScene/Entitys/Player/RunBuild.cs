@@ -30,9 +30,9 @@ public sealed class RunBuild
     public static int StrikeDamage => DataBook.Int("reward.strike", 3); // Натиск, бонус к первой атаке
     public static int StrikeHeal => DataBook.Int("reward.strikeHeal", 1); // Натиск, лечение за первую победу
     public static int FloorWard => DataBook.Int("reward.ward", 2); // Оберег, синих сердец на этаж
-    public static int WardUpgrades => DataBook.Int("reward.armorCap", 2); // Доспех, предел постоянных синих сердец
-    public static int MaxDamageUpgrades => DataBook.Int("reward.edgeCap", 2); // Предел заточек
-    public static int MaxHealthUpgrades => DataBook.Int("reward.heartCap", 2); // Предел закалок
+    public static int WardUpgrades => DataBook.Int("reward.armorCap", 6); // Доспех, предел постоянных синих сердец
+    public static int MaxDamageUpgrades => DataBook.Int("reward.edgeCap", 8); // Предел заточек
+    public static int MaxHealthUpgrades => DataBook.Int("reward.heartCap", 10); // Предел закалок
     public int WeaponPower { get; set; }
     public static int FuryBonus => DataBook.Int("berserker.fury", 1); // Ярость, бонус к следующему удару за ранг
     public static int GuardBonus => DataBook.Int("berserker.guard", 1); // Стойкость, снижение первого урона за ранг
@@ -83,6 +83,17 @@ public sealed class RunBuild
     public int Steps { get; private set; }
     public bool CanShoot => Arrows > 0;
     public int Reflection => Path == HeroPath.Guardian ? (IsBossFloor ? CounterBoss : Counter) + AttackRank * ReturnBonus : 0;
+
+    internal void Restore(Descent run)
+    {
+        AttackRank = Math.Clamp(run.Attack, 0, 2);
+        SupportRank = Math.Clamp(run.Support, 0, 2);
+        DamageUpgrades = Math.Clamp(run.Damage, 0, MaxDamageUpgrades);
+        HealthUpgrades = Math.Clamp(run.Health, 0, MaxHealthUpgrades);
+        WardCapacity = Math.Clamp(run.Armor, 0, Math.Min(WardLimit + HealthUpgrades, WardUpgrades));
+        StrikeRunes = Math.Clamp(run.PowerRunes, 0, RuneCapacity);
+        ShieldRunes = Math.Clamp(run.ShieldRunes, 0, RuneCapacity);
+    }
 
     public void AddArmor(int amount)
     {

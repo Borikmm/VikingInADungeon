@@ -203,6 +203,7 @@ public class Map : MonoBehaviour
             if (floor > 0)
             {
                 enemy.AssignRank(enemyType, RunFloors.Rank(floor, enemyType, i));
+                Allies.RollRare(this, enemy);
             }
             SpawnEnemyOnCell(enemy, pos.Value.x, pos.Value.y);
 
@@ -237,7 +238,7 @@ public class Map : MonoBehaviour
         var pits = new HashSet<(int, int)>();
         foreach (var cell in _model.NumberDictMapCells.Values)
         {
-            if (cell.IsAbyss)
+            if (cell.IsAbyss || cell.HasAlly)
             {
                 pits.Add((cell.X, cell.Y));
             }

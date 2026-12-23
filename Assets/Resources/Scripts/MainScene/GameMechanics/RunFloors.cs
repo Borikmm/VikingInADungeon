@@ -31,7 +31,12 @@ public static class RunFloors
     public static int EnemyCount(int floor)
     {
         floor = System.Math.Max(floor, 1);
-        return floor > Waves.Length ? 1 : DataBook.Int("wave." + floor + ".count", Waves[floor - 1].Count);
+        if (Campaign.IsBoss(floor) || floor > Campaign.Last)
+        {
+            return 1;
+        }
+        int count = floor <= Waves.Length ? Waves[floor - 1].Count : 7 + (floor - 21) / 25 + floor % 3;
+        return At(floor, "count", count);
     }
 
     private static int At(int floor, string key, int fallback)
@@ -41,7 +46,7 @@ public static class RunFloors
 
     private static int Count(int floor, EnemyType type)
     {
-        if (floor < 1 || floor > Waves.Length || Rank(floor, type, 0) == 0)
+        if (floor < 1 || floor > Campaign.Last || Campaign.IsBoss(floor) || Rank(floor, type, 0) == 0)
         {
             return 0;
         }
@@ -57,7 +62,7 @@ public static class RunFloors
 
     public static int Rank(int floor, EnemyType type, int index)
     {
-        var wave = Waves[floor - 1];
+        var wave = Waves[System.Math.Min(floor, Waves.Length) - 1];
         if (type == EnemyType.warrior)
         {
             int warriors = EnemyCount(floor) - Archers(floor) - Mages(floor) - Tanks(floor) - Assassins(floor) - Brutes(floor);
@@ -85,6 +90,6 @@ public static class RunFloors
 
     public static bool IsUpgrade(int floor)
     {
-        return floor == 6 || floor == 10 || floor == 14 || floor == 18;
+        return floor == 6 || floor == 10 || floor == 14 || floor == 18 || floor > 20 && floor % 3 == 0;
     }
 }

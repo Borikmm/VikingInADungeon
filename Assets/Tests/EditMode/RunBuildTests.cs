@@ -23,6 +23,32 @@ namespace VikingInADungeon.Tests
         }
 
         [Test]
+        public void LaterWavesStayOnTheBoardAndKeepSpecialistsWithinTheirLimits()
+        {
+            for (int floor = 21; floor <= 100; floor++)
+            {
+                int count = Floor<int>("EnemyCount", floor);
+                int support = Floor<int>("Archers", floor) + Floor<int>("Mages", floor) +
+                    Floor<int>("Tanks", floor) + Floor<int>("Assassins", floor) + Floor<int>("Brutes", floor);
+                if (floor is 50 or 100)
+                {
+                    Assert.AreEqual(1, count);
+                    Assert.AreEqual(0, support);
+                    continue;
+                }
+                Assert.That(count, Is.InRange(7, 15), $"Floor {floor}");
+                Assert.That(support, Is.InRange(1, 7), $"Floor {floor}");
+                Assert.That(count, Is.GreaterThanOrEqualTo(support));
+                for (int i = 0; i < count - support; i++)
+                {
+                    int rank = (int)FloorsType.GetMethod("Rank").Invoke(null, new object[]
+                        { floor, Enum.Parse(EnemyType, "warrior"), i });
+                    Assert.That(rank, Is.InRange(2, 3));
+                }
+            }
+        }
+
+        [Test]
         public void OrdinaryWavesIntroduceEachThreatBeforeCombiningThem()
         {
             int total = 0;
@@ -313,11 +339,11 @@ namespace VikingInADungeon.Tests
             }
             Descend();
             Assert.That(Read<object>("Path").ToString(), Is.EqualTo("Thrower"));
-            Assert.That(Read<int>("HealthUpgrades"), Is.EqualTo(2));
+            Assert.That(Read<int>("HealthUpgrades"), Is.EqualTo(3));
             Assert.That(Read<int>("Reflection"), Is.Zero);
-            Assert.That(Call("Throw", 7), Is.EqualTo(10));
+            Assert.That(Call("Throw", 7), Is.EqualTo(11));
             Assert.That(Call("Attack", 2, false), Is.EqualTo(1));
-            Assert.That(Call("Attack", 5, true), Is.EqualTo(8));
+            Assert.That(Call("Attack", 5, true), Is.EqualTo(9));
         }
 
         [Test]

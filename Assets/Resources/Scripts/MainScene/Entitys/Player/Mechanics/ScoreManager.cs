@@ -25,7 +25,8 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
     private void DisplayStage()
     {
         _stageScoreEnd.text = _stage.ToString();
-        _stageScoreMain.text = DataBook.Format("ScoreManager.01", $"ЭТАЖ <color=#FFD279><size=160%><b>{_stage}</b></size></color>");
+        _stageScoreMain.text =
+            DataBook.Format("ScoreManager.01", $"ЭТАЖ <color=#FFD279><size=160%><b>{_stage}</b></size></color>");
     }
 
     public void Win()
@@ -36,18 +37,29 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
     public void Init(GameObject button, int bossStage = 20)
     {
         _bossStage = bossStage;
+        _stage = Campaign.CurrentFloor;
         _skipButton = button;
-        DisplayStage();
+        ShowGoal();
         BootStrap.EventBus.Register(this);
     }
 
     public void PlusStageScore()
     {
         _stage++;
+        ShowGoal();
+    }
+
+    private void ShowGoal()
+    {
         DisplayStage();
-        if (_stage == _bossStage)
+        if (_stage == _bossStage || Campaign.IsBoss(_stage))
         {
-            _stageScoreMain.text = DataBook.Text("ScoreManager.03", "Победи босса");
+            _stageScoreMain.text = _stage switch
+            {
+                50 => DataBook.Text("DungeonBoss.01", "Ледяной ярл"),
+                100 => DataBook.Text("DungeonBoss.02", "Владыка пламени"),
+                _ => DataBook.Text("ScoreManager.03", "Победи босса")
+            };
         }
     }
 
@@ -56,7 +68,12 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
         var enemy = @event.Enemy;
         if (enemy.Type != EnemyType.warriorTutor)
         {
-            int amount = EnemyRanks.Gold(enemy.Type, enemy.Rank);
+            int amount = enemy switch
+            {
+                DungeonBoss => DungeonBoss.Setting("gold", 65, 165, 350),
+                ChainHound => DataBook.Int("hound.gold", 65),
+                _ => EnemyRanks.Gold(enemy.Type, enemy.Rank)
+            };
             Expedition.Collect(amount);
             CombatFloat.Coin(enemy, amount);
         }

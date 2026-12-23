@@ -22,6 +22,9 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     protected EnemyType _enemyType;
     protected int _damage;
     private EnemyBadge _badge;
+    private SpriteRenderer _crystal;
+    private bool _spent;
+    public bool IsRare { get; private set; }
 
     public EnemyType Type => _enemyType;
     public int Rank { get; private set; }
@@ -31,8 +34,36 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     internal void AssignRank(EnemyType type, int rank)
     {
         (_xp, _damage) = EnemyRanks.Stats(type, rank);
+        _xp += Campaign.BonusHealth;
+        _damage += Campaign.BonusDamage;
         _enemyType = type;
         Rank = rank;
+    }
+
+    internal void MakeRare()
+    {
+        if (IsRare)
+        {
+            return;
+        }
+        IsRare = true;
+        _xp += DataBook.Int("rare.health", 2);
+    }
+
+    protected bool UseSpecial()
+    {
+        if (_spent || !IsRare)
+        {
+            return false;
+        }
+        _spent = true;
+        return true;
+    }
+
+    protected void Restore(int amount)
+    {
+        _xp += amount;
+        _badge?.SetHealth(_xp);
     }
 
     protected void InitRanked(EnemyType type)
@@ -42,6 +73,11 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
             AssignRank(type, 1);
         }
         _badge = new EnemyBadge(this, _spriteRenderer);
+        if (IsRare)
+        {
+            _spriteRenderer.color = new Color32(71, 188, 255, 255);
+            _crystal = RareDrop.Mark(transform);
+        }
     }
 
     private void LateUpdate()
@@ -123,6 +159,10 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         _xp = 0;
         enabled = false;
         _badge?.Hide();
+        if (_crystal)
+        {
+            RareDrop.Finish(_crystal);
+        }
         _spriteRenderer.enabled = false;
         EnemyDeath.Play(this);
         BootStrap.EventBus.Raise(new EnemyDead(this));

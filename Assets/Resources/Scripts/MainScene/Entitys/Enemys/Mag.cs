@@ -87,7 +87,12 @@ public class Mag : Enemy, IShowRangeAttack
                 Destroy(_fireball);
                 if (player && player.IsAlife)
                 {
+                    int before = player.XP;
                     await player.GetDamage(_damage, this);
+                    if (this && IsAlife && player && player.XP < before && UseSpecial())
+                    {
+                        Restore(DataBook.Int("rare.leech", 2));
+                    }
                 }
             }
             return;

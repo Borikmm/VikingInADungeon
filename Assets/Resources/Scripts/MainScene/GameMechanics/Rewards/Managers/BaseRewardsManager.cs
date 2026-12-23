@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,11 +11,6 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     [SerializeField] private GridLayoutGroup _rewardsGrid;
 
     protected BaseRewardsHandler _rewardsHandler;
-
-    /// <summary>
-    /// Количество наград по умолчанию
-    /// </summary>
-    protected int _colReward = 3;
 
     protected Player _player;
 
@@ -181,23 +175,6 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         }
     }
 
-    public static void Shuffle<T>(List<T> list)
-    {
-        System.Random rng = new System.Random();
-        int n = list.Count;
-        while (n > 1)
-        {
-            n--;
-            int k = rng.Next(n + 1);
-            T value = list[k];
-            list[k] = list[n];
-            list[n] = value;
-        }
-    }
-
-    /// <summary>
-    /// Устанавливаем награды
-    /// </summary>
     private Button _adButton;
     private bool _healUsed;
     private bool _showingAd;
@@ -256,6 +233,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         _adButton.gameObject.SetActive(!_healUsed && _player.XP < _player.MaxHealth && YandexGameBridge.CanOfferHeal);
         SetHeading(DataBook.Text("BaseRewardsManager.04", "Выбери одну награду"), DataBook.Format("BaseRewardsManager.05", $"Этаж {floor} пройден"));
         var rewards = GetRewardsForSet();
+        FitRow(rewards.Count);
         foreach (var previous in _accessCardsList)
         {
             previous.SetActive(false);
@@ -292,6 +270,18 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         }
         _spawnedCardsList.Clear();
         SetNavigation();
+    }
+
+    private void FitRow(int count)
+    {
+        _rewardsGrid.constraint = GridLayoutGroup.Constraint.FixedRowCount;
+        _rewardsGrid.constraintCount = 1;
+        _rewardsGrid.padding = new RectOffset();
+        _rewardsGrid.spacing = new Vector2(count > 3 ? 18 : 42, 0);
+        float width = count * _rewardsGrid.cellSize.x + (count - 1) * _rewardsGrid.spacing.x;
+        Cards.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+        float available = ((RectTransform)transform).rect.width - 72;
+        Cards.localScale = Vector3.one * Mathf.Min(1, available / width);
     }
 
     private void SetNavigation()
@@ -379,126 +369,4 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         }
     }
 
-    /// <summary>
-    /// Ищет рандомное значение из списка с каким то шансом
-    /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="chance">Вводим в процентах от 1 до 100</param>
-    /// <param name="list">Список наград в котором искать рандомное</param>
-    /// <returns></returns>
-    protected BaseReward GetRandomBaseRewardWithChance<T>(float chance, List<T> list) where T : BaseReward
-    {
-        BaseReward baseReward = null;
-
-        while (baseReward == null)
-        {
-            foreach (var item in list)
-            {
-                // Преоразовываем в нужный формат
-                chance = (1 - chance / 100);
-                // 0.7 = 30% 
-                if (UnityEngine.Random.value > chance)
-                {
-                    baseReward = item;
-                    break;
-                }
-            }
-        }
-
-        return baseReward;
-    }
-
-
-    protected BaseReward GetRandomBaseRewardWithRarity<T>(List<T> list) where T : BaseReward
-    {
-        BaseReward baseReward = null;
-
-        List<Rarity> rarity = new List<Rarity>();
-
-
-        foreach (var item in list)
-        {
-            if (!rarity.Contains(item.Rarity))
-            {
-                rarity.Add(item.Rarity);
-            }
-        }
-
-
-        Rarity whatReward = Rarity.Common;
-        if (rarity.Contains(Rarity.Legendary))
-        {
-            if (GetChance(2f))
-            {
-                whatReward = Rarity.Legendary;
-            }
-        }
-        else if (rarity.Contains(Rarity.Epic))
-        {
-            if (GetChance(5f))
-            {
-                whatReward = Rarity.Epic;
-            }
-        }
-        else if (rarity.Contains(Rarity.Rare))
-        {
-            if (GetChance(15f))
-            {
-                whatReward = Rarity.Rare;
-            }
-        }
-        else if (rarity.Contains(Rarity.Unusual))
-        {
-            if (GetChance(65f))
-            {
-                whatReward = Rarity.Unusual;
-            }
-        }
-        else
-        {
-            whatReward = Rarity.Common;
-        }
-        List<T> newRewardlist = GetValueFromListWithRarity(list, whatReward);
-
-        if (newRewardlist.Count == 0)
-        {
-            GetRandomBaseRewardWithRarity(list);
-            return null;
-        }
-
-        baseReward = GetRandomValueFromList(newRewardlist);
-
-        return baseReward;
-    }
-
-    private List<T> GetValueFromListWithRarity<T>(List<T> list, Rarity raruty) where T : BaseReward
-    {
-        return list.Where(p => p.Rarity == raruty).ToList();
-    }
-
-    protected BaseReward GetRandomValueFromList<T>(List<T> list) where T : BaseReward
-    {
-        if (list.Count == 0) return null;
-        return list[Random.Range(0, list.Count)];
-    }
-
-    /// <summary>
-    /// Получаем "Да" или "Нет" в зависимости от шанса
-    /// </summary>
-    /// <param name="chance"></param>
-    /// <returns></returns>
-    protected bool GetChance(float chance)
-    {
-        chance = (1 - chance / 100);
-        if (Random.value > chance)
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-        
-    }
 }
-

@@ -1,0 +1,107 @@
+using System;
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+
+public static class CompanionPanel
+{
+    private static Color Turquoise => new Color32(132, 255, 227, 255);
+
+    public static void Show(Transform canvas, int id, Action refresh)
+    {
+        if (!Fellowship.Recruited(id) || canvas.Find("CompanionPanel"))
+        {
+            return;
+        }
+
+        var shade = HubUi.Art(canvas, "CompanionPanel", null, 960, 540, 1920, 1080);
+        shade.color = new Color32(2, 12, 17, 247);
+        shade.raycastTarget = true;
+        var page = HubUi.Box(shade.transform, "Story", 960, 540, 1540, 986);
+        var title = HubUi.Plate(page, "Title", 0, 770, 102, 900, 146);
+        HubUi.Text(title, "Name", Fellowship.Name(id), 76, 450, 72, 709, 98, SagaMenu.Gold, true);
+        HubUi.Art(page, "PortraitFrame", SagaArt.Card(true), 349, 517, 570, 665, false);
+        var face = HubUi.Art(page, "Face", Fellowship.Portrait(id), 349, 503, 440, 484);
+        face.transform.DOLocalMoveY(face.transform.localPosition.y + 10, .96f)
+            .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(face.gameObject);
+        HubUi.Glint(page, 525, 335);
+        var level = HubUi.Text(page, "Level", "", 43, 349, 780, 424, 72, SagaMenu.Gold);
+        var panel = HubUi.Art(page, "StatsFrame", null, 1060, 463, 865, 557, false);
+        panel.color = new Color32(190, 132, 60, 255);
+        var inset = HubUi.Art(page, "StatsPaper", null, 1060, 463, 858, 550, false);
+        inset.color = new Color32(5, 37, 38, 255);
+        foreach (float y in new[] { 451f, 648f })
+        {
+            HubUi.Art(page, "Rule", null, 1060, y, 770, 3, false).color = new Color32(174, 143, 88, 225);
+            HubUi.Art(page, "Star", HubArt.Star, 1060, y, 26, 26);
+        }
+        var line = id switch
+        {
+            0 => DataBook.Text("CompanionPanel.01", "«Кто кого спас — ещё вопрос! Дай знак, и я приму удар на себя.»"),
+            1 => DataBook.Text("CompanionPanel.02", "«Зови, если станет жарко. Мои стрелы достанут врага издали.»"),
+            _ => DataBook.Text("CompanionPanel.03", "«…»")
+        };
+        HubUi.Text(page, "Voice", line, 41, 1060, 269, 772, 133, SagaMenu.Cream, wrap: true);
+        var hint = id switch
+        {
+            0 => DataBook.Text("CompanionPanel.04", "Бьётся топором вблизи. Броня смягчает удары."),
+            1 => DataBook.Text("CompanionPanel.05", "Стреляет из лука. Ты можешь выбрать Лучника и своим героем в начале нового забега."),
+            _ => DataBook.Text("CompanionPanel.06", "Призывай на каждом этаже. Четвёртая награда усиливает Роджера до конца забега.")
+        };
+        HubUi.Text(page, "Skill", hint, 36, 1060, 388, 793, 111, Turquoise, wrap: true);
+        var stats = HubUi.Text(page, "Stats", "", 39, 1060, 551, 805, 186, Color.white, wrap: true);
+        HubUi.Art(page, "Gold", HubArt.Coin, 840, 689, 62, 62);
+        var wallet = HubUi.Text(page, "Wallet", "", 41, 950, 688, 161, 67, SagaMenu.Gold);
+        HubUi.Art(page, "Gem", Allies.Gem, 1130, 688, 68, 68);
+        var gems = HubUi.Text(page, "Gems", "", 41, 1240, 688, 161, 67, Turquoise);
+        HubUi.Action(page, "LeaveCompanion", 2, DataBook.Text("CompanionPanel.07", "Назад"),
+            349, 909, 474, 111, () =>
+            {
+                UnityEngine.Object.Destroy(shade.gameObject);
+                refresh?.Invoke();
+            });
+        UnityEngine.UI.Button take = null, buy = null;
+        take = HubUi.Action(page, "TakeCompanion", 0, "", 1060, 909, 760, 111, () =>
+        {
+            Fellowship.Select(Fellowship.Selected == id ? -1 : id);
+            Draw();
+        });
+        buy = HubUi.Action(page, "UpgradeCompanion", 4, "", 1060, 790, 760, 109, () =>
+        {
+            if (Fellowship.Upgrade(id))
+            {
+                face.transform.DOPunchScale(Vector3.one * .12f, .34f, 3).SetLink(face.gameObject);
+                Draw();
+            }
+        });
+        page.DOScale(1, .26f).From(.83f).SetEase(Ease.OutBack).SetLink(page.gameObject);
+        Draw();
+
+        void Draw()
+        {
+            int rank = Fellowship.Level(id);
+            bool more = rank < Fellowship.MaxLevel;
+            string Number(int n, int next) => more && n != next ? $"{n} → <color=#97FFD7>{next}</color>" : n.ToString();
+            level.text = DataBook.Format("CompanionPanel.08", $"Уровень {rank} / {Fellowship.MaxLevel}");
+            string hearts = Number(Fellowship.Health(id), Fellowship.HpAt(id, 1));
+            string power = Number(Fellowship.Power(id), Fellowship.AttackAt(id, 1));
+            string block = Number(Fellowship.Defense(id), Fellowship.BlockAt(id, 1));
+            string turns = Number(Fellowship.Cooldown(id), Fellowship.DelayAt(id, 1));
+            stats.text = DataBook.Format("CompanionPanel.09", $"Здоровье  {hearts}      Урон  {power}") +
+                (id == 0 ? DataBook.Format("CompanionPanel.10", $"\nБроня  {block}") : "") +
+                DataBook.Format("CompanionPanel.11", $"\nЭтажей между призывами  {turns}");
+            wallet.text = Expedition.Gold.ToString();
+            gems.text = Fellowship.Stones.ToString();
+            take.GetComponentInChildren<TMP_Text>().text = Fellowship.Selected == id
+                ? DataBook.Text("CompanionPanel.12", "В отряде  ·  Оставить в хабе")
+                : DataBook.Text("CompanionPanel.13", "Взять в вылазку");
+            int price = Fellowship.Cost(id);
+            int stones = Fellowship.Gems(id);
+            buy.interactable = more && price <= Expedition.Gold && stones <= Fellowship.Stones;
+            var caption = buy.GetComponentInChildren<TMP_Text>();
+            caption.color = more && !buy.interactable ? new Color32(255, 171, 130, 255) : SagaMenu.Cream;
+            caption.text = more ? DataBook.Format("CompanionPanel.14", $"Повысить  ·  Золото {price}  ·  Камни {stones}")
+                : DataBook.Text("CompanionPanel.15", "Высший уровень");
+        }
+    }
+}

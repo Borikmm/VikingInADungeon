@@ -83,6 +83,9 @@ public static class SagaHud
         var label = stage.GetComponent<TMP_Text>();
         label.font = Font;
         label.fontSize = 56;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 31;
+        label.fontSizeMax = 56;
         label.color = Ink;
         label.alignment = TextAlignmentOptions.Midline;
         label.textWrappingMode = TextWrappingModes.NoWrap;

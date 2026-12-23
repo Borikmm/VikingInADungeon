@@ -83,10 +83,10 @@ namespace Viking.Tests
             Call(progress, "AddProgress", "Kill10Range", 10f);
             string save = System.IO.File.ReadAllText(System.IO.Path.Combine(_profile, "rewards.json"));
             StringAssert.IsMatch(@"""Loot""\s*:\s*true", save);
-            StringAssert.IsMatch(@"""PlayerArcher""\s*:\s*true", save);
+            StringAssert.IsMatch(@"""PlayerArcher""\s*:\s*false", save);
             Tap(stairs);
             Assert.IsNull(Find("RewardCard"));
-            yield return ReadDiscoveries("Руна удара", "Руна щита", "Лучник");
+            yield return ReadDiscoveries("Руна удара", "Руна щита");
             Assert.AreSame(item, Read(crate, "Pickup"));
             Tap(Cell(Hero));
             Tap(crate);

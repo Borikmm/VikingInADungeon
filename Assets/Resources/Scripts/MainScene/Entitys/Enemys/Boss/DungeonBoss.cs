@@ -11,15 +11,25 @@ public enum StagesBoss
 
 public class DungeonBoss : Enemy
 {
-    internal static int MaxHealth => DataBook.Int("boss.hp", 40);
-    private static int ShieldThreshold => DataBook.Int("boss.shield", 26);
-    private static int KillerThreshold => DataBook.Int("boss.fury", 13);
+    internal static int Setting(string key, int first, int frost, int fire)
+    {
+        return Campaign.CurrentFloor switch
+        {
+            50 => DataBook.Int("frost." + key, frost),
+            100 => DataBook.Int("fire." + key, fire),
+            _ => DataBook.Int("boss." + key, first)
+        };
+    }
 
+    internal static int MaxHealth => Setting("hp", 40, 86, 155);
+    private static int ShieldThreshold => Setting("shield", 26, 59, 104);
+    private static int KillerThreshold => Setting("fury", 13, 30, 52);
     [SerializeField] private GameObject _axe;
     [SerializeField] private GameObject _UIPrefub;
 
     private GameObject _healthPanel;
     private Slider _xpSlider;
+    private TMPro.TMP_Text _amount;
     private StagesManager _manager;
 
     public override UniTask Action()
@@ -29,7 +39,7 @@ public class DungeonBoss : Enemy
 
     public void ChangeColor(Color color)
     {
-        _spriteRenderer.color = color;
+        _spriteRenderer.color = Campaign.CurrentFloor <= 20 ? color : Color.Lerp(Color.white, color, .26f);
     }
 
     public override void Move(MapCell target)
@@ -83,6 +93,7 @@ public class DungeonBoss : Enemy
         CombatFloat.Damage(this, Mathf.Min(_xp, damage));
         _xp = Mathf.Max(0, _xp - damage);
         _xpSlider.normalizedValue = (float)_xp / MaxHealth;
+        _amount.text = $"{_xp} / {MaxHealth}";
         if (_xp == 0)
         {
             Dead();
@@ -138,5 +149,11 @@ public class DungeonBoss : Enemy
         }
         _xpSlider.interactable = false;
         _xpSlider.normalizedValue = 1f;
+        _amount = SagaHud.Text(_healthPanel.transform, $"{_xp} / {MaxHealth}", 23);
+        _amount.font = SagaHud.Readable;
+        _amount.fontStyle = TMPro.FontStyles.Bold;
+        _amount.color = Color.white;
+        _amount.raycastTarget = false;
+        SagaHud.Place(_amount.transform, .5f, .5f, 280, 28);
     }
 }

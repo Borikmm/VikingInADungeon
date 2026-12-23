@@ -34,11 +34,13 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     protected virtual void Start()
     {
+        Campaign.Begin();
+        _stage = Campaign.CurrentFloor;
         InitManagers();
         GenerateMap();
         _skipButton.SetActive(AchievementsManager.Instance.CheckReward("SkipCycle"));
         _player = SpawnPlayer();
-        SpawnEnemys(_stage);
+        PopulateFloor();
         Register();
         rewardsManager.Init(_player);
         loop.InitPlayer(_player);
@@ -83,7 +85,12 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         }
         map.RedrawMap();
         _player = SpawnPlayer();
-        if (_stage >= 5 && _stage < BossStage && AchievementsManager.Instance.CheckReward("Abbyss"))
+        PopulateFloor();
+    }
+
+    private void PopulateFloor()
+    {
+        if (_stage >= 5 && !Campaign.IsBoss(_stage) && AchievementsManager.Instance.CheckReward("Abbyss"))
         {
             int groups = _stage >= 15 ? 4 : _stage >= 10 ? 3 : 2;
             if (_randomAbbyss)
@@ -117,7 +124,8 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     protected void SpawnEnemys(int floor)
     {
         MapHollow = false;
-        if (floor == BossStage)
+        Allies.Enter(map, floor, Campaign.IsBoss(floor));
+        if (Campaign.IsBoss(floor))
         {
             map.SpawnBoss();
             return;
@@ -144,6 +152,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
         _ended = true;
+        Campaign.End();
         bool insured = Expedition.Finish(_player.XP > 0);
         _bag.Finish(insured, _player.XP > 0);
         BootStrap.EventBus.Raise(new CanNotAction());
@@ -166,13 +175,18 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _gameOverPanel.transform.SetAsLastSibling();
         _gameOverPanel.SetActive(true);
         var group = _gameOverPanel.GetComponent<CanvasGroup>();
-        group.DOFade(1, 0.25f);
+        group.DOFade(1, 0.25f).SetLink(_gameOverPanel);
     }
 
     public void OnEvent(NextLevel @event)
     {
-        if (!_changingFloor && !_ended)
+        if (!_changingFloor && !_ended && !Allies.ExitLocked && !Campaign.IsBoss(_stage))
         {
+            if (_returning)
+            {
+                BackToHall();
+                return;
+            }
             NextLevelAsync().Forget();
         }
     }
@@ -181,6 +195,10 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     {
         _changingFloor = true;
         BootStrap.EventBus.Raise(new CanNotAction());
+        if (_portal)
+        {
+            Destroy(_portal.gameObject);
+        }
         _overlay.gameObject.SetActive(true);
         _overlay.enabled = true;
         _overlay.color = new Color(0, 0, 0, 0);
@@ -191,6 +209,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         }
         AchievementsManager.Instance.ClearNotifications();
         _stage++;
+        Campaign.CurrentFloor = _stage;
         scoreManager.PlusStageScore();
         if (_stage == 4 && _player is PlayerViking viking)
         {
@@ -202,7 +221,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         }
 
         RebuildLevel();
-        _player.NextStage(_stage == BossStage);
+        _player.NextStage(Campaign.IsBoss(_stage));
         map.Skip = false;
         EffectsManager.CanWinter = true;
         await _overlay.DOFade(0, 0.18f).AsyncWaitForCompletion();
@@ -219,14 +238,12 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     public void OnEvent(GiveRewards @event)
     {
-        if (_ended || _unlocking || _changingFloor || rewardsManager.gameObject.activeSelf || AchievementsManager.Instance.IsRevealing)
+        if (Allies.ExitLocked || _ended || _unlocking || _changingFloor || rewardsManager.gameObject.activeSelf || AchievementsManager.Instance.IsRevealing)
         {
             return;
         }
-        if (_stage == BossStage)
+        if (Campaign.IsBoss(_stage))
         {
-            scoreManager.Win();
-            OnEvent(new GameOver());
             return;
         }
 
@@ -273,9 +290,57 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _guidance.ShowRewards(rewardsManager, _stage);
     }
 
+    private bool _returning;
+    private Button _portal;
+
+    private void LateUpdate()
+    {
+        if (!_guidance || !MapHollow || _ended || _changingFloor || _unlocking || !_player || _player.XP <= 0 ||
+            Allies.ExitLocked || AchievementsManager.Instance.IsRevealing || MainGameLoopMechanic.IsTutor)
+        {
+            return;
+        }
+        if (Campaign.IsBoss(_stage))
+        {
+            _ended = true;
+            BossReturnAsync().Forget();
+        }
+        else if (!_portal && Campaign.HasGate(_stage) && !rewardsManager.gameObject.activeSelf)
+        {
+            _portal = HallGate.Show(map, _gameOverPanel.transform.parent, () =>
+            {
+                if (_ended || _changingFloor || _player.IsBusy || !_player.CanAction ||
+                    map.Presenter.ReadingStory || AchievementsManager.Instance.IsRevealing || Time.timeScale <= 0)
+                {
+                    return;
+                }
+                _returning = true;
+                BootStrap.EventBus.Raise(new CanNotAction());
+                ShowRewards();
+            });
+        }
+    }
+
+    private async UniTask BossReturnAsync()
+    {
+        BootStrap.EventBus.Raise(new CanNotAction());
+        await UniTask.Delay(820, cancellationToken: destroyCancellationToken);
+        await UniTask.WaitUntil(() => !_player.IsBusy && !AchievementsManager.Instance.IsRevealing,
+            cancellationToken: destroyCancellationToken);
+        BackToHall();
+    }
+
+    private void BackToHall()
+    {
+        _changingFloor = true;
+        Campaign.Return(_player, _stage);
+        MenuManager.ReturnToHub = true;
+        ExitInMenu();
+    }
+
     public void VisitHub()
     {
-        if (!_ended)
+        if (!_ended || !Campaign.Unlocked)
         {
             return;
         }

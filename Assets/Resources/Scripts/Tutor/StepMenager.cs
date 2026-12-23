@@ -23,7 +23,7 @@ public class StepMenager : MonoBehaviour
     {
         var root = transform.parent;
         _shade = SagaMenu.Place(SagaMenu.Create(root, "Spotlight")).gameObject.AddComponent<TutorSpotlight>();
-        SagaMenu.Place(transform, .265f, .86f, .805f, .998f);
+        SagaMenu.Place(transform, .265f, .86f, .735f, .998f);
         transform.SetAsLastSibling();
         _caption = GetComponent<CanvasGroup>();
         _caption.alpha = 0;
@@ -32,18 +32,20 @@ public class StepMenager : MonoBehaviour
         SagaMenu.Label(SagaMenu.Place(_skip.GetComponentInChildren<TMP_Text>().transform,
             .13f, .09f, .87f, .91f), DataBook.Text("StepMenager.01", "Пропустить"), 45, SagaMenu.Cream);
 
-        SagaMenu.Label(SagaMenu.Place(_text1.transform, .13f, .50f, .87f, .852f), "", 48, SagaMenu.Gold);
-        _text1.enableAutoSizing = false;
-        _text1.fontSize = 46;
+        SagaMenu.Label(SagaMenu.Place(_text1.transform, .13f, .442f, .87f, .91f), "", 48, SagaMenu.Gold);
+        _text1.enableAutoSizing = true;
+        _text1.fontSizeMin = 29;
+        _text1.fontSizeMax = 46;
         _text1.alignment = TextAlignmentOptions.Midline;
         _text1.textWrappingMode = TextWrappingModes.NoWrap;
         _action = SagaHud.Text(transform, "", 46);
         _action.name = "NextAction";
         _action.alignment = TextAlignmentOptions.Midline;
-        _action.enableAutoSizing = false;
-        _action.fontSizeMin = 35;
+        _action.enableAutoSizing = true;
+        _action.textWrappingMode = TextWrappingModes.NoWrap;
+        _action.fontSizeMin = 29;
         _action.fontSizeMax = 46;
-        SagaMenu.Place(_action.transform, .13f, .14f, .87f, .495f);
+        SagaMenu.Place(_action.transform, .13f, .075f, .87f, .547f);
         _skip.transform.SetAsLastSibling();
     }
 

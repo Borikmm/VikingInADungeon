@@ -154,6 +154,12 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
                 new Rect(207, 48, 132, 235), new Rect(315, 167, 123, 108)),
             2 => (new Vector2(487, 502), new Rect(10, 59, 219, 239),
                 new Rect(233, 38, 135, 231), new Rect(365, 195, 119, 106)),
+            3 => (new Vector2(498, 502), new Rect(10, 56, 254, 241),
+                new Rect(264, 38, 110, 231), new Rect(375, 195, 119, 106)),
+            4 => (new Vector2(502, 502), new Rect(6, 57, 245, 240),
+                new Rect(255, 38, 123, 231), new Rect(380, 195, 119, 106)),
+            5 => (new Vector2(481, 502), new Rect(8, 68, 242, 240),
+                new Rect(251, 38, 114, 231), new Rect(359, 195, 119, 106)),
             _ => (new Vector2(483, 489), new Rect(7, 51, 239, 251),
                 new Rect(250, 34, 136, 232), new Rect(348, 155, 134, 121))
         };
@@ -169,7 +175,7 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
         });
         var bare = Strip(original.texture, region, 64, t =>
         {
-            if (tier == 2 && t < .13f)
+            if (tier >= 2 && t < .13f)
             {
                 // Hide the disconnected tip of the Jarl's cloak below the removed shield.
                 return (.274f, 1);

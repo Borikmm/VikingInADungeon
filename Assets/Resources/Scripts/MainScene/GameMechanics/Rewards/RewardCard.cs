@@ -115,6 +115,7 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             RewardCategory.Damage => (DataBook.Text("RewardCard.03", "УРОН"), 1, new Color32(255, 180, 140, 255)),
             RewardCategory.Health => (DataBook.Text("RewardCard.04", "ЗДОРОВЬЕ"), 3, new Color32(255, 197, 250, 255)),
             RewardCategory.Range => (DataBook.Text("RewardCard.05", "ДАЛЬНОСТЬ"), 0, new Color32(144, 255, 201, 255)),
+            RewardCategory.Ally => (DataBook.Text("RewardCard.08", "ПОМОЩНИК"), 4, new Color32(255, 222, 146, 255)),
             RewardCategory.Arrows => (DataBook.Text("RewardCard.06", "СТРЕЛЫ"), 0, new Color32(144, 255, 201, 255)),
             _ => (DataBook.Text("RewardCard.07", "ЛОВКОСТЬ"), 0, new Color32(144, 255, 201, 255))
         };
@@ -130,6 +131,7 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
                 RewardCategory.Protection => new Color32(16, 75, 156, 255),
                 RewardCategory.Health => new Color32(178, 20, 54, 255),
                 RewardCategory.Damage => new Color32(157, 60, 4, 255),
+                RewardCategory.Ally => new Color32(104, 51, 125, 255),
                 RewardCategory.Arrows => new Color32(107, 55, 169, 255),
                 _ => new Color32(4, 102, 65, 255)
             };

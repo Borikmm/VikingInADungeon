@@ -215,6 +215,19 @@ public class AchievementsManager : MonoBehaviour
     /// </summary>
     /// <param name="name"></param>
     /// <returns></returns>
+    public void SyncArcher()
+    {
+        bool unlocked = Fellowship.Recruited(1);
+        if (rewards["PlayerArcher"] == unlocked && isOpen["ArcherKnife"] == unlocked)
+        {
+            return;
+        }
+        rewards["PlayerArcher"] = unlocked;
+        isOpen["ArcherKnife"] = unlocked;
+        SaveProgress();
+        ProgressChanged?.Invoke();
+    }
+
     public bool CheckReward(string name)
     {
         return rewards.TryGetValue(name, out bool value) && value;
@@ -308,10 +321,7 @@ public class AchievementsManager : MonoBehaviour
         {
             progress["Stage4"] = 1;
         }
-        if (rewards["PlayerArcher"])
-        {
-            isOpen["ArcherKnife"] = true;
-        }
+        // Профиль героя читается в Start меню, после Awake обеих систем.
         foreach (var item in achievements)
         {
             if (progress[item.id] >= item.maxProgress)

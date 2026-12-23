@@ -10,8 +10,16 @@ public class SpeedManager
 
     public static int Interval(int speed)
     {
-        int interval = DataBook.Int("speed.interval", 4); // Период двойного хода на первом ранге
-        return speed <= 0 ? 0 : Math.Max(1, interval + 1 - speed);
+        if (speed <= 0)
+        {
+            return 0;
+        }
+        if (speed == 1)
+        {
+            return Math.Max(1, DataBook.Int("speed.interval", 4)); // Период двойного хода I
+        }
+        int interval = DataBook.Int("speed.interval2", 3); // Период двойного хода II
+        return Math.Max(1, interval + MaxRank - speed);
     }
 
     public void Init(int speed)

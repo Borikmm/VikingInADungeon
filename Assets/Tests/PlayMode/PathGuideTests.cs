@@ -49,7 +49,9 @@ namespace Viking.Tests
                 Call(guide, "Show", player, (Action)(() => accepted++));
                 Assert.IsTrue(layer.GetComponent<Image>().raycastTarget);
                 Assert.IsNull(layer.GetComponent<Button>());
-                yield return Until(() => CanPress("GuideOK"), title);
+                yield return Until(() => CanPress("GuideContinue"), title);
+                Assert.IsNull(GameObject.Find("GuideOK"));
+                Assert.AreEqual("Дальше", GuideLabel(GameObject.Find("GuideContinue")));
                 var card = layer.transform.Find("GuideCard");
                 var image = card.Find("Example/Fighter").GetComponent<Image>();
                 Assert.AreEqual(sprite, image.sprite.name, title);
@@ -82,7 +84,11 @@ namespace Viking.Tests
                 {
                     yield return Snapshot("guide-" + (path == "None" ? type : path));
                 }
+                Click("GuideNext");
+                Assert.IsNull(GameObject.Find("GuideContinue"));
+                Assert.IsFalse(CanPress("GuideNext"));
                 var button = card.Find("GuideOK").GetComponent<Button>();
+                Assert.AreEqual("Понятно", GuideLabel(button.gameObject));
                 // Release outside the button, then click the shade itself.
                 var pointer = new PointerEventData(EventSystem.current);
                 button.OnPointerDown(pointer);
@@ -102,6 +108,10 @@ namespace Viking.Tests
             }
             UnityEngine.Object.Destroy(previews);
         }
+
+        private static string GuideLabel(GameObject button) =>
+            (string)Read(button.GetComponentsInChildren<MonoBehaviour>()
+                .Single(component => component.GetType().Name == "TextMeshProUGUI"), "text");
 
         private static IEnumerator CheckThrowReplay(Transform board)
         {

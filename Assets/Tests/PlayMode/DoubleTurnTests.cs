@@ -81,10 +81,11 @@ namespace Viking.Tests
             {
                 Call(cards, "SetRewards", floor);
                 var choices = ((IList)Read(cards, "_options")).Cast<object>()
-                    .ToDictionary(option => (string)Read(option, "Name"));
+                    .ToDictionary(option => (string)Read(option, "Id"));
                 Assert.AreEqual(3, choices.Count);
-                Assert.IsTrue(choices.ContainsKey("Лечение"));
-                Assert.AreEqual(floor < 13, choices.ContainsKey("Двойной ход"));
+                Assert.IsTrue(choices.ContainsKey("heal2"));
+                Assert.AreEqual(floor == 7, choices.ContainsKey("speed1"));
+                Assert.AreEqual(floor == 9, choices.ContainsKey("speed2"));
                 if (floor == 7)
                 {
                     yield return new WaitForSeconds(.45f);
@@ -92,7 +93,7 @@ namespace Viking.Tests
                 }
                 if (floor < 13)
                 {
-                    Call(choices["Двойной ход"], "Action");
+                    Call(choices[floor == 7 ? "speed1" : "speed2"], "Action");
                     StringAssert.Contains(floor == 7 ? "через 4 хода" : "через 3 хода", DoubleTurnText());
                 }
             }

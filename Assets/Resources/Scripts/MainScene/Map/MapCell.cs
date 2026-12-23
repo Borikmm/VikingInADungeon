@@ -33,9 +33,11 @@ public class MapCell : MonoBehaviour
     public bool IsBlocked => IsAbyss || IsRock;
     public FloorPickup Pickup { get; internal set; }
     public bool HasCrate => Pickup && Pickup.Kind == FloorObject.Crate;
-    public bool CanHeroEnter => !IsBlocked && (!EntityInside || !EntityInside.IsAlife);
+    internal AllyUnit Helper { get; set; }
+    public bool HasAlly => Helper != null;
+    public bool CanHeroEnter => !IsBlocked && (!HasAlly || Helper.CanSwap) && (!EntityInside || !EntityInside.IsAlife);
     internal GuardianShield DroppedShield { get; set; }
-    public bool CanEnemyEnter => CanHeroEnter && !Pickup && !DroppedShield;
+    public bool CanEnemyEnter => !HasAlly && CanHeroEnter && !Pickup && !DroppedShield;
 
 
     public int X;
@@ -169,7 +171,7 @@ public class MapCell : MonoBehaviour
 
         if (ContainsObjects.Count <= 0)
         {
-            Hollow = true;
+            Hollow = !HasAlly;
         }
 
     }
@@ -209,7 +211,7 @@ public class MapCell : MonoBehaviour
         SetTint(ColorNow);
     }
 
-    internal void SetTint(Color color, bool targetCrate = false)
+    internal void SetTint(Color color, bool targetCrate = false, bool stepInDanger = false)
     {
         if (IsBlocked)
         {
@@ -217,7 +219,7 @@ public class MapCell : MonoBehaviour
         }
         bool selection = color != DefaultColor && color.g > color.r && color.g > color.b;
         bool attack = targetCrate || (EntityInside is Enemy enemy && enemy.IsAlife);
-        bool showStep = selection && !attack;
+        bool showStep = (selection || stepInDanger) && !attack;
         if (showStep && !_stepMarker)
         {
             _stepMarker = CellMarker.Create(transform, false);

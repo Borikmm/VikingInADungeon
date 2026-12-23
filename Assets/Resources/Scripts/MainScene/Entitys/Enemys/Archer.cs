@@ -75,6 +75,19 @@ public class Archer : Enemy, IShowRangeAttack
                 if (player && player.IsAlife)
                 {
                     await player.GetDamage(_damage, this);
+                    if (this && IsAlife && player && player.IsAlife && UseSpecial())
+                    {
+                        await ShoutAnimation(hero.transform);
+                        if (!this)
+                        {
+                            return;
+                        }
+                        Destroy(_arrow);
+                        if (player && player.IsAlife)
+                        {
+                            await player.GetDamage(_damage, this);
+                        }
+                    }
                 }
             }
             return;

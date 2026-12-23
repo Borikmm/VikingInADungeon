@@ -16,7 +16,8 @@ internal static class LessonBook
         shade.color = new Color(.004f, .021f, .022f, 1);
         var ribbon = SagaHud.Image(page, "Objective", SagaArt.Trim(1)).rectTransform;
         SagaHud.Place(ribbon, .5f, .5f, 1560, 232);
-        var title = SagaHud.Text(ribbon, DataBook.Text("LessonBook.01", "Доберись до 20-го этажа"), 69);
+        int goal = Campaign.Target(Campaign.CurrentFloor);
+        var title = SagaHud.Text(ribbon, DataBook.Format("LessonBook.01", $"Доберись до {goal}-го этажа"), 69);
         title.color = SagaMenu.Cream;
         SagaHud.Place(title.transform, .5f, .5f, 1030, 97, 0, 41);
         var line = SagaHud.Text(ribbon, DataBook.Text("LessonBook.02", "Победи босса!"), 48);
@@ -68,7 +69,8 @@ internal static class LessonBook
             AchievementsManager.Instance.CheckAchievement("Training");
         foreach (TutorManager.Beat beat in Enum.GetValues(typeof(TutorManager.Beat)))
         {
-            if (!legacy && !Profile.HasRead("Intro-" + beat))
+            bool previousPickup = beat == TutorManager.Beat.Found && Profile.HasRead("Intro-Noise");
+            if (!legacy && !previousPickup && !Profile.HasRead("Intro-" + beat))
             {
                 continue;
             }
@@ -76,7 +78,7 @@ internal static class LessonBook
             var art = beat switch
             {
                 TutorManager.Beat.Wake => SagaArt.Actor(0),
-                TutorManager.Beat.Axe or TutorManager.Beat.Noise => SagaArt.Item(3),
+                TutorManager.Beat.Axe or TutorManager.Beat.Found => SagaArt.Item(3),
                 TutorManager.Beat.Walk or TutorManager.Beat.Approach => SagaArt.Symbol(0),
                 TutorManager.Beat.Health or TutorManager.Beat.Danger => SagaArt.Item(8),
                 TutorManager.Beat.Strike => SagaArt.Symbol(1),
@@ -112,7 +114,7 @@ internal static class LessonBook
         if (Profile.HasRead("Reward"))
         {
             lessons.Add(Topic("Reward", DataBook.Text("LessonBook.20", "Награды"), SagaArt.Item(7), new LessonSlide(DataBook.Text("LessonBook.21", "Награды"), DataBook.Text("LessonBook.22", "За каждый этаж — награда!"),
-                DataBook.Text("LessonBook.23", "Выбери одну из трёх карт."), DataBook.Text("LessonBook.24", "Глаз покажет героя и поле."), card => LessonCard.Icon(card, SagaArt.Item(7)))));
+                DataBook.Text("LessonBook.23", "Выбери одну карту."), DataBook.Text("LessonBook.24", "Глаз покажет героя и поле."), card => LessonCard.Icon(card, SagaArt.Item(7)))));
         }
         if (Profile.HasRead("Tasks"))
         {
@@ -127,6 +129,10 @@ internal static class LessonBook
         if (Profile.HasRead("AxeThrow"))
         {
             lessons.Add(Topic("AxeThrow", DataBook.Text("LessonBook.31", "Бросок топора"), SagaArt.Symbol(2), TacticsLesson.Throw));
+        }
+        if (Profile.HasRead("Armor"))
+        {
+            lessons.Add(Topic("Armor", ArmorLesson.Slide.Heading, RewardArt.Armor, ArmorLesson.Slide));
         }
         if (Profile.HasRead("ShopLesson"))
         {

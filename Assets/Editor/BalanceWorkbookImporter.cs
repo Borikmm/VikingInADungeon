@@ -12,7 +12,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-[ScriptedImporter(1, "xlsx")]
+[ScriptedImporter(2, "xlsx")]
 public sealed class BalanceWorkbookImporter : ScriptedImporter
 {
     private const string Folder = "Assets/Resources/Баланс/";
@@ -69,10 +69,20 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                 throw new BuildFailedException("Повторите импорт Excel. Не совпала запись " + row.Key);
             }
         }
-        if (all["boss.hp"] == null || int.Parse(all["boss.shield"]) >= int.Parse(all["boss.hp"]) ||
-            int.Parse(all["boss.fury"]) >= int.Parse(all["boss.shield"]))
+        foreach (var boss in new[] { "boss", "frost", "fire" })
         {
-            throw new BuildFailedException("У босса здоровье должно быть выше порога щита, затем идёт порог ярости.");
+            if (int.Parse(all[boss + ".shield"]) >= int.Parse(all[boss + ".hp"]) ||
+                int.Parse(all[boss + ".fury"]) >= int.Parse(all[boss + ".shield"]))
+            {
+                throw new BuildFailedException(boss + " — здоровье должно быть выше порога щита, затем идёт порог ярости.");
+            }
+        }
+        for (int floor = 1; floor <= Campaign.Last; floor++)
+        {
+            if (!Campaign.IsBoss(floor) && !all.ContainsKey("wave." + floor + ".count"))
+            {
+                throw new BuildFailedException("Нет состава этажа " + floor);
+            }
         }
         Debug.Log("Проверены книги Excel. Записей " + all.Count);
     }
@@ -182,6 +192,38 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                         Put(id + ".damage", Value(3, 1, 99).ToString());
                         Put(id + ".gold", Value(4, 0, 9999).ToString());
                         break;
+                    case "Редкость":
+                        if (fields[2] == "Путь")
+                        {
+                            break;
+                        }
+                        Put("card." + id + ".rarity", Value(2, 1, 5).ToString());
+                        if (!string.IsNullOrWhiteSpace(fields[8]))
+                        {
+                            Put(fields[8], Value(4, 1, 30).ToString());
+                        }
+                        if (!string.IsNullOrWhiteSpace(fields[9]))
+                        {
+                            Put(fields[9], Value(5, 1, 30).ToString());
+                        }
+                        break;
+                    case "Сердца":
+                        Put(id + ".hp", Value(2, 1, 999).ToString());
+                        Put(id + ".damage", Value(3, 1, 200).ToString());
+                        if (!string.IsNullOrEmpty(fields[4]))
+                        {
+                            Put(id + ".armor", Value(4, 0, 30).ToString());
+                        }
+                        if (!string.IsNullOrEmpty(fields[5]))
+                        {
+                            Put(id + ".cooldown", Value(5, 1, 30).ToString());
+                        }
+                        if (!string.IsNullOrEmpty(fields[6]))
+                        {
+                            Put(id + ".gold", Value(6, 0, 100000).ToString());
+                            Put(id + ".gems", Value(7, 0, 999).ToString());
+                        }
+                        break;
                     case "Всего":
                         int countEnemies = Value(2, 1, 15);
                         int assigned = 0;
@@ -193,6 +235,11 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                             {
                                 assigned += i < 3 ? amount : Math.Min(1, amount);
                             }
+                        }
+                        if (!string.IsNullOrEmpty(fields[12]))
+                        {
+                            Put(id + ".hp", Value(12, 0, 100).ToString());
+                            Put(id + ".damage", Value(13, 0, 30).ToString());
                         }
                         if (assigned > countEnemies || (fields[10] != "0" && fields[5] == "0") ||
                             (fields[11] != "0" && fields[6] == "0"))

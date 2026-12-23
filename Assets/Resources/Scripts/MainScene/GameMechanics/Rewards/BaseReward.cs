@@ -4,11 +4,11 @@
 
 public enum Rarity
 {
-    Common, // 100
-    Unusual, // 80
-    Rare, // 50
-    Epic, // 20
-    Legendary // 5
+    Common,
+    Unusual,
+    Rare,
+    Epic,
+    Legendary
 }
 
 public abstract class BaseReward : ScriptableObject

@@ -150,6 +150,8 @@ public static class SagaArt
         float footX = index switch { 3 => 0.58f, 5 => 0.55f, _ => 0.5f };
         var sprite = entity switch
         {
+            DungeonBoss when Campaign.CurrentFloor is 50 or 100 => Slice("Lords", Campaign.CurrentFloor,
+                new Rect(Campaign.CurrentFloor == 50 ? 0 : 878, 0, Campaign.CurrentFloor == 50 ? 878 : 896, 887), 1774, 887),
             global::Assassin => Assassin,
             global::Brute => Brute,
             TankSkeleton => Tank,

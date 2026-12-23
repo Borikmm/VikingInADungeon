@@ -81,7 +81,8 @@ namespace Viking.Tests
             Click("LessonsTab1");
             Assert.IsNull(GameObject.Find("Replay-Thrower"));
             Click("Replay-Guardian");
-            yield return Until(() => CanPress("GuideOK"), "guardian replay");
+            yield return Until(() => CanPress("GuideContinue"), "guardian replay");
+            Assert.IsNull(GameObject.Find("GuideOK"));
             example = GameObject.Find("GuideCard/Example").transform;
             var shield = example.Find("Block");
             yield return Until(() => shield.gameObject.activeSelf, "shield flies away");
@@ -93,6 +94,8 @@ namespace Viking.Tests
             yield return Snapshot("lessons-counter");
             Click("GuidePrevious");
             Assert.IsNotNull(GameObject.Find("GuideCard/Example").transform.Find("Block"));
+            Assert.IsNull(GameObject.Find("GuideOK"));
+            Click("GuideContinue");
             yield return ReturnToBook("GuideOK");
 
             Click("LessonsTab2");
@@ -114,25 +117,17 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator HubIntroducesShoppingOnceAndKeepsTheLastPageWhenReturningFromAReplay()
+        public IEnumerator HubKeepsTheLastPageWhenReturningFromAReplay()
         {
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
+            UnlockHub();
+            yield return null;
             Click("OpenHub");
-            yield return Until(() => CanPress("LessonOK"), "hub arrival");
-            var page = GameObject.Find("Hub/HubLessons").transform;
-            Assert.IsNotNull(page.Find("GuideCard/Example/Cursor"));
-            Assert.IsNotNull(page.Find("GuideCard/Example/Shop2"));
-            yield return Snapshot("lessons-shop");
-            for (int i = 0; i < 3; i++)
-            {
-                Click("GuideNext");
-            }
-            Assert.IsNull(GameObject.Find("GuideNext"));
-            Click("GuidePrevious");
-            Assert.IsNotNull(GameObject.Find("GuideNext"));
-            Click("LessonOK");
-            yield return Until(() => !GameObject.Find("HubLessons"), "hub lesson closed");
+            yield return Until(() => CanPress("SkipTour"), "hub arrival");
+            Click("SkipTour");
+            Click("ConfirmSkip");
+            yield return Until(() => CanPress("HubBack"), "hub lesson closed");
             var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
             Assert.AreEqual(true, Call(profile, "HasRead", "ShopLesson"));
             var heroes = new[] { "Viking", "Archer", "Guardian", "Berserker", "Thrower", "Scout", "Sniper" };
@@ -150,7 +145,20 @@ namespace Viking.Tests
             Click("LessonsNext");
             Assert.IsNull(GameObject.Find("Replay-Arrival"));
             Click("Replay-ShopLesson");
-            yield return Until(() => CanPress("LessonOK"), "reopen shopping");
+            yield return Until(() => CanPress("GuideContinue"), "reopen shopping");
+            yield return Snapshot("lessons-shop");
+            int visits = 0;
+            while (CanPress("GuideNext"))
+            {
+                Assert.Less(visits++, 10);
+                Assert.IsNull(GameObject.Find("LessonOK"));
+                Click("GuideNext");
+            }
+            Assert.GreaterOrEqual(visits, 3);
+            Assert.IsTrue(CanPress("LessonOK"));
+            Click("GuidePrevious");
+            Assert.IsNull(GameObject.Find("LessonOK"));
+            Click("GuideContinue");
             Click("LessonOK");
             yield return Until(() => CanPress("Replay-ShopLesson"), "return to last page");
             Click("LessonsPrevious");
@@ -163,7 +171,8 @@ namespace Viking.Tests
             foreach (string id in heroes)
             {
                 Click("Replay-" + id);
-                yield return Until(() => CanPress("GuideOK"), id + " without active run");
+                yield return Until(() => CanPress("GuideContinue"), id + " without active run");
+                Assert.IsNull(GameObject.Find("GuideOK"));
                 var card = GameObject.Find("GuideCard").transform;
                 var first = card.Find("Example");
                 Click("GuideNext");
@@ -183,7 +192,7 @@ namespace Viking.Tests
             }
             Click("LessonsBack");
             Assert.IsNull(GameObject.Find("HubLessons"));
-            Assert.IsNotNull(GameObject.Find("HubDepart"));
+            Assert.IsTrue(CanPress("HubHelp"));
         }
 
         private static IEnumerator ReturnToBook(string button)

@@ -116,6 +116,19 @@ public class GameInfoManager
         }
     }
 
+    public bool HasSpecial(string id)
+    {
+        return _gamePropertys.TryGetValue("almanac.special." + id, out var value) && value is true;
+    }
+
+    public void RecordSpecial(string id)
+    {
+        if (!HasSpecial(id))
+        {
+            ChangeProperty("almanac.special." + id, true);
+        }
+    }
+
     public void ResetTutorial()
     {
         foreach (string key in new List<string>(_gamePropertys.Keys))

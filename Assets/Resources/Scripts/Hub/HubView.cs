@@ -10,25 +10,33 @@ public sealed class HubView : MonoBehaviour
     private const float Width = 1920;
     private const float Height = 1080;
     private readonly Dictionary<(int x, int y), Image> _tiles = new();
-    private readonly FlatHexGrid _grid = new(7, 5, 0);
+    private HubGround _ground;
+    private HubTour _tour;
     private RectTransform _page;
     private RectTransform _actor;
+    private RectTransform _notice;
     private Transform _menu;
     private Action _back;
     private Action _depart;
-    private (int x, int y) _position = (3, 2);
+    private (int x, int y) _position = (6, 2);
     private Sequence _steps;
     private bool _canRestoreMenu;
     private bool _closed;
+
     private bool IsArcher => BootStrap.GameInfoManager.PlayerClassNow == PlayerClasses.archer;
 
     public static HubView Show(Transform canvas, Action depart, Action back)
     {
+        if (!Campaign.Unlocked)
+        {
+            return null;
+        }
         var root = HubUi.Box(canvas, "Hub", 0, 0, Width, Height);
         SagaHud.Place(root, .5f, .5f, Width, Height);
         var view = root.gameObject.AddComponent<HubView>();
         view._back = back;
         view._depart = depart;
+        view._ground = new HubGround(Fellowship.Recruited);
         view._menu = canvas.Find("Buttons");
         view._canRestoreMenu = view._menu && view._menu.gameObject.activeSelf;
         if (view._canRestoreMenu)
@@ -40,10 +48,14 @@ public sealed class HubView : MonoBehaviour
         var shade = HubUi.Art(root, "Margins", null, 960, 540, Width * 3, Height * 3, false);
         shade.color = new Color32(2, 14, 14, 255);
         shade.raycastTarget = true;
-        HubUi.Art(root, "Hall", SagaArt.Background(false), 960, 540, Width, Height, false);
+        HubUi.Art(root, "Hall", SagaArt.Slice("Tavern", 0, new Rect(0, 0, 1672, 941), 1672, 941),
+            960, 540, Width, Height, false);
         view.OnRectTransformDimensionsChange();
+        if (!BootStrap.GameInfoManager.HasRead("HubTour"))
+        {
+            view._tour = new HubTour(view.OpenMap, view.FinishTour);
+        }
         view.OpenMap();
-        HubLesson.Show(root);
         return view;
     }
 
@@ -81,13 +93,25 @@ public sealed class HubView : MonoBehaviour
             _page.gameObject.SetActive(false);
             Destroy(_page.gameObject);
         }
-
         _page = HubUi.Box(transform, shop ? "Counter" : "Square", 960, 540, Width, Height);
-        var wallet = HubUi.Plate(_page, "Wallet", 7, 269, 77, 410, 121);
-        HubUi.Art(wallet, "Coin", HubArt.Coin, 85, 60, 84, 84);
-        HubUi.Text(wallet, "Gold", Expedition.Gold.ToString(), 52, 248, 60, 220, 76, SagaMenu.Gold);
-        HubUi.Art(_page, "Banner", SagaArt.Trim(shop ? 1 : 0), 960, 75, 858, 136, false);
-        HubUi.Text(_page, "Heading", heading, 72, 960, 75, 534, 90, SagaMenu.Cream, true);
+        if (shop)
+        {
+            HubUi.Art(_page, "Shade", null, 960, 540, Width, Height).color = new Color32(14, 6, 2, 141);
+        }
+        var wallet = HubUi.Plate(_page, "Wallet", 7, 293, 77, 520, 121);
+        HubUi.Art(wallet, "Coin", HubArt.Coin, 79, 60, 75, 75);
+        HubUi.Text(wallet, "Gold", Expedition.Gold.ToString(), 48, 203, 60, 169, 76, SagaMenu.Gold);
+        HubUi.Art(wallet, "Gem", Allies.Gem, 331, 60, 72, 72);
+        HubUi.Text(wallet, "Stones", Fellowship.Stones.ToString(), 45, 416, 60, 96, 76, HubUi.Frost);
+        if (Fellowship.HasBone)
+        {
+            var bone = HubUi.Plate(_page, "BossBone", 6, 601, 77, 96, 96);
+            HubUi.Art(bone, "Bone", HubArt.BossBone, 48, 48, 73, 72);
+            HubUi.Glint(bone, 68, 23);
+        }
+
+        HubUi.Art(_page, "Banner", SagaArt.Trim(shop ? 1 : 0), 960, 75, 651, 134, false);
+        HubUi.Text(_page, "Heading", heading, 69, 960, 75, 426, 90, SagaMenu.Cream, true);
         HubUi.Action(_page, "HubHelp", 6, "?", 1470, 77, 108, 108, () => HubLesson.Replay(transform));
         if (shop)
         {
@@ -99,112 +123,174 @@ public sealed class HubView : MonoBehaviour
         }
     }
 
+    private void FinishTour()
+    {
+        _tour = null;
+        OpenMap();
+    }
+
     private void OpenMap()
     {
         Page(DataBook.Text("HubView.03", "Хаб"), false);
-        if (_position.y < 4)
+        for (int x = 0; x < HubGround.Width; x++)
         {
-            HubUi.Text(_page, "Hint", DataBook.Text("HubView.04", "Нажми на лавку или клетку"), 34, 960, 169, 862, 55, SagaMenu.Cream);
-        }
-        for (int x = 0; x < 7; x++)
-        {
-            for (int y = 0; y < 5; y++)
+            for (int y = 0; y < HubGround.Height; y++)
             {
                 AddTile((x, y));
             }
         }
+        for (int id = 0; id < HubGround.Names.Length; id++)
+        {
+            if (_ground.Exists(id))
+            {
+                PlaceBuilding(id);
+            }
+        }
+        Traveler();
+        MarkSteps();
+        if (_tour == null)
+        {
+            HubShop.Inventory(_page, null, Inspect, OpenMap);
+            _notice = HubUi.Plate(_page, "Notice", 4, 960, 169, 980, 71);
+            HubUi.Text(_notice, "Risk", DataBook.Text("HubView.09",
+                "Без страховки при поражении потеряешь всё, что взял с собой."), 28, 490, 35, 854, 48, SagaMenu.Cream);
+            _actor.SetAsLastSibling();
+        }
+        else
+        {
+            _tour.Draw(_page);
+        }
+    }
+
+    private void Traveler()
+    {
         _actor = SagaMenu.Create(_page, "Traveler");
         SagaHud.Place(_actor, 0, 1, 180, 160);
         _actor.anchoredPosition = _tiles[_position].rectTransform.anchoredPosition;
-        HubUi.Art(_actor, "Shadow", HubArt.Shadow, 90, 106, 133, 67, false);
+        HubUi.Art(_actor, "Shadow", HubArt.Shadow, 90, 98, 133, 67, false);
         int tier = Expedition.Skin?.Tier ?? 0;
-        var (sprite, bow, grip) = IsArcher ? BowSkin.Outfit(HeroPath.None, tier)
-            : (HubArt.Hero(HeroPath.None, false, tier), null, Vector2.zero);
+        var path = BootStrap.GameInfoManager.Pack.Journey.Passage?.Path ?? HeroPath.None;
+        var (sprite, bow, grip) = IsArcher ? BowSkin.Outfit(path, tier)
+            : (HubArt.Hero(path, false, tier), null, Vector2.zero);
         float actorWidth = 141 * sprite.rect.width / sprite.rect.height;
-        float offset = (.5f - HubArt.FootX(HeroPath.None, IsArcher, tier)) * actorWidth;
+        float offset = (.5f - HubArt.FootX(path, IsArcher, tier)) * actorWidth;
         if (bow)
         {
-            HubUi.Art(_actor, "Bow", bow, 90 + offset + grip.x * 141, 45 - grip.y * 141, 55, 141, false);
+            HubUi.Art(_actor, "Bow", bow, 90 + offset + grip.x * 141, 37 - grip.y * 141, 55, 141, false);
         }
-        HubUi.Art(_actor, "Hero", sprite, 90 + offset, 45, actorWidth, 141).useSpriteMesh = bow;
+        HubUi.Art(_actor, "Hero", sprite, 90 + offset, 37, actorWidth, 141).useSpriteMesh = bow;
         if (!IsArcher)
         {
-            Vector3 hand = HubArt.AxeOffset(HeroPath.None, tier);
+            Vector3 hand = HubArt.AxeOffset(path, tier);
             HubUi.Art(_actor, "Axe", HubArt.Weapon(Expedition.Axe?.Tier ?? 0),
-                90 + hand.x * 117, 70 - hand.y * 117, 63, 81, false);
+                90 + hand.x * 117, 62 - hand.y * 117, 63, 81, false);
         }
-        MarkSteps();
-        Stall(0, 305, 269, 1, "Shop-Axe", DataBook.Text("HubView.05", "Кузница"), () => OpenShop(First(GearKind.Axe)));
-        Stall(1, 1615, 269, 2, "Shop-Skin", DataBook.Text("HubView.06", "Доспехи"), () => OpenShop(First(GearKind.Skin)));
-        Stall(2, 305, 593, 3, "Shop-Potions", DataBook.Text("HubView.07", "Припасы"), () => OpenShop(First(GearKind.Insurance)));
-        Stall(3, 1615, 593, 0, "HubDepart", DataBook.Text("HubView.08", "В подземелье"), () => Close(_depart));
-        HubUi.Text(_page, "Risk", DataBook.Text("HubView.09", "Без страховки при поражении потеряешь всё, что взял с собой."),
-            31, 960, 817, 1320, 52, SagaMenu.Cream);
-        HubShop.Inventory(_page, null, OpenShop, OpenMap);
     }
 
-    private static GearItem First(GearKind kind) => Expedition.Catalog.First(item => item.Kind == kind);
-
-    private void Stall(int icon, float x, float y, int tone, string name, string title,
-        UnityEngine.Events.UnityAction click)
+    private void PlaceBuilding(int id)
     {
-        var rect = HubUi.Box(_page, name, x, y + 27, 384, 318);
-        HubUi.Bind(rect, click);
-        HubUi.Art(rect, "Shadow", HubArt.Shadow, 192, 242, 368, 120, false);
-        HubUi.Art(rect, "Stall", HubArt.Stall(icon), 192, 126, 256, 248);
-        var sign = HubUi.Plate(rect, "Sign", tone, 192, 268, 380, 99);
-        HubUi.Text(sign, "Caption", title, 39, 190, 49, 319, 74, HubUi.Pale);
-        if (icon == 3)
+        bool seat = id >= HubGround.Seats;
+        bool large = id < HubGround.Supplies;
+        bool gate = id == HubGround.Gate;
+        var pos = HubGround.Center(id);
+        float width = seat ? 153 : large ? 289 : 217;
+        float height = seat ? 135 : large ? 264 : 136;
+        var rect = HubUi.Box(_page, HubGround.Names[id], pos.x, pos.y - (large ? 22 : seat ? 24 : 20), width, height);
+        HubUi.Bind(rect, () => Visit(id));
+        HubUi.Art(rect, "Shadow", HubArt.Shadow, width / 2, height * .9f, width * 1.15f, height * .49f, false);
+        var sprite = seat ? Fellowship.Portrait(id - HubGround.Seats) :
+            HubArt.Stall(id switch { HubGround.Armor => 1, HubGround.Forge => 0, _ => id });
+        float size = seat ? 111 : large ? 304 : 172;
+        HubUi.Art(rect, "Stall", sprite, width / 2, height * .43f, size, size);
+
+        int tone = id switch { HubGround.Forge => 1, HubGround.Armor => 2, HubGround.Supplies => 3, _ => 0 };
+        float signWidth = seat ? 181 : large ? 276 : 235;
+        float signHeight = seat ? 54 : large ? 67 : 61;
+        var sign = HubUi.Plate(rect, "Sign", tone, width / 2, height * .98f, signWidth, signHeight);
+        HubUi.Text(sign, "Caption", HubGround.Title(id), seat ? 27 : 33,
+            signWidth / 2, signHeight / 2, signWidth * .82f, signHeight * .74f, HubUi.Pale);
+        // The bottom of the wooden sign extends beyond the footprint button.
+        sign.GetComponent<Image>().raycastTarget = true;
+        var focus = SagaFocus.Create(sign);
+        if (seat && Fellowship.Selected == id - HubGround.Seats)
         {
-            SagaFocus.Create(sign);
+            focus.color = HubUi.Mint;
+            HubUi.Glint(rect, width * .8f, 19);
         }
-        HubUi.Glint(rect, 235, 87);
+        else if (gate)
+        {
+            HubUi.Glint(rect, width * .62f, 42);
+        }
     }
 
     private void AddTile((int x, int y) cell)
     {
+        int spot = _ground.Occupant(cell);
+        var pos = HubGround.Point(cell);
         var tile = HubUi.Art(_page, $"Tile-{cell.x}-{cell.y}", SagaArt.Item(0),
-            582 + cell.x * 126, 710 - cell.y * 102 - (cell.x & 1) * 51, 171, 104, false);
+            pos.x, pos.y, 161, 93, false);
         _tiles[cell] = tile;
         tile.gameObject.AddComponent<HubHex>();
-        HubUi.Bind(tile.rectTransform, () => Walk(cell), false);
-        HubUi.Art(tile.transform, "Mark", HubArt.Star, 85, 52, 29, 29);
+        if (spot >= 0)
+        {
+            tile.color = new Color32(171, 137, 106, 255);
+            HubUi.Bind(tile.rectTransform, () => Visit(spot));
+        }
+        else
+        {
+            HubUi.Bind(tile.rectTransform, () => Walk(cell), false);
+            HubUi.Art(tile.transform, "Mark", HubArt.Star, 80, 46, 29, 29);
+        }
     }
 
     private void MarkSteps()
     {
         foreach (var tile in _tiles)
         {
+            if (!_ground.CanEnter(tile.Key))
+            {
+                continue;
+            }
             int steps = FlatHexGrid.Distance(tile.Key, _position);
             tile.Value.color = steps switch
             {
                 0 => Color.white,
                 1 => new Color32(130, 255, 232, 255),
-                _ => new Color32(222, 219, 211, 255)
+                _ => new Color32(242, 218, 191, 255)
             };
             tile.Value.transform.Find("Mark").gameObject.SetActive(steps == 1);
+            var focus = tile.Value.transform.Find("FocusFrame");
+            if (focus)
+            {
+                focus.gameObject.SetActive(false);
+            }
+        }
+        for (int id = 0; id < HubGround.Names.Length; id++)
+        {
+            if (_ground.Exists(id))
+            {
+                bool near = _ground.Near(_position, id);
+                bool selected = id >= HubGround.Seats && Fellowship.Selected == id - HubGround.Seats;
+                _page.Find(HubGround.Names[id] + "/Sign/FocusFrame").gameObject.SetActive(near || selected);
+            }
         }
     }
 
     private void Walk((int x, int y) target)
     {
-        if (_steps != null || _position == target)
+        if (_steps != null || _position == target || !_ground.CanEnter(target))
         {
             return;
         }
-        var hint = _page.Find("Hint");
-        if (hint)
-        {
-            hint.gameObject.SetActive(target.y < 4 && _position.y < 4);
-        }
-        var walk = DOTween.Sequence().SetLink(_page.gameObject);
+        var walk = DOTween.Sequence().SetLink(_page.gameObject, LinkBehaviour.KillOnDisable);
         var start = _position;
         while (start != target)
         {
-            var next = _grid.FirstStep(start, target, _ => true);
+            var next = _ground.Step(start, target);
             if (!next.HasValue)
             {
-                break;
+                walk.Kill();
+                return;
             }
             start = next.Value;
             var point = _tiles[next.Value].rectTransform.anchoredPosition;
@@ -216,13 +302,113 @@ public sealed class HubView : MonoBehaviour
                 MarkSteps();
             });
         }
-        _steps = walk.OnComplete(() => _steps = null);
+        _steps = walk.OnComplete(Arrived);
+    }
+
+    private void Arrived()
+    {
+        _steps = null;
+        if (_tour != null)
+        {
+            _tour.Next();
+            OpenMap();
+            return;
+        }
+        var message = _notice.GetComponentInChildren<TMPro.TMP_Text>();
+        message.text = DataBook.Text("HubView.10", "Подойди к лавке, а затем нажми на неё");
+        for (int id = 0; id < HubGround.Names.Length; id++)
+        {
+            if (_ground.Near(_position, id))
+            {
+                message.text = DataBook.Format("HubView.11", $"Нажми на вывеску «{HubGround.Title(id)}»");
+                break;
+            }
+        }
+    }
+
+    private void Visit(int id, GearItem preferred = null)
+    {
+        if (_steps != null)
+        {
+            return;
+        }
+        if (!_ground.Near(_position, id))
+        {
+            if (_tour != null)
+            {
+                return;
+            }
+            MarkSteps();
+            var tile = _tiles[_ground.Door(_position, id, _tiles.Keys)];
+            tile.color = new Color32(91, 255, 166, 255);
+            var focus = tile.transform.Find("FocusFrame");
+            if (!focus)
+            {
+                focus = SagaFocus.Create(tile.transform).transform;
+            }
+            focus.gameObject.SetActive(true);
+            _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
+                DataBook.Text("HubView.12", "Сначала подойди ближе. Нажми на подсвеченную клетку");
+            return;
+        }
+
+        if (id == HubGround.Gate)
+        {
+            Close(_depart);
+        }
+        else if (id >= HubGround.Seats)
+        {
+            CompanionPanel.Show(transform, id - HubGround.Seats, OpenMap);
+        }
+        else
+        {
+            GearKind kind = id switch
+            {
+                HubGround.Armor => GearKind.Skin,
+                HubGround.Forge => GearKind.Axe,
+                _ => GearKind.Insurance
+            };
+            OpenShop(preferred ?? Expedition.Catalog.First(item => item.Kind == kind));
+        }
+    }
+
+    // The equipment bar must not provide a back door into a distant shop.
+    private void Inspect(GearItem item)
+    {
+        if (_steps != null)
+        {
+            return;
+        }
+        if (item.Kind == GearKind.Slot)
+        {
+            OpenShop(item);
+            return;
+        }
+        int id = item.Kind switch
+        {
+            GearKind.Skin => HubGround.Armor,
+            GearKind.Axe => HubGround.Forge,
+            _ => HubGround.Supplies
+        };
+        if (_page.name == "Counter")
+        {
+            OpenMap();
+        }
+        Visit(id, item);
     }
 
     private void OpenShop(GearItem item)
     {
+        _tour?.Next();
         Page(HubShop.Title(item), true);
-        HubShop.Draw(_page, item, OpenShop);
-        HubShop.Inventory(_page, item, OpenShop, OpenMap);
+        HubShop.Draw(_page, item, OpenShop, _tour);
+        if (_tour == null)
+        {
+            HubShop.Inventory(_page, item, Inspect, OpenMap);
+        }
+        else
+        {
+            _tour.Draw(_page);
+        }
     }
 }

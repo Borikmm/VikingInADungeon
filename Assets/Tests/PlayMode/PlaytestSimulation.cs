@@ -58,18 +58,32 @@ namespace Viking.Tests
                 yield break;
             }
 
-            // Earn the archer through actual axe kills. Repeat Guardian with the same permanent perks as
-            // the other Vikings, retaining the fresh-profile run above as a separate baseline.
+            // Each path starts a separate run. Recruitment is covered in the encounter tests.
             foreach (var path in new[] { "Thrower", "Berserker", "Guardian", "Sniper", "Scout" })
             {
-                yield return Until(() => GameObject.Find("Canvas/GameOverPanel") is GameObject panel &&
-                    panel.GetComponent<CanvasGroup>().alpha >= 1,
-                    "End screen before " + path);
-                Click("Canvas/GameOverPanel/Return");
+                yield return Until(() => GameObject.Find("Canvas/GameOverPanel") || CanPress("EnterHall"), "End of act");
+                if (CanPress("EnterHall"))
+                {
+                    Click("EnterHall");
+                    yield return Until(() => CanPress("SkipTour") || CanPress("HubBack"), "visit the hall");
+                    if (CanPress("SkipTour"))
+                    {
+                        Click("SkipTour");
+                        Click("ConfirmSkip");
+                    }
+                    yield return Until(() => CanPress("HubBack"), "return from hall");
+                    Click("HubBack");
+                    GameType("Campaign").GetMethod("End", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).Invoke(null, null);
+                }
+                else
+                {
+                    Click("Canvas/GameOverPanel/Return");
+                }
                 yield return Loaded("Menu");
                 bool archer = IsArcherPath(path);
+                if (archer) Rescue(1);
                 bool unlocked = (bool)Call(Find("AchievementsManager"), "CheckReward", "PlayerArcher");
-                Assert.IsTrue(!archer || unlocked, "No ten ranged kills across four Viking runs");
+                Assert.IsTrue(!archer || unlocked, "Archer not rescued");
                 UnityEngine.Random.InitState(seed);
                 Click("Canvas/Buttons/Start");
                 if (unlocked)
@@ -168,7 +182,7 @@ namespace Viking.Tests
                     {
                         waits++;
                     }
-                    yield return Until(() => (int)Read(hero, "XP") <= 0 ||
+                    yield return Until(() => (int)Read(hero, "XP") <= 0 || floor == 20 && Enemies.Count == 0 ||
                         ((bool)Read(hero, "CanAction") && !(bool)Read(hero, "IsBusy")),
                         $"Player control on floor {floor}, turn {turns}");
                     minimumHealth = Math.Min(minimumHealth, (int)Read(hero, "XP"));
@@ -202,10 +216,10 @@ namespace Viking.Tests
                 {
                     yield return CollectNearbyLoot(hero, stairs, () => lootSteps++);
                 }
-                Tap(stairs);
+                if (floor != 20) Tap(stairs);
                 if (floor == 20)
                 {
-                    yield return Until(() => (bool)Read(manager, "_ended"), "Victory");
+                    yield return Until(() => CanPress("EnterHall"), "Victory");
                     Assert.AreEqual(true, Call(Find("AchievementsManager"), "CheckAchievement", "Finall"));
                     Debug.Log($"Playtest victory hp={health} {summary}");
                     yield break;
@@ -465,8 +479,17 @@ namespace Viking.Tests
         {
             var grid = GameObject.Find("Canvas/RewardsPanel/Grid");
             Assert.IsNotNull(grid, $"Rewards on floor {floor}");
-            var cards = grid.GetComponentsInChildren<Button>().ToDictionary(
-                button => (string)Read(Read(button.GetComponent(GameType("RewardCard")), "_reward"), "Name"));
+            // The simulation ranks effects even though the catalogue has a separate card for each value.
+            var cards = grid.GetComponentsInChildren<Button>().ToDictionary(button =>
+            {
+                var option = RewardOf(button);
+                return Read(option, "Id") switch
+                {
+                    "heal2" or "heal3" or "heal4" => "Лечение",
+                    "speed1" or "speed2" => "Двойной ход",
+                    _ => (string)Read(option, "Name")
+                };
+            });
             Assert.AreEqual(floor == 4 && IsArcherPath(path) ? 2 : 3, cards.Count);
             string pathTitle = path switch
             {
@@ -482,6 +505,11 @@ namespace Viking.Tests
             string[] priorities = prioritizeHealth
                 ? new[] { pathTitle, "Лечение", "Закалка", "Заточка", "Двойной ход", "Доспех", "Оберег" }
                 : new[] { pathTitle, "Лечение", "Заточка", "Закалка", "Двойной ход", "Доспех", "Оберег" };
+            bool armorFirst = Environment.GetEnvironmentVariable("VIKING_ARMOR_FIRST") == "1";
+            if (armorFirst)
+            {
+                priorities = new[] { pathTitle, "Доспех", "Заточка", "Двойной ход", "Закалка", "Лечение", "Оберег" };
+            }
             if (floor is 5 or 8 or 12 or 16)
             {
                 var upgrades = new[] { "Оплот", "Стойкость", "Размах", "Засада", "На бегу",
@@ -490,7 +518,7 @@ namespace Viking.Tests
                     .Concat(priorities).ToArray();
             }
             // Use existing cards only. Compare a larger health pool and emergency healing to extra damage.
-            if (cautious && health <= 2 && cards.ContainsKey("Лечение"))
+            if ((cautious || armorFirst) && health <= 2 && cards.ContainsKey("Лечение"))
             {
                 priorities = new[] { "Лечение" }.Concat(priorities).ToArray();
             }

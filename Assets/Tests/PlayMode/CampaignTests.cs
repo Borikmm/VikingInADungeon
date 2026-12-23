@@ -64,7 +64,7 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             var progress = Find("AchievementsManager");
-            foreach (string key in new[] { "SkipCycle", "PlayerArcher", "Abbyss", "Health", "AxeRangeAttack" })
+            foreach (string key in new[] { "SkipCycle", "Abbyss", "Health", "AxeRangeAttack" })
             {
                 Assert.AreEqual(true, Call(progress, "CheckReward", key));
             }
@@ -77,6 +77,8 @@ namespace Viking.Tests
             Click("Canvas/Panel/BG/ResetProgress");
             yield return Snapshot("reset");
             Click("Canvas/SurePanel/No");
+            Assert.AreEqual(false, Call(progress, "CheckReward", "PlayerArcher"));
+            Rescue(1);
             Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
             Click("Canvas/Panel/BG/ResetProgress");
             Click("Canvas/SurePanel/Yes");

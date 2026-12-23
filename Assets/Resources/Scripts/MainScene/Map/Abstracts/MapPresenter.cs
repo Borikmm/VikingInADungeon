@@ -70,6 +70,10 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
     public void MoveFromCellToCell(MapCell from, MapCell to, GameObject what)
     {
         // Добавляем обьект в клетку в которую он идет
+        if (to.HasAlly && what == _mapModel.Player.gameObject)
+        {
+            to.Helper.SwapWithHero(from);
+        }
         to.SetObjectInside(what);
 
         var entity = what.GetComponent<BaseEntity>();
@@ -84,7 +88,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
         from.RemoveObjectInside(what);
 
 
-        if (from.ContainsObjects.Count == 0)
+        if (from.ContainsObjects.Count == 0 && !from.HasAlly)
         {
             // Изменяем свободные клетки
             _mapModel.WisdomCells.Add((from.X, from.Y));
@@ -191,7 +195,8 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
         // A ranged threat is a preview only. A warned boss tile can still be selected.
         var tint = SeeEnemysMove ? new Color(1f, 0.53f, 0.1f) : _cellMoveColor;
         bool targetCrate = cell.HasCrate && _mapModel.Player.ModeNow is PlayerAttackMode or PlayerVikingRangeAttackMode;
-        cell.SetTint(cell.ColorNow == Color.red ? new Color(1f, 0.32f, 0.1f) : tint, targetCrate);
+        bool danger = cell.ColorNow == Color.red || cell.ColorNow == ChainHound.SplashTint;
+        cell.SetTint(danger ? cell.ColorNow : tint, targetCrate, danger && !SeeEnemysMove);
         GreenCells.Add(cell);
     }
 

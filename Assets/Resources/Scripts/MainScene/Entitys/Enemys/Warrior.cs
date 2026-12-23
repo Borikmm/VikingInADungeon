@@ -29,8 +29,22 @@ public class Warrior : Enemy
 
     public async override UniTask Action()
     {
-        if (!_isDeadOnNextIter)
-            await MoveEnemyTowardsPlayer(Map.GetPlayerCell());
+        if (_isDeadOnNextIter)
+        {
+            return;
+        }
+        var hero = Map.GetPlayerCell();
+        int distance = Allies.Distance(ThisMapSell, hero);
+        if (Type == EnemyType.warrior && distance > 1 && distance <= DataBook.Int("rare.boneRange", 3) && UseSpecial())
+        {
+            await AllyUnit.ProjectileAsync(ThisMapSell, hero, false);
+            if (this && hero && hero.EntityInside && hero.EntityInside.IsAlife)
+            {
+                await hero.EntityInside.GetDamage(_damage, this);
+            }
+            return;
+        }
+        await MoveEnemyTowardsPlayer(hero);
     }
 
     public async UniTask MoveEnemyTowardsPlayer(MapCell playerCell)

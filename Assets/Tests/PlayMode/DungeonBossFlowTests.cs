@@ -110,7 +110,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator FloorMilestonesUnlockBossAndVictoryStairReturnsToMenu()
+        public IEnumerator FloorMilestonesUnlockBossAndVictoryReturnsToHall()
         {
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
@@ -197,21 +197,14 @@ namespace Viking.Tests
             Assert.IsFalse(bar);
             Assert.IsTrue(Earned("Finall"));
             yield return ReadDiscoveries();
-            Assert.AreNotEqual("Победи босса", Read(heading, "text"));
-            yield return Snapshot("boss-cleared");
-            Assert.AreEqual(false, Read(manager, "_ended"));
-            var exit = ((int, int))Read(Model, "StairPosition");
-            Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
-            var panel = (GameObject)Read(manager, "_gameOverPanel");
-            yield return Until(() => panel.activeInHierarchy && panel.GetComponent<CanvasGroup>().alpha >= 1,
-                "victory screen");
-            Assert.AreEqual(true, Read(manager, "_ended"));
-            Assert.AreEqual("Победа!", Read(Read(Find("ScoreManager"), "_finallText"), "text"));
-            yield return Snapshot("victory");
-            Click("Canvas/GameOverPanel/Return");
             yield return Loaded("Menu");
+            yield return Until(() => CanPress("EnterHall"), "Boss return to hall");
+            Assert.AreEqual(21, JourneyValue("NextFloor"));
             Assert.IsTrue(Earned("Finall"));
             Assert.IsNull(Find("DungeonBoss"));
+            yield return new WaitForSeconds(.4f);
+            yield return Snapshot("first-boss-victory");
+            Click("EnterHall");
         }
     }
 }

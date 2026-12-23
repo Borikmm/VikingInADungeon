@@ -10,23 +10,80 @@ public class MenuManager : MonoBehaviour
 
     private void Start()
     {
+        AchievementsManager.Instance.SyncArcher();
         _classManager.Init();
         _classManager.gameObject.SetActive(false);
         SagaMenu.Apply(_classManager, ShowHub);
-        if (ReturnToHub)
+        if (!Campaign.Unlocked && AchievementsManager.Instance.CheckAchievement("Finall"))
+        {
+            Campaign.Unlock();
+        }
+        Campaign.PrepareHero();
+        RefreshHub();
+        if (ReturnToHub || BootStrap.GameInfoManager.Pack.Journey.LastBoss != 0)
         {
             ReturnToHub = false;
             ShowHub();
+            HallWelcome.Show(_classManager.transform.parent.Find("Hub"));
         }
+    }
+
+    private void Update()
+    {
+        if (_hubUnlocked != Campaign.Unlocked)
+        {
+            RefreshHub();
+        }
+    }
+
+    private bool _hubUnlocked;
+    private void RefreshHub()
+    {
+        _hubUnlocked = Campaign.Unlocked;
+        var hub = _classManager.transform.parent.Find("Buttons/OpenHub");
+        hub.GetComponent<UnityEngine.UI.Button>().interactable = _hubUnlocked;
+        var caption = hub.GetComponentInChildren<TMPro.TMP_Text>(true);
+        var icon = hub.Find("Closed");
+        if (!icon)
+        {
+            icon = SagaHud.Image(hub, "Closed", SagaArt.Insignia(2)).transform;
+            SagaMenu.Place(icon, .144f, .22f, .268f, .78f);
+            icon.GetComponent<UnityEngine.UI.Image>().preserveAspect = true;
+        }
+        icon.gameObject.SetActive(!_hubUnlocked);
+        if (_hubUnlocked)
+        {
+            SagaMenu.Label(SagaMenu.Place(caption.transform, .14f, .083f, .86f, .917f),
+                DataBook.Text("SagaMenu.05", "Хаб"), 62, SagaMenu.Cream);
+            return;
+        }
+        SagaMenu.Place(caption.transform, .262f, .08f, .875f, .92f);
+        caption.text = DataBook.Text("MenuManager.01", "Хаб\n<size=70%>Победи босса на 20-м этаже</size>");
+        caption.font = SagaHud.Readable;
+        caption.fontStyle = TMPro.FontStyles.Bold;
+        caption.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        caption.fontSizeMin = 20;
+        caption.fontSizeMax = 36;
+        caption.color = SagaMenu.Gold;
     }
 
     public void ShowHub()
     {
         Transform canvas = _classManager.transform.parent;
-        if (!canvas.Find("Hub"))
+        if (Campaign.Unlocked && !canvas.Find("Hub"))
         {
-            HubView.Show(canvas, Depart, () => { });
+            HubView.Show(canvas, DepartFromHub, () => { });
         }
+    }
+
+    private void DepartFromHub()
+    {
+        if (Campaign.NextFloor == 1 && CheckClasses() && BootStrap.GameInfoManager.PlayerClassNow != PlayerClasses.archer)
+        {
+            _classManager.gameObject.SetActive(true);
+            return;
+        }
+        Depart();
     }
 
     private bool CheckClasses()
@@ -39,7 +96,7 @@ public class MenuManager : MonoBehaviour
     public void RunGame()
     {
 
-        if (CheckClasses() && !_classManager.gameObject.activeSelf)
+        if (Campaign.NextFloor == 1 && CheckClasses() && !_classManager.gameObject.activeSelf)
         {
             _classManager.gameObject.SetActive(true);
             return;
@@ -50,7 +107,8 @@ public class MenuManager : MonoBehaviour
 
     private static void Depart()
     {
-        if ((bool)BootStrap.GameInfoManager.GetProperty("newGame") == true)
+        Campaign.PrepareHero();
+        if (Campaign.NextFloor == 1 && (bool)BootStrap.GameInfoManager.GetProperty("newGame") == true)
         {
             BootStrap.LoadScene(2);
         }

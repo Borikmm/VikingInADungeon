@@ -24,6 +24,7 @@ public sealed class RunGuidance : MonoBehaviour
     private bool _closing;
     private bool _onBoard;
     private bool _pendingPath;
+    private bool _armorExplained;
     private string _key;
 
     private static GameInfoManager Profile => BootStrap.GameInfoManager;
@@ -33,6 +34,7 @@ public sealed class RunGuidance : MonoBehaviour
     {
         _map = map;
         _player = player;
+        _armorExplained = Profile.HasRead("Armor");
         _canvas = portrait.canvas.transform;
         portrait.raycastTarget = true;
         var face = portrait.gameObject.AddComponent<Button>();
@@ -102,6 +104,7 @@ public sealed class RunGuidance : MonoBehaviour
     public void EnteredFloor(int floor)
     {
         RefreshClass();
+        _player.RefreshStatus();
         foreach (var actor in _map.entitiesOnMap)
         {
             if (actor is Enemy enemy)
@@ -122,7 +125,6 @@ public sealed class RunGuidance : MonoBehaviour
         _watchExit = floor == 1 && NeedsLesson("Exit");
         if (floor == 2 && NeedsLesson("Tasks"))
         {
-            _player.RefreshStatus();
             var goals = GameObject.Find("Goals");
             if (goals)
             {
@@ -166,11 +168,23 @@ public sealed class RunGuidance : MonoBehaviour
         }
         if (!HasPendingEncounter)
         {
+            TryTeachArmor();
             return;
         }
         var type = _encounters.Dequeue();
         Begin("Encounter-" + type, true);
         EncounterGuide.Show(_page, type, _player, Close);
+    }
+
+    private void TryTeachArmor()
+    {
+        if (_armorExplained || !_player || _player.Build.Ward <= 0 || !CanOpen || _map.Presenter.ReadingStory)
+        {
+            return;
+        }
+        _armorExplained = true;
+        Begin("Armor", true);
+        LessonCard.Show(_page, new[] { ArmorLesson.Slide }, Close);
     }
 
     private bool ShowEnemyLesson()
@@ -220,6 +234,8 @@ public sealed class RunGuidance : MonoBehaviour
             TryEncounter();
             return;
         }
+        // A potion can grant the first blue hearts in the middle of a floor.
+        TryTeachArmor();
         if (!_watchExit || !MSManager.MapHollow || !CanOpen)
         {
             return;
@@ -240,8 +256,8 @@ public sealed class RunGuidance : MonoBehaviour
         }
         _rewardHeading = rewards.Heading;
         _rewardHeading.transform.parent.gameObject.SetActive(false);
-        Explain("Reward", DataBook.Text("RunGuidance.11", "За каждый этаж — награда!"), DataBook.Text("RunGuidance.12", "Выбери одну из трёх карт."),
-            rewards.Cards, new Vector2(1590, 704));
+        Explain("Reward", DataBook.Text("RunGuidance.11", "За каждый этаж — награда!"), DataBook.Text("RunGuidance.12", "Выбери одну карту."),
+            rewards.Cards, new Vector2(rewards.Cards.rect.width * rewards.Cards.localScale.x + 42, 704));
     }
 
     private void OpenClass()
@@ -359,7 +375,7 @@ public sealed class RunGuidance : MonoBehaviour
             BootStrap.EventBus.Raise(new CanAction());
             if (_key == "Arrival")
             {
-                EnteredFloor(1);
+                EnteredFloor(Campaign.CurrentFloor);
                 return;
             }
             TryEncounter();

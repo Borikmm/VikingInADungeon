@@ -34,6 +34,10 @@ namespace Viking.Tests
             File.WriteAllText(Path.Combine(_profile, "achievements.json"), achievements);
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
+            if (archer)
+            {
+                Rescue(1);
+            }
             Click("Canvas/Buttons/Start");
             if (archer)
             {

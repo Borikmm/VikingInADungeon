@@ -5,9 +5,9 @@ public static class HubLesson
 {
     internal static LessonSlide[] Slides() => new[]
     {
-        new LessonSlide(DataBook.Text("HubLesson.01", "Хаб"), DataBook.Text("HubLesson.02", "Нажми на лавку, чтобы подойти к ней."),
+        new LessonSlide(DataBook.Text("HubLesson.01", "Хаб"), DataBook.Text("HubLesson.17", "Встань рядом с лавкой и нажми на неё."),
             DataBook.Text("HubLesson.03", "Покупай вещи за золото с врагов."),
-            DataBook.Text("HubLesson.04", "Нажми на лестницу, чтобы начать вылазку."), DrawMarket),
+            DataBook.Text("HubLesson.18", "Спуск в подземелье — у каменной арки."), DrawMarket),
         new LessonSlide(DataBook.Text("HubLesson.05", "Снаряжение"), DataBook.Text("HubLesson.06", "Оружие усиливает атаки, одежда даёт сердца."),
             DataBook.Text("HubLesson.07", "После победы вещи изнашиваются."),
             DataBook.Text("HubLesson.08", "При поражении потеряешь всё, что взял."), card => LessonCard.Icon(card, HubArt.Weapon(2)), true),
@@ -33,17 +33,7 @@ public static class HubLesson
         });
     }
 
-    public static void Show(Transform canvas)
-    {
-        if (!BootStrap.GameInfoManager.HasRead("ShopLesson"))
-        {
-            Present(canvas, true);
-        }
-    }
-
-    public static void Replay(Transform canvas) => Present(canvas, false);
-
-    private static void Present(Transform canvas, bool first)
+    public static void Replay(Transform canvas)
     {
         if (canvas.Find("HubLessons"))
         {
@@ -56,24 +46,13 @@ public static class HubLesson
             events.sendNavigationEvents = false;
         }
         var page = SagaMenu.Place(SagaMenu.Create(canvas, "HubLessons"));
-        if (first)
-        {
-            LessonCard.Show(page, Slides(), Close);
-        }
-        else
-        {
-            LessonBook.Show(page, null, Close);
-        }
+        LessonBook.Show(page, null, Close);
 
         void Close()
         {
             if (events)
             {
                 events.sendNavigationEvents = navigation;
-            }
-            if (first)
-            {
-                BootStrap.GameInfoManager.MarkRead("ShopLesson");
             }
             page.gameObject.SetActive(false);
             Object.Destroy(page.gameObject);

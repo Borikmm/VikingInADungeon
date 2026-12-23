@@ -39,16 +39,18 @@ internal static class LessonCard
         action.color = new Color32(114, 255, 202, 255);
         var effect = Line(card, "Effect", -151, 42);
         var tip = Line(card, "Tip", -218, 42);
-        Button accept = null;
-        accept = SagaHud.Button(card, buttonName, DataBook.Text("LessonCard.01", "Понятно"), 0, Confirm);
-        SagaHud.Place(accept.transform, .5f, .5f, 460, 117, 0, -335);
-        accept.GetComponentInChildren<TMP_Text>().fontSize = 52;
-        accept.navigation = new Navigation { mode = Navigation.Mode.None };
-        accept.interactable = false;
         int index = 0;
+        Button accept = null;
+        TMP_Text label = null;
         TMP_Text counter = null;
         Button previous = null;
         Button next = null;
+        accept = SagaHud.Button(card, buttonName, "", 0, Confirm);
+        SagaHud.Place(accept.transform, .5f, .5f, 460, 117, 0, -335);
+        label = accept.GetComponentInChildren<TMP_Text>();
+        label.fontSize = 52;
+        accept.navigation = new Navigation { mode = Navigation.Mode.None };
+        accept.interactable = false;
         if (slides.Length > 1)
         {
             previous = Arrow(card, true, () => Switch(-1));
@@ -68,6 +70,11 @@ internal static class LessonCard
         {
             if (!accept.IsInteractable())
             {
+                return;
+            }
+            if (index + 1 < slides.Length)
+            {
+                Switch(1);
                 return;
             }
             accept.interactable = false;
@@ -99,6 +106,9 @@ internal static class LessonCard
         void Render()
         {
             var slide = slides[index];
+            bool last = index + 1 == slides.Length;
+            accept.name = last ? buttonName : "GuideContinue";
+            label.text = last ? DataBook.Text("LessonCard.01", "Понятно") : DataBook.Text("LessonCard.03", "Дальше");
             heading.text = slide.Heading;
             action.text = slide.Action;
             effect.text = slide.Effect;
@@ -108,7 +118,7 @@ internal static class LessonCard
             {
                 counter.text = $"{index + 1} / {slides.Length}";
                 previous.gameObject.SetActive(index > 0);
-                next.gameObject.SetActive(index + 1 < slides.Length);
+                next.gameObject.SetActive(!last);
             }
             slide.Draw(card);
         }

@@ -16,12 +16,12 @@ internal static class HubShop
         _ => DataBook.Text("HubShop.04", "Припасы")
     };
 
-    internal static void Draw(RectTransform page, GearItem selected, Action<GearItem> open)
+    internal static void Draw(RectTransform page, GearItem selected, Action<GearItem> open, HubTour tour)
     {
         var items = Expedition.Catalog.Where(item => selected.IsGear || selected.Kind == GearKind.Slot
             ? item.Kind == selected.Kind : !item.IsGear && item.Kind != GearKind.Slot).ToList();
 
-        if (selected.IsGear || selected.Kind == GearKind.Slot)
+        if (items.Count < 5)
         {
             var emblem = selected.Kind switch
             {
@@ -50,7 +50,7 @@ internal static class HubShop
             HubUi.Pale, false, true);
         HubUi.Text(card, "Life", State(selected), 32, 615, 430, 464, 88,
             SagaMenu.Gold, false, true);
-        Controls(card, selected, open);
+        Controls(card, selected, open, tour);
     }
 
     private static void Row(Transform parent, GearItem item, bool selected, float y, float height, Action<GearItem> open)
@@ -94,7 +94,11 @@ internal static class HubShop
     private static void DetailImage(Transform parent, GearItem item)
     {
         var platform = HubUi.Art(parent, "Pedestal", HubArt.Shadow, 209, 409, 308, 115, false);
-        var icon = HubUi.Art(parent, "Icon", HubArt.Icon(item), 210, 296, 260, 260);
+        if (item.IsGear && item.Tier >= 3)
+        {
+            HubUi.Glint(parent, 89, 329);
+        }
+        var icon = HubUi.Art(parent, "Icon", HubArt.Icon(item), 210, 287, 255, 255);
         if (item.Kind == GearKind.Skin)
         {
             icon.sprite = HubArt.Hero(HeroPath.None, IsArcher, item.Tier);
@@ -173,7 +177,7 @@ internal static class HubShop
         return DataBook.Format("HubShop.26", $"Склад  {Expedition.Owned(item) - packed}     В рюкзаке  {packed}");
     }
 
-    private static void Controls(Transform card, GearItem item, Action<GearItem> open)
+    private static void Controls(Transform card, GearItem item, Action<GearItem> open, HubTour tour)
     {
         int count = Expedition.Owned(item);
         bool slot = item.Kind == GearKind.Slot;
@@ -181,22 +185,30 @@ internal static class HubShop
         int packed = Expedition.Packed(item);
         bool full = Expedition.Bag.Count == Expedition.Slots;
         bool single = item.Kind == GearKind.Insurance && packed != 0;
-        bool canBuy = (!slot || Expedition.Slots < 3) && (!gear || count == 0);
-        bool canEquip = gear ? count > 0 : count > packed && !full && !single;
+        bool canBuy = tour != null || (!slot || Expedition.Slots < 3) && (!gear || count == 0);
+        bool canEquip = tour == null && (gear ? count > 0 : count > packed && !full && !single);
         bool enough = Expedition.Gold >= item.Price;
         string note = "";
         if (canBuy)
         {
             var buy = HubUi.Plate(card, "Buy-" + item.Id, enough ? 0 : 7, canEquip ? 281 : 461, 536, 371, 109);
-            HubUi.Bind(buy, () => Update(Expedition.Buy(item))).interactable = enough;
+            if (tour != null)
+            {
+                HubUi.Bind(buy, tour.TryBuy);
+                note = DataBook.Text("HubShop.46", "Пробная покупка. Золото не тратится");
+            }
+            else
+            {
+                HubUi.Bind(buy, () => Update(Expedition.Buy(item))).interactable = enough;
+            }
             HubUi.Text(buy, "Buy", DataBook.Text("HubShop.27", "Купить"), 35, 109, 54, 146, 54, HubUi.Pale);
             HubUi.Art(buy, "Coin", HubArt.Coin, 214, 54, 58, 58);
             HubUi.Text(buy, "Price", item.Price.ToString(), 37, 291, 54, 99, 64, SagaMenu.Gold);
-            if (!enough)
+            if (tour == null && !enough)
             {
                 note = DataBook.Format("HubShop.28", $"Не хватает золота — {item.Price - Expedition.Gold}");
             }
-            else if (!gear && !slot && (full || single))
+            else if (tour == null && !gear && !slot && (full || single))
             {
                 note = DataBook.Text("HubShop.29", "После покупки останется на складе");
             }
@@ -239,8 +251,14 @@ internal static class HubShop
             float x = 117 + index * 149;
             if (index >= Expedition.Slots)
             {
-                var locked = HubUi.Art(slots, "Locked-" + index, SagaArt.Insignia(2), x, 131, 98, 99);
-                HubUi.Bind(locked.rectTransform, () => open(Expedition.Item("slot")));
+                var locked = HubUi.Box(slots, "Locked-" + index, x, 131, 145, 117);
+                HubUi.Art(locked, "Lock", SagaArt.Insignia(2), 28, 29, 49, 49);
+                HubUi.Text(locked, "Slot", DataBook.Format("HubShop.47", $"Слот {index + 1}"),
+                    25, 96, 29, 89, 46, HubUi.Pale);
+                HubUi.Art(locked, "Coin", HubArt.Coin, 37, 83, 46, 46);
+                HubUi.Text(locked, "Price", Expedition.ExpansionPrice(index + 1).ToString(),
+                    33, 99, 83, 77, 54, SagaMenu.Gold);
+                HubUi.Bind(locked, () => open(Expedition.Item("slot")));
                 continue;
             }
             if (index >= contents.Count)
@@ -278,16 +296,20 @@ internal static class HubShop
     private static void Gear(Transform parent, float x, GearItem item, GearKind kind, Action<GearItem> open)
     {
         bool skin = kind == GearKind.Skin;
-        var plate = HubUi.Plate(parent, "Inventory-" + kind, 4, x, 946, 456, 218);
+        var plate = HubUi.Plate(parent, "Inventory-" + kind, skin ? 2 : 1, x, 946, 456, 218);
         HubUi.Bind(plate, () => open(item ?? Expedition.Catalog.First(candidate => candidate.Kind == kind)));
         Sprite icon = skin ? HubArt.Portrait(HeroPath.None, IsArcher, item?.Tier ?? 0)
             : HubArt.Weapon(item?.Tier ?? 0, IsArcher);
-        HubUi.Art(plate, "Item", icon, 96, 109, 123, 123);
+        var symbol = HubUi.Art(plate, "Item", icon, 105, 109, 146, 146);
+        if (!skin)
+        {
+            symbol.rectTransform.localRotation = Quaternion.Euler(0, 0, IsArcher ? -23 : 29);
+        }
         string name = item?.Name ?? (skin ? DataBook.Text("HubShop.39", "Походная одежда") : IsArcher ? DataBook.Text("HubShop.40", "Простой лук") : DataBook.Text("HubShop.41", "Простой топор"));
         HubUi.Text(plate, "Category", skin ? DataBook.Text("HubShop.42", "Облик") : DataBook.Text("HubShop.43", "Оружие"), 28,
-            292, 53, 232, 44, SagaMenu.Gold);
-        HubUi.Text(plate, "Name", name, 34, 292, 105, 252, 58, HubUi.Pale);
-        string state = item == null ? DataBook.Text("HubShop.44", "Сменить") : DataBook.Format("HubShop.45", $"Прочность  {Expedition.Durability(item)}/{item.Life}");
-        HubUi.Text(plate, "Life", state, 28, 292, 158, 234, 44, HubUi.Mint);
+            299, 49, 220, 44, SagaMenu.Gold);
+        HubUi.Text(plate, "Name", name, 33, 299, 105, 220, 66, HubUi.Pale, false, true);
+        string state = item == null ? DataBook.Text("HubShop.48", "Начальное") : DataBook.Format("HubShop.45", $"Прочность  {Expedition.Durability(item)}/{item.Life}");
+        HubUi.Text(plate, "Life", state, 28, 299, 164, 220, 44, HubUi.Mint);
     }
 }

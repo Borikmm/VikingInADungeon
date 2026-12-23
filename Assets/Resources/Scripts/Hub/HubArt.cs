@@ -17,6 +17,27 @@ public static class HubArt
         new(22, 14, 464, 501), new(517, 14, 437, 496), new(1018, 14, 447, 496)
     };
 
+    private static readonly string[] Masterworks = { "Frost", "Dragon", "Asgard" };
+    private static readonly Rect[,] Outfits =
+    {
+        {
+            new(14, 522, 471, 498), new(527, 522, 442, 502), new(1012, 522, 498, 502),
+            new(33, 14, 452, 498), new(517, 14, 441, 498), new(1029, 14, 440, 498)
+        },
+        {
+            new(21, 522, 465, 502), new(533, 522, 434, 502), new(1007, 522, 502, 502),
+            new(20, 14, 466, 498), new(503, 14, 456, 498), new(1017, 14, 455, 498)
+        },
+        {
+            new(7, 522, 456, 502), new(503, 522, 464, 502), new(1028, 522, 481, 502),
+            new(20, 14, 481, 498), new(501, 14, 468, 498), new(1004, 14, 480, 498)
+        }
+    };
+    private static readonly Rect[] Axes =
+    {
+        new(121, 531, 332, 485), new(591, 528, 354, 489), new(1074, 527, 349, 491),
+        new(100, 10, 376, 501), new(577, 9, 383, 502), new(1049, 9, 400, 503)
+    };
     private static readonly Rect[] Stalls =
     {
         new(31, 643, 576, 589), new(645, 649, 587, 566), new(31, 24, 562, 580), new(634, 23, 597, 584)
@@ -26,6 +47,8 @@ public static class HubArt
 
     public static Sprite Coin => Goods(0);
     public static Sprite EmptySlot => Goods(1);
+    public static Sprite Trophy => Clip("HallRelics", 0, new Rect(0, 0, 1, 1), 2, 1);
+    public static Sprite BossBone => Clip("HallRelics", 1, new Rect(1, 0, 1, 1), 2, 1);
     internal static Sprite Star => Goods(10);
     internal static Sprite Shadow => Goods(11);
     internal static Sprite Bag => Goods(7);
@@ -37,6 +60,7 @@ public static class HubArt
         {
             0 => Clip("Trainees", i, Trainee[i], 1536, 1024),
             2 => Clip("Jarls", i, Jarl[i], 1536, 1024),
+            >= 3 => Clip(Masterworks[tier - 3], i, Outfits[tier - 3, i], 1536, 1024),
             _ => archer ? SagaArt.Actor(1) : SagaArt.Viking(path)
         };
     }
@@ -48,6 +72,8 @@ public static class HubArt
         {
             0 => Clip("TraineesPortraits", i, new Rect(24 + i % 3 * 512, i < 3 ? 530 : 18, 462, 473), 1536, 1024),
             2 => Clip("JarlsPortraits", i, new Rect(18 + i % 3 * 512, i < 3 ? 541 : 28, 471, 480), 1536, 1024),
+            >= 3 => Clip(Masterworks[tier - 3] + "Portraits", i,
+                new Rect(3 + i % 3 * 512, i < 3 ? 522 : 10, 506, 502), 1536, 1024),
             _ => archer ? SagaArt.Portrait(1) : SagaArt.VikingPortrait(path)
         };
     }
@@ -57,7 +83,7 @@ public static class HubArt
     {
         if (archer)
         {
-            return tier switch { 0 => .485f, 2 => .515f, _ => .54f };
+            return tier switch { 0 => .485f, >= 2 => .515f, _ => .54f };
         }
         return (tier, path) switch
         {
@@ -65,9 +91,9 @@ public static class HubArt
             (0, HeroPath.Guardian) => .53f,
             (0, HeroPath.Thrower) => .48f,
             (0, _) => .445f,
-            (2, HeroPath.Berserker) => .54f,
-            (2, HeroPath.Guardian) => .59f,
-            (2, _) => .60f,
+            (>= 2, HeroPath.Berserker) => .54f,
+            (>= 2, HeroPath.Guardian) => .59f,
+            (>= 2, _) => .60f,
             (_, HeroPath.Berserker) => .455f,
             (_, HeroPath.Guardian) => .525f,
             (_, HeroPath.Thrower) => .535f,
@@ -88,14 +114,23 @@ public static class HubArt
             (0, HeroPath.Guardian) => new Vector3(.55f, .285f),
             (0, HeroPath.Thrower) => new Vector3(.56f, .32f),
             (0, _) => new Vector3(.57f, .305f),
-            (2, HeroPath.Berserker) => new Vector3(.47f, .34f),
+            (>= 2, HeroPath.Berserker) => new Vector3(.47f, .34f),
             _ => new Vector3(.48f, .34f)
         };
     }
 
     public static Sprite Weapon(int tier, bool archer = false)
     {
-        return tier == 0 ? SagaArt.Item(archer ? 4 : 3) : Goods((archer ? 14 : 12) + (tier == 2 ? 1 : 0));
+        if (!archer)
+        {
+            return Clip("Arsenal", tier, Axes[tier], 1536, 1024);
+        }
+        return tier switch
+        {
+            0 => SagaArt.Item(4),
+            1 or 2 => SagaArt.Slice("Bows", tier, new Rect((tier - 1) * 256, 0, 256, 512), 512, 512),
+            _ => Clip("MasterBows", tier, new Rect((tier - 3) * 256, 0, 256, 512), 768, 512)
+        };
     }
 
     public static Sprite Icon(GearItem item)

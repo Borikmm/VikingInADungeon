@@ -7,13 +7,15 @@ public enum RewardCategory
     Protection,
     Health,
     Range,
-    Arrows
+    Arrows,
+    Ally
 }
 
 public sealed class RunReward : BaseReward
 {
     private System.Action _apply;
 
+    public string Id { get; private set; }
     public RewardCategory Category { get; private set; }
     public string Effect { get; private set; }
     public string Duration { get; private set; }
@@ -21,9 +23,10 @@ public sealed class RunReward : BaseReward
     public bool IsPath { get; private set; }
 
     public static RunReward Create(string title, RewardCategory category, Sprite icon, string effect,
-        string detail, string duration, System.Action action, string warning = null, Rarity? rarity = null)
+        string detail, string duration, System.Action action, string warning = null, Rarity? rarity = null, string id = null)
     {
         var card = CreateInstance<RunReward>();
+        card.Id = id;
         card._name = title;
         card.Category = category;
         card._sprite = icon;

@@ -481,6 +481,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         if (!IsTutor && Map.TryGetComponent<RunGuidance>(out var guidance))
         {
             guidance.Init(Map, this, _portrait);
+            Campaign.RestoreHero(this);
         }
     }
 
@@ -518,7 +519,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     public void FullHeal()
     {
-        _playerXPBar.Heal(30);
+        _playerXPBar.Heal(MaxHealth);
         _xp = _playerXPBar.StartXP;
     }
 

@@ -56,7 +56,7 @@ public class TankStage : StageBoss
         spawnedObjects.Clear();
         angles.Clear();
 
-        _armorRemain = DataBook.Int("boss.armor", _armor);
+        _armorRemain = DungeonBoss.Setting("armor", _armor, 4, 3);
 
         for (int i = 0; i < _armorRemain; i++)
         {
@@ -90,7 +90,7 @@ public class TankStage : StageBoss
 
     public override async UniTask Action()
     {
-        if (!_skipMove)
+        if (!_skipMove || Campaign.CurrentFloor == 100)
         {
             await Pursue(_enemy.Map.GetPlayerCell());
         }

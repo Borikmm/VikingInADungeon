@@ -30,13 +30,18 @@ public class SimpleMapPresenter : MapPresenter, IEventReceiver<EnemyDead>, IEven
     /// <summary>
     /// Проверяем сколько врагов на карте и если их нет то спавним лестницу
     /// </summary>
-    private void CheckEnemys()
+    internal void CheckEnemys()
     {
         if (_mapModel.EntitysOnMap.Count == 0)
         {
             // Вырубаем скорость
             EffectsManager.CanWinter = false;
 
+            MSManager.MapHollow = true;
+            if (Allies.ExitLocked || (!_mapModel.Player.IsTutor && Campaign.IsBoss(Campaign.CurrentFloor)))
+            {
+                return;
+            }
             var exit = _mapModel.Grid.ChooseStair(_mapModel.WisdomCells, _mapModel.StairPosition);
             if (!exit.HasValue)
             {
@@ -48,8 +53,6 @@ public class SimpleMapPresenter : MapPresenter, IEventReceiver<EnemyDead>, IEven
             _mapModel.StairPosition = pos;
             var objectS = GameObject.Instantiate(_mapModel.SpawnEntitys["Stair"].PrefubWithScript);
             SetEntityOnCell(pos.Item1, pos.Item2, objectS);
-
-            MSManager.MapHollow = true;
         }
     }
 

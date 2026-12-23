@@ -141,24 +141,35 @@ namespace Viking.Tests
         private static IEnumerator Ready()
         {
             bool HasControl() => (bool)Read(Hero, "CanAction") && !(bool)Read(Hero, "IsBusy");
-            yield return Until(() => HasControl() || CanPress("GuideOK") || CanPress("EncounterOK"), "player control or path guide");
+            yield return Until(() => HasControl() || CanPress("GuideContinue") || GameObject.Find("Guide-Armor") ||
+                CanPress("EncounterOK"), "player control or path guide");
             yield return ReadDiscoveries();
             var guidance = Find("RunGuidance");
-            if (guidance && ((bool)Read(guidance, "_pendingPath") || GameObject.Find("GuideOK")))
+            if (guidance && ((bool)Read(guidance, "_pendingPath") || GameObject.Find("GuideContinue")))
             {
                 yield return ConfirmGuide();
             }
             yield return ReadEncounters();
+            if (GameObject.Find("Guide-Armor"))
+            {
+                yield return Lesson("Armor");
+            }
         }
 
         private static IEnumerator ConfirmGuide()
         {
-            yield return Until(() => CanPress("GuideOK"), "class illustration");
+            yield return Until(() => CanPress("GuideContinue"), "class illustration");
+            Assert.IsNull(GameObject.Find("GuideOK"));
+            Click("GuideContinue");
             Assert.AreEqual(true, Read(Presenter, "ReadingStory"));
             Assert.AreEqual(false, Read(Hero, "CanAction"));
             Click("GuideOK");
             yield return Until(() => !GameObject.Find("GuideOK"), "class card closed");
             yield return ReadEncounters();
+            if (GameObject.Find("Guide-Armor"))
+            {
+                yield return Lesson("Armor");
+            }
             yield return Until(() => (bool)Read(Hero, "CanAction"), "player control after guides");
         }
 
@@ -265,6 +276,13 @@ namespace Viking.Tests
             var tutor = Find("TutorManager");
             yield return Until(() => Read(tutor, "_beat").ToString() == beat &&
                 (bool)Read(presenter, "IsSettled"), "story " + beat);
+            var panel = (RectTransform)presenter.transform;
+            Assert.AreEqual(.5f, (panel.anchorMin.x + panel.anchorMax.x) * .5f, .001f);
+            Assert.Less(panel.anchorMax.x - panel.anchorMin.x, .5f);
+            foreach (string field in new[] { "_text1", "_action" })
+            {
+                Assert.AreEqual(false, Read(Read(presenter, field), "isTextOverflowing"), beat + " " + field);
+            }
             string caption = Read(Read(presenter, "_text1"), "text") + " " + Read(Read(presenter, "_action"), "text");
             StringAssert.Contains(text, caption);
             Assert.AreEqual(advance, CanPress("ContinueStory"));
@@ -302,9 +320,9 @@ namespace Viking.Tests
             var next = GameType("NextLevel");
             bus.GetType().GetMethod("Raise").MakeGenericMethod(next)
                 .Invoke(bus, new[] { Activator.CreateInstance(next) });
-            yield return Until(() => CanPress("OpenLock") || CanPress("GuideOK"), "discoveries on floor five");
+            yield return Until(() => CanPress("OpenLock") || CanPress("GuideContinue"), "discoveries on floor five");
             yield return ReadDiscoveries();
-            yield return Until(() => CanPress("GuideOK"), "Guardian guide after choice");
+            yield return Until(() => CanPress("GuideContinue"), "Guardian guide after choice");
             Assert.AreEqual("Страж", Read(GameObject.Find("GuideTitle").GetComponent("TextMeshProUGUI"), "text"));
             Assert.IsNotNull(GameObject.Find("Guide-Guardian"));
             Assert.IsNotNull(GameObject.Find("Armor"));
@@ -354,14 +372,14 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             var sources = Find("MusicManager").GetComponents<AudioSource>().Where(s => s.clip).ToArray();
-            Assert.AreEqual(21, sources.Length);
+            Assert.AreEqual(22, sources.Length);
             var music = sources.Single(s => s.loop);
             Assert.AreEqual("Runelight", music.clip.name);
             Assert.Greater(music.clip.length, 59f);
             Assert.IsTrue(music.isPlaying);
             CollectionAssert.IsSubsetOf(new[] { "Step", "Bones", "Crumble", "Arrow", "LockClick", "LockAppear",
                 "Unlock", "Button", "Hurt", "Heal", "Magic", "Rattle", "Break", "Pickup", "AxeCast",
-                "HeroFall", "DefeatSong", "ShieldDrop" },
+                "HeroFall", "DefeatSong", "ShieldDrop", "AxeFound" },
                 sources.Select(s => s.clip.name).ToArray());
             Click("Canvas/Buttons/Start");
             yield return Loaded("TutorScene");
@@ -403,7 +421,20 @@ namespace Viking.Tests
             Assert.AreEqual("Walk", Read(Find("TutorManager"), "_beat").ToString());
             Assert.IsEmpty(Enemies);
             yield return WalkTo(Call(Map, "GetCellWithXY", 3, 3));
-            yield return Story("Noise", "Что за шум", "tutorial-noise");
+            var music = Find("MusicManager");
+            var played = (IDictionary)Read(music, "_lastFrames");
+            bool sound = (float)Read(music, "_volume") > 0 && !AudioListener.pause;
+            if (sound)
+            {
+                Assert.IsTrue(played.Contains("AxeFound"));
+                Assert.IsFalse(played.Contains("Rattle"));
+            }
+            Assert.IsEmpty(Enemies);
+            yield return Story("Found", "Нужно найти выход отсюда", "tutorial-axe-found");
+            if (sound)
+            {
+                Assert.Greater((int)played["Rattle"], (int)played["AxeFound"]);
+            }
             yield return Story("Skeleton", "Скелет", "tutorial-enemy");
             Assert.AreEqual(1, Enemies.Count);
             var enemy = Enemies[0];
@@ -553,8 +584,10 @@ namespace Viking.Tests
             var progress = Find("AchievementsManager");
             Call(progress, "AddProgress", "Stage5", 1f);
             Call(progress, "AddProgress", "Kill10Range", 10f);
+            Assert.AreEqual(false, Call(progress, "CheckReward", "PlayerArcher"));
+            Rescue(1);
             Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
-            yield return ReadDiscoveries("Бездна", "Новый враг", "Лучник");
+            yield return ReadDiscoveries("Бездна", "Новый враг");
             Call(Find("MSManager"), "ExitInMenu");
             yield return Loaded("Menu");
             Click("Canvas/Buttons/Start");

@@ -57,6 +57,7 @@ public sealed class ExpeditionBar : MonoBehaviour
         SagaHud.Place(panel.Find("Return"), .5f, .5f, 358, 111, 191, -253);
         SagaHud.Place(SagaHud.Button(panel, "VisitHub", DataBook.Text("ExpeditionBar.01", "В хаб"), 2, game.VisitHub).transform,
             .5f, .5f, 542, 110, 0, -137);
+        panel.Find("VisitHub").gameObject.SetActive(Campaign.Unlocked);
         bar._result = Caption(panel, "", 32, 735, 85, 0, -44);
         bar._result.name = "LootSummary";
         bar._result.color = SagaMenu.Gold;

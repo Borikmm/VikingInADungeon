@@ -56,9 +56,9 @@ namespace Viking.Tests
             yield return ClearWave();
             Exit();
             yield return Until(() => Find("RewardCard"), "first two talents");
-            Assert.IsNotNull(Card("Отпор"));
+            Assert.IsNotNull(Card("Отпор I"));
             yield return Snapshot("guardian-talents");
-            Card("Оплот").onClick.Invoke();
+            Card("Оплот I").onClick.Invoke();
             yield return Ready();
             var build = Read(Hero, "Build");
             Assert.AreEqual(2, Read(build, "ArmorPoints"));

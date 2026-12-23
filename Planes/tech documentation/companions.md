@@ -1,0 +1,62 @@
+# Помощники и редкие враги
+
+[Указатель](README.md) · [Карта](map.md) · [Бой](combat.md) · [Хаб](hub.md) · [Награды](rewards.md) · [Книги Excel](excel.md)
+
+## Кто за что отвечает
+
+[MSManager.SpawnEnemys](../../Assets/Resources/Scripts/MainScene/MSManager.cs) вызывает [Allies.Enter](../../Assets/Resources/Scripts/MainScene/Companions/Allies.cs) после выбора игрока и провалов, до волны врагов. У закрытого хаба встречи и призыв отсутствуют. После открытия взять одного спасённого героя можно даже на первый этаж нового забега. На аренах боссов работают призывы, встречи там не разыгрываются из-за немедленного возвращения в хаб.
+
+Хаб и профиль используют [Fellowship](../../Assets/Resources/Scripts/Fellowship.cs) и [CampaignRecord](../../Assets/Resources/Scripts/Campaign.cs). Номера помощников 0, 1, 2 соответствуют Бьёрну, лучнику, Роджеру. Уровень 0 означает, что герой ещё не спасён. Каждый уровень с первого по пятый задаёт характеристики вызова. В хабе тратятся золото и камни. Отдельно запоминается ближайший этаж следующего призыва для каждого героя. На новом забеге задержки сбрасываются. Уровни, выбор, камни и кость босса сохраняются в профиле. Уход с этажа не сохраняет позицию в бою, оглушение, прицел пса или жизни призванного бойца.
+
+[PartyHud](../../Assets/Resources/Scripts/MainScene/Companions/PartyHud.cs) создаёт справа внизу кнопку «Позвать». В бою она превращается в счётчик здоровья или номер этажа следующего вызова. Кнопка с вопросительным знаком рядом с номером этажа открывает сведения о текущем событии и особых способностях всех редких противников волны. Эти сведения привязаны к текущей обстановке. Диалог и справка блокируют поле и закрываются явной кнопкой. Указатель, отпущенный на фоне, не продолжает разговор.
+
+## Как проходит бой
+
+- Вызов не тратит ход. Спутник появляется на свободной клетке на расстоянии двух шагов, при нехватке мест — одного. На забитом поле вызов откладывается без расхода. Живой спутник может поменяться местами с героем. Враги не могут закончить ход на месте помощника. Для этого [MapCell](../../Assets/Resources/Scripts/MainScene/Map/MapCell.cs) хранит отдельную ссылку Helper, а [MapPresenter](../../Assets/Resources/Scripts/MainScene/Map/Abstracts/MapPresenter.cs) согласует перемещение обоих.
+- После полного действия игрока [MainGameLoopMechanic](../../Assets/Resources/Scripts/MainScene/GameMechanics/MainGameLoopMechanic.cs) сначала даёт действовать спасаемому Бьёрну и призванному бойцу. Затем оставшиеся враги отвечают вместе. Убийство союзником проходит через существующую обработку смерти, золота и достижений. Бесплатные ходы игрока не ускоряют помощников.
+- [AllyUnit](../../Assets/Resources/Scripts/MainScene/Companions/AllyUnit.cs) бьёт ближайшего доступного врага, при равном расстоянии выбирает более слабого. Вне досягаемости продвигается на один шаг по доступному пути. Лучник стреляет в любую сторону в радиусе `rescue.archerRange`. Запас брони Бьёрна уходит раньше здоровья. Соседние враги могут переключиться на бойца. Боссы и цепной пёс сохраняют свой сценарий атаки героя.
+- Потерявший здоровье призванный помощник уходит до следующего доступного вызова. Если бой завершился, выживший уходит тоже. Роджер доступен на каждом этаже. Четвёртая награда усиливает именно его здоровье и урон до конца забега, снаряжение на него не надевается.
+
+## Спасение
+
+По умолчанию с этажа 25 шанс встречи на каждом обычном этаже составляет 16 процентов. Ключи `rescue.first`, `rescue.chance`. Случайно выбирается один из тех, кто ещё не в команде. Нужна свободная клетка в пяти шагах или дальше от героя, минимум четыре свободных соседа и обход всех прилегающих проходов. Если места нет, встреча не блокирует генерацию. [Map.SpawnLandscape](../../Assets/Resources/Scripts/MainScene/Map/Map.cs) учитывает занятое место как преграду при проверке связности.
+
+| Герой | Встреча |
+| --- | --- |
+| Бьёрн | Четыре случайных воина, убийцы и танка окружают викинга. Здоровье и урон в сцене спасения заданы через `rescue.vikingHealth`, `rescue.vikingDamage`. Бьёрн отбивается на месте. При нуле здоровья остаётся оглушённым, и враги ищут новую цель. |
+| Лучник | Связан. Его охраняет [цепной пёс](../../Assets/Resources/Scripts/MainScene/Companions/ChainHound.cs) с 50 здоровья. Пёс обходит пленника, при сближении до трёх клеток фиксирует траекторию до клетки игрока. Красные клетки получают 20 урона, оранжевые соседи цели — 10. Урон применяется в следующий ответ врагов. Положение цели не меняется вместе с героем. Двойной шаг позволяет покинуть зону, убийство пса снимает метки. Настройки `hound.hp`, `hound.range`, `hound.damage`, `hound.splash`. |
+| Роджер | Без кости это [враждебный воин](../../Assets/Resources/Scripts/MainScene/Companions/HostileRoger.cs) со своей внешностью. Легендарная кость второго босса даёт мирную встречу. Молчаливый скелет забирает кость только при вступлении. За обычную победу над враждебным Роджером он не присоединяется. |
+
+При мирной встрече [SimpleMapPresenter](../../Assets/Resources/Scripts/MainScene/Map/Realizations/SimpleMapPresenter.cs) фиксирует зачистку, откладывает лестницу и разрешает свободную ходьбу. Появляется указатель над спутником. Подход на соседнюю клетку открывает беседу. После завершения Fellowship.Recruit сохраняет героя и становится доступен выход. Портал хаба и пропуск на следующий этаж используют общий признак Allies.ExitLocked. Враги, включая пса, не входят в команду игрока.
+
+## Редкие противники
+
+Только после открытия хаба и с этажа `rare.first` (21). По умолчанию каждое место обычной волны имеет шанс 7 процентов, максимум два усиления на этаж. Ключи `rare.chance`, `rare.max`. [Enemy.AssignRank](../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Enemy.cs) прибавляет к характеристикам ранга поправки волны. Редкий противник получает ещё `rare.health` (2) здоровья, синий цвет и знак огранённого камня. [RareDrop](../../Assets/Resources/Scripts/MainScene/Companions/RareDrop.cs) при гибели с вероятностью `rare.stoneChance` (45 процентов) начисляет `rare.stones` (1) прямо в профиль. Анимация отделена от начисления. Повторный удар по побеждённому врагу не даёт вторую награду.
+
+| Враг | Отличие от обычного |
+| --- | --- |
+| Воин | Один раз бросает кость с обычным уроном на расстоянии от двух до `rare.boneRange` клеток. |
+| Танк | Первый удар слабее на `rare.armour`, вплоть до полного поглощения. |
+| Убийца | Проходит на `rare.extraStep` клетку больше. |
+| Громила | Замахивается с дистанции до `rare.bruteRange` клеток. Отойти нужно за эту дистанцию. |
+| Лучник | Первая атака состоит из двух последовательных выстрелов, если оба противника ещё живы. |
+| Маг | Первый раз, когда заклинание снимает красные сердца героя, маг получает `rare.leech` здоровья. |
+
+## Проверки и графика
+
+[CompanionFlowTests](../../Assets/Tests/PlayMode/CompanionFlowTests.cs) инициирует встречи на свободном поле, проверяет бой и оглушение Бьёрна, задержку лестницы, явный переход в диалоге, прицел пса, решение с костью, повторный призыв Роджера, особый бросок и однократное начисление камней. В прогоне saga12-Play5 прошли все пять сценариев Party, включая скрытые записи альманаха и повторную отрисовку текста над пленником после просмотра справки. На снимках проверены метки рывка во время выбора шага, подпись «Связан», портреты и заголовки особых врагов. Общие итоги — в [журнале проверок](checks.md). Отдельно оценить при живой игре стоит читаемость меток на тесных мостах и доступность спасения лучника с разными билдами.
+
+[Атлас помощников и пса](../../Assets/Resources/Saga/Companions.png) содержит три фигуры помощников и одну фигуру пса. Оригинальный прозрачный рисунок создан встроенным ImageGen. [Allies.Portrait](../../Assets/Resources/Scripts/MainScene/Companions/Allies.cs) нарезает его с учётом импортированного размера. Камень рисуется один раз в коде. Изменения сцен, префабов и ручная привязка объектов не требуются.
+
+<details>
+<summary>Промпт для Companions.png</summary>
+
+```text
+A single square RGBA Unity 2D game sprite atlas, 2 columns x 2 rows, containing four DIFFERENT original units of the same Viking dungeon game. Perfectly transparent background with no tile backgrounds, no floor, no shadow. Each character has a completely isolated silhouette centered in its own exact quadrant with a clear 7 percent transparent margin on each side inside the quadrant. The cross in the middle must be empty. Every unit shown head to toe in side 3/4 view facing the right. Strong tiny-size readability like a cartoon boardgame miniature, oversized head, short stout legs, solid pitch-black ink outlines and simple flat saturated cel shading, warm golden Nordic woodcut illustration. Family friendly, humorous and bold. No labels or numbers.
+Top left: huge burly confident dark red bearded Viking warrior in green wool and brown bear fur, enormous crescent battleaxe held upright, two golden braids, bare head with topknot.
+Top right: agile smiling young adult Viking archer with golden yellow hair and vivid emerald hooded cloak, holding a big ashwood bow, quiver, arrow.
+Bottom left: tiny friendly ivory skeleton swordsman Roger, black eye sockets with bright orange pinpoint eyes. Wears distinctive large purple floppy feathered cap with a sweeping yellow feather, a purple scarf and brown boots, holds a very short wood sword.
+Bottom right: powerful angry dark charcoal guard dog on all fours, snarling with orange eyes, huge spiked red iron collar, broken thick silver chain attached and curving beside its feet. Keep chain fully inside quadrant. No gore. All four sprites are equally high. No words, no UI elements.
+```
+
+</details>
