@@ -180,37 +180,34 @@ public sealed class QuestPanel : MonoBehaviour
 
         public GoalRow(Transform parent, int index)
         {
-            _root = SagaHud.Image(parent, "Task" + (index + 1), SagaArt.Plate(index switch
-            {
-                1 => 6,
-                2 => 5,
-                _ => 4
-            })).rectTransform;
-            SagaHud.Place(_root, .5f, 1, 308, 214, 0, -196 - index * 204);
+            _root = SagaHud.Image(parent, "Task" + (index + 1), SagaArt.TaskBanner(index)).rectTransform;
+            SagaHud.Place(_root, .5f, 1, 310, 216, 0, -194 - index * 208);
             _icon = SagaHud.Image(_root, "Emblem", null);
             _icon.preserveAspect = true;
-            SagaHud.Place(_icon.transform, .5f, .5f, 77, 75, -78, 49);
+            SagaHud.Place(_icon.transform, .5f, .5f, 95, 92, -85, 48);
 
-            _count = Text("Count", 41, 141, 56, 48, 58);
-            _count.color = SagaMenu.Gold;
+            _count = Text("Count", 35, 108, 47, -82, -21);
+            _count.color = SagaMenu.Cream;
             var track = SagaHud.Image(_root, "Track", null);
             track.color = new Color32(2, 15, 17, 230);
-            SagaHud.Place(track.transform, .5f, .5f, 133, 15, 48, 23);
+            SagaHud.Place(track.transform, .5f, .5f, 125, 16, 60, -21);
             _fill = SagaHud.Image(track.transform, "Progress", null);
-            _fill.color = new Color32(96, 238, 191, 255);
+            _fill.color = index switch
+            {
+                1 => new Color32(102, 204, 255, 255),
+                2 => new Color32(255, 151, 96, 255),
+                _ => new Color32(96, 238, 191, 255)
+            };
 
-            _title = Text("Objective", 28, 273, 61, 0, -18);
+            _title = Text("Objective", 30, 170, 95, 48, 49);
             _title.textWrappingMode = TextWrappingModes.Normal;
             _title.lineSpacing = -9;
-            var stripe = SagaHud.Image(_root, "RewardBand", null);
-            stripe.color = new Color32(2, 15, 17, 179);
-            SagaHud.Place(stripe.transform, .5f, .5f, 246, 36, 0, -64);
             var padlock = SagaHud.Image(_root, "Locked", SagaArt.Insignia(2));
-            SagaHud.Place(padlock.transform, .5f, .5f, 24, 24, -105, -64);
+            SagaHud.Place(padlock.transform, .5f, .5f, 24, 24, -107, -60);
             _token = SagaHud.Image(_root, "Unlock", null);
             _token.preserveAspect = true;
-            SagaHud.Place(_token.transform, .5f, .5f, 34, 33, -72, -64);
-            _prize = Text("Prize", 24, 166, 36, 32, -64);
+            SagaHud.Place(_token.transform, .5f, .5f, 35, 34, -74, -60);
+            _prize = Text("Prize", 24, 166, 36, 32, -60);
             _prize.color = SagaMenu.Gold;
         }
 
@@ -252,7 +249,11 @@ public sealed class QuestPanel : MonoBehaviour
                 "Stage4" => "Пройди 3 этажа",
                 "BreakCrate" => "Разбей ящик",
                 "GuardianBlock" => "Отбей 4 удара",
-                "ThrowerReturn" => "Верни топор ожиданием 5 раз",
+                "ThrowerReturn" => "Верни топор через «Ждать» 5 раз",
+                "ThrowerHit" => "Попади 10 раз издали",
+                "ScoutShot" => "8 выстрелов после шага",
+                "SniperAim" => "6 выстрелов с прицелом",
+                "GuardianShield" => "Подбери щит 2 раза",
                 _ => goal.Title
             };
             _icon.sprite = goal.Id switch

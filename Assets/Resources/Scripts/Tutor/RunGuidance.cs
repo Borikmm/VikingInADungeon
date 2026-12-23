@@ -134,9 +134,14 @@ public sealed class RunGuidance : MonoBehaviour
         // Place the lesson and its button on the opposite half from the first warrior.
         float y = enemy.transform.position.y < Camera.main.transform.position.y ? .5f : 0;
         // The warrior's two stat pages serve as his introduction, without a third modal.
-        if (_firstWarrior && !damage) EncounterGuide.Announce(_page, y > 0);
+        bool announce = _firstWarrior && !damage;
+        if (announce)
+        {
+            EncounterGuide.Announce(_page);
+        }
         var banner = SagaHud.Image(_page, "Lesson", SagaArt.Frame(1)).rectTransform;
-        SagaMenu.Place(banner, .108f, y + .162f, .892f, y + .438f);
+        float top = announce && y > 0 ? .882f : y + .438f;
+        SagaMenu.Place(banner, .108f, y + .162f, .892f, top);
         var plate = EnemyStatPlate.Create(banner, enemy.Rank, enemy.XP, enemy.Damage);
         SagaMenu.Place(plate, .135f, .31f, .376f, .69f);
         EnemyStatPlate.Highlight(plate, damage);
@@ -226,10 +231,10 @@ public sealed class RunGuidance : MonoBehaviour
         }
 
         bool reward = key == "Reward";
-        var caption = SagaHud.Image(_page, "Lesson", reward ? SagaArt.Trim(0) : SagaArt.Frame(1));
+        var caption = SagaHud.Image(_page, "Lesson", reward ? SagaArt.Trim(1) : SagaArt.Frame(1));
         SagaHud.Place(caption.transform, .5f, reward ? 1 : .5f, reward ? 1280 : 1170, 181, 0, reward ? -101 : -45);
         var heading = SagaHud.Text(caption.transform, title, 53);
-        heading.color = SagaMenu.Gold;
+        heading.color = reward ? SagaMenu.Cream : SagaMenu.Gold;
         SagaHud.Place(heading.transform, .5f, .5f, 950, 75, 0, 31);
         var prompt = SagaHud.Text(caption.transform, line, 44);
         prompt.font = SagaHud.Readable;

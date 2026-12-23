@@ -167,7 +167,9 @@ namespace Viking.Tests
             }
             if (name == "EnemyHealth")
             {
-                Assert.NotNull(GameObject.Find("Guide-EnemyHealth/NewInAlmanac"));
+                var strip = GameObject.Find("Guide-EnemyHealth/NewInAlmanac");
+                Assert.IsNotNull(strip);
+                Assert.AreEqual(1f, strip.GetComponent<RectTransform>().anchorMax.y);
             }
             if (name is "EnemyHealth" or "EnemyDamage")
             {
@@ -489,6 +491,9 @@ namespace Viking.Tests
             ExecuteEvents.Execute(choice.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
             var border = choice.transform.Find("FocusFrame").GetComponent<Graphic>();
             Assert.IsTrue(border.enabled);
+            Assert.AreEqual(true, Read(border, "Banner"));
+            Assert.AreEqual("Trim1", grid.transform.parent.Find("Heading").GetComponent<Image>().sprite.name);
+            Assert.AreEqual(3, cards.Select(button => button.GetComponent<Image>().sprite).Distinct().Count());
             Assert.IsFalse(border.raycastTarget);
             Assert.AreEqual(Selectable.Transition.None, choice.transition);
             var background = grid.transform.parent.Find("BG").gameObject;
@@ -511,6 +516,7 @@ namespace Viking.Tests
             foreach (Transform row in GameObject.Find("Goals").transform)
             {
                 if (!row.name.StartsWith("Task")) continue;
+                StringAssert.StartsWith("Tasks", row.GetComponent<Image>().sprite.name);
                 Assert.IsTrue(row.Find("Unlock").GetComponent<Image>().sprite);
                 foreach (string field in new[] { "Objective", "Count", "Prize" })
                 {

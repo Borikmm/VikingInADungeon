@@ -63,6 +63,9 @@ public static class SagaArt
 
     public static Sprite TaskPanel => Slice("Tasks", 0, new Rect(0, 0, 670, 1464));
 
+    public static Sprite TaskBanner(int index) =>
+        Slice("Tasks", index + 1, new Rect(684, 1240 - index * 232, 310, 216));
+
     public static Sprite Insignia(int index) =>
         Slice("Insignia", index, new Rect(index * 128, 0, 128, 128));
 

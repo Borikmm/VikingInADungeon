@@ -6,12 +6,12 @@ using UnityEngine.UI;
 // These are pictures, not live entities. The board remains paused until acknowledgement.
 internal static class EncounterGuide
 {
-    internal static void Announce(Transform parent, bool below = false)
+    internal static void Announce(Transform parent)
     {
         var strip = SagaHud.Image(parent, "NewInAlmanac", SagaArt.Frame(0)).rectTransform;
-        SagaHud.Place(strip, .5f, below ? 0 : 1, 858, 105, 0, below ? 68 : -64);
+        SagaHud.Place(strip, .5f, 1, 858, 105, 0, -64);
         Label(strip, "Notice", "Новый враг в альманахе!", 46, 0, SagaMenu.Cream, 683);
-        strip.DOAnchorPosY(below ? -65 : 65, .34f).From().SetEase(Ease.OutBack).SetLink(parent.gameObject);
+        strip.DOAnchorPosY(65, .34f).From().SetEase(Ease.OutBack).SetLink(parent.gameObject);
     }
 
     internal static void Show(RectTransform page, EnemyType type, Player hero, System.Action close)

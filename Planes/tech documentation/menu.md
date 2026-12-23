@@ -43,8 +43,8 @@
 | Frames | Зелёная, чёрная, красная и светлая рамки |
 | Cards | Карточки справки, достижений и результатов |
 | [Tank](../../Assets/Resources/Saga/Tank.png) и [Brute](../../Assets/Resources/Saga/Brute.png) | Синий щит танка, рыжий плащ и дубина громилы. [Задание художнику](../Concepts/SagaPrompts.md) |
-| [Tasks](../../Assets/Resources/Saga/Tasks.png) и [Insignia](../../Assets/Resources/Saga/Insignia.png) | Панель задач, золотые узлы, замок и медаль |
-| [RewardPlates](../../Assets/Resources/Saga/RewardPlates.png) | Фон наград и классов. [Генератор](../Concepts/Interface10/reward-plates.cjs) |
+| [Tasks](../../Assets/Resources/Saga/Tasks.png) и [Insignia](../../Assets/Resources/Saga/Insignia.png) | Панель задач, три цветных знамени, золотые узлы, замок и медаль |
+| [RewardPlates](../../Assets/Resources/Saga/RewardPlates.png) | Четыре цвета знамён для наград и классов. [Генератор](../Concepts/Interface10/reward-plates.cjs) |
 | [Symbols](../../Assets/Resources/Saga/Symbols.png), [Plates](../../Assets/Resources/Saga/Plates.png) и [Trim](../../Assets/Resources/Saga/Trim.png) | Значки действий, цветные плашки и заголовки. Исходные элементы в [макетах](../Concepts/Interface10/README.md), растровые листы для Unity собирает [symbols.cjs](../Concepts/Interface10/symbols.cjs) |
 
 [Запросы для генерации графики](../Concepts/SagaPrompts.md)

@@ -18,7 +18,7 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     private TMP_Text _category;
     private TMP_Text _effect;
     private TMP_Text _footer;
-    private Image _take;
+    private TMP_Text _take;
 
     private void Awake()
     {
@@ -29,27 +29,28 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _bg.color = Color.white;
         _image.raycastTarget = false;
         _image.preserveAspect = true;
-        SagaHud.Place(_image.transform, .5f, .5f, 162, 150, 0, 175);
+        SagaHud.Place(_image.transform, .5f, .5f, 146, 146, 0, 183);
 
         _name.font = SagaHud.Font;
-        _name.color = new Color32(255, 242, 205, 255);
-        Layout(_name, 410, 94, 65, 57);
+        _name.color = new Color32(255, 242, 194, 255);
+        Layout(_name, 410, 94, 79, 54);
         _category = Caption(transform, "Category");
-        Layout(_category, 280, 45, 286, 33);
+        _category.color = new Color32(255, 249, 226, 255);
+        _category.characterSpacing = 3;
+        Layout(_category, 280, 45, 277, 33);
         _effect = Caption(transform, "Effect");
         _description.font = SagaHud.Readable;
         _description.fontStyle = FontStyles.Bold;
         _description.color = Color.white;
         _footer = Caption(transform, "Duration");
-        Layout(_footer, 424, 44, -210, 31);
+        Layout(_footer, 424, 44, -196, 31);
 
-        _take = SagaHud.Image(transform, "Choose", SagaArt.Frame(3));
-        SagaHud.Place(_take.transform, .5f, .5f, 288, 70, 0, -269);
-        var prompt = Caption(_take.transform, "Prompt");
-        Layout(prompt, 196, 48, 0, 33);
-        prompt.text = "Выбрать";
-        prompt.color = new Color32(57, 25, 6, 255);
+        _take = Caption(transform, "Choose");
+        Layout(_take, 234, 48, -253, 34);
+        _take.text = "Выбрать";
+        _take.color = new Color32(57, 25, 6, 255);
         _focus = SagaFocus.Create(transform);
+        _focus.Banner = true;
         _focus.enabled = false;
     }
 
@@ -88,23 +89,23 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         var card = reward as RunReward;
         var (category, plate, accent) = (card?.Category ?? RewardCategory.Health) switch
         {
-            RewardCategory.Protection => ("ЗАЩИТА", 2, new Color32(147, 226, 255, 255)),
-            RewardCategory.Damage => ("УРОН", 1, new Color32(255, 190, 132, 255)),
+            RewardCategory.Protection => ("ЗАЩИТА", 2, new Color32(166, 230, 255, 255)),
+            RewardCategory.Damage => ("УРОН", 1, new Color32(255, 180, 140, 255)),
             RewardCategory.Health => ("ЗДОРОВЬЕ", 3, new Color32(255, 197, 250, 255)),
-            RewardCategory.Range => ("ДАЛЬНОСТЬ", 0, new Color32(148, 255, 206, 255)),
-            RewardCategory.Arrows => ("СТРЕЛЫ", 0, new Color32(148, 255, 206, 255)),
-            _ => ("ЛОВКОСТЬ", 0, new Color32(148, 255, 206, 255))
+            RewardCategory.Range => ("ДАЛЬНОСТЬ", 0, new Color32(144, 255, 201, 255)),
+            RewardCategory.Arrows => ("СТРЕЛЫ", 0, new Color32(144, 255, 201, 255)),
+            _ => ("ЛОВКОСТЬ", 0, new Color32(144, 255, 201, 255))
         };
         _bg.sprite = SagaArt.RewardPlate(plate);
         _category.text = card ? category : "";
         _effect.color = accent;
         _effect.text = card?.Effect ?? "";
         bool longEffect = card?.Category == RewardCategory.Range;
-        Layout(_effect, 424, longEffect ? 88 : 64, longEffect ? -24 : -11, longEffect ? 36 : 42, longEffect);
-        Layout(_description, 424, 153, longEffect ? -151 : -115, 35, true);
+        Layout(_effect, 424, longEffect ? 88 : 64, longEffect ? -19 : 0, longEffect ? 36 : 42, longEffect);
+        Layout(_description, 424, 153, longEffect ? -140 : -104, 35, true);
         _footer.text = card?.Warning ?? card?.Duration ?? "";
         _footer.color = card?.Warning != null
-            ? new Color32(255, 120, 115, 255)
+            ? new Color32(255, 145, 135, 255)
             : new Color32(255, 222, 146, 255);
     }
 

@@ -9,6 +9,8 @@ public sealed class SagaFocus : Image
     private float _nextFrame;
     private float _perimeter;
 
+    public bool Banner { get; set; }
+
     public static SagaFocus Create(Transform parent)
     {
         var rect = SagaMenu.Place(SagaMenu.Create(parent, "FocusFrame"));
@@ -38,15 +40,30 @@ public sealed class SagaFocus : Image
             return;
         }
 
-        float cut = Mathf.Min(32, Mathf.Min(r.width, r.height) * .17f);
-        _corners[0] = new Vector2(r.xMin + cut, r.yMax);
-        _corners[1] = new Vector2(r.xMax - cut, r.yMax);
-        _corners[2] = new Vector2(r.xMax, r.yMax - cut);
-        _corners[3] = new Vector2(r.xMax, r.yMin + cut);
-        _corners[4] = new Vector2(r.xMax - cut, r.yMin);
-        _corners[5] = new Vector2(r.xMin + cut, r.yMin);
-        _corners[6] = new Vector2(r.xMin, r.yMin + cut);
-        _corners[7] = new Vector2(r.xMin, r.yMax - cut);
+        if (Banner)
+        {
+            // Trace the rod and follow the V-shaped notch of the hanging cloth.
+            _corners[0] = new Vector2(r.xMin + 3, r.yMax - 3);
+            _corners[1] = new Vector2(r.xMax - 3, r.yMax - 3);
+            _corners[2] = new Vector2(r.xMax - 3, r.yMax - 28);
+            _corners[3] = new Vector2(r.xMax - 9, r.yMax - 34);
+            _corners[4] = new Vector2(r.xMax - 9, r.yMin + 6);
+            _corners[5] = new Vector2(r.center.x, r.yMin + 26);
+            _corners[6] = new Vector2(r.xMin + 9, r.yMin + 6);
+            _corners[7] = new Vector2(r.xMin + 9, r.yMax - 28);
+        }
+        else
+        {
+            float cut = Mathf.Min(32, Mathf.Min(r.width, r.height) * .17f);
+            _corners[0] = new Vector2(r.xMin + cut, r.yMax);
+            _corners[1] = new Vector2(r.xMax - cut, r.yMax);
+            _corners[2] = new Vector2(r.xMax, r.yMax - cut);
+            _corners[3] = new Vector2(r.xMax, r.yMin + cut);
+            _corners[4] = new Vector2(r.xMax - cut, r.yMin);
+            _corners[5] = new Vector2(r.xMin + cut, r.yMin);
+            _corners[6] = new Vector2(r.xMin, r.yMin + cut);
+            _corners[7] = new Vector2(r.xMin, r.yMax - cut);
+        }
 
         _perimeter = 0;
         float pulse = .5f + .5f * Mathf.Cos(Time.time * 4);

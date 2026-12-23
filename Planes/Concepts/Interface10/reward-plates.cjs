@@ -17,6 +17,21 @@ const metal = `
     <stop offset=".69" stop-color="#c97719"/><stop offset=".8" stop-color="#f8a225"/>
     <stop offset="1" stop-color="#ffe4a0"/>
   </linearGradient>
+  <linearGradient id="bar" x2="0" y2="1">
+    <stop stop-color="#94491b"/><stop offset=".18" stop-color="#fff5b4"/>
+    <stop offset=".46" stop-color="#ffbf35"/><stop offset=".8" stop-color="#a44d10"/>
+    <stop offset="1" stop-color="#ffb745"/>
+  </linearGradient>
+  <linearGradient id="button" x2="0" y2="1">
+    <stop stop-color="#fff6af"/><stop offset=".12" stop-color="#ffe791"/>
+    <stop offset=".88" stop-color="#f8ad39"/><stop offset="1" stop-color="#ba6215"/>
+  </linearGradient>
+  <linearGradient id="folds" x2="1" y2=".02">
+    <stop stop-color="#110b0a" stop-opacity=".32"/><stop offset=".13" stop-color="#fff7c8" stop-opacity=".09"/>
+    <stop offset=".24" stop-color="#120901" stop-opacity=".14"/><stop offset=".32" stop-color="#fff8d3" stop-opacity=".04"/>
+    <stop offset=".55" stop-color="#3b160f" stop-opacity="0"/><stop offset=".72" stop-color="#120901" stop-opacity=".16"/>
+    <stop offset=".9" stop-color="#fff5a8" stop-opacity=".06"/><stop offset="1" stop-color="#110b0a" stop-opacity=".36"/>
+  </linearGradient>
   <radialGradient id="boss" cx=".28" cy=".2" r=".9">
     <stop stop-color="#fffabe"/><stop offset=".39" stop-color="#ffc252"/>
     <stop offset=".88" stop-color="#ad4e0a"/><stop offset="1" stop-color="#5a220b"/>
@@ -28,7 +43,7 @@ const metal = `
   </g>`;
 
 const rays = Array.from({length: 24}, (_,i) =>
-    `<path d="M244 155 223 16 237 15Z" transform="rotate(${i * 15} 244 155)"/>`).join("");
+    `<path d="M244 147 223 16 237 15Z" transform="rotate(${i * 15} 244 147)"/>`).join("");
 
 function plate([bright, mid, deep, ink], i) {
     return `
@@ -41,23 +56,22 @@ function plate([bright, mid, deep, ink], i) {
         <stop stop-color="#${deep}"/><stop offset=".42" stop-color="#${ink}"/>
         <stop offset=".8" stop-color="#${ink}"/><stop offset="1" stop-color="#${deep}"/>
       </linearGradient>
-      <path d="M44 9H444L479 44V601L442 633 244 651 46 633 9 601V44Z" fill="url(#paint${i})" stroke="#1b0e05" stroke-width="14"/>
-      <path d="M44 9H444L479 44V601L442 633 244 651 46 633 9 601V44Z" fill="none" stroke="url(#rim)" stroke-width="9"/>
-      <path d="M47 19H441L469 47V596L438 624 244 641 50 624 19 596V47Z" fill="none" stroke="#ffe59e" opacity=".7" stroke-width="2"/>
-      <path d="M62 23V293M114 23V293M166 23V293M218 23V293M270 23V293M322 23V293M374 23V293M426 23V293" stroke="#020916" opacity=".14" stroke-width="4"/>
-      <path d="M65 23V293M117 23V293M169 23V293M221 23V293M273 23V293M325 23V293M377 23V293M429 23V293" stroke="#fff9cd" opacity=".13" stroke-width="2"/>
-      <g fill="#fff3b2" opacity=".15">${rays}</g>
-      <path d="M21 239H467V294L244 314 21 294Z" fill="#${deep}" opacity=".37"/>
-      <path d="M21 293 244 314 467 293V595L438 621 244 639 50 621 21 595Z" fill="url(#text${i})"/>
-      <path d="M20 292 122 304M366 304 468 292" fill="none" stroke="#ffbf51" stroke-width="3"/>
-      <path d="M53 22H435L400 68H88Z" fill="#${deep}" opacity=".72"/>
-      <path d="M89 68H399" stroke="#ffdfa1" opacity=".6" stroke-width="2"/>
-      <circle cx="244" cy="155" r="82" fill="#${deep}" stroke="url(#rim)" stroke-width="5"/>
-      <circle cx="244" cy="155" r="77" fill="#${mid}" stroke="#3b1a09" stroke-width="3"/>
-      <path d="M93 155H149M339 155H395" stroke="#ffdc7c" stroke-width="4"/>
-      <use href="#stud" x="85" y="155"/><use href="#stud" x="403" y="155"/>
-      <use href="#pin" x="44" y="50"/><use href="#pin" x="444" y="50"/>
-      <use href="#pin" x="44" y="590"/><use href="#pin" x="444" y="590"/>
+      <path d="M12 16H476V651L244 632 12 651Z" fill="url(#paint${i})" stroke="#1b0e05" stroke-width="14"/>
+      <path d="M12 16H476V651L244 632 12 651Z" fill="none" stroke="url(#rim)" stroke-width="8"/>
+      <path d="M16 273H472V646L244 627 16 646Z" fill="url(#text${i})"/>
+      <g fill="#fff3b2" opacity=".21">${rays}</g>
+      <path d="M16 22H472V646L244 627 16 646Z" fill="url(#folds)"/>
+      <path d="M24 25V637L244 617 464 637V25" fill="none" stroke="#ffd779" stroke-width="2.5" stroke-dasharray="9 6"/>
+      <path d="M27 29H461V71H27Z" fill="#${deep}" opacity=".67"/>
+      <use href="#stud" x="55" y="52"/><use href="#stud" x="433" y="52"/>
+      <path d="M5 223H483L464 262 483 301H5L24 262Z" fill="#${deep}" stroke="url(#rim)" stroke-width="5"/>
+      <path d="M32 229H456L441 262 456 295H32L47 262Z" fill="#${mid}" opacity=".55"/>
+      <rect x="4" y="6" width="480" height="22" rx="4" fill="url(#bar)" stroke="#341002" stroke-width="4"/>
+      <path d="M9 10H478" stroke="#fff2b0" stroke-width="3"/>
+      <use href="#pin" x="20" y="17"/><use href="#pin" x="468" y="17"/>
+      <path d="M120 552H368L390 583 368 614H120L98 583Z" fill="url(#button)" stroke="#481802" stroke-width="3"/>
+      <path d="M101 583 121 555H367L387 583" fill="none" stroke="#fff6c1" stroke-width="4"/>
+      <use href="#stud" x="60" y="583"/><use href="#stud" x="428" y="583"/>
     </g>`;
 }
 

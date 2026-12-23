@@ -65,7 +65,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
         _rewardsGrid.cellSize = new Vector2(488, 660);
         Cards.anchoredPosition = new Vector2(0, -20);
-        var banner = SagaHud.Image(transform, "Heading", SagaArt.Trim(0));
+        var banner = SagaHud.Image(transform, "Heading", SagaArt.Trim(1));
         SagaHud.Place(banner.transform, .5f, .5f, 1280, 184, 0, 427);
         _heading = SagaHud.Text(banner.transform, "", 58);
         SagaHud.Place(_heading.transform, .5f, .5f, 744, 94, 0, 31);

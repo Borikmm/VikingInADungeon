@@ -62,20 +62,41 @@ const insignia = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="12
   ${defs}</defs>${glyphs}</svg>`;
 fs.writeFileSync("Assets/Resources/Saga/Insignia.png", new Resvg(insignia).render().asPng());
 
-const quest = `<svg xmlns="http://www.w3.org/2000/svg" width="670" height="1464" viewBox="0 0 335 732">
+// A double-resolution backboard. Stack the smaller flags in the spare column on its right.
+const cloth = [["198f76","064838","042624"],["1764ae","153968","0c1937"],["af391b","621c13","2b0d13"]];
+const flags = cloth.map(([lit,mid,shadow],i) => `
+  <g transform="translate(684 ${8+i*232})">
+    <linearGradient id="cloth${i}" x2=".76" y2=".7">
+      <stop stop-color="#${lit}"/><stop offset=".45" stop-color="#${mid}"/>
+      <stop offset="1" stop-color="#${shadow}"/>
+    </linearGradient>
+    <path d="M3 3H307V192L155 213 3 192Z" fill="url(#cloth${i})" stroke="url(#frame)" stroke-width="5"/>
+    <path d="M8 5V190L302 5Z" fill="#ffffcd" opacity=".025"/>
+    <path d="M15 5V192M295 5V192" fill="none" stroke="#fddc97" opacity=".28" stroke-width="3"/>
+    <path d="M7 5V190M303 5V190" fill="none" stroke="#fddc97" opacity=".26" stroke-width="6"/>
+    <path d="M10 8H299V187L155 208 10 187Z" fill="url(#weave)"/>
+    <path d="M34 151H276L285 168 276 187H34L25 168Z" fill="#03060c" opacity=".47"/>
+  </g>`).join("");
+const quest = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1464" viewBox="0 0 1000 1464">
   <defs>
+    <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M-1 5L1 7M0 0L6 6M5 -1L7 1" stroke="#fff1cd" opacity=".045" stroke-width="2"/>
+    </pattern>
     <linearGradient id="frame" x2="0.45" y2="1">
       <stop stop-color="#fff5bf"/><stop offset=".18" stop-color="#ffa936"/>
       <stop offset=".47" stop-color="#ffec96"/><stop offset=".74" stop-color="#cb7118"/>
       <stop offset="1" stop-color="#ffe477"/>
     </linearGradient>
     <linearGradient id="ink" x2="0.55" y2=".6">
-      <stop stop-color="#07594c"/><stop offset=".36" stop-color="#031e21"/><stop offset="1" stop-color="#02161c"/>
+      <stop stop-color="#5a2c15"/><stop offset=".36" stop-color="#291817"/><stop offset="1" stop-color="#01131c"/>
     </linearGradient>
   </defs>
+  <g transform="scale(2)">
   <path d="M25 4H310L331 25V707L310 728H25L4 707V25Z" fill="url(#ink)" stroke="#100c08" stroke-width="8"/>
   <path d="M25 4H310L331 25V707L310 728H25L4 707V25Z" fill="none" stroke="url(#frame)" stroke-width="6"/>
   <path d="M28 11H307L324 28V704L307 721H28L11 704V28Z" fill="none" stroke="#fddc97" opacity=".52" stroke-width="1"/>
   <path d="M25 13H310L321 27V80H14V27Z" fill="#ffffff" opacity=".025"/>
+  </g>
+  ${flags}
 </svg>`;
 fs.writeFileSync("Assets/Resources/Saga/Tasks.png", new Resvg(quest).render().asPng());
