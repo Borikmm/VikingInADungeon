@@ -41,4 +41,6 @@
 
 [ArcherCarriesThePurchasedBowThroughPathSelection](../../Assets/Tests/PlayMode/HubFlowTests.cs) проверяет оба покупных лука на площади и сохранение оружия при смене пути на «Следопыт».
 
+[HubShowsUnaffordablePriceWithinTheFrame](../../Assets/Tests/PlayMode/HubFlowTests.cs) проверяет кнопку и сообщение при пустом кошельке в кузнице, лавках доспехов, припасов и на экране расширения рюкзака. [HubKeepsInsuredGearThroughCombatAndProfileReload](../../Assets/Tests/PlayMode/HubFlowTests.cs) проверяет покупку комплекта со страховкой, чтение рюкзака из сохранения и возврат вещей после забега. В полном режиме Страж проходит этажи игровыми действиями.
+
 [HubShoppingBombAndReturnAfterDefeat](../../Assets/Tests/PlayMode/HubFlowTests.cs) охватывает переход из меню, первое посещение, переход на выбранную клетку, примерку стража, покупку и смену облика, оружие, дополнительное место, перенос бомбы между рюкзаком и складом, вход в бой, урон и здоровье с экипировкой, отмену прицела, победу над скелетом, получение золота и возвращение в хаб после поражения. [GuardianRecoversOnlyByReachingHisOwnShieldOrDescending](../../Assets/Tests/PlayMode/ShieldAndAxeTests.cs) проверяет сброс, возврат щита и вид стража после спуска. Запуск и итоговые результаты приведены в [проверках проекта](checks.md).

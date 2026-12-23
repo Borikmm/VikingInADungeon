@@ -12,7 +12,7 @@ public class MenuManager : MonoBehaviour
     {
         _classManager.Init();
         _classManager.gameObject.SetActive(false);
-        SagaMenu.Apply(_classManager);
+        SagaMenu.Apply(_classManager, ShowHub);
         if (ReturnToHub)
         {
             ReturnToHub = false;

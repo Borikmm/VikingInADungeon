@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,6 +14,29 @@ namespace Viking.Tests
     {
         private static object ExpeditionValue(string key) =>
             GameType("Expedition").GetProperty(key).GetValue(null);
+
+        [UnityTest]
+        public IEnumerator HubShowsUnaffordablePriceWithinTheFrame()
+        {
+            Directory.CreateDirectory(_profile);
+            File.WriteAllText(Path.Combine(_profile, "gameInfo.json"), @"{""guide.ShopLesson"":true}");
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            Click("Canvas/Buttons/OpenHub");
+            foreach (var shop in new[] { "Axe", "Potions", "Skin", "Slot" })
+            {
+                Click("Shop-" + shop);
+                yield return Snapshot("hub-price-" + shop);
+                var card = GameObject.Find("Details").GetComponent<RectTransform>();
+                var hint = (RectTransform)card.Find("Hint");
+                var buy = card.GetComponentsInChildren<Button>().Single(b => b.name.StartsWith("Buy-"));
+                Assert.IsFalse(buy.interactable);
+                var button = (RectTransform)buy.transform;
+                Assert.Greater(hint.anchoredPosition.y + hint.rect.yMin, -card.rect.height * .89f);
+                Assert.Less(hint.anchoredPosition.y + hint.rect.yMax, button.anchoredPosition.y + button.rect.yMin);
+                Click("ShopBack");
+            }
+        }
 
         [UnityTest]
         public IEnumerator HubKeepsInsuredGearThroughCombatAndProfileReload()

@@ -7,7 +7,7 @@ public static class SagaMenu
     internal static readonly Color Cream = new Color32(255, 236, 195, 255);
     internal static readonly Color Gold = new Color32(255, 189, 74, 255);
 
-    public static void Apply(PlayerClassSelectManager selection)
+    public static void Apply(PlayerClassSelectManager selection, UnityEngine.Events.UnityAction openHub)
     {
         var canvas = selection.transform.parent;
         var background = Place(canvas.Find("BG"));
@@ -28,7 +28,7 @@ public static class SagaMenu
         Action(Place(settings, .36f, .018f, .64f, .114f), DataBook.Text("SagaMenu.04", "Настройки"), 1);
         var hub = Place(Create(buttons, "OpenHub"), .36f, .315f, .64f, .411f);
         Action(hub, DataBook.Text("SagaMenu.05", "Хаб"), 2);
-        hub.GetComponent<Button>().onClick.AddListener(() => Object.FindFirstObjectByType<MenuManager>().ShowHub());
+        hub.GetComponent<Button>().onClick.AddListener(openHub);
         ConfigureHeroes(selection.transform);
     }
 

@@ -48,7 +48,7 @@ internal static class HubShop
         HubUi.Text(card, "Effect", Effect(selected), 42, 615, 215, 475, 88, HubUi.Mint, false, true);
         HubUi.Text(card, "Description", selected.Description, 35, 615, 329, 455, 127,
             HubUi.Pale, false, true);
-        HubUi.Text(card, "Life", State(selected), 32, 615, 443, 464, 88,
+        HubUi.Text(card, "Life", State(selected), 32, 615, 430, 464, 88,
             SagaMenu.Gold, false, true);
         Controls(card, selected, open);
     }
@@ -134,7 +134,7 @@ internal static class HubShop
             _ => IsArcher ? DataBook.Text("HubShop.14", "Лучник") : DataBook.Text("HubShop.15", "Викинг")
         };
         TMPro.TMP_Text caption = null;
-        var label = HubUi.Action(parent, "PreviewPath", 6, NameOf(paths[index]) + "  >", 208, 470, 260, 74, Next);
+        var label = HubUi.Action(parent, "PreviewPath", 6, NameOf(paths[index]) + "  >", 208, 443, 260, 74, Next);
         caption = label.GetComponentInChildren<TMPro.TMP_Text>();
         void Next()
         {
@@ -187,7 +187,7 @@ internal static class HubShop
         string note = "";
         if (canBuy)
         {
-            var buy = HubUi.Plate(card, "Buy-" + item.Id, enough ? 0 : 7, canEquip ? 281 : 461, 573, 371, 109);
+            var buy = HubUi.Plate(card, "Buy-" + item.Id, enough ? 0 : 7, canEquip ? 281 : 461, 536, 371, 109);
             HubUi.Bind(buy, () => Update(Expedition.Buy(item))).interactable = enough;
             HubUi.Text(buy, "Buy", DataBook.Text("HubShop.27", "Купить"), 35, 109, 54, 146, 54, HubUi.Pale);
             HubUi.Art(buy, "Coin", HubArt.Coin, 214, 54, 58, 58);
@@ -206,13 +206,13 @@ internal static class HubShop
             bool worn = gear && Expedition.Equipped(item);
             string action = gear ? worn ? DataBook.Text("HubShop.30", "Снять") : DataBook.Text("HubShop.31", "Надеть") : DataBook.Text("HubShop.32", "В рюкзак");
             HubUi.Action(card, "Equip-" + item.Id, worn ? 7 : 0, action, canBuy ? 653 : 461,
-                573, 326, 109, () => Update(Expedition.Equip(item)));
+                536, 326, 109, () => Update(Expedition.Equip(item)));
         }
         if (!canBuy && !canEquip)
         {
             note = slot ? DataBook.Text("HubShop.33", "Рюкзак улучшен полностью") : DataBook.Text("HubShop.34", "Недоступно");
         }
-        HubUi.Text(card, "Hint", note, 29, 461, 650, 735, 53,
+        HubUi.Text(card, "Hint", note, 29, 461, 611, 735, 38,
             enough ? SagaMenu.Cream : HubUi.Ember);
 
         void Update(bool changed)
