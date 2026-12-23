@@ -6,11 +6,12 @@ using UnityEngine.UI;
 public sealed class TutorSpotlight : Image
 {
     private const int Segments = 64;
-    private const float Shade = .84f;
+    private const float Shade = .968f;
     private Vector3 _worldCentre;
     private float _radius;
     private RectTransform _panel;
     private Vector2 _panelSize;
+    private SagaFocus _border;
     private float _opacity;
     private float _scatter = 1;
     private Tween _motion;
@@ -61,6 +62,17 @@ public sealed class TutorSpotlight : Image
         _panel = panel;
         _panelSize = size;
         Focus(panel, 1, true);
+        _border = SagaFocus.Create(transform);
+        SagaHud.Place(_border.rectTransform, .5f, .5f, size.x, size.y);
+    }
+
+    private void LateUpdate()
+    {
+        if (_panel && _border)
+        {
+            _border.rectTransform.anchoredPosition = rectTransform.InverseTransformPoint(_panel.TransformPoint(_panel.rect.center));
+            _border.rectTransform.localScale = Vector3.one * _radius;
+        }
     }
 
     public void Focus(Transform focus, float radius, bool reading)
@@ -95,7 +107,7 @@ public sealed class TutorSpotlight : Image
         // Both board and canvas use the same orthographic camera. Reproject on layout changes.
         var worldCentre = _panel ? _panel.TransformPoint(_panel.rect.center) : _worldCentre;
         Vector2 centre = rectTransform.InverseTransformPoint(worldCentre);
-        var shade = new Color(.004f, .045f, .055f, _opacity);
+        var shade = new Color(.004f, .016f, .024f, _opacity);
         if (_opacity > .001f)
         {
             float extent = rectTransform.rect.size.magnitude * 1.1f;

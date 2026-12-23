@@ -102,7 +102,7 @@ public class TutorManager : MSManager, IEventReceiver<TutorGiveAxe>,
                     map.GetCellWithXY(x, y).transform, 85);
                 break;
             case Beat.Leave:
-                _firstStep.Present("Нажми на лестницу.", "Идти к ней не нужно!", false);
+                _firstStep.Present("Шагни на лестницу.", "Она ведёт вниз.", false);
                 BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
                 break;
         }

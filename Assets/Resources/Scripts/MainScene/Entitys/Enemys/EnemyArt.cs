@@ -11,6 +11,36 @@ internal static class EnemyArt
 
     public static Sprite Shield => _shield ? _shield : _shield = Draw(108, 120, ShieldPixel);
 
+    private static Sprite _windup;
+    public static Sprite Windup => _windup ? _windup : _windup = Draw(144, 84, WindupPixel);
+
+    private static Color32 WindupPixel(int x, int y)
+    {
+        int dx = Mathf.Abs(x);
+        int dy = Mathf.Abs(y);
+        int edge = Mathf.Max(Mathf.Max(dx - 71, dy - 40), dx + dy - 89);
+        if (edge > 0)
+        {
+            return default;
+        }
+        if (edge > -5)
+        {
+            return Ink;
+        }
+        if (edge > -9)
+        {
+            return Gold;
+        }
+
+        // Draw ×2 directly so the combat warning stays readable at 36 px in every font.
+        int cross = Mathf.Abs(x + 24);
+        bool times = cross < 18 && dy < 18 && Mathf.Abs(cross - dy) < 7;
+        int n = x - 21;
+        bool two = Mathf.Abs(n) <= 16 && dy < 24 &&
+            (dy > 13 || (y > 5 && n > 6) || (dy <= 14 && Mathf.Abs(y - n * 0.8f) < 6));
+        return times || two ? Light : new Color32(182, 18, 12, 255);
+    }
+
     public static Sprite Plate(int rank)
     {
         if (!Plates[rank - 1])

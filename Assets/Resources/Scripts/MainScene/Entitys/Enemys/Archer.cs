@@ -7,7 +7,6 @@ public class Archer : Enemy, IShowRangeAttack
 {
     [SerializeField] private int attackRange = 3;
     private bool _retreated;
-    private bool _sidestepped;
     [SerializeField] SpriteRenderer _weapon;
     [SerializeField] SpriteRenderer _arrowPrefub;
     private GameObject _arrow;
@@ -51,18 +50,15 @@ public class Archer : Enemy, IShowRangeAttack
         if (distance > attackRange)
         {
             _retreated = false;
-            _sidestepped = false;
-            return;
         }
 
-        // A single retreat between volleys leaves a pursuing melee fighter a chance to catch up.
+        // At most one retreat before firing. A melee hero who follows can catch the archer.
         if (distance == 1 && !_retreated)
         {
-            var retreat = FindPosition(hero, 2, int.MaxValue);
+            var retreat = FindRetreat(hero);
             if (retreat)
             {
                 _retreated = true;
-                _sidestepped = true;
                 await MoveToOpenCell(retreat);
                 return;
             }
@@ -71,7 +67,6 @@ public class Archer : Enemy, IShowRangeAttack
         if (CanShootPlayer(ThisMapSell, hero))
         {
             _retreated = false;
-            _sidestepped = false;
             await ShoutAnimation(hero.transform);
             if (this)
             {
@@ -84,50 +79,96 @@ public class Archer : Enemy, IShowRangeAttack
             return;
         }
 
-        // Never close the distance. Pause between sidesteps so the player can pin the archer.
-        if (_sidestepped || distance <= 1)
+        if (distance == 1)
         {
-            _sidestepped = false;
+            // If pinned vertically, sidestep on the same ring and stay within the hero's reach.
+            foreach (var cell in Map.Presenter.GetNeighbors(ThisMapSell))
+            {
+                if (cell.CanEnemyEnter && Distance(cell, hero) == 1 && CanShootPlayer(cell, hero))
+                {
+                    _retreated = true;
+                    await MoveToOpenCell(cell);
+                    return;
+                }
+            }
             return;
         }
-        var flank = FindPosition(hero, distance, OffsetFromDiagonal(ThisMapSell, hero));
-        if (flank)
-        {
-            _sidestepped = true;
-            await MoveToOpenCell(flank);
-        }
+
+        await MoveToOpenCell(FindFiringStep(hero));
     }
 
-    private MapCell FindPosition(MapCell hero, int distance, int bestOffset)
+    private MapCell FindRetreat(MapCell hero)
     {
-        MapCell best = null;
+        MapCell fallback = null;
         foreach (var cell in Map.Presenter.GetNeighbors(ThisMapSell))
         {
-            if (!cell.CanEnemyEnter || Distance(cell, hero) != distance)
+            if (!cell.CanEnemyEnter || Distance(cell, hero) != 2)
             {
                 continue;
             }
 
-            var offset = OffsetFromDiagonal(cell, hero);
-            if (offset < bestOffset)
+            if (CanShootPlayer(cell, hero))
             {
-                bestOffset = offset;
-                best = cell;
+                return cell;
+            }
+            fallback ??= cell;
+        }
+        return fallback;
+    }
+
+    private MapCell FindFiringStep(MapCell hero)
+    {
+        // Diagonal fire is symmetric. Walk towards the nearest reachable lane, never into melee.
+        // Using the first step of a complete route lets us get around straits and dead ends.
+        var lanes = GetDiagonals(hero.Number);
+        var visited = new HashSet<MapCell> { ThisMapSell };
+        var frontier = new Queue<(MapCell cell, MapCell first)>();
+        frontier.Enqueue((ThisMapSell, null));
+        int closest = Distance(ThisMapSell, hero);
+        int preferredRange = Mathf.Min(attackRange, closest);
+        MapCell approach = null;
+        while (frontier.Count > 0)
+        {
+            int breadth = frontier.Count;
+            MapCell alternative = null;
+            while (breadth-- > 0)
+            {
+                var (cell, first) = frontier.Dequeue();
+                foreach (var next in Map.Presenter.GetNeighbors(cell))
+                {
+                    int distance = Distance(next, hero);
+                    if (!next.CanEnemyEnter || !visited.Add(next) || distance < 2)
+                    {
+                        continue;
+                    }
+                    var step = first ? first : next;
+                    if (lanes.Contains(next))
+                    {
+                        if (distance == preferredRange)
+                        {
+                            return step;
+                        }
+                        alternative ??= step;
+                    }
+                    // A crowd or a chasm can temporarily block every firing lane.
+                    if (distance >= attackRange && distance < closest)
+                    {
+                        closest = distance;
+                        approach = step;
+                    }
+                    frontier.Enqueue((next, step));
+                }
+            }
+            if (alternative)
+            {
+                return alternative;
             }
         }
-        return best;
+        return approach;
     }
 
     private static int Distance(MapCell from, MapCell to) =>
         FlatHexGrid.Distance((from.X, from.Y), (to.X, to.Y));
-
-    // Double the vertical coordinate so even and odd columns share an integer lattice.
-    private static int OffsetFromDiagonal(MapCell from, MapCell to)
-    {
-        int dx = Mathf.Abs(to.X - from.X);
-        int dy = Mathf.Abs(2 * (to.Y - from.Y) + (to.X & 1) - (from.X & 1));
-        return Mathf.Abs(dx - dy);
-    }
 
     private bool CanShootPlayer(MapCell from, MapCell to) => GetDiagonals(from.Number).Contains(to);
 

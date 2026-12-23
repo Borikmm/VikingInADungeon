@@ -20,6 +20,9 @@ internal static class EnemyAlmanac
         (EnemyType.killer, 7, "Убийца", "Скелет-убийца",
             "За ход проходит до двух клеток.\nБьёт сильно, но лишь вблизи.",
             "После его рывка успей ударить первым!"),
+        (EnemyType.brute, 8, "Громила", "Скелет-громила",
+            "Рядом с тобой заносит дубину.\nСледующим ходом бьёт вдвое сильнее.",
+            "Отойди, и он опустит дубину."),
         (EnemyType.mag, 10, "Маг", "Скелет-маг",
             "Бьёт соседей, а через клетку —\nпо вертикали и горизонтали.",
             "Держись вне оранжевых клеток."),
@@ -62,8 +65,9 @@ internal static class EnemyAlmanac
                 knownCount++;
             }
             float x = .102f + .159f * (i % 2);
-            float y = .828f - .262f * (i / 2);
-            var tile = SagaMenu.Place(SagaMenu.Create(page, "Entry-" + entry.type), x, y - .247f, x + .15f, y);
+            float y = .828f - .198f * (i / 2);
+            if (entry.type == EnemyType.Boss) x += .0795f;
+            var tile = SagaMenu.Place(SagaMenu.Create(page, "Entry-" + entry.type), x, y - .188f, x + .15f, y);
             tiles[i] = SagaMenu.Art(tile, SagaArt.Card(false), true);
             tiles[i].color = known ? Color.white : Locked;
             var button = tile.gameObject.AddComponent<Button>();
@@ -82,8 +86,8 @@ internal static class EnemyAlmanac
                 Padlock(SagaMenu.Place(SagaMenu.Create(tile, "Locked"), .31f, .35f, .69f, .77f));
             }
 
-            Label(tile, "Name", known ? entry.name : $"Этаж {entry.floor}", 41,
-                known ? SagaMenu.Cream : new Color32(193, 205, 215, 255), .12f, .082f, .88f, .307f);
+            Label(tile, "Name", known ? entry.name : $"Этаж {entry.floor}", 39,
+                known ? SagaMenu.Cream : new Color32(193, 205, 215, 255), .095f, .06f, .905f, .321f);
         }
         Label(page, "Count", $"Встречено {knownCount}/{Entries.Length}", 48, SagaMenu.Cream,
             .739f, .846f, .954f, .966f);
@@ -150,24 +154,26 @@ internal static class EnemyAlmanac
         Label(card, "Tip", entry.tip, 43, Mint, .06f, .075f, .94f, .195f);
     }
 
-    private static void Portrait(RectTransform area, EnemyType type)
+    internal static (string title, string behavior, string tip) ReadEntry(EnemyType type)
     {
-        Sprite sprite = type switch
-        {
+        var entry = System.Array.Find(Entries, row => row.type == type);
+        return (entry.title, entry.behavior, entry.tip);
+    }
+
+    internal static Sprite Illustration(EnemyType type) => type switch
+    {
+            EnemyType.tank => SagaArt.Tank,
+            EnemyType.brute => SagaArt.Brute,
             EnemyType.archer => SagaArt.Actor(3),
             EnemyType.mag => SagaArt.Actor(4),
             EnemyType.killer => SagaArt.Assassin,
             EnemyType.Boss => SagaArt.Actor(5),
             _ => SagaArt.Actor(2)
-        };
-        var body = SagaMenu.Art(area, sprite);
-        body.preserveAspect = true;
-        if (type == EnemyType.tank)
-        {
-            body.color = new Color32(148, 208, 255, 255);
-            var shield = SagaMenu.Place(SagaMenu.Create(area, "Shield"), .49f, .032f, 1.03f, .648f);
-            SagaMenu.Art(shield, EnemyArt.Shield).preserveAspect = true;
-        }
+    };
+
+    private static void Portrait(RectTransform area, EnemyType type)
+    {
+        SagaMenu.Art(area, Illustration(type)).preserveAspect = true;
     }
 
     private static void Padlock(Transform area)

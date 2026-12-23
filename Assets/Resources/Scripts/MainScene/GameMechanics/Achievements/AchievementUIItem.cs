@@ -59,6 +59,9 @@ public class AchievementUIItem : MonoBehaviour
         progressBar.fillRect.anchorMax = new Vector2(progressBar.normalizedValue, 1);
     }
 
+    private static Sprite BossEmblem() => BootStrap.GameInfoManager.HasEncountered(EnemyType.Boss)
+        ? SagaArt.Actor(5) : SagaArt.Item(7);
+
     internal static Sprite Emblem(string id) => id switch
     {
         "Training" => SagaArt.Actor(0),
@@ -77,18 +80,18 @@ public class AchievementUIItem : MonoBehaviour
         "ThrowerKills" => SagaArt.VikingPortrait(HeroPath.Thrower),
         "SniperKills" or "ScoutKills" => SagaArt.Portrait(1),
         "BerserkerTalent" or "GuardianTalent" or "ThrowerTalent" or "SniperTalent" or "ScoutTalent" => SagaArt.Item(7),
-        "BerserkerBoss" or "GuardianBoss" or "ThrowerBoss" or "SniperBoss" or "ScoutBoss" => SagaArt.Actor(5),
+        "BerserkerBoss" or "GuardianBoss" or "ThrowerBoss" or "SniperBoss" or "ScoutBoss" => BossEmblem(),
         "BreakCrate" or "Break10Crates" => SagaArt.Landscape(0),
         "Power5" => SagaArt.Landscape(1),
         "Shield5" => SagaArt.Landscape(2),
         "FirstLoot" => SagaArt.Landscape(3),
         "Stage4" => SagaArt.Item(3),
         "Stage5" => SagaArt.Item(1),
-        "Stage10" => SagaArt.Actor(4),
+        "Stage10" => BootStrap.GameInfoManager.HasEncountered(EnemyType.mag) ? SagaArt.Actor(4) : SagaArt.Item(7),
         "Stage15" => SagaArt.Item(2),
-        "Stage20" or "Finall" => SagaArt.Actor(5),
+        "Stage20" or "Finall" => BossEmblem(),
         "Kill10Range" => SagaArt.Actor(1),
-        "Kill25Archers" => SagaArt.Actor(3),
+        "Kill25Archers" => BootStrap.GameInfoManager.HasEncountered(EnemyType.archer) ? SagaArt.Actor(3) : SagaArt.Item(4),
         "Kill50Range" => SagaArt.Item(4),
         "ArcherKnife" => SagaArt.ArcherAction(1),
         "Get50Damage" => SagaArt.Item(5),

@@ -1,6 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerChouseReward>
@@ -60,11 +63,19 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         shade.rectTransform.anchorMin = Vector2.zero;
         shade.rectTransform.anchorMax = Vector2.one;
         shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
-        _rewardsGrid.cellSize = new Vector2(446, 580);
-        _heading = SagaHud.Text(transform, "", 68);
-        SagaHud.Place(_heading.transform, 0.5f, 0.5f, 1600, 100, 0, 391);
+        _rewardsGrid.cellSize = new Vector2(488, 660);
+        Cards.anchoredPosition = new Vector2(0, -20);
+        var banner = SagaHud.Image(transform, "Heading", SagaArt.Trim(0));
+        SagaHud.Place(banner.transform, .5f, .5f, 1280, 184, 0, 427);
+        _heading = SagaHud.Text(banner.transform, "", 58);
+        SagaHud.Place(_heading.transform, .5f, .5f, 744, 94, 0, 31);
+        _subtitle = SagaHud.Text(banner.transform, "", 34);
+        _subtitle.font = SagaHud.Readable;
+        _subtitle.fontStyle = FontStyles.Bold;
+        _subtitle.color = Color.white;
+        SagaHud.Place(_subtitle.transform, .5f, .5f, 714, 48, 0, -36);
         _adButton = SagaHud.Button(transform, "HealAd", "+1 сердце за рекламу", 0, RequestHeal);
-        SagaHud.Place(_adButton.transform, 0.5f, 0.5f, 680, 122, 0, -398);
+        SagaHud.Place(_adButton.transform, 0.5f, 0.5f, 680, 122, 0, -442);
         _adButton.gameObject.SetActive(false);
         InitHandlers();
         BootStrap.EventBus.Register(this as IEventReceiver<PlayerChouseReward>);
@@ -125,16 +136,25 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         }
     }
 
-    private TMPro.TMP_Text _heading;
+    private TMP_Text _heading;
+    private TMP_Text _subtitle;
+    private Button[] _cards;
     protected int Floor { get; private set; }
     public RectTransform Cards => (RectTransform)_rewardsGrid.transform;
-    public TMPro.TMP_Text Heading => _heading;
+    public TMP_Text Heading => _heading;
+
+    protected void SetHeading(string title, string subtitle)
+    {
+        _heading.text = title;
+        _subtitle.text = subtitle;
+    }
 
     public void SetRewards(int floor)
     {
+        transform.SetAsLastSibling();
         Floor = floor;
         _adButton.gameObject.SetActive(!_healUsed && _player.XP < _player.MaxHealth && YandexGameBridge.CanOfferHeal);
-        _heading.text = floor == 3 ? "Выбери свой путь" : $"Этаж {floor} пройден. Выбери награду";
+        SetHeading("Выбери одну награду", $"Этаж {floor} пройден");
         var rewards = GetRewardsForSet();
         foreach (var previous in _accessCardsList)
         {
@@ -171,7 +191,54 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
             _accessCardsList.Enqueue(card);
         }
         _spawnedCardsList.Clear();
+        SetNavigation();
+    }
 
+    private void SetNavigation()
+    {
+        // Keep arrow navigation within the open panel, including the optional healing offer.
+        if (EventSystem.current)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
+        _cards = _rewardsGrid.GetComponentsInChildren<Button>();
+        for (int i = 0; i < _cards.Length; i++)
+        {
+            _cards[i].navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = i > 0 ? _cards[i - 1] : null,
+                selectOnRight = i + 1 < _cards.Length ? _cards[i + 1] : null,
+                selectOnDown = _adButton.gameObject.activeSelf ? _adButton : null
+            };
+        }
+        if (_cards.Length > 0)
+        {
+            _adButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = _cards[_cards.Length / 2]
+            };
+        }
+    }
+
+    private void LateUpdate()
+    {
+        var events = EventSystem.current;
+        var keys = Keyboard.current;
+        if (!events || !events.sendNavigationEvents || _showingAd || keys == null || _cards == null ||
+            _cards.Length == 0 || (events.currentSelectedGameObject && events.currentSelectedGameObject.activeInHierarchy))
+        {
+            return;
+        }
+        if (keys.rightArrowKey.wasPressedThisFrame || keys.tabKey.wasPressedThisFrame)
+        {
+            _cards[0].Select();
+        }
+        else if (keys.leftArrowKey.wasPressedThisFrame)
+        {
+            _cards[_cards.Length - 1].Select();
+        }
     }
 
     /// <summary>

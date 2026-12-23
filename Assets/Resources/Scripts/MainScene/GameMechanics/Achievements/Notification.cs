@@ -33,6 +33,8 @@ public class Notification : MonoBehaviour
 
     public bool IsRevealing => _pending.Count > 0;
 
+    private TMP_Text _question;
+
     private void Awake()
     {
         _shade = SagaMenu.Art(SagaMenu.Place(transform), null, true);
@@ -57,6 +59,11 @@ public class Notification : MonoBehaviour
         _sprite.gameObject.SetActive(true);
         SagaMenu.Art(_sprite.rectTransform, null).preserveAspect = true;
         SagaHud.Place(_sprite.transform, .5f, .5f, 394, 210, 0, 140);
+        _question = SagaHud.Text(_sprite.transform, "?", 201);
+        _question.name = "UnknownEnemy";
+        _question.color = SagaMenu.Gold;
+        _question.alignment = TextAlignmentOptions.Midline;
+        SagaHud.Place(_question.transform, .5f, .5f, 238, 244);
         _title = SagaHud.Text(_details, "", 68);
         _title.name = "DiscoveryTitle";
         SagaHud.Place(_title.transform, .5f, .5f, 820, 102, 0, -20);
@@ -154,7 +161,7 @@ public class Notification : MonoBehaviour
                 transform.parent.SetAsLastSibling();
                 BootStrap.MusicManager.PlaySound("LockAppear");
             })
-            .Append(_shade.DOFade(.78f, .24f))
+            .Append(_shade.DOFade(.96f, .24f))
             .Join(_panel.DOScale(1, .41f).SetEase(Ease.OutBack, 1.18f))
             .OnComplete(() =>
             {
@@ -187,6 +194,8 @@ public class Notification : MonoBehaviour
         var page = pages[_page];
         _heading.text = pages.Length == 1 ? "Открыто!" : $"Открыто!   {_page + 1} / {pages.Length}";
         _title.text = page.title;
+        _sprite.enabled = !page.IsEnemy;
+        _question.gameObject.SetActive(page.IsEnemy);
         _sprite.sprite = page.Icon;
         _text.text = page.tip;
         bool hasBonus = !string.IsNullOrEmpty(page.bonus);

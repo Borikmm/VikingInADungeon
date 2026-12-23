@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -14,14 +15,52 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         private const string Book = "Canvas/Almanac/";
-        private static readonly string[] AlmanacEnemies = { "warrior", "tank", "archer", "killer", "mag", "Boss" };
+        private static readonly string[] AlmanacEnemies = { "warrior", "tank", "archer", "killer", "brute", "mag", "Boss" };
+
+        private static readonly List<string> SeenGuides = new();
+
+        private static IEnumerator ReadEncounters()
+        {
+            var guidance = Find("RunGuidance");
+            if (!guidance) yield break;
+            while ((bool)Read(guidance, "HasPendingEncounter") || GameObject.Find("EncounterOK"))
+            {
+                yield return Until(() => CanPress("EncounterOK"), "first encounter");
+                Assert.AreEqual(true, Read(Presenter, "ReadingStory"));
+                Assert.AreEqual(false, Read(Hero, "CanAction"));
+                var card = GameObject.Find("EncounterCard");
+                Assert.NotNull(card);
+                var page = card.transform.parent;
+                Assert.IsTrue(page.GetComponent<Image>().raycastTarget);
+                Assert.IsNull(page.GetComponent<Button>());
+                Assert.IsNotNull(page.Find("NewInAlmanac"));
+                Assert.NotNull(card.transform.Find("EncounterExample/Foe"));
+                foreach (string field in new[] { "EnemyTitle", "Behavior", "Tip" })
+                {
+                    Assert.AreEqual(false, Read(card.transform.Find(field).GetComponent("TextMeshProUGUI"),
+                        "isTextOverflowing"), field);
+                }
+                yield return new WaitForSeconds(.85f);
+                SeenGuides.Add(page.name);
+                var input = new PointerEventData(EventSystem.current);
+                var button = GameObject.Find("EncounterOK").GetComponent<Button>();
+                button.OnPointerDown(input);
+                ExecuteEvents.ExecuteHierarchy(page.gameObject, input, ExecuteEvents.pointerUpHandler);
+                button.OnPointerUp(input);
+                ExecuteEvents.ExecuteHierarchy(page.gameObject, input, ExecuteEvents.pointerClickHandler);
+                Assert.IsTrue(button.IsInteractable());
+                yield return Snapshot(page.name);
+                Click("EncounterOK");
+                yield return Until(() => !card, "first encounter dismissed");
+            }
+        }
 
         private static void CheckAlmanac(int known)
         {
             var page = GameObject.Find("Canvas/Almanac");
             Assert.IsTrue(page.GetComponent<Image>().raycastTarget);
             Assert.IsNull(page.GetComponent<Button>());
-            Assert.AreEqual("Встречено " + known + "/6",
+            Assert.AreEqual("Встречено " + known + "/7",
                 Read(GameObject.Find(Book + "Count").GetComponent("TextMeshProUGUI"), "text"));
             for (int i = 0; i < AlmanacEnemies.Length; i++)
             {
@@ -76,7 +115,9 @@ namespace Viking.Tests
             for (int floor = 2; floor <= 20; floor++)
             {
                 yield return DescendWithoutCards();
-                int expected = new[] { 1, 4, 5, 7, 10, 20 }.Count(first => first <= floor);
+                int expected = new[] { 1, 4, 5, 7, 8, 10, 20 }.Count(first => first <= floor);
+                CollectionAssert.AreEqual(AlmanacEnemies.Skip(1).Take(expected - 1)
+                    .Select(type => "Guide-Encounter-" + type), SeenGuides, "First encounters on " + floor);
                 var profile = Activator.CreateInstance(GameType("GameInfoManager"));
                 Call(profile, "Init");
                 for (int i = 0; i < AlmanacEnemies.Length; i++)
@@ -89,7 +130,7 @@ namespace Viking.Tests
             Call(Find("MSManager"), "ExitInMenu");
             yield return Loaded("Menu");
             Click("Canvas/Buttons/Almanac");
-            CheckAlmanac(6);
+            CheckAlmanac(7);
             foreach (string type in AlmanacEnemies)
             {
                 Click(Book + "Entry-" + type);
@@ -97,7 +138,7 @@ namespace Viking.Tests
                 var card = GameObject.Find(Book + "Details");
                 Assert.IsNotNull(card.transform.Find("Portrait").GetComponent<Image>().sprite);
                 Assert.AreEqual(type == "Boss", card.transform.Find("Phases") != null);
-                Assert.AreEqual(type == "tank", card.transform.Find("Portrait/Shield") != null);
+                Assert.IsNull(card.transform.Find("Portrait/Shield"), "The shield is part of the tank sprite.");
                 Assert.IsNull(card.transform.Find("Locked"));
                 Assert.IsNotNull(card.transform.Find("Behavior"));
                 Assert.IsNotNull(card.transform.Find("Tip"));

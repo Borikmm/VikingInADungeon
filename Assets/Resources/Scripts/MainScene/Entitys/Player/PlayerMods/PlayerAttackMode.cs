@@ -37,8 +37,8 @@ public class PlayerAttackMode : PlayerMode
         int damage = _thisPlayer.Build.Attack(_thisPlayer.MeleePower, _thisPlayer.HasAxe);
         _map.Presenter.ClearPlayerMove();
         // Apply both hits on contact. Recovery and any surviving target's flash overlap.
-        UniTask first = UniTask.CompletedTask;
-        UniTask second = UniTask.CompletedTask;
+        var first = UniTask.FromResult(false);
+        var second = UniTask.FromResult(false);
         void Hit()
         {
             first = DamageAsync(targets[0], damage);
@@ -57,20 +57,22 @@ public class PlayerAttackMode : PlayerMode
         {
             await _thisPlayer.AttackAnimation(target.transform, Hit);
         }
-        await first;
-        await second;
+        bool killedFirst = await first;
+        bool killedSecond = await second;
         if (targets.Length > 1)
         {
+            if (killedFirst && killedSecond && _thisPlayer.Build.Path == HeroPath.Berserker &&
+                _thisPlayer.HasAxe && _thisPlayer.XP > 0)
+            {
+                _thisPlayer.Heal(2);
+            }
             AchievementsManager.Instance.AddProgress("DoubleStrike", 1);
         }
     }
 
-    private static async UniTask DamageAsync(BaseEntity enemy, int damage)
+    private static UniTask<bool> DamageAsync(BaseEntity enemy, int damage)
     {
-        if (enemy && enemy.IsAlife)
-        {
-            await enemy.GetDamage(damage);
-        }
+        return enemy && enemy.IsAlife ? enemy.GetDamage(damage) : UniTask.FromResult(false);
     }
 
     public override void ModeSeeCells()

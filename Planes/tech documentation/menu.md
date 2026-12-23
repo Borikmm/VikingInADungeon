@@ -12,7 +12,7 @@
 
 [Альманах](../../Assets/Resources/Scripts/Menu/EnemyAlmanac.cs) доступен в главном меню и из [паузы забега](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/SagaHud.cs). Кнопка «Назад» возвращает на тот же экран. В бою после этого нужно выбрать «Продолжить». Пока открыт альманах, набор кнопок за ним неактивен. Фон перехватывает нажатия и оставляет экран открытым.
 
-Слева шесть карточек в порядке первой встречи. До открытия видны замок и номер этажа. Воин появляется на первом этаже, танк на 4-м, лучник на 5-м, убийца на 7-м, маг на 10-м, босс на 20-м. Нажатие на открытую карточку показывает портрет, объяснение приёмов и тактическую подсказку. [Плашки рангов](../../Assets/Resources/Scripts/Menu/EnemyStatPlate.cs) берут здоровье и урон I–III рангов из [боевой таблицы](../../Assets/Resources/Scripts/MainScene/GameMechanics/EnemyRanks.cs). У босса вместо рангов указано начальное здоровье и число фаз.
+Слева семь карточек в порядке первой встречи. До открытия видны замок и номер этажа. Воин появляется на первом этаже, танк на 4-м, лучник на 5-м, убийца на 7-м, громила на 8-м, маг на 10-м, босс на 20-м. Нажатие на открытую карточку показывает портрет, объяснение приёмов и тактическую подсказку. [Плашки рангов](../../Assets/Resources/Scripts/Menu/EnemyStatPlate.cs) берут здоровье и урон I–III рангов из [боевой таблицы](../../Assets/Resources/Scripts/MainScene/GameMechanics/EnemyRanks.cs). У босса вместо рангов указано начальное здоровье и число фаз.
 
 [RunGuidance.EnteredFloor](../../Assets/Resources/Scripts/Tutor/RunGuidance.cs) передаёт встреченные виды текущей волны в [GameInfoManager](../../Assets/Resources/Scripts/Menu/GameInfoManager.cs). Победа над врагом не требуется. Запись хранится в gameInfo.json под ключом almanac. с именем EnemyType. Файл записывается только при появлении нового вида. Учебный скелет отдельной записи не создаёт. Старый профиль без записей заполняет альманах при встречах в новых забегах. Подтверждённый сброс очищает и эти отметки. Дополнительные префабы и настройки сцены не нужны.
 
@@ -41,13 +41,17 @@
 | Actions | Шаг, удар, бросок, ожидание |
 | ActionsArcher | Удар ножом и выстрел |
 | Frames | Зелёная, чёрная, красная и светлая рамки |
-| Cards | Карточка награды и карточка достижения |
+| Cards | Карточки справки, достижений и результатов |
+| [Tank](../../Assets/Resources/Saga/Tank.png) и [Brute](../../Assets/Resources/Saga/Brute.png) | Синий щит танка, рыжий плащ и дубина громилы. [Задание художнику](../Concepts/SagaPrompts.md) |
+| [Tasks](../../Assets/Resources/Saga/Tasks.png) и [Insignia](../../Assets/Resources/Saga/Insignia.png) | Панель задач, золотые узлы, замок и медаль |
+| [RewardPlates](../../Assets/Resources/Saga/RewardPlates.png) | Фон наград и классов. [Генератор](../Concepts/Interface10/reward-plates.cjs) |
+| [Symbols](../../Assets/Resources/Saga/Symbols.png), [Plates](../../Assets/Resources/Saga/Plates.png) и [Trim](../../Assets/Resources/Saga/Trim.png) | Значки действий, цветные плашки и заголовки. Исходные элементы в [макетах](../Concepts/Interface10/README.md), растровые листы для Unity собирает [symbols.cjs](../Concepts/Interface10/symbols.cjs) |
 
 [Запросы для генерации графики](../Concepts/SagaPrompts.md)
 
 ## Облики викинга
 
-[RunReward](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/RunReward.cs) показывает на трёх карточках выбора пути фигурки из `SagaArt.Viking`. [Player.ChoosePath](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Player.cs) записывает выбор в текущий RunBuild и вызывает [PlayerViking.RefreshPath](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Viking/PlayerViking.cs). Обновляются существующий SpriteRenderer `Saga` и медальон `Health/Hero`, который возвращает [SagaHud.Health](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/SagaHud.cs). В обучении плашка здоровья создаётся прозрачной до соответствующей подсказки. В новом забеге возвращается обычный викинг из Cast и Portraits.
+[RunReward](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/RunReward.cs) показывает на трёх карточках выбора пути портреты из `SagaArt.VikingPortrait`. [Player.ChoosePath](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Player.cs) записывает выбор в текущий RunBuild и вызывает [PlayerViking.RefreshPath](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Viking/PlayerViking.cs). Обновляются существующий SpriteRenderer `Saga` и медальон `Health/Hero`, который возвращает [SagaHud.Health](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/SagaHud.cs). В обучении плашка здоровья создаётся прозрачной до соответствующей подсказки. В новом забеге возвращается обычный викинг из Cast и Portraits.
 
 Фигурки выровнены по сапогам. Топор [AxeThrow](../../Assets/Resources/Scripts/MainScene/Entitys/Weapon/Axe/AxeThrow.cs) отрисовывается отдельно. Если при выборе пути оружие осталось на клетке, рука остаётся пустой. При подборе, пропуске хода метателем и спуске `SetAxe` привязывает оружие к герою с поправкой на положение руки `SagaArt.AxeOffset`. Вручную назначать ссылки в сценах не требуется.
 
@@ -65,7 +69,7 @@
 
 ## Проверка
 
-[AlmanacFlowTests](../../Assets/Tests/PlayMode/AlmanacFlowTests.cs) проверяет закрытые карточки, вызов из паузы и главного меню, нажатие и отпускание на фоне, сохранение каждой встречи, таблицы рангов, тексты и сброс. В тесте переходы между этажами вызываются событием NextLevel. В hunt-Play2 сценарий пройден. На восьми снимках almanac-* при 1280 × 720 проверены закрытые записи, первая встреча и все шесть видов. По результатам сокращена ширина заголовка длинных названий, чтобы их не задевал орнамент.
+[AlmanacFlowTests](../../Assets/Tests/PlayMode/AlmanacFlowTests.cs) проверяет закрытые карточки, вызов из паузы и главного меню, нажатие и отпускание на фоне, сохранение каждой встречи, таблицы рангов, тексты и сброс. В тесте переходы между этажами вызываются событием NextLevel. В saga10-Play2 и Play3 проверены семь видов, порядок первых встреч, захват ввода и отсутствие повторов. По результатам сокращена ширина заголовка длинных названий, чтобы их не задевал орнамент.
 
 [EveryGuideShowsItsFighterAndClosesOnlyOnce](../../Assets/Tests/PlayMode/PathGuideTests.cs) прошёл для обоих героев и пяти путей. Тест проверил заголовки, спрайты, отсутствие переполнения текста и одно закрытие при двойном нажатии на «Понятно». Отпускание указателя за краем кнопки и нажатие на затемнение оставили карточку открытой. На семи снимках `guide-*.png` при 1280 × 720 проверены расположение героев, подсветка клеток и читаемость текста. [PathCardIsRememberedAndBothPortraitAndNameReopenIt](../../Assets/Tests/PlayMode/DungeonFlowTests.cs) проверил сохранение просмотра и повторное открытие с портрета и подписи.
 

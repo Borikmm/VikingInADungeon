@@ -55,7 +55,13 @@ namespace Viking.Tests
 
                 var badge = actor.transform.Find("Enemy badge");
                 Assert.IsTrue(badge.gameObject.activeInHierarchy);
-                Assert.AreEqual(key == "tank", badge.Find("Tower shield") != null);
+                Assert.IsNull(badge.Find("Tower shield"), "Equipment is baked into the new tank silhouette");
+                if (key is "tank" or "brute")
+                {
+                    var illustration = actor.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite;
+                    Assert.AreEqual(key == "tank" ? "Tank0" : "Brute0", illustration.name);
+                    Assert.Greater(illustration.texture.mipmapCount, 1);
+                }
                 var bounds = badge.Find("Rank " + rank).GetComponent<SpriteRenderer>().bounds;
                 Assert.IsFalse(badges.Any(other => bounds.Intersects(other)), "Overlapping ranks on floor " + floor);
                 var body = BodyBounds(actor);
@@ -69,7 +75,7 @@ namespace Viking.Tests
                 bodies.Add(body);
                 badges.Add(bounds);
             }
-            foreach (var pair in new[] { ("archer", "Archers"), ("mag", "Mages"), ("tank", "Tanks"), ("killer", "Assassins") })
+            foreach (var pair in new[] { ("archer", "Archers"), ("mag", "Mages"), ("tank", "Tanks"), ("killer", "Assassins"), ("brute", "Brutes") })
             {
                 seen.TryGetValue(pair.Item1, out int actual);
                 Assert.AreEqual(Count(pair.Item2), actual, pair.Item1 + " on floor " + floor);
@@ -112,7 +118,7 @@ namespace Viking.Tests
                 yield return DescendWithoutCards();
                 Assert.AreEqual(floor, Read(Find("MSManager"), "Floor"));
                 VerifyWave(floor);
-                if (floor is 4 or 7 or 18)
+                if (floor is 4 or 7 or 8 or 18)
                 {
                     yield return Snapshot("ranks-" + floor);
                 }
@@ -157,10 +163,24 @@ namespace Viking.Tests
             Assert.AreEqual(1, Read(assassin, "XP"));
             Assert.AreEqual(2, Read(assassin, "Damage"));
             Assert.Greater(sprite.texture.mipmapCount, 1);
-            yield return AwaitBoss(Call(archer, "Action"));
-            Assert.AreSame(At(8, 4), Cell(archer), "Distant archer holds its ground");
-
-            Place(archer, 6, 2);
+            // The archer used to skip every turn outside attack range. Force a detour from there.
+            Call(At(7, 4), "MakeAbyss");
+            Call(At(7, 3), "MakeAbyss");
+            for (int step = 0; step < 10 && !(bool)Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)); step++)
+            {
+                var before = Cell(archer);
+                yield return AwaitBoss(Call(archer, "Action"));
+                Assert.AreEqual(1, HexDistance(before, Cell(archer)), "Advance by one accessible cell");
+                Assert.IsFalse((bool)Read(Cell(archer), "IsBlocked"), "Detour around the pits");
+                Assert.GreaterOrEqual(HexDistance(Cell(archer), Cell(Hero)), 2, "Keep out of melee");
+                Assert.AreEqual(health, Read(Hero, "XP"), "Reposition and shoot on separate turns");
+            }
+            Assert.IsTrue((bool)Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)));
+            yield return Snapshot("archer-approach");
+            if (!ReferenceEquals(Cell(archer), At(6, 2)))
+            {
+                Place(archer, 6, 2);
+            }
             Assert.AreEqual(true, Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)));
             yield return AwaitBoss(Call(archer, "Action"));
             Assert.AreSame(At(6, 2), Cell(archer));
@@ -214,6 +234,80 @@ namespace Viking.Tests
             Assert.AreEqual(health, Read(Hero, "XP"));
             Damage(assassin, 1);
             Assert.IsFalse(Enemies.Contains(assassin), "Assassin falls after one point of damage");
+
+            // Block all four non-melee firing cells around the hero at the bottom of the map.
+            foreach (var lane in new[] { At(0, 2), At(1, 1), At(5, 1), At(6, 2) })
+            {
+                Call(lane, "MakeAbyss");
+            }
+            for (int step = 0; step < 10 && HexDistance(Cell(archer), Cell(Hero)) > 3; step++)
+            {
+                var before = Cell(archer);
+                yield return AwaitBoss(Call(archer, "Action"));
+                Assert.AreEqual(1, HexDistance(before, Cell(archer)), "Advance even without a clear lane");
+            }
+            Assert.AreEqual(3, HexDistance(Cell(archer), Cell(Hero)));
+            Assert.AreEqual(health, Read(Hero, "XP"));
+        }
+
+        [UnityTest]
+        public IEnumerator BruteTelegraphsDoubleDamageAndFreeStepImmediatelyCancelsIt()
+        {
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("TutorScene");
+            Call(Find("TutorManager"), "SkipTutor");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+
+            object At(int x, int y) => Call(Map, "GetCellWithXY", x, y);
+            var warrior = (Component)Enemies[0];
+            Call(Map, "MoveToCell", Cell(warrior), At(10, 7), warrior.gameObject);
+            var types = new[] { GameType("EnemyType"), typeof(int), typeof(int) };
+            Map.GetType().GetMethod("SpawnEnemyOnCell", types).Invoke(Map,
+                new[] { Enum.Parse(types[0], "brute"), 3, 2 });
+            yield return null;
+            var brute = Find("Brute");
+            var warning = brute.transform.Find("Double strike").GetComponent<SpriteRenderer>();
+            int health = (int)Read(Hero, "XP");
+            var restingPosition = brute.transform.Find("Saga").localPosition;
+            Assert.AreEqual(3, Read(brute, "XP"));
+            Assert.IsFalse(warning.enabled);
+
+            yield return AwaitBoss(Call(brute, "Action"));
+            Assert.AreSame(At(3, 1), Cell(brute));
+            Assert.AreEqual(false, Read(brute, "IsCharging"), "Movement uses the first turn");
+            yield return AwaitBoss(Call(brute, "Action"));
+            Assert.AreEqual(true, Read(brute, "IsCharging"));
+            Assert.IsTrue(warning.enabled);
+            Assert.AreEqual(health, Read(Hero, "XP"), "Charging takes the second turn");
+            yield return Snapshot("brute-windup");
+            Assert.Greater(warning.bounds.min.y, BodyBounds(brute).center.y + 0.24f, "Keep the face clear");
+
+            // Check a real free move followed by a return to the same neighbour. The old swing is lost.
+            Call(Read(Hero, "Build"), "Descend", false, Enum.Parse(GameType("FloorBonus"), "FreeStep"));
+            Tap(Cell(Hero));
+            Tap(At(4, 0));
+            yield return Ready();
+            Assert.AreSame(At(4, 0), Cell(Hero));
+            Assert.AreSame(At(10, 7), Cell(warrior), "The enemies did not get a turn");
+            Assert.AreEqual(false, Read(brute, "IsCharging"));
+            Assert.IsFalse(warning.enabled);
+            Assert.AreEqual(restingPosition, brute.transform.Find("Saga").localPosition);
+            Tap(At(3, 0));
+            yield return Ready();
+            Assert.AreSame(At(3, 0), Cell(Hero));
+            Assert.AreEqual(true, Read(brute, "IsCharging"), "The brute has to charge again");
+            Assert.AreEqual(health, Read(Hero, "XP"));
+            yield return AwaitBoss(Call(brute, "Action"));
+            Assert.AreEqual(health - 2, Read(Hero, "XP"), "Strike deals double the listed damage");
+            Assert.IsFalse(warning.enabled);
+            yield return AwaitBoss(Call(brute, "Action"));
+            Assert.IsTrue(warning.enabled);
+            Damage(brute, 3);
+            Assert.IsFalse(warning.enabled, "Death clears the warning");
+            Assert.IsFalse(Enemies.Contains(brute));
         }
 
         private static IEnumerator ConcurrentHitsOnGuardian()
@@ -234,8 +328,7 @@ namespace Viking.Tests
             var plate = warrior.transform.Find("Enemy badge/Rank 3").GetComponent<SpriteRenderer>().bounds;
             var stackedTank = BodyBounds(tank);
             var centre = tank.transform.Find("Saga").localPosition;
-            var shield = tank.transform.Find("Enemy badge/Tower shield");
-            var shieldAnchor = tank.transform.InverseTransformPoint(shield.position);
+            var tankSprite = tank.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite;
             Assert.AreEqual(1.02f, stackedTank.size.y, 0.001f, "Stacked tank retains full size");
             Assert.Less(BodyBounds(tank).max.y, plate.min.y);
             Click("Meele attack");
@@ -264,7 +357,7 @@ namespace Viking.Tests
             yield return null;
             Assert.Less(Vector3.Distance(stackedTank.size, BodyBounds(tank).size), 0.001f);
             Assert.Less(Vector3.Distance(centre, tank.transform.Find("Saga").localPosition), 0.001f);
-            Assert.Less(Vector3.Distance(shieldAnchor, tank.transform.InverseTransformPoint(shield.position)), 0.001f);
+            Assert.AreSame(tankSprite, tank.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite);
             Assert.AreEqual(0f, warrior.transform.Find("Enemy badge").localPosition.y, 0.001f);
             int health = (int)Read(Hero, "XP");
             Click("SkipCycle");

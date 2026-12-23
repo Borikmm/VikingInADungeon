@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -15,6 +16,9 @@ public sealed class RunGuidance : MonoBehaviour
     private TMP_Text _rewardHeading;
     private EventSystem _events;
     private bool _navigation;
+    private readonly Queue<EnemyType> _encounters = new();
+    public bool HasPendingEncounter => _encounters.Count > 0;
+    private bool _firstWarrior;
     private bool _watchExit;
     private bool _closing;
     private bool _onBoard;
@@ -35,9 +39,10 @@ public sealed class RunGuidance : MonoBehaviour
         face.onClick.AddListener(OpenClass);
 
         var name = SagaHud.Button(_canvas, "ClassName", "", 0, OpenClass);
-        SagaHud.Place(name.transform, 0, 1, 295, 88, 158, -188);
+        name.image.sprite = SagaArt.Plate(0);
+        SagaHud.Place(name.transform, 0, 1, 311, 78, 171, -185);
         _className = name.GetComponentInChildren<TMP_Text>();
-        _className.fontSize = 39;
+        _className.fontSize = 37;
         _className.alignment = TextAlignmentOptions.Midline;
         SagaHud.Place(_className.transform, .5f, .5f, 228, 70);
         EnteredFloor(1);
@@ -63,7 +68,17 @@ public sealed class RunGuidance : MonoBehaviour
         {
             if (actor is Enemy enemy)
             {
-                Profile.RecordEncounter(enemy is DungeonBoss ? EnemyType.Boss : enemy.Type);
+                var type = enemy is DungeonBoss ? EnemyType.Boss : enemy.Type;
+                if (Profile.HasEncountered(type)) continue;
+                Profile.RecordEncounter(type);
+                if (type == EnemyType.warrior && floor == 1)
+                {
+                    _firstWarrior = true;
+                }
+                else
+                {
+                    _encounters.Enqueue(type);
+                }
             }
         }
         _watchExit = floor == 1 && NeedsLesson("Exit");
@@ -74,7 +89,7 @@ public sealed class RunGuidance : MonoBehaviour
             if (goals)
             {
                 var panel = (RectTransform)goals.transform;
-                Explain("Tasks", "Это твои задачи", "Выполняй их, чтобы открывать новое.",
+                Explain("Tasks", "Твои задачи", "Выполняй их, чтобы открывать награды.",
                     panel, panel.rect.size + new Vector2(8, 16));
             }
         }
@@ -91,6 +106,15 @@ public sealed class RunGuidance : MonoBehaviour
         {
             OpenClass();
         }
+        TryEncounter();
+    }
+
+    private void TryEncounter()
+    {
+        if (!HasPendingEncounter || !CanOpen || _map.Presenter.ReadingStory) return;
+        var type = _encounters.Dequeue();
+        Begin("Encounter-" + type, true);
+        EncounterGuide.Show(_page, type, _player, Close);
     }
 
     private bool ShowEnemyLesson()
@@ -109,6 +133,8 @@ public sealed class RunGuidance : MonoBehaviour
 
         // Place the lesson and its button on the opposite half from the first warrior.
         float y = enemy.transform.position.y < Camera.main.transform.position.y ? .5f : 0;
+        // The warrior's two stat pages serve as his introduction, without a third modal.
+        if (_firstWarrior && !damage) EncounterGuide.Announce(_page, y > 0);
         var banner = SagaHud.Image(_page, "Lesson", SagaArt.Frame(1)).rectTransform;
         SagaMenu.Place(banner, .108f, y + .162f, .892f, y + .438f);
         var plate = EnemyStatPlate.Create(banner, enemy.Rank, enemy.XP, enemy.Damage);
@@ -128,6 +154,11 @@ public sealed class RunGuidance : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (HasPendingEncounter)
+        {
+            TryEncounter();
+            return;
+        }
         if (!_watchExit || !MSManager.MapHollow || !CanOpen)
         {
             return;
@@ -136,7 +167,7 @@ public sealed class RunGuidance : MonoBehaviour
         // Wait for the first victory's unlock to finish before highlighting the stair.
         _watchExit = false;
         var (x, y) = _map.Model.StairPosition;
-        Explain("Exit", "Нажми на лестницу", "Ты спустишься сразу, даже издалека!",
+        Explain("Exit", "Нажми на лестницу", "Спустишься сразу, даже издалека!",
             _map.GetCellWithXY(x, y).transform, Vector2.zero);
     }
 
@@ -147,9 +178,9 @@ public sealed class RunGuidance : MonoBehaviour
             return;
         }
         _rewardHeading = rewards.Heading;
-        _rewardHeading.enabled = false;
+        _rewardHeading.transform.parent.gameObject.SetActive(false);
         Explain("Reward", "За каждый этаж — награда!", "Выбери одну из трёх карт.",
-            rewards.Cards, new Vector2(1470, 636));
+            rewards.Cards, new Vector2(1590, 704));
     }
 
     private void OpenClass()
@@ -194,14 +225,17 @@ public sealed class RunGuidance : MonoBehaviour
             shade.Focus(target, 78, true);
         }
 
-        var caption = SagaHud.Image(_page, "Lesson", SagaArt.Frame(1));
         bool reward = key == "Reward";
-        SagaHud.Place(caption.transform, .5f, reward ? 1 : .5f, 1170, 181, 0, reward ? -109 : -45);
+        var caption = SagaHud.Image(_page, "Lesson", reward ? SagaArt.Trim(0) : SagaArt.Frame(1));
+        SagaHud.Place(caption.transform, .5f, reward ? 1 : .5f, reward ? 1280 : 1170, 181, 0, reward ? -101 : -45);
         var heading = SagaHud.Text(caption.transform, title, 53);
         heading.color = SagaMenu.Gold;
-        SagaHud.Place(heading.transform, .5f, .5f, 950, 75, 0, 29);
+        SagaHud.Place(heading.transform, .5f, .5f, 950, 75, 0, 31);
         var prompt = SagaHud.Text(caption.transform, line, 44);
-        SagaHud.Place(prompt.transform, .5f, .5f, 955, 73, 0, -29);
+        prompt.font = SagaHud.Readable;
+        prompt.fontStyle = FontStyles.Bold;
+        prompt.fontSize = 37;
+        SagaHud.Place(prompt.transform, .5f, .5f, 930, 73, 0, -36);
         var next = ShowLesson(caption.transform, "Понятно");
         SagaHud.Place(next.transform, .5f, reward ? 0 : .5f, 438, 116, 0, reward ? 93 : -226);
     }
@@ -239,7 +273,7 @@ public sealed class RunGuidance : MonoBehaviour
         _page = null;
         if (_rewardHeading)
         {
-            _rewardHeading.enabled = true;
+            _rewardHeading.transform.parent.gameObject.SetActive(true);
             _rewardHeading = null;
         }
         _map.Presenter.ReadingStory = false;
@@ -254,6 +288,7 @@ public sealed class RunGuidance : MonoBehaviour
         if (_onBoard)
         {
             BootStrap.EventBus.Raise(new CanAction());
+            TryEncounter();
         }
     }
 }

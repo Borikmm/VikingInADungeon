@@ -63,10 +63,6 @@ public class PlayerViking : Player
     public void KillEnemy()
     {
         _vikingUIManager.KillEnemy();
-        if (Build.Path == HeroPath.Berserker && XP > 0 && Model.IsHaveWeapon)
-        {
-            Heal(2);
-        }
     }
 
     public void AddRagePerKill()

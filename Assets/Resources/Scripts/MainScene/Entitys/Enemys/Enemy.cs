@@ -11,7 +11,8 @@ public enum EnemyType
     killer,
     mag,
     Boss,
-    tank
+    tank,
+    brute
 }
 
 

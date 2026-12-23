@@ -1,36 +1,35 @@
 using UnityEngine;
 
+public enum RewardCategory
+{
+    Agility,
+    Damage,
+    Protection,
+    Health,
+    Range,
+    Arrows
+}
+
 public sealed class RunReward : BaseReward
 {
     private System.Action _apply;
 
-    public static RunReward Create(string title, string detail, string art, Color tint, System.Action action)
+    public RewardCategory Category { get; private set; }
+    public string Effect { get; private set; }
+    public string Duration { get; private set; }
+    public string Warning { get; private set; }
+
+    public static RunReward Create(string title, RewardCategory category, Sprite icon, string effect,
+        string detail, string duration, System.Action action, string warning = null)
     {
         var card = CreateInstance<RunReward>();
         card._name = title;
+        card.Category = category;
+        card._sprite = icon;
+        card.Effect = effect;
         card._description = detail;
-        card._cardColor = tint;
-        card._sprite = title switch
-        {
-            "Берсерк" => SagaArt.Viking(HeroPath.Berserker),
-            "Страж" => SagaArt.Viking(HeroPath.Guardian),
-            "Метатель" => SagaArt.Viking(HeroPath.Thrower),
-            "Снайпер" => SagaArt.Item(4),
-            "Следопыт" => SagaArt.Actor(1),
-            "Рывок" or "Прыть" or "Ловкость" => SagaArt.Action(0),
-            "Ярость" => SagaArt.VikingPortrait(HeroPath.Berserker),
-            "Отпор" => SagaArt.VikingPortrait(HeroPath.Guardian),
-            "Оплот" => GuardianShield.Icon,
-            "Размах" => SagaArt.Action(2),
-            "Засада" or "На бегу" => SagaArt.Item(4),
-            "Колчан" => SagaArt.Item(6),
-            _ => SagaArt.Item(art switch
-            {
-                "HealReward" => 8,
-                "Viking/Tank/BerserkTank1" => 5,
-                _ => 3
-            })
-        };
+        card.Duration = duration;
+        card.Warning = warning;
         card._apply = action;
         return card;
     }

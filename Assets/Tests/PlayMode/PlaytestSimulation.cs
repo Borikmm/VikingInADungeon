@@ -479,8 +479,8 @@ namespace Viking.Tests
             bool cautious = archerPolicy is "1" or "hybrid";
             bool prioritizeHealth = tactical || archerPolicy == "1" || (archerPolicy == "hybrid" && floor > 6);
             string[] priorities = prioritizeHealth
-                ? new[] { pathTitle, "Лечение", "Закалка", "Заточка", "Оберег" }
-                : new[] { pathTitle, "Лечение", "Заточка", "Закалка", "Оберег" };
+                ? new[] { pathTitle, "Лечение", "Закалка", "Заточка", "Двойной ход", "Оберег" }
+                : new[] { pathTitle, "Лечение", "Заточка", "Закалка", "Двойной ход", "Оберег" };
             if (floor is 4 or 8 or 12 or 16)
             {
                 var upgrades = new[] { "Оплот", "Стойкость", "Размах", "Засада", "На бегу",

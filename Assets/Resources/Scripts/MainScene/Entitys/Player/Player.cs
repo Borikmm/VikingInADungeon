@@ -92,6 +92,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
             _shieldPending = !GuardianShield.TryDrop(this, _spriteRenderer);
         }
         _UIManager.Refresh(this);
+        _doubleTurnBadge?.Refresh(_speedManager);
     }
 
     // Canvas чтобы просто спавнить UI
@@ -100,6 +101,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     // Механика скорости игрока и двойного хода
     private SpeedManager _speedManager;
+    private DoubleTurnBadge _doubleTurnBadge;
 
 
 
@@ -155,7 +157,8 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
         _model.Speed = _speedManager.Speed;
 
-        EffectsReloadManager.OpenReloadEffect("Winter");
+        _doubleTurnBadge ??= new DoubleTurnBadge(_canvas);
+        _doubleTurnBadge.Refresh(_speedManager);
 
 
     }
@@ -208,15 +211,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
             MainGameLoopMechanic.CanIter = true;
             return;
         }
-        bool free = moving && Build.Step(!MSManager.MapHollow);
-        RefreshStatus();
-        if (!free && !_speedManager.CheckDoubleMove())
-        {
-            NextIter();
-            return;
-        }
-        _modsManager.RedrawModeAction();
-        BootStrap.EventBus.Raise(new CanAction());
+        CompleteAction(moving && Build.Step(!MSManager.MapHollow));
     }
 
     public bool CheckSkipCycle()
@@ -232,9 +227,21 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
             viking.SetAxe(MSManager.PlayerAxe);
             AchievementsManager.Instance.AddProgress("ThrowerReturn", 1);
         }
+        return CompleteAction(false);
+    }
+
+    private bool CompleteAction(bool freeStep)
+    {
+        bool continueTurn = freeStep || (!MSManager.MapHollow && _speedManager.CheckDoubleMove());
         RefreshStatus();
-        NextIter();
-        return false;
+        if (!continueTurn)
+        {
+            NextIter();
+            return false;
+        }
+        _modsManager.RedrawModeAction();
+        BootStrap.EventBus.Raise(new CanAction());
+        return true;
     }
 
     protected virtual void NextIter()
@@ -283,7 +290,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         // Тут лучше сделать выключение всех скилов или вообще сброс менеджера
         SkillsManager.OffSkill(SkillsMap.VikingDefense);
 
-        EffectsReloadManager.CloseReloadEffect("Winter");
+        _doubleTurnBadge?.Refresh(_speedManager);
     }
 
     /// <summary>

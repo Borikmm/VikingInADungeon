@@ -1,3 +1,4 @@
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,11 +26,18 @@ public sealed class QuestPanel : MonoBehaviour
         _game = FindAnyObjectByType<MSManager>();
         _progress = AchievementsManager.Instance;
         _progress.ProgressChanged += OnProgressChanged;
-        _panel = SagaHud.Image(transform, "Goals", SagaArt.Card(true));
-        SagaHud.Place(_panel.transform, 1, .5f, 355, 705, -185, 0);
-        var title = SagaHud.Text(_panel.transform, "Задачи", 43);
-        title.color = SagaMenu.Gold;
-        SagaHud.Place(title.transform, .5f, 1, 200, 74, 0, -102);
+        _panel = SagaHud.Image(transform, "Goals", SagaArt.TaskPanel);
+        var title = SagaHud.Text(_panel.transform, "Задачи", 38);
+        title.color = SagaMenu.Cream;
+        title.font = SagaHud.Readable;
+        title.fontStyle = FontStyles.Bold;
+        title.alignment = TextAlignmentOptions.Midline;
+        SagaHud.Place(title.transform, .5f, 1, 202, 64, 0, -57);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var knot = SagaHud.Image(_panel.transform, "Knot", SagaArt.Insignia(0));
+            SagaHud.Place(knot.transform, .5f, 1, 41, 41, 105 * side, -57);
+        }
         for (int i = 0; i < _rows.Length; i++)
         {
             _rows[i] = new GoalRow(_panel.transform, i);
@@ -46,17 +54,32 @@ public sealed class QuestPanel : MonoBehaviour
 
     private TMP_Text Badge(string id, Sprite icon)
     {
-        var badge = SagaHud.Image(transform, id, SagaArt.Frame(1));
+        int style = id switch
+        {
+            "Armor" or "Shield" => 6,
+            "Power" => 5,
+            "Quiver" => 7,
+            _ => 4
+        };
+        var badge = SagaHud.Image(transform, id, SagaArt.Plate(style));
         var art = SagaHud.Image(badge.transform, "Icon", icon);
         art.preserveAspect = true;
         art.useSpriteMesh = id == "Armor";
-        SagaHud.Place(art.transform, .5f, .5f, 64, 64, -66);
+        SagaHud.Place(art.transform, .5f, .5f, 87, 87, -103);
         var label = SagaHud.Text(badge.transform, "", 37);
+        label.font = SagaHud.Readable;
+        label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Midline;
+        label.color = id switch
+        {
+            "Power" => new Color32(255, 186, 128, 255),
+            "Shield" => new Color32(170, 223, 255, 255),
+            _ => Color.white
+        };
         label.enableAutoSizing = true;
         label.fontSizeMin = 27;
         label.fontSizeMax = 37;
-        SagaHud.Place(label.transform, .5f, .5f, 129, 68, 34);
+        SagaHud.Place(label.transform, .5f, .5f, 171, 75, 38);
         return label;
     }
 
@@ -96,10 +119,10 @@ public sealed class QuestPanel : MonoBehaviour
             _path = build.Path;
             var goals = _progress.GetRecommended(_player, _floor);
             _panel.gameObject.SetActive(_floor >= 2 && goals.Count > 0);
-            SagaHud.Place(_panel.transform, 1, .5f, 355, 180 + goals.Count * 175, -185);
+            SagaHud.Place(_panel.transform, 1, .5f, 335, 120 + goals.Count * 204, -187);
             for (int i = 0; i < _rows.Length; i++)
             {
-                _rows[i].Show(i < goals.Count ? goals[i] : default);
+                _rows[i].Show(i < goals.Count ? goals[i] : default, _floor);
             }
         }
 
@@ -111,7 +134,7 @@ public sealed class QuestPanel : MonoBehaviour
             if (value != null)
             {
                 label.text = value;
-                SagaHud.Place(badge, 0, 1, 290, 92, 161, -505 - 93 * index++);
+                SagaHud.Place(badge, 0, 1, 309, 111, 171, -393 - 106 * index++);
             }
         }
 
@@ -121,7 +144,7 @@ public sealed class QuestPanel : MonoBehaviour
         {
             _armor.color = build.ArmorPoints == 0 ? new Color32(197, 189, 164, 255) : new Color32(110, 233, 255, 255);
             _armor.transform.parent.GetChild(0).GetComponent<Image>().color = build.ArmorPoints > 0
-                ? Color.white : new Color(.46f, .46f, .46f);
+                ? Color.white : new Color(.68f, .68f, .68f);
         }
         Set(_ammo, _player is PlayerArcher ? $"{build.Arrows}/{RunBuild.Capacity}" : null);
         Set(_power, build.StrikeRunes > 0 ? $"Сила ×{build.StrikeRunes}" : null);
@@ -148,47 +171,124 @@ public sealed class QuestPanel : MonoBehaviour
         private readonly RectTransform _root;
         private readonly TMP_Text _title;
         private readonly TMP_Text _count;
+        private readonly TMP_Text _prize;
         private readonly Image _icon;
         private readonly Image _fill;
+        private readonly Image _token;
+        private string _previous;
+        private int _amount;
 
         public GoalRow(Transform parent, int index)
         {
-            _root = SagaMenu.Create(parent, "Task" + (index + 1));
-            SagaHud.Place(_root, .5f, 1, 304, 171, 0, -212 - index * 175);
+            _root = SagaHud.Image(parent, "Task" + (index + 1), SagaArt.Plate(index switch
+            {
+                1 => 6,
+                2 => 5,
+                _ => 4
+            })).rectTransform;
+            SagaHud.Place(_root, .5f, 1, 308, 214, 0, -196 - index * 204);
             _icon = SagaHud.Image(_root, "Emblem", null);
             _icon.preserveAspect = true;
-            _title = SagaHud.Text(_root, "", 36);
-            _title.enableAutoSizing = true;
-            _title.fontSizeMin = 29;
-            _title.fontSizeMax = 36;
-            _title.lineSpacing = -14;
-            _title.textWrappingMode = TextWrappingModes.Normal;
-            SagaHud.Place(_title.transform, .5f, .5f, 294, 93, 0, -27);
-            _count = SagaHud.Text(_root, "", 36);
+            SagaHud.Place(_icon.transform, .5f, .5f, 77, 75, -78, 49);
+
+            _count = Text("Count", 41, 141, 56, 48, 58);
             _count.color = SagaMenu.Gold;
-            _count.alignment = TextAlignmentOptions.Midline;
-            SagaHud.Place(_count.transform, .5f, .5f, 112, 62, 42, 48);
             var track = SagaHud.Image(_root, "Track", null);
-            track.color = new Color32(168, 130, 73, 193);
+            track.color = new Color32(2, 15, 17, 230);
+            SagaHud.Place(track.transform, .5f, .5f, 133, 15, 48, 23);
             _fill = SagaHud.Image(track.transform, "Progress", null);
-            _fill.color = new Color32(93, 234, 183, 255);
+            _fill.color = new Color32(96, 238, 191, 255);
+
+            _title = Text("Objective", 28, 273, 61, 0, -18);
+            _title.textWrappingMode = TextWrappingModes.Normal;
+            _title.lineSpacing = -9;
+            var stripe = SagaHud.Image(_root, "RewardBand", null);
+            stripe.color = new Color32(2, 15, 17, 179);
+            SagaHud.Place(stripe.transform, .5f, .5f, 246, 36, 0, -64);
+            var padlock = SagaHud.Image(_root, "Locked", SagaArt.Insignia(2));
+            SagaHud.Place(padlock.transform, .5f, .5f, 24, 24, -105, -64);
+            _token = SagaHud.Image(_root, "Unlock", null);
+            _token.preserveAspect = true;
+            SagaHud.Place(_token.transform, .5f, .5f, 34, 33, -72, -64);
+            _prize = Text("Prize", 24, 166, 36, 32, -64);
+            _prize.color = SagaMenu.Gold;
         }
 
-        public void Show(AchievementGoal goal)
+        private TMP_Text Text(string name, int size, int width, int height, int x, int y)
+        {
+            var label = SagaHud.Text(_root, "", size);
+            label.name = name;
+            label.font = SagaHud.Readable;
+            label.fontStyle = FontStyles.Bold;
+            label.fontSizeMin = 21;
+            label.fontSizeMax = size;
+            label.enableAutoSizing = true;
+            label.alignment = TextAlignmentOptions.Midline;
+            label.color = Color.white;
+            SagaHud.Place(label.transform, .5f, .5f, width, height, x, y);
+            return label;
+        }
+
+        public void Show(AchievementGoal goal, int floor)
         {
             _root.gameObject.SetActive(goal.Id != null);
             if (goal.Id == null)
             {
+                _previous = null;
                 return;
             }
-            _title.text = goal.Title;
-            _icon.sprite = AchievementUIItem.Emblem(goal.Id);
+
+            var (current, total) = goal.Id switch
+            {
+                "Stage4" or "RewardScroll" => (floor - 1, 3),
+                "Stage5" => (floor, 5),
+                "Stage10" => (floor, 10),
+                "Stage15" => (floor, 15),
+                "Stage20" => (floor, 20),
+                _ => (goal.Current, goal.Target)
+            };
+            _title.text = goal.Id switch
+            {
+                "Stage4" => "Пройди 3 этажа",
+                "BreakCrate" => "Разбей ящик",
+                "GuardianBlock" => "Отбей 4 удара",
+                "ThrowerReturn" => "Верни топор ожиданием 5 раз",
+                _ => goal.Title
+            };
+            _icon.sprite = goal.Id switch
+            {
+                "GuardianBlock" => SagaArt.Symbol(5),
+                "Stage4" or "ThrowerHit" => SagaArt.Symbol(2),
+                "DoubleStrike" or "BerserkerAxe" => SagaArt.Symbol(1),
+                "ThrowerReturn" => SagaArt.Symbol(3),
+                _ => AchievementUIItem.Emblem(goal.Id)
+            };
             _icon.useSpriteMesh = goal.Id == "GuardianShield";
-            bool counter = goal.Target > 1;
-            _count.text = counter ? $"{goal.Current}/{goal.Target}" : "";
-            SagaHud.Place(_icon.transform, .5f, .5f, 69, 70, counter ? -55 : 0, 47);
-            SagaHud.Place(_fill.transform.parent, .5f, .5f, 225, counter ? 6 : 2, 0, -80);
-            SagaMenu.Place(_fill.transform, 0, 0, (float)goal.Current / goal.Target, 1);
+            (_prize.text, _token.sprite) = goal.Id switch
+            {
+                "BreakCrate" => ("Руны", SagaArt.Landscape(1)),
+                "FirstLoot" => ("Скалы", SagaArt.Landscape(3)),
+                "FirstBlood" => ("Ожидание", SagaArt.Symbol(3)),
+                "ArcherKnife" => ("Нож", SagaArt.Symbol(6)),
+                "Kill10Range" => ("Лучник", SagaArt.Portrait(1)),
+                "Stage4" => ("Бросок", SagaArt.Symbol(2)),
+                "RewardScroll" => ("Выбор пути", SagaArt.Item(7)),
+                "Stage5" or "Stage10" => ("+1 Викингу", SagaArt.Item(8)),
+                "Stage15" => ("Ущелья", SagaArt.Item(1)),
+                "Stage20" => ("Новый враг", SagaArt.Item(7)),
+                _ => ("Достижение", SagaArt.Insignia(1))
+            };
+
+            _count.text = $"{current}/{total}";
+            SagaMenu.Place(_fill.transform, 0, 0, Mathf.Clamp01((float)current / total), 1);
+            if (_previous == goal.Id && current > _amount)
+            {
+                _icon.transform.DOKill();
+                _icon.transform.localScale = Vector3.one;
+                _icon.transform.DOPunchScale(Vector3.one * .21f, .36f, 1).SetLink(_root.gameObject);
+            }
+            _previous = goal.Id;
+            _amount = current;
         }
     }
 }

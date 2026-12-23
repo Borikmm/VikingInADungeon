@@ -27,9 +27,28 @@ internal static class DeathArt
     public static readonly Sprite Bone = Draw(true);
     public static readonly Sprite Spark = Draw(false);
 
-    private static Sprite Cut(string name, Vector2 centre, params Vector2[] outline)
+    private static Sprite _club;
+    public static Sprite Club => _club ? _club : _club = CutTexture(SagaArt.Brute.texture, 1254,
+        "Club", new(818, 244), new(537, 247), new(537, 139), new(581, 141), new(614, 75),
+        new(809, 2), new(944, 69), new(987, 119), new(960, 184), new(1068, 309),
+        new(1038, 372), new(1065, 433), new(958, 522), new(902, 479), new(863, 492),
+        new(764, 421), new(696, 338), new(631, 288));
+
+    private static Sprite Cut(string name, Vector2 centre, params Vector2[] outline) =>
+        CutTexture(SagaArt.Actor(2).texture, 0, name, centre, outline);
+
+    private static Sprite CutTexture(Texture2D texture, int originalWidth, string name, Vector2 centre,
+        params Vector2[] outline)
     {
-        var texture = SagaArt.Actor(2).texture;
+        if (originalWidth > 0)
+        {
+            float scale = (float)texture.width / originalWidth;
+            centre *= scale;
+            for (int i = 0; i < outline.Length; i++)
+            {
+                outline[i] *= scale;
+            }
+        }
         var min = centre;
         var max = centre;
         foreach (var point in outline)

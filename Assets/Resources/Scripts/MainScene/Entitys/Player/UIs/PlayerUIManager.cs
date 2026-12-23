@@ -15,6 +15,7 @@ public abstract class PlayerUIManager : MonoBehaviour
     private Button _ranged;
     private Button _wait;
     private Button _move;
+    private readonly SagaFocus[] _highlights = new SagaFocus[3];
     private Player _player;
 
     public void Arrange(Player player)
@@ -36,15 +37,15 @@ public abstract class PlayerUIManager : MonoBehaviour
         row.childAlignment = TextAnchor.MiddleCenter;
         row.childControlWidth = row.childControlHeight = false;
         row.childForceExpandWidth = row.childForceExpandHeight = false;
-        row.spacing = 14;
+        row.spacing = 21;
         if (player.IsTutor)
         {
             var group = row.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0;
             group.interactable = group.blocksRaycasts = false;
         }
-        SagaHud.Place(row.transform, 0.5f, 0, 1400, 160, 0, 86);
-        _move = SagaHud.Image(row.transform, "Step", SagaArt.Action(0)).gameObject.AddComponent<Button>();
+        SagaHud.Place(row.transform, 0.5f, 0, 1400, 146, 0, 86);
+        _move = SagaHud.Image(row.transform, "Step", SagaArt.Plate(0)).gameObject.AddComponent<Button>();
         _move.targetGraphic = _move.GetComponent<Image>();
         _move.onClick.AddListener(() =>
         {
@@ -79,27 +80,50 @@ public abstract class PlayerUIManager : MonoBehaviour
             _damage = new DamageMedallion(transform);
         }
         Refresh(player);
+        MarkSelection();
     }
 
     private void ActionButton(Transform parent, Button button, int index, string title)
     {
         button.transform.SetParent(parent, false);
-        SagaHud.Place(button.transform, 0.5f, 0.5f, 296, 156);
+        SagaHud.Place(button.transform, 0.5f, 0.5f, 292, 134);
         foreach (Transform child in button.transform)
         {
             child.gameObject.SetActive(false);
         }
         var image = button.GetComponent<Image>();
-        image.sprite = _player is PlayerArcher && (index == 1 || index == 2)
-            ? SagaArt.ArcherAction(index) : SagaArt.Action(index);
+        image.sprite = SagaArt.Plate(index);
         image.type = Image.Type.Simple;
         image.color = Color.white;
         image.raycastTarget = true;
         button.targetGraphic = image;
         button.transition = Selectable.Transition.ColorTint;
-        button.colors = ColorBlock.defaultColorBlock;
-        var label = SagaHud.Text(button.transform, title, 34);
-        SagaHud.Place(label.transform, 0.5f, 0.19f, 235, 47);
+        var colors = ColorBlock.defaultColorBlock;
+        colors.highlightedColor = new Color(1.16f, 1.16f, 1.16f);
+        colors.pressedColor = new Color(.8f, .8f, .8f);
+        colors.disabledColor = new Color(.43f, .43f, .43f);
+        button.colors = colors;
+
+        int symbol = _player is PlayerArcher && (index == 1 || index == 2) ? index + 5 : index;
+        var icon = SagaHud.Image(button.transform, "Icon", SagaArt.Symbol(symbol));
+        icon.preserveAspect = true;
+        SagaHud.Place(icon.transform, .5f, .5f, 109, 102, -75);
+        var label = SagaHud.Text(button.transform, title[0] + title.Substring(1).ToLowerInvariant(), 36);
+        label.font = SagaHud.Readable;
+        label.color = Color.white;
+        label.fontStyle = FontStyles.Bold;
+        label.alignment = TextAlignmentOptions.Midline;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 29;
+        label.fontSizeMax = 36;
+        SagaHud.Place(label.transform, .5f, .5f, 143, 76, 49);
+        if (index < _highlights.Length)
+        {
+            var frame = SagaFocus.Create(button.transform);
+            frame.rectTransform.sizeDelta = new Vector2(-14, -13);
+            _highlights[index] = frame;
+            frame.enabled = index == 0;
+        }
     }
 
     public void Refresh(Player player)
@@ -126,10 +150,14 @@ public abstract class PlayerUIManager : MonoBehaviour
         }
         _damage?.Refresh(_player, _melee.gameObject.activeSelf);
         var selected = _player.ModeNow;
-        _move.image.color = selected is PlayerAttackMode or PlayerVikingRangeAttackMode or PlayeArcherRangeAttackMode
-            ? new Color(0.8f, 0.83f, 0.86f) : Color.white;
-        _melee.image.color = selected is PlayerAttackMode ? new Color(0.5f, 1, 0.65f) : Color.white;
-        _ranged.image.color = selected is PlayerVikingRangeAttackMode or PlayeArcherRangeAttackMode
-            ? new Color(0.5f, 1, 0.65f) : Color.white;
+        int index = selected is PlayerAttackMode ? 1 :
+            selected is PlayerVikingRangeAttackMode or PlayeArcherRangeAttackMode ? 2 : 0;
+        for (int i = 0; i < _highlights.Length; i++)
+        {
+            if (_highlights[i])
+            {
+                _highlights[i].enabled = i == index;
+            }
+        }
     }
 }

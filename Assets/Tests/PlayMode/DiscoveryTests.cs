@@ -30,6 +30,12 @@ namespace Viking.Tests
                     var label = GameObject.Find("DiscoveryTitle").GetComponent("TextMeshProUGUI");
                     var title = (string)Read(label, "text");
                     titles.Add(title);
+                    var mystery = GameObject.Find("UnknownEnemy");
+                    Assert.AreEqual(title == "Новый враг", mystery != null);
+                    if (mystery)
+                    {
+                        Assert.IsFalse(mystery.transform.parent.GetComponent<Image>().enabled);
+                    }
                     yield return Snapshot("discovery-" + title);
                     Click("AcceptDiscovery");
                     yield return Until(() => !Showing() || CanPress("OpenLock") || CanPress("AcceptDiscovery"),

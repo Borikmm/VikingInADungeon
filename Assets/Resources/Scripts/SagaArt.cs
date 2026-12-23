@@ -26,6 +26,8 @@ public static class SagaArt
 
     public static Sprite Actor(int index) => Slice("Cast", index, Actors[index]);
     public static Sprite Assassin => Slice("Assassin", 0, new Rect(53, 101, 1146, 1058), 1254, 1254);
+    public static Sprite Tank => Slice("Tank", 0, new Rect(0, 0, 1254, 1254), 1254, 1254);
+    public static Sprite Brute => Slice("Brute", 0, new Rect(0, 0, 1254, 1254), 1254, 1254);
     public static Sprite Item(int index) => Slice("Objects", index, Items[index]);
     public static Sprite Portrait(int index) => Slice("Portraits", index, new Rect(index * 256, 0, 256, 256));
 
@@ -49,6 +51,23 @@ public static class SagaArt
 
     public static Sprite Frame(int index) =>
         Slice("Frames", index, new Rect(index % 2 == 0 ? 16 : 843, index < 2 ? 520 : 211, 814, 210));
+
+    public static Sprite Plate(int index) =>
+        Slice("Plates", index, new Rect(index % 2 * 512, (3 - index / 2) * 256, 512, 256));
+
+    public static Sprite Trim(int index) =>
+        Slice("Trim", index, new Rect(0, (2 - index) * 264, 1840, 264));
+
+    public static Sprite RewardPlate(int index) =>
+        Slice("RewardPlates", index, new Rect(index % 2 * 488, index < 2 ? 660 : 0, 488, 660));
+
+    public static Sprite TaskPanel => Slice("Tasks", 0, new Rect(0, 0, 670, 1464));
+
+    public static Sprite Insignia(int index) =>
+        Slice("Insignia", index, new Rect(index * 128, 0, 128, 128));
+
+    public static Sprite Symbol(int index) =>
+        Slice("Symbols", index, new Rect(index % 4 * 256 + 8, index < 4 ? 276 : 20, 240, 216));
 
     public static Sprite Action(int index) =>
         Slice("Actions", index, new Rect(index % 2 == 0 ? 32 : 859, index < 2 ? 482 : 39, 782, 414));
@@ -120,7 +139,13 @@ public static class SagaArt
 
         float height = index switch { 1 => 1.13f, 5 => 1.32f, _ => 1.02f };
         float footX = index switch { 1 => 0.54f, 3 => 0.58f, 5 => 0.55f, _ => 0.5f };
-        var sprite = entity is global::Assassin ? Assassin : Actor(index);
+        var sprite = entity switch
+        {
+            global::Assassin => Assassin,
+            global::Brute => Brute,
+            TankSkeleton => Tank,
+            _ => Actor(index)
+        };
         FitActor(view, sprite, height, footX, index == 1 ? 60 : 40);
         return view;
     }

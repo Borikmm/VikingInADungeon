@@ -7,6 +7,8 @@ public static class SagaHud
     private static readonly Color Ink = new Color32(255, 232, 184, 255);
     public static TMP_FontAsset Font => Resources.Load<TMP_FontAsset>("Fonts/Ponomr/Ponomar-Regular SDF");
 
+    public static TMP_FontAsset Readable => Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+
     public static void Place(Transform target, float x, float y, float width, float height, float dx = 0, float dy = 0)
     {
         var rect = (RectTransform)target;
@@ -73,8 +75,8 @@ public static class SagaHud
     {
         var canvas = GameObject.Find("Canvas").transform;
         var stage = canvas.Find("Statistic/Stage");
-        var plate = Image(canvas, "Floor", SagaArt.Frame(1));
-        Place(plate.transform, 0.5f, 1, 464, 106, 0, -54);
+        var plate = Image(canvas, "Floor", SagaArt.Plate(4));
+        Place(plate.transform, 0.5f, 1, 354, 114, 0, -58);
         plate.transform.SetAsFirstSibling();
         stage.SetParent(plate.transform, false);
         Place(stage, 0.5f, 0.5f, 312, 86);
@@ -104,7 +106,12 @@ public static class SagaHud
             menu.transform.SetAsLastSibling();
             menu.gameObject.SetActive(true);
         });
-        Place(settings.transform, 1, 1, 260, 96, -152, -58);
+        settings.image.sprite = SagaArt.Plate(4);
+        var menuTitle = settings.GetComponentInChildren<TMP_Text>();
+        menuTitle.font = Readable;
+        menuTitle.fontStyle = FontStyles.Bold;
+        menuTitle.fontSize = 36;
+        Place(settings.transform, 1, 1, 219, 100, -134, -57);
         Place(Button(menu.transform, "Continue", "Продолжить", 0, () =>
         {
             menu.gameObject.SetActive(false);
@@ -174,8 +181,8 @@ public static class SagaHud
     {
         var canvas = health.transform.parent;
         bool compact = player.IsTutor;
-        var plate = Image(canvas, "Health", SagaArt.Frame(1));
-        float width = compact ? 430 : 610;
+        var plate = Image(canvas, "Health", SagaArt.Plate(4));
+        float width = compact ? 427 : 530;
         Place(plate.transform, 0, 1, width, 144, 68 + width * .5f, -75);
         if (compact)
         {
@@ -191,15 +198,17 @@ public static class SagaHud
         if (!compact)
         {
             count = Text(plate.transform, "", 60);
-            Place(count.transform, 0, .5f, 111, 84, 460);
+            count.font = Readable;
+            count.fontStyle = FontStyles.Bold;
+            Place(count.transform, 0, .5f, 105, 84, 443);
             count.alignment = TextAlignmentOptions.Midline;
             count.enableAutoSizing = true;
             count.fontSizeMin = 36;
-            count.fontSizeMax = 60;
+            count.fontSizeMax = 44;
         }
 
         health.transform.SetParent(plate.transform, false);
-        Place(health.transform, 0, .5f, compact ? 266 : 312, 102, compact ? 223 : 247);
+        Place(health.transform, 0, .5f, compact ? 266 : 295, 102, compact ? 223 : 240);
         health.BindHud(count);
         return portrait;
     }

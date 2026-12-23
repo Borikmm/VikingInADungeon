@@ -30,6 +30,7 @@ namespace VikingInADungeon.Tests
             int magesSeen = 0;
             int tanksSeen = 0;
             int killersSeen = 0;
+            int brutesSeen = 0;
             var upgrades = new List<int>();
             for (int floor = 1; floor <= LastOrdinaryFloor; floor++)
             {
@@ -38,9 +39,11 @@ namespace VikingInADungeon.Tests
                 int mages = Floor<int>("Mages", floor);
                 int tanks = Floor<int>("Tanks", floor);
                 int killers = Floor<int>("Assassins", floor);
+                int brutes = Floor<int>("Brutes", floor);
+                Assert.That(brutes, Is.EqualTo(floor is 8 or 11 or 14 or 16 or 17 or 19 ? 1 : 0), $"Floor {floor}");
                 Assert.That(killers, Is.EqualTo(floor < 7 ? 0 : 1), $"Floor {floor}");
                 Assert.That(enemies, Is.InRange(1, 10), $"Floor {floor}");
-                Assert.That(enemies - archers - mages - tanks - killers, Is.Positive, $"No warriors on floor {floor}");
+                Assert.That(enemies - archers - mages - tanks - killers - brutes, Is.Positive, $"No warriors on floor {floor}");
                 Assert.That(archers, Is.InRange(0, 2), $"Floor {floor}");
                 Assert.That(mages, Is.InRange(0, 1), $"Floor {floor}");
                 Assert.That(tanks, Is.InRange(0, 2), $"Floor {floor}");
@@ -49,6 +52,7 @@ namespace VikingInADungeon.Tests
                 magesSeen += mages;
                 tanksSeen += tanks;
                 killersSeen += killers;
+                brutesSeen += brutes;
                 if (Floor<bool>("IsUpgrade", floor))
                 {
                     upgrades.Add(floor);
@@ -62,17 +66,19 @@ namespace VikingInADungeon.Tests
             Assert.That(Floor<int>("EnemyCount", 18), Is.EqualTo(10));
             Assert.That(Floor<int>("EnemyCount", 20), Is.EqualTo(1));
             Assert.That(Floor<int>("Archers", 20) + Floor<int>("Mages", 20) +
-                Floor<int>("Tanks", 20) + Floor<int>("Assassins", 20), Is.Zero);
+                Floor<int>("Tanks", 20) + Floor<int>("Assassins", 20) + Floor<int>("Brutes", 20), Is.Zero);
             Assert.That(total, Is.EqualTo(114));
             Assert.That(archersSeen, Is.EqualTo(18));
             Assert.That(magesSeen, Is.EqualTo(10));
             Assert.That(killersSeen, Is.EqualTo(13));
+            Assert.That(brutesSeen, Is.EqualTo(6));
             Assert.That(tanksSeen, Is.EqualTo(15));
             Assert.That(upgrades, Is.EqualTo(new[] { 6, 10, 14, 18 }));
         }
 
         [TestCase("warrior", 1, 1, 2, 1, 2, 2)]
         [TestCase("tank", 2, 1, 4, 1, 6, 2)]
+        [TestCase("brute", 3, 1, 4, 1, 4, 2)]
         [TestCase("killer", 1, 2, 2, 2, 2, 3)]
         [TestCase("archer", 1, 1, 2, 1, 3, 1)]
         [TestCase("mag", 1, 1, 2, 1, 3, 1)]
@@ -94,11 +100,12 @@ namespace VikingInADungeon.Tests
                 int mages = Floor<int>("Mages", floor);
                 int tanks = Floor<int>("Tanks", floor);
                 int killers = Floor<int>("Assassins", floor);
-                int warriors = Floor<int>("EnemyCount", floor) - archers - mages - tanks - killers;
+                int brutes = Floor<int>("Brutes", floor);
+                int warriors = Floor<int>("EnemyCount", floor) - archers - mages - tanks - killers - brutes;
                 int heavyHits = 0;
                 foreach (var (type, count) in new[]
                 {
-                    ("warrior", warriors), ("tank", tanks), ("archer", archers), ("mag", mages), ("killer", killers)
+                    ("warrior", warriors), ("tank", tanks), ("archer", archers), ("mag", mages), ("killer", killers), ("brute", brutes)
                 })
                 {
                     object enemy = Enum.Parse(EnemyType, type);
@@ -129,7 +136,7 @@ namespace VikingInADungeon.Tests
                 int maximum = floor < 13 ? minimum : 3;
                 Assert.That(heavyHits, Is.InRange(minimum, maximum), $"Floor {floor}");
             }
-            Assert.That(seen.Count, Is.EqualTo(15), "All five enemy types should appear at all three ranks");
+            Assert.That(seen.Count, Is.EqualTo(18), "All six enemy types should appear at all three ranks");
         }
 
         private static (int hp, int damage) Stats(object enemy, int rank)

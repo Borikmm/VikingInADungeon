@@ -79,6 +79,10 @@ internal sealed class EnemyDeath
         {
             Toss(SagaArt.Item(4), 0.15f, new(0.25f, 0.02f), new(0.28f, -0.19f), 0.08f, 87, 0.45f);
         }
+        else if (enemy is Brute)
+        {
+            Toss(DeathArt.Club, 0.52f, new(0.18f, 0.22f), new(0.34f, -0.07f), 0.085f, -184, 0.45f);
+        }
         else if (enemy is Assassin)
         {
             Toss(DeathArt.Blade, 0.26f, new(-0.3f, 0.02f), new(-0.44f, -0.19f), 0.11f, -155, 0.42f);

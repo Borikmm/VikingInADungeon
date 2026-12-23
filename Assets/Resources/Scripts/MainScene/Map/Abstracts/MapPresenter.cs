@@ -39,6 +39,14 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
     public void ChangePlayerPos((int, int) pos)
     {
         _mapModel.PlayerPosition = pos;
+        // A free step can break a wind-up before the next enemy turn.
+        foreach (var actor in _mapModel.EntitysOnMap)
+        {
+            if (actor is Brute brute)
+            {
+                brute.CancelIfOutOfReach(pos);
+            }
+        }
     }
 
     protected abstract void UnRegisterFromEvents();
@@ -131,7 +139,13 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
         }
 
         var cell = _mapModel.MapCells[y][x];
-        if (MSManager.MapHollow &&
+        if (_mapModel.Player.IsTutor && MSManager.MapHollow && _mapModel.StairPosition == (x, y) &&
+            !GreenCells.Contains(cell))
+        {
+            // Leave the walkable steps lit when the player tries the distant exit.
+            return;
+        }
+        if (!_mapModel.Player.IsTutor && MSManager.MapHollow &&
             cell.GiveInteractAllObjectsInside().OfType<Stair>().FirstOrDefault() is Stair exit)
         {
             ClearPlayerMove();

@@ -123,12 +123,14 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         int mages = RunFloors.Mages(floor);
         int tanks = RunFloors.Tanks(floor);
         int assassins = RunFloors.Assassins(floor);
-        int warriors = RunFloors.EnemyCount(floor) - archers - mages - tanks - assassins;
+        int brutes = RunFloors.Brutes(floor);
+        int warriors = RunFloors.EnemyCount(floor) - archers - mages - tanks - assassins - brutes;
         map.SpawnEnemys(archers, EnemyType.archer, floor);
         map.SpawnEnemys(mages, EnemyType.mag, floor);
         map.SpawnEnemys(warriors, EnemyType.warrior, floor);
         map.SpawnEnemys(assassins, EnemyType.killer, floor);
         map.SpawnEnemys(tanks, EnemyType.tank, floor);
+        map.SpawnEnemys(brutes, EnemyType.brute, floor);
         map.SpawnLandscape(floor);
     }
 
@@ -254,7 +256,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     private void ShowRewards()
     {
-        rewardsManager.transform.SetAsLastSibling();
         rewardsManager.gameObject.SetActive(true);
         rewardsManager.SetRewards(_stage);
         _guidance.ShowRewards(rewardsManager, _stage);

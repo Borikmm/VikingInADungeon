@@ -39,6 +39,7 @@ namespace Viking.Tests
         [SetUp]
         public void SetUp()
         {
+            SeenGuides.Clear();
             _previousProfile = Environment.GetEnvironmentVariable("VIKING_TEST_PROFILE");
             var id = Guid.NewGuid().ToString("N");
             _profile = Path.Combine(Application.temporaryCachePath, "VikingTests", id);
@@ -130,12 +131,13 @@ namespace Viking.Tests
         private static IEnumerator Ready()
         {
             bool HasControl() => (bool)Read(Hero, "CanAction") && !(bool)Read(Hero, "IsBusy");
-            yield return Until(() => HasControl() || CanPress("GuideOK"), "player control or path guide");
+            yield return Until(() => HasControl() || CanPress("GuideOK") || CanPress("EncounterOK"), "player control or path guide");
             if (CanPress("GuideOK"))
             {
                 yield return ConfirmGuide();
             }
             yield return ReadDiscoveries();
+            yield return ReadEncounters();
         }
 
         private static IEnumerator ConfirmGuide()
@@ -144,7 +146,9 @@ namespace Viking.Tests
             Assert.AreEqual(true, Read(Presenter, "ReadingStory"));
             Assert.AreEqual(false, Read(Hero, "CanAction"));
             Click("GuideOK");
-            yield return Until(() => !GameObject.Find("GuideOK") && (bool)Read(Hero, "CanAction"), "class card closed");
+            yield return Until(() => !GameObject.Find("GuideOK"), "class card closed");
+            yield return ReadEncounters();
+            yield return Until(() => (bool)Read(Hero, "CanAction"), "player control after guides");
         }
 
         private static IEnumerator Lesson(string name)
@@ -154,6 +158,17 @@ namespace Viking.Tests
             Assert.AreEqual(true, Read(Presenter, "ReadingStory"));
             Assert.AreEqual(false, Read(Hero, "CanAction"));
             yield return new WaitForSeconds(.45f);
+            if (name is "Tasks" or "Reward")
+            {
+                var frame = GameObject.Find("Guide-" + name + "/FocusFrame").GetComponent<Graphic>();
+                Assert.IsTrue(frame.isActiveAndEnabled);
+                Assert.IsFalse(frame.raycastTarget);
+                Assert.Greater(frame.rectTransform.rect.width, 200);
+            }
+            if (name == "EnemyHealth")
+            {
+                Assert.NotNull(GameObject.Find("Guide-EnemyHealth/NewInAlmanac"));
+            }
             if (name is "EnemyHealth" or "EnemyDamage")
             {
                 var stat = GameObject.Find("Guide-" + name + "/Lesson/Rank 1").transform;
@@ -205,12 +220,12 @@ namespace Viking.Tests
             Assert.AreEqual(position, stairs.position, "the exit stays on its tile");
         }
 
-        private static IEnumerator WalkTo(object goal)
+        private static IEnumerator WalkTo(object goal, bool stopAdjacent = false)
         {
             for (int step = 0; step < 15; step++)
             {
                 var current = Cell(Hero);
-                if (current == goal)
+                if (current == goal || stopAdjacent && HexDistance(current, goal) == 1)
                 {
                     yield break;
                 }
@@ -400,7 +415,7 @@ namespace Viking.Tests
             yield return Ready();
             Assert.IsEmpty(Enemies);
             yield return Story("Victory", "20-м этаже", "tutorial-goal");
-            yield return Story("Leave", "Нажми на лестницу", "tutorial-exit", false);
+            yield return Story("Leave", "Шагни на лестницу", "tutorial-exit", false);
             Tap(Cell(Hero));
             Assert.Contains(formerTarget, (IList)Read(Presenter, "GreenCells"));
             var marker = formerTarget.transform.Find("Step marker");
@@ -411,6 +426,19 @@ namespace Viking.Tests
             var stairs = Call(Map, "GetCellWithXY", exit.Item1, exit.Item2);
             yield return CheckStairSignal();
             Assert.AreNotSame(stairs, Cell(Hero));
+            Assert.IsFalse(((IList)Read(Presenter, "GreenCells")).Contains(stairs));
+            var origin = Cell(Hero);
+            Tap(stairs);
+            yield return null;
+            Assert.AreSame(origin, Cell(Hero));
+            Assert.AreEqual("TutorScene", SceneManager.GetActiveScene().name);
+            Assert.Contains(formerTarget, (IList)Read(Presenter, "GreenCells"));
+            Tap(formerTarget);
+            yield return Ready();
+            Assert.AreSame(formerTarget, Cell(Hero));
+            yield return WalkTo(stairs, stopAdjacent: true);
+            Tap(Cell(Hero));
+            Assert.Contains(stairs, (IList)Read(Presenter, "GreenCells"));
             Tap(stairs);
             yield return Loaded("SampleScene");
             Assert.AreEqual(false, GameType("MSManager").GetField("MapHollow").GetValue(null));
@@ -452,8 +480,26 @@ namespace Viking.Tests
             yield return Snapshot("stair-lit");
             Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
             yield return Lesson("Reward");
+            var grid = GameObject.Find("Canvas/RewardsPanel/Grid");
+            var cards = grid.GetComponentsInChildren<Button>();
+            CollectionAssert.AreEquivalent(new[] { "ЗАЩИТА", "ЛОВКОСТЬ", "УРОН" }, cards.Select(card =>
+                Read(card.transform.Find("Category").GetComponent("TextMeshProUGUI"), "text")));
+            var choice = cards[1];
+            var pointer = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(choice.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+            var border = choice.transform.Find("FocusFrame").GetComponent<Graphic>();
+            Assert.IsTrue(border.enabled);
+            Assert.IsFalse(border.raycastTarget);
+            Assert.AreEqual(Selectable.Transition.None, choice.transition);
+            var background = grid.transform.parent.Find("BG").gameObject;
+            ExecuteEvents.Execute(choice.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.ExecuteHierarchy(background, pointer, ExecuteEvents.pointerUpHandler);
+            choice.OnPointerUp(pointer);
+            ExecuteEvents.ExecuteHierarchy(background, pointer, ExecuteEvents.pointerClickHandler);
+            Assert.IsTrue(grid.activeInHierarchy);
             yield return Snapshot("rewards");
-            var choice = Find("RewardCard").GetComponent<Button>();
+            ExecuteEvents.Execute(choice.gameObject, pointer, ExecuteEvents.pointerExitHandler);
+            Assert.IsFalse(border.enabled);
             choice.onClick.Invoke();
             choice.onClick.Invoke();
             yield return Lesson("Tasks");
@@ -462,13 +508,24 @@ namespace Viking.Tests
                 .Count(child => child.name.StartsWith("Task") && child.gameObject.activeSelf));
             Assert.AreEqual(2, Read(Find("MSManager"), "_stage"));
             Assert.AreEqual(2, Enemies.Count);
+            foreach (Transform row in GameObject.Find("Goals").transform)
+            {
+                if (!row.name.StartsWith("Task")) continue;
+                Assert.IsTrue(row.Find("Unlock").GetComponent<Image>().sprite);
+                foreach (string field in new[] { "Objective", "Count", "Prize" })
+                {
+                    var label = row.Find(field).GetComponent("TextMeshProUGUI");
+                    Assert.IsNotEmpty((string)Read(label, "text"));
+                    Assert.AreEqual(false, Read(label, "isTextOverflowing"));
+                }
+            }
             yield return Snapshot("floor2");
 
             var progress = Find("AchievementsManager");
             Call(progress, "AddProgress", "Stage5", 1f);
             Call(progress, "AddProgress", "Kill10Range", 10f);
             Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
-            yield return ReadDiscoveries("Бездна", "Скелет-лучник", "Лучник");
+            yield return ReadDiscoveries("Бездна", "Новый враг", "Лучник");
             Call(Find("MSManager"), "ExitInMenu");
             yield return Loaded("Menu");
             Click("Canvas/Buttons/Start");

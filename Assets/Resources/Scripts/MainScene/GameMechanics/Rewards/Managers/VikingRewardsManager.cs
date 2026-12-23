@@ -5,78 +5,85 @@ public class VikingRewardsManager : BaseRewardsManager
 {
     public List<BaseLineReward> BerserlRewards = new();
 
-    private const string Axe = "Viking/BerserkFirst";
-    private const string Shield = "Viking/Tank/BerserkTank1";
-    private const string Step = "SpeedUpReward";
-    private const string Heart = "HealReward";
-
+    private const string NextFloor = "Следующий этаж";
+    private const string FullRun = "До конца забега";
     private readonly List<BaseReward> _options = new();
-    private static readonly Color Red = new Color32(143, 49, 27, 255);
-    private static readonly Color Green = new Color32(17, 81, 69, 255);
-    private static readonly Color Blue = new Color32(33, 61, 74, 255);
 
     protected override void InitHandlers()
     {
     }
 
-    private void Offer(string name, string text, string art, Color color, System.Action action)
+    private void Offer(string name, RewardCategory category, Sprite icon, string effect, string text,
+        string duration, System.Action action, string warning = null)
     {
-        _options.Add(RunReward.Create(name, text, art, color, action));
+        _options.Add(RunReward.Create(name, category, icon, effect, text, duration, action, warning));
     }
 
     private void OfferPaths()
     {
         if (_player is PlayerArcher)
         {
-            Heading.text = "Выбери свой путь. Лук получит +1 к урону";
-            Offer("Снайпер", "Пропусти ход, чтобы усилить следующий выстрел на 4.", Axe, Blue,
-                () => _player.ChoosePath(HeroPath.Sniper));
-            Offer("Следопыт", "В бою за два шага\nполучи стрелу.", Step, Green,
-                () => _player.ChoosePath(HeroPath.Scout));
+            SetHeading("Выбери свой путь", "Лук получит +1 к урону");
+            Offer("Снайпер", RewardCategory.Damage, SagaArt.Symbol(7), "+4 к выстрелу",
+                "Нажми «Ждать», чтобы прицелиться. Следующий выстрел станет сильнее.",
+                null, () => _player.ChoosePath(HeroPath.Sniper));
+            Offer("Следопыт", RewardCategory.Arrows, SagaArt.Actor(1), "+1 стрела",
+                "В бою получает стрелу за каждые два шага.",
+                null, () => _player.ChoosePath(HeroPath.Scout));
             return;
         }
 
-        Heading.text = "Выбери свой путь. Топор получит +1 к урону";
-        Offer("Берсерк", "+3 сердца. Вблизи\nтопор бьёт двоих и\nлечит на 2 за победу.\nУрон по тебе удвоен.", Axe, Red,
-            () => _player.ChoosePath(HeroPath.Berserker));
-        Offer("Страж", "+2 сердца. Отбей удар\nи подбери щит снова.\nПри ранении\nотвечаешь ударом.", Shield, Blue,
-            () => _player.ChoosePath(HeroPath.Guardian));
-        Offer("Метатель", "Бросай на 3 клетки.\nНажми «Ждать», чтобы\nвернуть топор.", Step, Green,
-            () => _player.ChoosePath(HeroPath.Thrower));
+        SetHeading("Выбери свой путь", "Топор получит +1 к урону");
+        Offer("Берсерк", RewardCategory.Damage, SagaArt.VikingPortrait(HeroPath.Berserker), "+3 сердца",
+            "Может бить в ближнем бою сразу двух врагов. И при убийстве сразу двоих лечит два сердца.",
+            null, () => _player.ChoosePath(HeroPath.Berserker), "Урон по игроку УДВОЕН.");
+        Offer("Страж", RewardCategory.Protection, SagaArt.VikingPortrait(HeroPath.Guardian), "+2 сердца",
+            "Может отбить один удар ценой щита.\nПри ранении\nотвечает ударом.",
+            null, () => _player.ChoosePath(HeroPath.Guardian));
+        Offer("Метатель", RewardCategory.Range, SagaArt.VikingPortrait(HeroPath.Thrower),
+            "Может бросать на\nтри клетки вдаль.", "При ожидании возвращает топор обратно.",
+            null, () => _player.ChoosePath(HeroPath.Thrower));
     }
 
     private void OfferTalents(RunBuild build)
     {
-        Heading.text = $"{PathGuide.Title(_player)}. Таланты действуют до конца забега";
+        SetHeading(PathGuide.Title(_player), "Таланты действуют до конца забега");
         if (build.CanUpgrade(PathTalent.Attack))
         {
             int rank = build.AttackRank + 1;
-            var (name, detail) = build.Path switch
+            var (name, icon, effect, detail) = build.Path switch
             {
-                HeroPath.Berserker => ("Ярость", $"После ранения\nследующая атака\nтопором сильнее на {rank}."),
-                HeroPath.Guardian => ("Отпор", $"Ответный удар\nнаносит {1 + rank} урона.\nПо боссу — {2 + rank}."),
-                HeroPath.Thrower => ("Размах", $"Урон броска\nвырастет на {rank}."),
-                HeroPath.Sniper => ("Засада", rank == 1 ? "Первый выстрел\nна каждом этаже\nсразу с прицелом." :
-                    "Первые 2 выстрела\nна каждом этаже\nсразу с прицелом."),
-                HeroPath.Scout => ("На бегу", $"Выстрел сразу\nпосле шага\nсильнее на {rank}."),
+                HeroPath.Berserker => ("Ярость", SagaArt.Symbol(1), $"+{rank} к урону",
+                    "После ранения следующая атака топором сильнее."),
+                HeroPath.Guardian => ("Отпор", SagaArt.VikingPortrait(HeroPath.Guardian), $"Ответный удар — {1 + rank}",
+                    $"По боссу — {2 + rank} урона."),
+                HeroPath.Thrower => ("Размах", SagaArt.Symbol(2), $"+{rank} к урону", "Только при броске топора."),
+                HeroPath.Sniper => ("Засада", SagaArt.Symbol(7), "Сразу с прицелом", rank == 1
+                    ? "Первый выстрел на каждом этаже." : "Первые два выстрела на каждом этаже."),
+                HeroPath.Scout => ("На бегу", SagaArt.Symbol(7), $"+{rank} к выстрелу", "Стреляй сразу после шага."),
                 _ => throw new System.InvalidOperationException()
             };
-            Offer(name, $"Талант {rank}/2\n{detail}", Axe, Red, () => build.Upgrade(PathTalent.Attack));
+            Offer(name, RewardCategory.Damage, icon, effect, detail, $"Талант {rank}/2",
+                () => build.Upgrade(PathTalent.Attack));
         }
+
         if (build.CanUpgrade(PathTalent.Support))
         {
             int rank = build.SupportRank + 1;
-            var (name, detail) = build.Path switch
+            var (name, category, icon, effect, detail) = build.Path switch
             {
-                HeroPath.Berserker => ("Стойкость", $"Первый удар по тебе\nна каждом этаже\nслабее на {rank}."),
-                HeroPath.Guardian => ("Оплот", rank == 1 ? "Щит выдержит\nдва удара, прежде\nчем упадёт." :
-                    "Щит выдержит\nдва удара и ослабит\nкаждый на 2."),
-                HeroPath.Sniper => ("Колчан", $"«Ждать» вернёт\n{1 + rank} стрелы. В колчане\nдо {RunBuild.Capacity} стрел."),
+                HeroPath.Berserker => ("Стойкость", RewardCategory.Protection, SagaArt.Symbol(5),
+                    $"−{rank} к урону по тебе", "Первый удар на каждом этаже."),
+                HeroPath.Guardian => ("Оплот", RewardCategory.Protection, GuardianShield.Icon,
+                    "Щит на два удара", rank == 1 ? "После второго удара щит упадёт." : "Каждый удар слабее на 2."),
+                HeroPath.Sniper => ("Колчан", RewardCategory.Arrows, SagaArt.Item(6),
+                    $"+{1 + rank} стрелы", $"Нажми «Ждать». В колчане до {RunBuild.Capacity} стрел."),
                 HeroPath.Thrower or HeroPath.Scout => (build.Path == HeroPath.Scout ? "Прыть" : "Ловкость",
-                    rank == 1 ? "На каждом этаже\nпервый шаг\nне тратит ход." : "На каждом этаже\nпервые 2 шага\nне тратят ход."),
+                    RewardCategory.Agility, SagaArt.Symbol(0), rank == 1 ? "1 шаг без ответа" : "2 шага без ответа",
+                    "В начале каждого этажа."),
                 _ => throw new System.InvalidOperationException()
             };
-            Offer(name, $"Талант {rank}/2\n{detail}", Shield, Green, () => build.Upgrade(PathTalent.Support));
+            Offer(name, category, icon, effect, detail, $"Талант {rank}/2", () => build.Upgrade(PathTalent.Support));
         }
     }
 
@@ -97,36 +104,47 @@ public class VikingRewardsManager : BaseRewardsManager
         }
         if (upgrade && build.DamageUpgrades < 2)
         {
-            string weapon = _player is PlayerArcher ? "лука" : "топора";
-            Offer("Заточка", $"+1 к урону {weapon}\nдо конца забега.", Axe, Red, build.UpgradeDamage);
+            bool bow = _player is PlayerArcher;
+            Offer("Заточка", RewardCategory.Damage, SagaArt.Symbol(bow ? 7 : 1), "+1 к урону",
+                bow ? "Для лука." : "Для топора.", FullRun, build.UpgradeDamage);
         }
         if (upgrade && build.HealthUpgrades < 2)
         {
-            Offer("Закалка", "+1 к запасу сердец\nдо конца забега.", Heart, Green, () =>
-            {
-                build.UpgradeHealth();
-                _player.PlusMaxXP(1);
-            });
+            Offer("Закалка", RewardCategory.Health, SagaArt.Item(8), "+1 сердце",
+                "Запас здоровья станет больше.", FullRun, () =>
+                {
+                    build.UpgradeHealth();
+                    _player.PlusMaxXP(1);
+                });
         }
         if (_player.XP < _player.MaxHealth)
         {
             int amount = upgrade ? 3 : 2;
-            Offer("Лечение", $"Восстанови до {amount} сердец.", Heart, Red, () => _player.Heal(amount));
+            Offer("Лечение", RewardCategory.Health, SagaArt.Item(8), $"До {amount} сердец",
+                "Верни потерянное здоровье.", "Сразу", () => _player.Heal(amount));
+        }
+        if (Floor is 5 or 9 or 13 or 17 && _player.Model.Speed < SpeedManager.MaxRank)
+        {
+            int rank = _player.Model.Speed + 1;
+            int period = SpeedManager.Interval(rank);
+            Offer("Двойной ход", RewardCategory.Agility, SagaArt.Symbol(0), $"Каждый {period}-й ход",
+                "Действуй дважды до ответа врагов.", $"Уровень {rank}/{SpeedManager.MaxRank} · {FullRun}",
+                () => _player.AddSpeed(1));
         }
         if (_options.Count < 3)
         {
-            Offer("Оберег", "На следующем этаже первый удар по тебе слабее на 1.", Shield, Blue,
-                () => _player.NextBonus = FloorBonus.Block);
+            Offer("Оберег", RewardCategory.Protection, SagaArt.Symbol(5), "−1 к урону по тебе",
+                "Только первый удар.", NextFloor, () => _player.NextBonus = FloorBonus.Block);
         }
         if (_options.Count < 3)
         {
-            Offer("Рывок", "На следующем этаже первый шаг не тратит ход.", Step, Green,
-                () => _player.NextBonus = FloorBonus.FreeStep);
+            Offer("Рывок", RewardCategory.Agility, SagaArt.Symbol(0), "1 шаг без ответа",
+                "После твоего первого шага враги не ходят.", NextFloor, () => _player.NextBonus = FloorBonus.FreeStep);
         }
         if (_options.Count < 3)
         {
-            Offer("Натиск", "На новом этаже\n+3 к первой атаке\nи +1 сердце за\nпервую победу.", Axe, Red,
-                () => _player.NextBonus = FloorBonus.Strike);
+            Offer("Натиск", RewardCategory.Damage, SagaArt.Symbol(4), "+3 к первой атаке",
+                "+1 сердце за первую победу.", NextFloor, () => _player.NextBonus = FloorBonus.Strike);
         }
         return _options;
     }

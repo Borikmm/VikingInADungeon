@@ -18,7 +18,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator BerserkerTakesDoubleDamageAndHealsForBothTargets()
+        public IEnumerator BerserkerTakesDoubleDamageAndHealsTwoHeartsForOneDoubleKill()
         {
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
@@ -50,7 +50,7 @@ namespace Viking.Tests
             Tap(Cell(Enemies[0]));
             yield return Ready();
             Assert.IsEmpty(Enemies);
-            Assert.AreEqual(8, Read(Hero, "XP"));
+            Assert.AreEqual(6, Read(Hero, "XP"));
             Assert.AreEqual(true, Call(Find("AchievementsManager"), "CheckAchievement", "DoubleStrike"));
         }
 

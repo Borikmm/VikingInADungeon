@@ -26,7 +26,8 @@ public sealed class PathGuide : MonoBehaviour
         var (action, effect, tip) = Instructions(player);
         Line(card, "Action", action, -82, 54, new Color32(114, 255, 202, 255));
         Line(card, "Effect", effect, -155, 48, SagaMenu.Cream);
-        Line(card, "Tip", tip, -218, 48, SagaMenu.Cream);
+        Line(card, "Tip", tip, -218, 48, player.Build.Path == HeroPath.Berserker
+            ? new Color32(255, 115, 104, 255) : SagaMenu.Cream);
 
         Button accept = null;
         accept = SagaHud.Button(card, "GuideOK", "Понятно", 0, Confirm);
@@ -36,7 +37,7 @@ public sealed class PathGuide : MonoBehaviour
         accept.interactable = false;
         card.localScale = Vector3.one * .52f;
         DOTween.Sequence().SetLink(gameObject)
-            .Append(shade.DOFade(.82f, .21f))
+            .Append(shade.DOFade(.963f, .21f))
             .Join(card.DOScale(1, .32f).SetEase(Ease.OutBack, 1.1f))
             .OnComplete(() => accept.interactable = true);
 
@@ -70,9 +71,9 @@ public sealed class PathGuide : MonoBehaviour
 
     private static (string action, string effect, string tip) Instructions(Player player) => player.Build.Path switch
     {
-        HeroPath.Berserker => ("Топор бьёт двоих и стал сильнее на 1.",
-            "Победа с топором вернёт 2 сердца.",
-            "Берегись! Ты получаешь двойной урон."),
+        HeroPath.Berserker => ("Вблизи топор бьёт сразу двоих.",
+            "Победи обоих за удар и верни 2 сердца.",
+            "Урон по игроку УДВОЕН."),
         HeroPath.Guardian => (player.Build.MaxArmor == 1 ? "Щит спасает одно сердце и падает." :
             $"Два блока. Каждый снизит урон на {player.Build.BlockPower}.",
             "Подбери щит, чтобы вернуть защиту.",

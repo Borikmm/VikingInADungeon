@@ -1,84 +1,56 @@
-﻿
 using System;
-using System.Text.RegularExpressions;
-using UnityEngine;
 
 public class SpeedManager
 {
-    /// <summary>
-    /// Скорость игрока. 
-    /// </summary>
-    private int _speed = 0;
+    public const int MaxRank = 2;
+    public int Speed { get; private set; }
+    public int Remaining { get; private set; }
+    public bool BonusTurn { get; private set; }
+    public static int ColMoveForNextDoubleMove { get; private set; }
 
-    public int Speed => _speed;
-
-
-    private int _maxSpeed = 5;
-
-
-    private int _colMoveRemain;
-
-    /// <summary>
-    /// Сколько осталось до двойного хода
-    /// </summary>
-    private int moveSkipRemainMax = 5;
-
-
-    public static int ColMoveForNextDoubleMove;
+    public static int Interval(int speed)
+    {
+        return speed <= 0 ? 0 : Math.Max(1, 5 - speed);
+    }
 
     public void Init(int speed)
     {
-        _speed = speed;
+        // RageBar can temporarily add 5 on top of a permanent reward.
+        Speed = Math.Max(0, speed);
+        ColMoveForNextDoubleMove = Interval(Speed);
         ResetRemain();
-
-        ColMoveForNextDoubleMove = moveSkipRemainMax - _speed;
     }
 
     public void ResetRemain()
     {
-        _colMoveRemain = 0;
-
+        Remaining = Interval(Speed);
+        BonusTurn = false;
     }
 
     public bool CheckDoubleMove()
     {
-        // Проверяем не пустали ли карта, или скорость равна 0, тогда ничего не делаем
-        if (MSManager.MapHollow || _speed == 0)
+        // Only regular actions advance the counter. A bonus action cannot grant another bonus.
+        if (Speed == 0 || BonusTurn)
+        {
+            BonusTurn = false;
+            return false;
+        }
+        if (--Remaining > 0)
         {
             return false;
         }
-
-        if (_colMoveRemain >= moveSkipRemainMax - _speed)
-        {
-            ResetRemain();
-            return true;
-        }
-
-        _colMoveRemain += 1;
-
-        return false;
-
+        Remaining = Interval(Speed);
+        BonusTurn = true;
+        return true;
     }
-
 
     public void AddSpeed(int speed)
     {
-        if (_speed + speed <= _maxSpeed)
-        {
-            _speed += speed;
-        }
-
-        ColMoveForNextDoubleMove = moveSkipRemainMax - _speed;
+        Init(Speed + speed);
     }
 
     public void SubSpeed(int speed)
     {
-        if (_speed - speed <= 0)
-        {
-            _speed += speed;
-        }
-
-        ColMoveForNextDoubleMove = moveSkipRemainMax - _speed;
+        AddSpeed(-speed);
     }
 }
-

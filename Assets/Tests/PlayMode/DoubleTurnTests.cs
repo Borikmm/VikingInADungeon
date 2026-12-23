@@ -1,0 +1,119 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Viking.Tests
+{
+    public sealed partial class DungeonFlowTests
+    {
+        private static string DoubleTurnText()
+        {
+            var badge = GameObject.Find("Canvas/DoubleTurn/Label");
+            Assert.IsNotNull(badge);
+            return (string)Read(badge.GetComponent("TextMeshProUGUI"), "text");
+        }
+
+        [UnityTest]
+        public IEnumerator DoubleTurnAllowsHeroToWaitAndEvadeAChargedStrike()
+        {
+            yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
+            object At(int x, int y) => Call(Map, "GetCellWithXY", x, y);
+            var warrior = (Component)Enemies[0];
+            Call(Map, "MoveToCell", Cell(warrior), At(10, 7), warrior.gameObject);
+            Call(Hero, "AddSpeed", 1);
+            Call(Read(Hero, "Build"), "Descend", false, Enum.Parse(GameType("FloorBonus"), "FreeStep"));
+            Tap(Cell(Hero));
+            Tap(At(4, 0));
+            yield return Ready();
+            Assert.AreSame(At(4, 0), Cell(Hero));
+            Assert.AreSame(At(10, 7), Cell(warrior));
+            StringAssert.Contains("через 4 хода", DoubleTurnText(), "Free steps do not charge a double turn");
+            yield return Snapshot("double-turn-countdown");
+            Tap(At(3, 0));
+            yield return Ready();
+            Assert.AreSame(At(3, 0), Cell(Hero));
+            StringAssert.Contains("через 3 хода", DoubleTurnText());
+            for (int i = 0; i < 2; i++)
+            {
+                Click("SkipCycle");
+                yield return Ready();
+            }
+            Assert.AreEqual("Этот ход ×2", DoubleTurnText());
+            var types = new[] { GameType("EnemyType"), typeof(int), typeof(int) };
+            Map.GetType().GetMethod("SpawnEnemyOnCell", types).Invoke(Map,
+                new[] { Enum.Parse(types[0], "brute"), 3, 1 });
+            yield return null;
+            var brute = Find("Brute");
+            yield return AwaitBoss(Call(brute, "Action"));
+            Assert.AreEqual(true, Read(brute, "IsCharging"));
+            int before = (int)Read(Hero, "XP");
+            var previousCell = Cell(warrior);
+            Click("SkipCycle");
+            yield return Ready();
+            Assert.AreEqual(false, Read(Map, "Skip"));
+            Assert.AreEqual(true, Read(brute, "IsCharging"));
+            Assert.AreSame(previousCell, Cell(warrior));
+            Assert.AreEqual("Ещё ход!", DoubleTurnText());
+            yield return Snapshot("double-turn");
+            Tap(At(4, 0));
+            yield return Ready();
+            Assert.AreSame(At(4, 0), Cell(Hero));
+            Assert.AreEqual(false, Read(brute, "IsCharging"));
+            Assert.AreNotSame(previousCell, Cell(warrior));
+            Assert.AreEqual(before, Read(Hero, "XP"));
+            StringAssert.Contains("через 4 хода", DoubleTurnText());
+        }
+
+        [UnityTest]
+        public IEnumerator ArcherCanUpgradeDoubleTurnTwiceWithoutLosingHealingOption()
+        {
+            yield return LoadDamageHero(@"{""Kill10Range"":10,""FirstBlood"":1,""ArcherKnife"":5}", true);
+            Damage(Hero, 1);
+            yield return new WaitForSeconds(.3f);
+            var cards = (Component)Read(Find("MSManager"), "rewardsManager");
+            cards.gameObject.SetActive(true);
+            foreach (int floor in new[] { 5, 9, 13, 17 })
+            {
+                Call(cards, "SetRewards", floor);
+                var choices = ((IList)Read(cards, "_options")).Cast<object>()
+                    .ToDictionary(option => (string)Read(option, "Name"));
+                Assert.AreEqual(3, choices.Count);
+                Assert.IsTrue(choices.ContainsKey("Лечение"));
+                Assert.AreEqual(floor < 13, choices.ContainsKey("Двойной ход"));
+                if (floor == 5)
+                {
+                    yield return new WaitForSeconds(.45f);
+                    yield return Snapshot("double-turn-cards");
+                }
+                if (floor < 13)
+                {
+                    Call(choices["Двойной ход"], "Action");
+                    StringAssert.Contains(floor == 5 ? "через 4 хода" : "через 3 хода", DoubleTurnText());
+                }
+            }
+            Assert.AreEqual(2, Read(Read(Hero, "Model"), "Speed"));
+        }
+
+        [UnityTest]
+        public IEnumerator BerserkerDoesNotHealForASingleKill()
+        {
+            yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Berserker"));
+            var warrior = (Component)Enemies[0];
+            Call(Map, "MoveToCell", Cell(warrior), Call(Map, "GetCellWithXY", 2, 0), warrior.gameObject);
+            Damage(Hero, 1);
+            yield return new WaitForSeconds(.3f);
+            Assert.AreEqual(6, Read(Hero, "XP"));
+            Click("Meele attack");
+            Tap(Cell(warrior));
+            yield return Ready();
+            Assert.IsEmpty(Enemies);
+            Assert.AreEqual(6, Read(Hero, "XP"));
+        }
+    }
+}
+#endif

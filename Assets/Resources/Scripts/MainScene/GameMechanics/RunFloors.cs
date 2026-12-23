@@ -2,30 +2,30 @@ public static class RunFloors
 {
     // The warrior columns are counts. A specialist column gives its rank or zero if absent.
     // The first four waves teach movement, upgraded enemies and the new weapon one at a time.
-    private static readonly (int Count, int WarriorsII, int WarriorsIII, int Tank, int Archer, int Mage, int Assassin)[] Waves =
+    private static readonly (int Count, int WarriorsII, int WarriorsIII, int Tank, int Archer, int Mage, int Assassin, int Brute)[] Waves =
     {
-        (1, 0, 0, 0, 0, 0, 0),
-        (2, 0, 0, 0, 0, 0, 0),
-        (3, 1, 0, 0, 0, 0, 0),
-        (4, 2, 0, 1, 0, 0, 0),
+        (1, 0, 0, 0, 0, 0, 0, 0),
+        (2, 0, 0, 0, 0, 0, 0, 0),
+        (3, 1, 0, 0, 0, 0, 0, 0),
+        (4, 2, 0, 1, 0, 0, 0, 0),
 
-        (4, 2, 0, 0, 1, 0, 0),
-        (5, 1, 1, 2, 1, 0, 0),
-        (5, 1, 0, 1, 2, 0, 1),
-        (6, 1, 1, 2, 2, 0, 1),
-        (5, 2, 1, 0, 2, 0, 1),
+        (4, 2, 0, 0, 1, 0, 0, 0),
+        (5, 1, 1, 2, 1, 0, 0, 0),
+        (5, 1, 0, 1, 2, 0, 1, 0),
+        (6, 1, 1, 2, 2, 0, 1, 1),
+        (5, 2, 1, 0, 2, 0, 1, 0),
 
-        (6, 1, 0, 3, 2, 1, 1),
-        (7, 2, 1, 2, 2, 1, 2),
-        (7, 2, 1, 2, 3, 2, 2),
-        (8, 2, 1, 3, 2, 2, 2),
-        (7, 2, 1, 0, 3, 2, 2),
+        (6, 1, 0, 3, 2, 1, 1, 0),
+        (7, 1, 1, 2, 2, 1, 2, 1),
+        (7, 2, 1, 2, 3, 2, 2, 0),
+        (8, 2, 1, 3, 2, 2, 2, 0),
+        (7, 2, 1, 0, 3, 2, 2, 2),
 
-        (8, 2, 1, 2, 3, 2, 2),
-        (9, 3, 1, 3, 3, 3, 2),
-        (9, 2, 2, 2, 3, 3, 3),
-        (10, 4, 1, 3, 3, 3, 3),
-        (8, 2, 1, 2, 3, 3, 3)
+        (8, 2, 1, 2, 3, 2, 2, 0),
+        (9, 3, 1, 3, 3, 3, 2, 2),
+        (9, 2, 1, 2, 3, 3, 3, 3),
+        (10, 4, 1, 3, 3, 3, 3, 0),
+        (8, 2, 0, 2, 3, 3, 3, 3)
     };
 
     public static int EnemyCount(int floor)
@@ -62,13 +62,18 @@ public static class RunFloors
         return floor >= 1 && floor <= Waves.Length && Waves[floor - 1].Assassin > 0 ? 1 : 0;
     }
 
+    public static int Brutes(int floor)
+    {
+        return floor >= 1 && floor <= Waves.Length && Waves[floor - 1].Brute > 0 ? 1 : 0;
+    }
+
     public static int Rank(int floor, EnemyType type, int index)
     {
         var wave = Waves[floor - 1];
         if (type == EnemyType.warrior)
         {
             // Place the toughest warriors last, away from the initial approach on early floors.
-            int warriors = wave.Count - Archers(floor) - Mages(floor) - Tanks(floor) - Assassins(floor);
+            int warriors = wave.Count - Archers(floor) - Mages(floor) - Tanks(floor) - Assassins(floor) - Brutes(floor);
             int fromEnd = warriors - index;
             if (fromEnd <= wave.WarriorsIII)
             {
@@ -83,6 +88,7 @@ public static class RunFloors
             EnemyType.archer => index == 0 ? wave.Archer : 2,
             EnemyType.mag => wave.Mage,
             EnemyType.killer => wave.Assassin,
+            EnemyType.brute => wave.Brute,
             _ => throw new System.ArgumentOutOfRangeException(nameof(type))
         };
     }
