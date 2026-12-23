@@ -43,11 +43,15 @@ public sealed class RunGuidance : MonoBehaviour
 
         var name = SagaHud.Button(_canvas, "ClassName", "", 0, OpenClass);
         name.image.sprite = SagaArt.Plate(0);
-        SagaHud.Place(name.transform, 0, 1, 311, 78, 171, -185);
+        PlaceClassName(name.transform);
+        AddTreeButton(_canvas, OpenTree);
         _className = name.GetComponentInChildren<TMP_Text>();
         _className.fontSize = 37;
+        _className.enableAutoSizing = true;
+        _className.fontSizeMin = 26;
+        _className.fontSizeMax = 37;
         _className.alignment = TextAlignmentOptions.Midline;
-        SagaHud.Place(_className.transform, .5f, .5f, 228, 70);
+        SagaHud.Place(_className.transform, .5f, .5f, 183, 70);
         var help = SagaHud.Button(_canvas, "Help", "?", 0, OpenLessons);
         help.image.sprite = SagaArt.Plate(0);
         SagaHud.Place(help.transform, 1, 1, 128, 100, -324, -57);
@@ -58,6 +62,41 @@ public sealed class RunGuidance : MonoBehaviour
         RefreshClass();
         Begin("Arrival", true);
         LessonBook.Arrival(_page, Close);
+    }
+
+    internal static void PlaceClassName(Transform label)
+    {
+        SagaHud.Place(label, 0, 1, 230, 78, 130, -185);
+    }
+
+    internal static Button AddTreeButton(Transform parent, UnityEngine.Events.UnityAction click, bool inspection = false)
+    {
+        // The transparent inspection layer also intercepts presses on the two buttons underneath.
+        var target = SagaHud.Image(parent, inspection ? "InspectTree" : "OpenTree", null);
+        // Прозрачный прямоугольник с нулевой альфой Unity может исключить из проверки нажатий.
+        target.color = new Color(0, 0, 0, .01f);
+        target.raycastTarget = true;
+        SagaHud.Place(target.transform, 0, 1, 83, 82, 287, -185);
+        var button = target.gameObject.AddComponent<Button>();
+        button.onClick.AddListener(click);
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        var tree = SagaHud.Image(target.transform, "TreeIcon", TreeArt.Medallion);
+        SagaHud.Place(tree.transform, .5f, .5f, 81, 81);
+        tree.gameObject.SetActive(!inspection);
+        button.targetGraphic = inspection ? target : tree;
+        return button;
+    }
+
+    private void OpenTree()
+    {
+        if (!CanOpen || _map.Presenter.ReadingStory || Time.timeScale <= 0)
+        {
+            return;
+        }
+
+        BootStrap.MusicManager.PlaySound("Button");
+        Begin("TalentTree", true);
+        TreeView.Show(_page, _player, Close);
     }
 
     private void OpenLessons()
@@ -105,6 +144,7 @@ public sealed class RunGuidance : MonoBehaviour
     {
         RefreshClass();
         _player.RefreshStatus();
+        bool direct = DeveloperMode.TakeDirectStart();
         foreach (var actor in _map.entitiesOnMap)
         {
             if (actor is Enemy enemy)
@@ -112,6 +152,7 @@ public sealed class RunGuidance : MonoBehaviour
                 var type = enemy is DungeonBoss ? EnemyType.Boss : enemy.Type;
                 if (Profile.HasEncountered(type)) continue;
                 Profile.RecordEncounter(type);
+                if (direct) continue;
                 if (type == EnemyType.warrior && floor == 1)
                 {
                     _firstWarrior = true;
@@ -121,6 +162,11 @@ public sealed class RunGuidance : MonoBehaviour
                     _encounters.Enqueue(type);
                 }
             }
+        }
+        if (direct)
+        {
+            _armorExplained = true;
+            return;
         }
         _watchExit = floor == 1 && NeedsLesson("Exit");
         if (floor == 2 && NeedsLesson("Tasks"))
@@ -344,7 +390,7 @@ public sealed class RunGuidance : MonoBehaviour
         {
             return;
         }
-        if (_key != "Lessons" && _key != ClassKey)
+        if (_key != "Lessons" && _key != "TalentTree" && _key != ClassKey)
         {
             Profile.MarkRead(_key);
         }

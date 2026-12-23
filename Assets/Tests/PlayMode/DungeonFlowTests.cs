@@ -54,6 +54,9 @@ namespace Viking.Tests
         [UnityTearDown]
         public IEnumerator CleanUp()
         {
+            // A failed developer scenario must not change the save root of any later test.
+            GameType("DeveloperMode").GetMethod("EndSession", BindingFlags.Static | BindingFlags.NonPublic |
+                BindingFlags.Public).Invoke(null, null);
             Time.timeScale = _speed;
             UnityEngine.Random.state = _random;
             Environment.SetEnvironmentVariable("VIKING_TEST_PROFILE", _previousProfile);
@@ -66,13 +69,23 @@ namespace Viking.Tests
                 }
             }
             yield return null;
+            DeleteTestFiles(Path.Combine(_profile, "Developer"));
+            DeleteTestFiles(_profile);
+        }
+
+        private static void DeleteTestFiles(string directory)
+        {
+            if (!Directory.Exists(directory) || (File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0)
+            {
+                return;
+            }
             foreach (string file in new[] { "gameInfo", "achievements", "achievementsOpen", "rewards" })
             {
-                File.Delete(Path.Combine(_profile, file + ".json"));
+                File.Delete(Path.Combine(directory, file + ".json"));
             }
-            if (Directory.Exists(_profile) && !Directory.EnumerateFileSystemEntries(_profile).Any())
+            if (!Directory.EnumerateFileSystemEntries(directory).Any())
             {
-                Directory.Delete(_profile);
+                Directory.Delete(directory);
             }
         }
 

@@ -5,7 +5,9 @@ using UnityEngine;
 
 public class GameInfoManager
 {
-    public static string SaveDirectory
+    public static string SaveDirectory => DeveloperMode.Enabled ? Path.Combine(ProfileRoot, "Developer") : ProfileRoot;
+
+    private static string ProfileRoot
     {
         get
         {

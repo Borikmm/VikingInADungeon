@@ -55,6 +55,10 @@ public static class SagaMenu
         });
         Action(Place(page.Find("ResetProgress"), .307f, .328f, .693f, .483f), DataBook.Text("SagaMenu.07", "Сбросить прогресс"), 2);
         BackButton(page);
+        if (DeveloperMode.Available)
+        {
+            DeveloperPanel.Install(page);
+        }
 
         Art(Place(confirm), SagaArt.Background(false), true);
         Label(Place(Create(confirm, "Heading"), .14f, .64f, .86f, .82f), DataBook.Text("SagaMenu.08", "Сбросить прогресс?"), 92, Gold);

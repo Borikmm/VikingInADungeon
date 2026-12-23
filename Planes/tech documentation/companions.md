@@ -60,3 +60,7 @@ Bottom right: powerful angry dark charcoal guard dog on all fours, snarling with
 ```
 
 </details>
+
+## YG-13
+
+TrainRoger считает улучшения для [древа](tree.md). [Проверка встреч](developer.md) задаёт одну встречу при входе на этаж. Для редких противников сохраняется предел из таблицы.

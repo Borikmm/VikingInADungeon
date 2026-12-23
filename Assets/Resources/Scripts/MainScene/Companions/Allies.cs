@@ -12,6 +12,7 @@ public sealed class Allies : MonoBehaviour
     private AllyUnit _summon;
     private PartyHud _hud;
     private int _floor;
+    private bool _forceRare;
     private bool _cleared;
     private bool _used;
     private bool _closed;
@@ -48,6 +49,16 @@ public sealed class Allies : MonoBehaviour
         party._map = map;
         party._floor = floor;
         party._eventId = -1;
+        int forced = DeveloperMode.TakeEncounter();
+        if (forced >= 0)
+        {
+            party._forceRare = forced == 3;
+            if (!party._forceRare)
+            {
+                party.Encounter(forced);
+            }
+            return;
+        }
         if (isBoss && floor is 50 or 100)
         {
             BootStrap.GameInfoManager.RecordSpecial(floor == 50 ? "frost" : "fire");
@@ -74,7 +85,7 @@ public sealed class Allies : MonoBehaviour
     {
         if (_current && _current._map == map && _current._floor >= DataBook.Int("rare.first", 21) &&
             _current._rare.Count < DataBook.Int("rare.max", 2) &&
-            Random.Range(0, 100) < DataBook.Int("rare.chance", 7))
+            (_current._forceRare || Random.Range(0, 100) < DataBook.Int("rare.chance", 7)))
         {
             enemy.MakeRare();
             BootStrap.GameInfoManager.RecordSpecial("rare." + enemy.Type);

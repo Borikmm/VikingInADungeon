@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [Serializable]
@@ -12,11 +13,24 @@ public sealed class CampaignRecord
     public int[] Ready = new int[3];
     public int Roger;
     public int RogerPower;
+    public int RogerUpgrades;
+    public List<string> Talents = new();
     public int LastBoss;
     public Descent Passage;
 
+    internal bool Remember(string id)
+    {
+        if (Talents.Contains(id))
+        {
+            return false;
+        }
+        Talents.Add(id);
+        return true;
+    }
+
     internal void Restore()
     {
+        Talents ??= new List<string>();
         Array.Resize(ref Levels, 3);
         Array.Resize(ref Ready, 3);
         for (int i = 0; i < Levels.Length; i++)
@@ -33,13 +47,22 @@ public sealed class CampaignRecord
             !Enum.IsDefined(typeof(HeroPath), Passage.Path))
         {
             ClearRun();
+            return;
         }
+        if (RogerUpgrades <= 0 && (Roger > 0 || RogerPower > 0))
+        {
+            // До появления древа в записи были только суммарные бонусы Роджера.
+            int health = Mathf.Max(1, DataBook.Int("reward.rogerHealth", 1));
+            int power = Mathf.Max(1, DataBook.Int("reward.rogerPower", 1));
+            RogerUpgrades = Mathf.Max(1, Mathf.Max(Roger / health, RogerPower / power));
+        }
+        TalentTree.Recover(this);
     }
 
     internal void ClearRun()
     {
         Passage = null;
-        Roger = RogerPower = 0;
+        Roger = RogerPower = RogerUpgrades = 0;
         Array.Clear(Ready, 0, Ready.Length);
     }
 }
@@ -60,6 +83,8 @@ public sealed class Descent
     public int PowerRunes;
     public int ShieldRunes;
     public FloorBonus Bonus;
+
+    internal Descent() { }
 
     public Descent(Player hero, int next)
     {

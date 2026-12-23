@@ -10,21 +10,42 @@ public class MenuManager : MonoBehaviour
 
     private void Start()
     {
-        AchievementsManager.Instance.SyncArcher();
-        _classManager.Init();
-        _classManager.gameObject.SetActive(false);
+        DeveloperMode.EndVisit();
+        BindProfile();
         SagaMenu.Apply(_classManager, ShowHub);
         if (!Campaign.Unlocked && AchievementsManager.Instance.CheckAchievement("Finall"))
         {
             Campaign.Unlock();
         }
-        Campaign.PrepareHero();
         RefreshHub();
         if (ReturnToHub || BootStrap.GameInfoManager.Pack.Journey.LastBoss != 0)
         {
             ReturnToHub = false;
             ShowHub();
             HallWelcome.Show(_classManager.transform.parent.Find("Hub"));
+        }
+    }
+
+    internal void BindProfile()
+    {
+        AchievementsManager.Instance.SyncArcher();
+        _classManager.Init();
+        _classManager.gameObject.SetActive(false);
+        Campaign.PrepareHero();
+        var buttons = _classManager.transform.parent.Find("Buttons");
+        var marker = buttons.Find("TestProfile");
+        if (!marker && DeveloperMode.Enabled)
+        {
+            marker = SagaMenu.Place(SagaMenu.Create(buttons, "TestProfile"), .36f, .916f, .64f, .991f);
+            SagaMenu.Art((RectTransform)marker, SagaArt.Plate(4));
+            var text = SagaMenu.Place(SagaMenu.Create(marker, "Label"), .08f, .04f, .92f, .96f);
+            var label = SagaMenu.Label(text, DataBook.Text("MenuManager.Dev", "Тестовый профиль"), 36, SagaMenu.Gold);
+            label.font = SagaHud.Readable;
+            label.fontStyle = TMPro.FontStyles.Bold;
+        }
+        if (marker)
+        {
+            marker.gameObject.SetActive(DeveloperMode.Enabled);
         }
     }
 

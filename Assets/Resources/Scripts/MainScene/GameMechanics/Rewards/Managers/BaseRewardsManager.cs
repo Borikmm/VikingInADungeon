@@ -79,6 +79,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     private Button _eye;
     private Button _back;
     private Button _inspectClass;
+    private Button _inspectTree;
     private Image _shade;
     private Color _shadeColor;
     private RectTransform _lesson;
@@ -102,12 +103,16 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         var label = SagaHud.Image(portrait.transform, "Name", null);
         label.color = portrait.color;
         label.raycastTarget = true;
-        SagaHud.Place(label.transform, .5f, .5f, 311, 78, 93, -111);
+        RunGuidance.PlaceClassName(label.transform);
+        label.rectTransform.anchoredPosition -= portrait.rectTransform.anchoredPosition;
+        label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(.5f, .5f);
         _inspectClass = portrait.gameObject.AddComponent<Button>();
         _inspectClass.transition = Selectable.Transition.None;
         _inspectClass.targetGraphic = portrait;
         _inspectClass.onClick.AddListener(InspectClass);
         _inspectClass.gameObject.SetActive(false);
+        _inspectTree = RunGuidance.AddTreeButton(transform, InspectTree, true);
+        _inspectTree.gameObject.SetActive(false);
     }
 
     private Button InspectButton(string id, string label, bool back)
@@ -147,10 +152,32 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         _eye.gameObject.SetActive(!inspect);
         _back.gameObject.SetActive(inspect);
         _inspectClass.gameObject.SetActive(inspect);
+        _inspectTree.gameObject.SetActive(inspect);
         _shade.color = inspect ? new Color(0, 0, 0, .02f) : _shadeColor;
         _heading.transform.parent.gameObject.SetActive(!inspect);
         _rewardsGrid.gameObject.SetActive(!inspect);
         _adButton.gameObject.SetActive(!inspect && _hadAd);
+    }
+
+    private void InspectTree()
+    {
+        if (!Inspecting || _lesson || Time.timeScale <= 0)
+        {
+            return;
+        }
+        BootStrap.MusicManager.PlaySound("Button");
+        _lesson = SagaMenu.Place(SagaMenu.Create(transform, "InspectTalentTree"));
+        TreeView.Show(_lesson, _player, CloseInspectionPage);
+    }
+
+    private void CloseInspectionPage()
+    {
+        if (_lesson)
+        {
+            _lesson.gameObject.SetActive(false);
+            Destroy(_lesson.gameObject);
+            _lesson = null;
+        }
     }
 
     private void InspectClass()
@@ -160,11 +187,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
             return;
         }
         _lesson = SagaMenu.Place(SagaMenu.Create(transform, "InspectPath"));
-        _lesson.gameObject.AddComponent<PathGuide>().Show(_player, () =>
-        {
-            Destroy(_lesson.gameObject);
-            _lesson = null;
-        });
+        _lesson.gameObject.AddComponent<PathGuide>().Show(_player, CloseInspectionPage);
     }
 
     private void OnDisable()

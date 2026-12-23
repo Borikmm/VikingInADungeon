@@ -295,6 +295,10 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     private void LateUpdate()
     {
+        if (DeveloperMode.Enabled)
+        {
+            DeveloperMode.TryWin(map, _player);
+        }
         if (!_guidance || !MapHollow || _ended || _changingFloor || _unlocking || !_player || _player.XP <= 0 ||
             Allies.ExitLocked || AchievementsManager.Instance.IsRevealing || MainGameLoopMechanic.IsTutor)
         {

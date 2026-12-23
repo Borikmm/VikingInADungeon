@@ -30,10 +30,9 @@ public class AchievementsManager : MonoBehaviour
 
 
 
-    private string savePath = "achievements.json";
-    private string savePathOpen = "achievementsOpen.json";
-    private string savePathRewards = "rewards.json";
-
+    private string savePath;
+    private string savePathOpen;
+    private string savePathRewards;
     private AchivementUI _UIManager;
 
     private void Awake()
@@ -41,25 +40,10 @@ public class AchievementsManager : MonoBehaviour
         if (Instance == null)
         {
             LoadAchievements();
-            LoadRewards();
-
             Instance = this;
             BootStrap.Achivements = gameObject;
-            Directory.CreateDirectory(GameInfoManager.SaveDirectory);
-            savePath = Path.Combine(GameInfoManager.SaveDirectory, savePath);
-            savePathOpen = Path.Combine(GameInfoManager.SaveDirectory, savePathOpen);
-            savePathRewards = Path.Combine(GameInfoManager.SaveDirectory, savePathRewards);
-
-            LoadProgress();
-
             achievementsDict = new Dictionary<string, AchievementDataHelper>();
-            foreach (var item in achievements)
-            {
-                bool hiddenOrNot = progress[item.id] / item.maxProgress == 1 ? false : item.hiddenArchivement;
-                achievementsDict.Add(item.id, new AchievementDataHelper(item, hiddenOrNot));
-            }
-
-
+            BindProfile();
             _UIManager = new AchivementUI();
             _UIManager.Init(achievementsDict, _achievementsViewContentGrid, isOpen, _achTypeButtonsManager);
 
@@ -137,15 +121,52 @@ public class AchievementsManager : MonoBehaviour
 
         SaveProgress();
 
+        RefreshVisibility();
+        UpdateUI();
+        BootStrap.GameInfoManager.ResetTutorial();
+        ProgressChanged?.Invoke();
+    }
+
+    internal void BindProfile()
+    {
+        string directory = GameInfoManager.SaveDirectory;
+        Directory.CreateDirectory(directory);
+        savePath = Path.Combine(directory, "achievements.json");
+        savePathOpen = Path.Combine(directory, "achievementsOpen.json");
+        savePathRewards = Path.Combine(directory, "rewards.json");
+        LoadRewards();
+        LoadProgress();
+        RefreshVisibility();
+    }
+
+    private void RefreshVisibility()
+    {
         achievementsDict.Clear();
         foreach (var item in achievements)
         {
             bool hiddenOrNot = progress[item.id] / item.maxProgress == 1 ? false : item.hiddenArchivement;
             achievementsDict.Add(item.id, new AchievementDataHelper(item, hiddenOrNot));
         }
-        UpdateUI();
+    }
 
-        BootStrap.GameInfoManager.ResetTutorial();
+    internal IReadOnlyList<AchievementData> Catalog => achievements;
+
+    internal void CompleteForTest(System.Predicate<string> match)
+    {
+        if (!DeveloperMode.Enabled)
+        {
+            return;
+        }
+        foreach (var item in achievements)
+        {
+            if (match(item.id))
+            {
+                progress[item.id] = item.maxProgress;
+                Grant(item);
+                achievementsDict[item.id].isHidden = false;
+            }
+        }
+        SaveProgress();
         ProgressChanged?.Invoke();
     }
 
@@ -296,7 +317,12 @@ public class AchievementsManager : MonoBehaviour
     private void LoadProgress()
     {
         progress = GameInfoManager.ReadValues<float>(savePath);
-        isOpen = GameInfoManager.ReadValues<bool>(savePathOpen);
+        // AchivementUI сохраняет ссылку при смене профиля.
+        isOpen.Clear();
+        foreach (var entry in GameInfoManager.ReadValues<bool>(savePathOpen))
+        {
+            isOpen[entry.Key] = entry.Value;
+        }
         foreach (var item in GameInfoManager.ReadValues<bool>(savePathRewards))
         {
             if (rewards.ContainsKey(item.Key))

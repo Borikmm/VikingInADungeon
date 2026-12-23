@@ -103,6 +103,7 @@ public static class Fellowship
     {
         if (RogerActive)
         {
+            Team.RogerUpgrades++;
             Team.Roger += DataBook.Int("reward.rogerHealth", 1);
             Team.RogerPower += DataBook.Int("reward.rogerPower", 1);
             Expedition.Save();

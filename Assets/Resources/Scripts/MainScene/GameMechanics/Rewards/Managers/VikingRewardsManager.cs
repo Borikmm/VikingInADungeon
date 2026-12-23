@@ -43,30 +43,50 @@ public class VikingRewardsManager : BaseRewardsManager
         _options.Add(RunReward.Create(name, category, icon, effect, text, duration, action, warning, Tier(id), id));
     }
 
+    private void Offer(UpgradeInfo info, System.Action action)
+    {
+        Offer(info.Id, info.Name, info.Category, info.Icon(), info.Effect, info.Description, info.Duration, () =>
+        {
+            action();
+            var history = BootStrap.GameInfoManager.Pack.Journey;
+            Expedition.Save(history.Remember(info.Id));
+        }, info.Warning);
+    }
+
     private void OfferPaths()
     {
-        if (_player is PlayerArcher)
+        bool archer = _player is PlayerArcher;
+        if (archer)
         {
             SetHeading(DataBook.Text("VikingRewardsManager.03", "Выбери свой путь"), DataBook.Format("VikingRewardsManager.04", $"Лук получит +{RunBuild.PathDamage} к урону"));
-            Offer("sniper", DataBook.Text("VikingRewardsManager.05", "Снайпер"), RewardCategory.Damage, SagaArt.Symbol(7), DataBook.Format("VikingRewardsManager.06", $"+{RunBuild.AimDamage} к выстрелу"),
-                DataBook.Text("VikingRewardsManager.07", "Нажми «Ждать», чтобы прицелиться. Следующий выстрел станет сильнее."),
-                null, () => _player.ChoosePath(HeroPath.Sniper));
-            Offer("scout", DataBook.Text("VikingRewardsManager.08", "Следопыт"), RewardCategory.Arrows, HubArt.Portrait(HeroPath.Scout, true, Expedition.Skin?.Tier ?? 0), DataBook.Text("VikingRewardsManager.09", "+1 стрела"),
-                 DataBook.Format("VikingRewardsManager.10", $"В бою получает стрелу за каждые {RunBuild.ScoutSteps} шага."),
-                null, () => _player.ChoosePath(HeroPath.Scout));
-            return;
         }
+        else
+        {
+            SetHeading(DataBook.Text("VikingRewardsManager.11", "Выбери свой путь"), DataBook.Format("VikingRewardsManager.12", $"Топор получит +{RunBuild.PathDamage} к урону"));
+        }
+        foreach (var path in TalentTree.Paths(archer))
+        {
+            Offer(PathInfo(path), () => _player.ChoosePath(path));
+        }
+    }
 
-        SetHeading(DataBook.Text("VikingRewardsManager.11", "Выбери свой путь"), DataBook.Format("VikingRewardsManager.12", $"Топор получит +{RunBuild.PathDamage} к урону"));
-        Offer("berserker", DataBook.Text("VikingRewardsManager.13", "Берсерк"), RewardCategory.Damage, HubArt.Portrait(HeroPath.Berserker, false, Expedition.Skin?.Tier ?? 0), DataBook.Format("VikingRewardsManager.14", $"+{RunBuild.BerserkerHealth} сердца"),
-            DataBook.Text("VikingRewardsManager.15", "Может бить в ближнем бою сразу двух врагов. И при убийстве сразу двоих лечит два сердца."),
-            null, () => _player.ChoosePath(HeroPath.Berserker), DataBook.Text("VikingRewardsManager.16", "Урон по игроку УДВОЕН."));
-        Offer("guardian", DataBook.Text("VikingRewardsManager.17", "Страж"), RewardCategory.Protection, HubArt.Portrait(HeroPath.Guardian, false, Expedition.Skin?.Tier ?? 0), DataBook.Format("VikingRewardsManager.18", $"+{RunBuild.GuardianHealth} сердца"),
-            DataBook.Text("VikingRewardsManager.19", "Может отбить один удар ценой щита.\nПри ранении\nотвечает ударом."),
-            null, () => _player.ChoosePath(HeroPath.Guardian));
-        Offer("thrower", DataBook.Text("VikingRewardsManager.20", "Метатель"), RewardCategory.Range, HubArt.Portrait(HeroPath.Thrower, false, Expedition.Skin?.Tier ?? 0),
-            DataBook.Text("VikingRewardsManager.21", "Может бросать на\nтри клетки вдаль."), DataBook.Text("VikingRewardsManager.22", "При ожидании возвращает топор обратно."),
-            null, () => _player.ChoosePath(HeroPath.Thrower));
+    internal static UpgradeInfo PathInfo(HeroPath path)
+    {
+        return path switch
+        {
+            HeroPath.Sniper => new UpgradeInfo("sniper", DataBook.Text("VikingRewardsManager.05", "Снайпер"), RewardCategory.Damage, () => SagaArt.Symbol(7), DataBook.Format("VikingRewardsManager.06", $"+{RunBuild.AimDamage} к выстрелу"),
+                DataBook.Text("VikingRewardsManager.07", "Нажми «Ждать», чтобы прицелиться. Следующий выстрел станет сильнее.")),
+            HeroPath.Scout => new UpgradeInfo("scout", DataBook.Text("VikingRewardsManager.08", "Следопыт"), RewardCategory.Arrows, () => HubArt.Portrait(HeroPath.Scout, true, Expedition.Skin?.Tier ?? 0), DataBook.Text("VikingRewardsManager.09", "+1 стрела"),
+                DataBook.Format("VikingRewardsManager.10", $"В бою получает стрелу за каждые {RunBuild.ScoutSteps} шага.")),
+            HeroPath.Berserker => new UpgradeInfo("berserker", DataBook.Text("VikingRewardsManager.13", "Берсерк"), RewardCategory.Damage, () => HubArt.Portrait(HeroPath.Berserker, false, Expedition.Skin?.Tier ?? 0), DataBook.Format("VikingRewardsManager.14", $"+{RunBuild.BerserkerHealth} сердца"),
+                DataBook.Text("VikingRewardsManager.15", "Может бить в ближнем бою сразу двух врагов. И при убийстве сразу двоих лечит два сердца."),
+                warning: DataBook.Text("VikingRewardsManager.16", "Урон по игроку УДВОЕН.")),
+            HeroPath.Guardian => new UpgradeInfo("guardian", DataBook.Text("VikingRewardsManager.17", "Страж"), RewardCategory.Protection, () => HubArt.Portrait(HeroPath.Guardian, false, Expedition.Skin?.Tier ?? 0), DataBook.Format("VikingRewardsManager.18", $"+{RunBuild.GuardianHealth} сердца"),
+                DataBook.Text("VikingRewardsManager.19", "Может отбить один удар ценой щита.\nПри ранении\nотвечает ударом.")),
+            HeroPath.Thrower => new UpgradeInfo("thrower", DataBook.Text("VikingRewardsManager.20", "Метатель"), RewardCategory.Range, () => HubArt.Portrait(HeroPath.Thrower, false, Expedition.Skin?.Tier ?? 0),
+                DataBook.Text("VikingRewardsManager.21", "Может бросать на\nтри клетки вдаль."), DataBook.Text("VikingRewardsManager.22", "При ожидании возвращает топор обратно.")),
+            _ => throw new System.ArgumentOutOfRangeException(nameof(path))
+        };
     }
 
     private void OfferTalents(RunBuild build)
@@ -74,42 +94,55 @@ public class VikingRewardsManager : BaseRewardsManager
         SetHeading(PathGuide.Title(_player), DataBook.Text("VikingRewardsManager.23", "Таланты действуют до конца забега"));
         if (build.CanUpgrade(PathTalent.Attack))
         {
-            int rank = build.AttackRank + 1;
-            var (id, name, icon, effect, detail) = build.Path switch
-            {
-                HeroPath.Berserker => ("fury", DataBook.Text("VikingRewardsManager.24", "Ярость"), SagaArt.Symbol(1), DataBook.Format("VikingRewardsManager.25", $"+{rank * RunBuild.FuryBonus} к урону"),
-                    DataBook.Text("VikingRewardsManager.26", "После ранения следующая атака топором сильнее.")),
-                HeroPath.Guardian => ("riposte", DataBook.Text("VikingRewardsManager.27", "Отпор"), HubArt.Portrait(HeroPath.Guardian, false, Expedition.Skin?.Tier ?? 0), DataBook.Format("VikingRewardsManager.28", $"Ответный удар — {RunBuild.Counter + rank * RunBuild.ReturnBonus}"),
-                    DataBook.Format("VikingRewardsManager.29", $"По боссу — {RunBuild.CounterBoss + rank * RunBuild.ReturnBonus} урона.")),
-                HeroPath.Thrower => ("swing", DataBook.Text("VikingRewardsManager.30", "Размах"), SagaArt.Symbol(2), DataBook.Format("VikingRewardsManager.31", $"+{rank * RunBuild.ThrowBonus} к урону"), DataBook.Text("VikingRewardsManager.32", "Только при броске топора.")),
-                HeroPath.Sniper => ("ambush", DataBook.Text("VikingRewardsManager.33", "Засада"), SagaArt.Symbol(7), DataBook.Text("VikingRewardsManager.34", "Сразу с прицелом"), rank == 1
-                    ? DataBook.Format("VikingRewardsManager.35", $"Выстрелов с прицелом на этаже — {RunBuild.AimCharges}.") : DataBook.Format("VikingRewardsManager.36", $"Выстрелов с прицелом на этаже — {RunBuild.AimCharges * rank}.")),
-                HeroPath.Scout => ("movingShot", DataBook.Text("VikingRewardsManager.37", "На бегу"), SagaArt.Symbol(7), DataBook.Format("VikingRewardsManager.38", $"+{rank * RunBuild.ScoutBonus} к выстрелу"), DataBook.Text("VikingRewardsManager.39", "Стреляй сразу после шага.")),
-                _ => throw new System.InvalidOperationException()
-            };
-            Offer(id + rank, Ranked(name, rank), RewardCategory.Damage, icon, effect, detail, DataBook.Format("VikingRewardsManager.40", $"Талант {rank}/2"),
-                () => build.Upgrade(PathTalent.Attack));
+            Offer(TalentInfo(build.Path, PathTalent.Attack, build.AttackRank + 1), () => build.Upgrade(PathTalent.Attack));
         }
-
         if (build.CanUpgrade(PathTalent.Support))
         {
-            int rank = build.SupportRank + 1;
-            var (id, name, category, icon, effect, detail) = build.Path switch
+            Offer(TalentInfo(build.Path, PathTalent.Support, build.SupportRank + 1), () => build.Upgrade(PathTalent.Support));
+        }
+    }
+
+    internal static UpgradeInfo TalentInfo(HeroPath path, PathTalent talent, int rank)
+    {
+        if (talent == PathTalent.Attack)
+        {
+            UpgradeInfo Attack(string id, string name, System.Func<Sprite> icon, string effect, string detail) =>
+                new(id + rank, Ranked(name, rank), RewardCategory.Damage, icon, effect, detail,
+                    DataBook.Format("VikingRewardsManager.40", $"Талант {rank}/2"));
+
+            return path switch
             {
-                HeroPath.Berserker => ("guard", DataBook.Text("VikingRewardsManager.41", "Стойкость"), RewardCategory.Protection, SagaArt.Symbol(5),
+                HeroPath.Berserker => Attack("fury", DataBook.Text("VikingRewardsManager.24", "Ярость"), () => SagaArt.Symbol(1), DataBook.Format("VikingRewardsManager.25", $"+{rank * RunBuild.FuryBonus} к урону"),
+                    DataBook.Text("VikingRewardsManager.26", "После ранения следующая атака топором сильнее.")),
+                HeroPath.Guardian => Attack("riposte", DataBook.Text("VikingRewardsManager.27", "Отпор"), () => HubArt.Portrait(HeroPath.Guardian, false, Expedition.Skin?.Tier ?? 0), DataBook.Format("VikingRewardsManager.28", $"Ответный удар — {RunBuild.Counter + rank * RunBuild.ReturnBonus}"),
+                    DataBook.Format("VikingRewardsManager.29", $"По боссу — {RunBuild.CounterBoss + rank * RunBuild.ReturnBonus} урона.")),
+                HeroPath.Thrower => Attack("swing", DataBook.Text("VikingRewardsManager.30", "Размах"), () => SagaArt.Symbol(2), DataBook.Format("VikingRewardsManager.31", $"+{rank * RunBuild.ThrowBonus} к урону"), DataBook.Text("VikingRewardsManager.32", "Только при броске топора.")),
+                HeroPath.Sniper => Attack("ambush", DataBook.Text("VikingRewardsManager.33", "Засада"), () => SagaArt.Symbol(7), DataBook.Text("VikingRewardsManager.34", "Сразу с прицелом"), rank == 1
+                    ? DataBook.Format("VikingRewardsManager.35", $"Выстрелов с прицелом на этаже — {RunBuild.AimCharges}.") : DataBook.Format("VikingRewardsManager.36", $"Выстрелов с прицелом на этаже — {RunBuild.AimCharges * rank}.")),
+                HeroPath.Scout => Attack("movingShot", DataBook.Text("VikingRewardsManager.37", "На бегу"), () => SagaArt.Symbol(7), DataBook.Format("VikingRewardsManager.38", $"+{rank * RunBuild.ScoutBonus} к выстрелу"), DataBook.Text("VikingRewardsManager.39", "Стреляй сразу после шага.")),
+                _ => throw new System.InvalidOperationException()
+            };
+        }
+        else
+        {
+            UpgradeInfo Support(string id, string name, RewardCategory category, System.Func<Sprite> icon, string effect, string detail) =>
+                new(id + rank, Ranked(name, rank), category, icon, effect, detail,
+                    DataBook.Format("VikingRewardsManager.56", $"Талант {rank}/2"));
+
+            return path switch
+            {
+                HeroPath.Berserker => Support("guard", DataBook.Text("VikingRewardsManager.41", "Стойкость"), RewardCategory.Protection, () => SagaArt.Symbol(5),
                     DataBook.Format("VikingRewardsManager.42", $"−{rank * RunBuild.GuardBonus} к урону по тебе"), DataBook.Text("VikingRewardsManager.43", "Первый удар на каждом этаже.")),
-                HeroPath.Guardian => ("bastion", DataBook.Text("VikingRewardsManager.44", "Оплот"), RewardCategory.Protection, GuardianShield.Icon,
+                HeroPath.Guardian => Support("bastion", DataBook.Text("VikingRewardsManager.44", "Оплот"), RewardCategory.Protection, () => GuardianShield.Icon,
                     DataBook.Format("VikingRewardsManager.45", $"Блоков щитом — {RunBuild.ShieldUses}"), rank == 1 ? DataBook.Text("VikingRewardsManager.46", "После последнего удара щит упадёт.") : DataBook.Format("VikingRewardsManager.47", $"Каждый удар слабее на {RunBuild.ShieldBlock}.")),
-                HeroPath.Sniper => ("quiver", DataBook.Text("VikingRewardsManager.48", "Колчан"), RewardCategory.Arrows, SagaArt.Item(6),
+                HeroPath.Sniper => Support("quiver", DataBook.Text("VikingRewardsManager.48", "Колчан"), RewardCategory.Arrows, () => SagaArt.Item(6),
                     DataBook.Format("VikingRewardsManager.49", $"+{RunBuild.WaitArrows + rank} стрелы"), DataBook.Format("VikingRewardsManager.50", $"Нажми «Ждать». В колчане до {RunBuild.Capacity} стрел.")),
-                HeroPath.Thrower or HeroPath.Scout => (build.Path == HeroPath.Scout ? "haste" : "agility",
-                    build.Path == HeroPath.Scout ? DataBook.Text("VikingRewardsManager.51", "Прыть") : DataBook.Text("VikingRewardsManager.52", "Ловкость"),
-                    RewardCategory.Agility, SagaArt.Symbol(0), rank == 1 ? DataBook.Text("VikingRewardsManager.53", "1 шаг без ответа") : DataBook.Text("VikingRewardsManager.54", "2 шага без ответа"),
+                HeroPath.Thrower or HeroPath.Scout => Support(path == HeroPath.Scout ? "haste" : "agility",
+                    path == HeroPath.Scout ? DataBook.Text("VikingRewardsManager.51", "Прыть") : DataBook.Text("VikingRewardsManager.52", "Ловкость"),
+                    RewardCategory.Agility, () => SagaArt.Symbol(0), rank == 1 ? DataBook.Text("VikingRewardsManager.53", "1 шаг без ответа") : DataBook.Text("VikingRewardsManager.54", "2 шага без ответа"),
                     DataBook.Text("VikingRewardsManager.55", "В начале каждого этажа.")),
                 _ => throw new System.InvalidOperationException()
             };
-            Offer(id + rank, Ranked(name, rank), category, icon, effect, detail, DataBook.Format("VikingRewardsManager.56", $"Талант {rank}/2"),
-                () => build.Upgrade(PathTalent.Support));
         }
     }
 
@@ -131,9 +164,7 @@ public class VikingRewardsManager : BaseRewardsManager
         }
         if (upgrade && build.DamageUpgrades < RunBuild.MaxDamageUpgrades)
         {
-            bool bow = _player is PlayerArcher;
-            Offer("edge", DataBook.Text("VikingRewardsManager.57", "Заточка"), RewardCategory.Damage, SagaArt.Symbol(bow ? 7 : 1), DataBook.Text("VikingRewardsManager.58", "+1 к урону"),
-                bow ? DataBook.Text("VikingRewardsManager.59", "Для лука.") : DataBook.Text("VikingRewardsManager.60", "Для топора."), FullRun, build.UpgradeDamage);
+            Offer(EdgeInfo(_player is PlayerArcher), build.UpgradeDamage);
         }
         bool canExpand = build.HealthUpgrades < RunBuild.MaxHealthUpgrades;
         if (upgrade && canExpand)
@@ -163,19 +194,14 @@ public class VikingRewardsManager : BaseRewardsManager
         if (speedFloor && _player.Model.Speed < SpeedManager.MaxRank)
         {
             int rank = _player.Model.Speed + 1;
-            int period = SpeedManager.Interval(rank);
-            Offer("speed" + rank, Ranked(DataBook.Text("VikingRewardsManager.68", "Двойной ход"), rank),
-                RewardCategory.Agility, SagaArt.Symbol(0), DataBook.Format("VikingRewardsManager.69", $"Каждый {period}-й ход"),
-                DataBook.Text("VikingRewardsManager.70", "Действуй дважды до ответа врагов."), DataBook.Format("VikingRewardsManager.71", $"Уровень {rank}/{SpeedManager.MaxRank} · {FullRun}"),
-                () => _player.AddSpeed(1));
+            Offer(SpeedInfo(rank), () => _player.AddSpeed(1));
         }
         if (_options.Count < 3)
         {
             bool armorFloor = Floor < 20 ? Floor % 4 == 3 : Floor % 3 == 2;
             if (armorFloor && build.WardCapacity < Mathf.Min(build.WardLimit, RunBuild.WardUpgrades))
             {
-                Offer("armor", DataBook.Text("VikingRewardsManager.72", "Доспех"), RewardCategory.Protection, RewardArt.Armor, DataBook.Text("VikingRewardsManager.73", "+1 к броне"),
-                    DataBook.Text("VikingRewardsManager.74", "Синее сердце вернётся в начале каждого этажа."), FullRun, build.UpgradeArmor);
+                Offer(ArmorInfo(), build.UpgradeArmor);
             }
             else if (build.WardCapacity < build.WardLimit)
             {
@@ -200,21 +226,51 @@ public class VikingRewardsManager : BaseRewardsManager
 
         if (Fellowship.RogerActive)
         {
-            int health = DataBook.Int("reward.rogerHealth", 1);
-            int power = DataBook.Int("reward.rogerPower", 1);
-            Offer("roger", DataBook.Text("VikingRewardsManager.86", "Сила Роджера"), RewardCategory.Ally, Fellowship.Portrait(2),
-                DataBook.Format("VikingRewardsManager.87", $"Здоровье +{health}, урон +{power}"),
-                DataBook.Text("VikingRewardsManager.88", "Призывай его на каждом этаже."), FullRun, Fellowship.TrainRoger);
+            Offer(RogerInfo(), Fellowship.TrainRoger);
         }
         return _options;
     }
 
     private static string Ranked(string name, int rank) => name + (rank == 1 ? " I" : " II");
 
+    internal static UpgradeInfo EdgeInfo(bool bow)
+    {
+        return new UpgradeInfo("edge", DataBook.Text("VikingRewardsManager.57", "Заточка"), RewardCategory.Damage, () => SagaArt.Symbol(bow ? 7 : 1), DataBook.Text("VikingRewardsManager.58", "+1 к урону"),
+            bow ? DataBook.Text("VikingRewardsManager.59", "Для лука.") : DataBook.Text("VikingRewardsManager.60", "Для топора."), FullRun);
+    }
+
+    internal static UpgradeInfo HealthInfo()
+    {
+        return new UpgradeInfo("heart", DataBook.Text("VikingRewardsManager.61", "Закалка"), RewardCategory.Health, () => SagaArt.Item(8), DataBook.Text("VikingRewardsManager.62", "+1 сердце"),
+            DataBook.Text("VikingRewardsManager.63", "Запас здоровья станет больше."), FullRun);
+    }
+
+    internal static UpgradeInfo ArmorInfo()
+    {
+        return new UpgradeInfo("armor", DataBook.Text("VikingRewardsManager.72", "Доспех"), RewardCategory.Protection, () => RewardArt.Armor, DataBook.Text("VikingRewardsManager.73", "+1 к броне"),
+            DataBook.Text("VikingRewardsManager.74", "Синее сердце вернётся в начале каждого этажа."), FullRun);
+    }
+
+    internal static UpgradeInfo SpeedInfo(int rank)
+    {
+        int period = SpeedManager.Interval(rank);
+        return new UpgradeInfo("speed" + rank, Ranked(DataBook.Text("VikingRewardsManager.68", "Двойной ход"), rank),
+            RewardCategory.Agility, () => SagaArt.Symbol(0), DataBook.Format("VikingRewardsManager.69", $"Каждый {period}-й ход"),
+            DataBook.Text("VikingRewardsManager.70", "Действуй дважды до ответа врагов."), DataBook.Format("VikingRewardsManager.71", $"Уровень {rank}/{SpeedManager.MaxRank} · {FullRun}"));
+    }
+
+    internal static UpgradeInfo RogerInfo()
+    {
+        int health = DataBook.Int("reward.rogerHealth", 1);
+        int power = DataBook.Int("reward.rogerPower", 1);
+        return new UpgradeInfo("roger", DataBook.Text("VikingRewardsManager.86", "Сила Роджера"), RewardCategory.Ally, () => Fellowship.Portrait(2),
+            DataBook.Format("VikingRewardsManager.87", $"Здоровье +{health}, урон +{power}"),
+            DataBook.Text("VikingRewardsManager.88", "Призывай его на каждом этаже."), FullRun);
+    }
+
     private void OfferHealth(RunBuild build)
     {
-        Offer("heart", DataBook.Text("VikingRewardsManager.61", "Закалка"), RewardCategory.Health, SagaArt.Item(8), DataBook.Text("VikingRewardsManager.62", "+1 сердце"),
-            DataBook.Text("VikingRewardsManager.63", "Запас здоровья станет больше."), FullRun, () =>
+        Offer(HealthInfo(), () =>
             {
                 build.UpgradeHealth();
                 _player.PlusMaxXP(1);

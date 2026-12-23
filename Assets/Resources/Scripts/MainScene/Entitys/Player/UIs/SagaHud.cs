@@ -132,6 +132,16 @@ public static class SagaHud
         Place(Button(menu.transform, "Leave", DataBook.Text("SagaHud.06", "В главное меню"), 2, game.ExitInMenu).transform,
             0.5f, 0.5f, 540, 130, 0, -296);
 
+        if (DeveloperMode.Enabled)
+        {
+            var clear = Button(menu.transform, "DevClearFloor", DataBook.Text("SagaHud.DevClear", "Зачистить этаж"), 0, () =>
+            {
+                menu.gameObject.SetActive(false);
+                BootStrap.EventBus.Raise(new CanAction());
+                DeveloperMode.ClearFloor(player.Map);
+            });
+            Place(clear.transform, .5f, .5f, 540, 130, 0, -444);
+        }
         var panel = result.transform;
         var shade = panel.Find("Overlay");
         shade.SetAsFirstSibling();
