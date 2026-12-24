@@ -19,6 +19,6 @@ const script = source.replace("const artRoot = '../../Assets/Resources/Saga/';",
 const html = documentSource.replace('<link rel="stylesheet" href="style.css">', () => '<style>'+style+'</style>')
   .replace(scripts, '')
   .replace('</body>', () => '<script>'+script+'</script></body>');
-if (html.includes('../../Assets/') || files.size!==6 || html.includes('script defer')) throw Error('Review asset references in the portable file');
+if (html.includes('../../Assets/') || files.size!==4 || html.includes('script defer')) throw Error('Review asset references in the portable file');
 fs.mkdirSync(out,{recursive:true});
-fs.writeFileSync(path.join(out,'Builds15.html'), html);
+fs.writeFileSync(path.join(out,'Builds16.html'), html);
