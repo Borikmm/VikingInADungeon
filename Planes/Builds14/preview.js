@@ -1,533 +1,320 @@
 'use strict';
 
 // Independent design study. No game state, persistence or network calls.
-const byId = id => document.getElementById(id);
+const $ = selector => document.querySelector(selector);
 const artRoot = '../../Assets/Resources/Saga/';
 const atlas = {
+  guardianFace: ['Paths',1536,1024,532,526,465,470],
+  berserkFace: ['Paths',1536,1024,26,526,460,470],
+  throwerFace: ['Paths',1536,1024,1046,526,460,470],
+  berserk: ['Paths',1536,1024,58,8,420,490],
   thrower: ['Paths',1536,1024,1028,24,469,477],
-  hero: ['Paths',1536,1024,503,12,483,489],
+  guardian: ['Paths',1536,1024,503,12,483,489],
+  viking: ['Cast',1536,1024,15,28,472,448],
   archer: ['Cast',1536,1024,543,20,403,450],
   skeleton: ['Cast',1536,1024,1095,36,394,434],
+  bowman: ['Cast',1536,1024,17,539,450,439],
   mage: ['Cast',1536,1024,573,537,364,442],
+  brute: ['Brute',1254,1254,0,0,1254,1254],
   tank: ['Tank',1254,1254,0,0,1254,1254],
+  heart: ['HubGoods',1024,1024,0,256,256,256],
   red: ['HubGoods',1024,1024,0,512,256,256],
   blue: ['HubGoods',1024,1024,256,512,256,256],
   armor: ['HubGoods',1024,1024,512,256,256,256],
+  redAxe: ['HubGoods',1024,1024,256,768,256,256],
+  blueAxe: ['HubGoods',1024,1024,0,768,256,256],
+  bag: ['HubGoods',1024,1024,768,256,256,256],
+  gem: ['HubGoods',1024,1024,512,512,256,256],
   axe: ['Symbols',1024,512,256,0,256,256],
+  fly: ['Symbols',1024,512,512,0,256,256],
   boot: ['Symbols',1024,512,0,0,256,256],
+  hourglass: ['Symbols',1024,512,768,0,256,256],
   shield: ['Symbols',1024,512,256,256,256,256],
   sword: ['Symbols',1024,512,0,256,256,256],
+  bow: ['Symbols',1024,512,768,256,256,256],
   knife: ['Symbols',1024,512,512,256,256,256]
 };
 
 function art(name) {
+  if (relics[name]) return `<svg class="art" viewBox="0 0 100 100" aria-hidden="true">${relics[name]}</svg>`;
   const [file,w,h,x,y,width,height] = atlas[name];
   return `<svg class="art" viewBox="${x} ${y} ${width} ${height}" aria-hidden="true">
     <image href="${artRoot}${file}.png" width="${w}" height="${h}"/>
   </svg>`;
 }
 
-const skills = [
-  [
-    ['axe','Пробой','+2 к урону, если у врага все сердца.'],
-    ['armor','Второе дыхание','Потерял красное сердце? Получи одно синее.'],
-    ['red','Дальний сбор','Шагни на клетку рядом с руной, чтобы забрать её.']
-  ],
-  [
-    ['knife','Добивание','+2 к урону, если враг ранен.'],
-    ['shield','Заслон','Разбили последнее синее сердце? Следующий удар врага слабее на 1.'],
-    ['boot','Отход','Подобрал руну? Можешь шагнуть ещё раз до хода врагов.']
-  ]
+const groups = [
+  ['Общие умения',common], ['Таланты путей',paths], ['На поле боя',field]
 ];
+const pages = groups.flatMap(([label,entries],kind)=>entries.map(page=>({...page,label,kind})));
+const humans = ['viking','guardian','berserk','thrower','archer'];
+const foeNames = {skeleton:'Скелет',tank:'Скелет-танк',mage:'Маг',brute:'Громила',bowman:'Лучник-скелет'};
+const pad = n => String(n).padStart(2,'0');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let current = -1;
+let pair = 0;
+let active = [true,true];
+let step = 0;
+let frames = [];
+let lastAction = -Infinity;
 
-const pages = {
-  builds: ['Два умения на вылазку',
-    'Выбери по карте в каждом ряду. Умения доступны всем классам и срабатывают раз за этаж.',
-    'Умение можно взять вместо обычной награды. Выбери по карте в каждом ряду или попробуй готовую пару.'],
-  runes: ['Как работают руны',
-    'Шагни на руну. Она сработает сама, когда наступит подходящий момент.',
-    'Можно нести по две руны каждого вида. Остаток переходит на следующий этаж, даже к боссу.'],
-  plates: ['Две плиты, одна руна',
-    'Выбери короткий путь к защите или рискни сердцем ради сильного удара.',
-    'Пара плит заменит одну руну на 11-м этаже и затем через каждые 10 этажей. При полном запасе обе останутся гореть.'],
-  hook: ['Что вернётся с топором?',
-    'Метатель уже бросил топор. Нажми «Ждать» и сравни два приёма одного класса.',
-    'Один приём на выбор. Он срабатывает раз за бой. «Обратный бросок» можно предложить после 5-го этажа, «Крюк» — после 52-го.'],
-  forge: ['Обмен в кузнице',
-    'Отдай две одинаковые руны за одну другого вида. Обмен можно пропустить.',
-    'С 60-го этажа, один обмен за визит в хаб. Если обе ячейки заняты, кузнец ничего не заберёт.']
+$('nav').innerHTML = groups.map(([name,items])=>`<section><h2>${name}</h2>${items.map(item=>
+  `<a href="#${item.id}" aria-label="${item.short||item.title}" title="${item.title}">${art(item.icon)}<span>${item.short||item.title}</span></a>`).join('')}</section>`).join('');
+const links = [...document.querySelectorAll('nav a')];
+const selected = () => pages[current].pairs?.[pair] || pages[current];
+
+function openPage(index,replace=false) {
+  if(index<0 || index>=pages.length || current===index) return;
+  const old = current;
+  current=index;
+  const page=pages[index];
+  if (replace) history.replaceState(null,'','#'+page.id);
+  if (old>=0) links[old].removeAttribute('aria-current');
+  const link=links[index];
+  link.setAttribute('aria-current','page');
+  const nav=$('nav');
+  const y=link.getBoundingClientRect().top-nav.getBoundingClientRect().top;
+  if (y<28 || y+link.offsetHeight>nav.clientHeight-12) {
+    nav.scrollBy({top:y-nav.clientHeight/2+link.offsetHeight/2,behavior:reduced.matches?'instant':'smooth'});
+  }
+  $('#count').innerHTML=`<b>${pad(index+1)}</b> / ${pad(pages.length)}`;
+  $('#prev').disabled=!index;
+  $('#next').disabled=index===pages.length-1;
+  $('#group').textContent=page.label;
+  document.title=page.title+' · Совет кланов';
+  pair=0;
+  const isField=page.kind===2;
+  const path=page.kind===1;
+  $('#paper').innerHTML=`
+    <h1 id="heading">${page.title}</h1>
+    <p class="lead">${page.lead}</p>
+    <div id="spread">
+      <div class="choices">
+        ${path?`<div class="pair" role="group" aria-label="Связки талантов">${page.pairs.map((entry,i)=>
+          `<button data-pair="${i}" aria-pressed="${!i}">${entry.name}</button>`).join('')}</div>`:''}
+        <div class="label">${isField?'Выбери действие':path?'Два новых таланта':'Умения для всех путей'}<i></i>
+          ${isField?'':`<button class="quiet" id="all"></button>`}</div>
+        <div id="cards" role="group" aria-label="${isField?'Варианты':'Эффекты'}"></div>
+        <div class="footnote">
+          ${path?`Каждый новый талант срабатывает раз за этаж.<br>Уже в игре <b>${page.base}</b>`:isField?'Выбери карту, затем разыграй ход.':'Каждое умение срабатывает раз за этаж.'}</div>
+      </div>
+      <section class="arena" aria-label="Пример боя">
+        <div class="round"><span id="progress"></span><span id="stat"></span></div>
+        <div class="canvas"><div id="board"></div></div>
+        <div class="outcome">
+          <p aria-live="polite" id="event"></p>
+          <div class="controls">
+            <button type="button" class="go" id="advance"></button>
+            <button type="button" id="again" aria-label="Сначала" title="Сначала"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10a8.3 8.3 0 1 1 .8 6M4 4v6h6"/></svg></button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer><span class="diamond"></span><strong>Зачем это нужно</strong><p id="why"></p></footer>`;
+  $('#advance').onclick=advance;
+  $('#again').onclick=restart;
+  if(!isField) $('#all').onclick=()=>{active=Array(2).fill(!active.every(Boolean));sync();};
+  for (const button of document.querySelectorAll('[data-pair]')) button.onclick=()=>{
+    if (pair===+button.dataset.pair) return;
+    pair=+button.dataset.pair;
+    setup();
+  };
+  setup();
+  if (old>=0 && !reduced.matches) {
+    const paper=$('#paper');
+    paper.getAnimations().forEach(anim=>anim.cancel());
+    paper.animate([{opacity:.15,transform:`translateY(${index>old?24:-24}px)`},{opacity:1,transform:'translateY(0)'}],
+      {duration:310,easing:'cubic-bezier(.15,.7,.2,1)'});
+  }
+  if (old>=0) window.scrollTo({top:0,behavior:'instant'});
+}
+
+function setup() {
+  const page=pages[current], plan=selected();
+  for (const b of document.querySelectorAll('[data-pair]')) b.setAttribute('aria-pressed',+b.dataset.pair===pair);
+  active=[true,page.kind!==2];
+  $('#cards').innerHTML=plan.cards.map(([icon,name,line],i)=>`
+    <button class="card" data-index="${i}">
+      <span class="medal">${art(icon)}</span>
+      <span class="copy"><strong>${name}</strong><span>${line}</span></span>
+      <span class="toggle" aria-hidden="true"></span>
+    </button>`).join('');
+  for(const button of document.querySelectorAll('[data-index]')) button.onclick=()=>{
+    const i=+button.dataset.index;
+    if(page.kind===2) active=[i===0,i===1];
+    else active[i]=!active[i];
+    sync();
+  };
+  $('#why').textContent=plan.why;
+  sync();
+}
+function sync() {
+  for(const button of document.querySelectorAll('[data-index]')) button.setAttribute('aria-pressed',active[+button.dataset.index]);
+  if ($('#all')) $('#all').textContent=active.every(Boolean)?'Отключить оба':'Включить оба';
+  frames=selected().run(...active);
+  restart();
+}
+function restart(){
+  step=0;
+  lastAction=-Infinity;
+  paint();
+}
+function advance(){
+  if(performance.now()-lastAction<280) return;
+  lastAction=performance.now();
+  if(step>=frames.length-1){ restart(); return; }
+  step++;
+  paint(frames[step-1]);
+}
+
+const center = (x,y) => [10+(x+(y ? .5 : 0))*16.7,51+y*25.8];
+const position = (x,y) => {
+  const [left,top]=center(x,y);
+  return `left:${left}%;top:${top}%`;
 };
-const tactics = [
-  ['Сильный удар по целой цели и ещё один по раненой. Береги их для крепких врагов.',
-    'Сначала убери целого врага. Для защиты от ответа понадобится синее сердце из другой награды.',
-    'Забери руну, отойди от мага и сохрани сильный удар для целого врага.'],
-  ['Первое ранение даёт синее сердце. Ответь усиленным ударом по раненому врагу.',
-    'Первое ранение создаёт броню. Когда она сломается, следующий удар станет слабее.',
-    'Синее сердце поможет дойти до руны, а дополнительный шаг — вернуться в укрытие.'],
-  ['Рискни сердцем у мага. Руна и «Добивание» вместе дадут 6 урона по раненой цели.',
-    'Ищи руну щита издалека. Она поможет дольше сохранить синее сердце для «Заслона».',
-    'Подбери руну с соседней клетки и вернись за пределы выстрела до хода мага.']
-];
-const labels = ['Два танка', 'Три удара', 'Маг и руна'];
-const kinds = ['red', 'blue', 'green'];
-const chosen = [0,0];
-let page, example = 0, state;
-
-function reset() {
-  state = { hp:5, blue:0, red:0, ward:0, used:[false,false], attacks:0, step:0, hits:[4,4],
-    nextBlock:false, choice:null, zone:false, message:'', effect:null };
-  if (page === 'hook' && example===2) state.red=2;
-  if (page === 'forge') {
-    state.red = example === 1 ? 0 : 2;
-    state.blue = example === 0 ? 0 : 2;
+const at = (pos,x,y) => pos && pos[0]===x && pos[1]===y;
+function tiles(frame) {
+  let html='';
+  for(let y=-1;y<=1;y++) for(let x=0;x<5;x++) {
+    const classes=['hex'];
+    if(frame.danger?.some(cell=>at(cell,x,y))) classes.push('danger');
+    if(at(frame.ice,x,y)) classes.push('frozen');
+    if(frame.units.some(([,type,u,v])=>humans.includes(type)&&u===x&&v===y)) classes.push('ally');
+    if(at(frame.focus,x,y)) classes.push('target');
+    html+=`<div class="${classes.join(' ')}" style="${position(x,y)}"></div>`;
   }
-  render();
+  return html;
 }
 
-function load() {
-  const id = location.hash.slice(1);
-  page = Object.hasOwn(pages,id) ? id : 'builds';
-  example = page === 'builds' ? Math.max(0,chosen[0]) : 0;
-  document.querySelectorAll('nav a').forEach(link => {
-    if (link.hash === '#' + page) link.setAttribute('aria-current','page');
-    else link.removeAttribute('aria-current');
-  });
-  const [title,sub,purpose] = pages[page];
-  byId('intro').innerHTML = `<div class="badge">${page === 'runes' ? 'Уже в игре' : 'Макет для обсуждения'}</div>
-    <h1>${title}</h1><p>${sub}</p>`;
-  byId('purpose').innerHTML = `<strong>${page === 'runes' ? 'Запас' : 'Предложение'}</strong> · ${purpose}`;
-  reset();
+function piece(unit,ghost=false) {
+  const [key,name,x,y,hp,power]=unit;
+  const hero=humans.includes(name);
+  const title=foeNames[name] || (hero ?'Герой':'');
+  const label=hp==null?'':`<strong><i>♥</i>${hp}${power!=null?`<span>${typeof power==='number'?art('sword'):''}${power}</span>`:''}</strong>`;
+  return `<div class="piece ${y===-1?'back':''} ${title?'actor':''} ${hero?'player':''} ${ghost?'ghost':''}" data-unit="${key}" style="${position(x,y)};z-index:${5-y}" title="${title}">${art(name)}${label}</div>`;
 }
 
-function option(key, value, caption, selected) {
-  return `<button data-${key}="${value}" aria-pressed="${selected}">${caption}</button>`;
-}
-
-function skillRows() {
-  return skills.map((row,tier) => `<section>
-    <div class="section-label">После ${tier === 0 ? 9 : 17}-го этажа</div>
-    <div class="row">${row.map(([icon,name,line],i) => {
-      const current = i === chosen[tier];
-      return `<button class="ability ${kinds[i]}" data-skill="${tier}-${i}" aria-pressed="${current}">
-        ${art(icon)}<b>${name}</b><span>${line}</span>
-        ${current ? '<span aria-hidden="true" class="check">✓</span>' : ''}</button>`;
-    }).join('')}</div>
-  </section>`).join('') + `<div class="presets">
-    ${['Урон','Защита','Манёвр'].map((name,i) => option('pair',i,name,chosen.every(n => n===i))).join('')}${option('pair',-1,'Без умений',chosen.every(n => n===-1))}</div>`;
-}
-
-function info(icon,title,copy) {
-  return `<article class="info">${art(icon)}<div><h2>${title}</h2><p class="note">${copy}</p></div></article>`;
-}
-
-function explain() {
-  if (page === 'builds') return skillRows();
-  if (page === 'runes') return info('red','Руна удара',
-    'Следующая атака оружием нанесёт <strong>на 2 урона больше</strong>. Кулак Викинга руну не тратит.') +
-    info('blue','Руна щита',
-      'Следующий удар врага <strong>слабее на 1</strong>. Если щит Стража остановит весь урон, руна останется.') +
-    '<p class="note">Руны лежат на полу и в ящиках. В примере нажми на руну или выбери её под полем. Попробуй оба цвета.</p>';
-  if (page === 'plates') return info('blue','Ближняя плита',
-    'Один шаг. Руна щита поглотит удар скелета. Ты сохранишь все сердца, но танка придётся ударить дважды.') +
-    info('red','Дальняя плита',
-      'Два шага. Скелет успеет ранить тебя по пути. Зато руна удара поможет убить танка с одного удара.') +
-    '<p class="note"><strong>Зачем выбирать?</strong> Когда осталось одно сердце, безопаснее взять щит. Когда важна скорость, пригодится урон.</p>';
-  if (page === 'hook') return info('axe','Обратный бросок',
-    'На обратном пути топор задевает ближайшего к тебе врага на линии броска. Тот теряет <strong>одно сердце</strong>.') +
-    info('red','Крюк',
-      'Топор подхватывает <strong>одну руну</strong> со своей или соседней клетки. Если запас полон, руна остаётся на месте.') +
-    '<p class="note"><strong>Что выбрать?</strong> Добить скелета сейчас или притянуть руну через врага и усилить следующую атаку?</p>';
-  return info('red','Нужен сильный удар',
-    'Есть две синие руны, а впереди крепкий враг. Обменяй обе на красную и нанеси <strong>4 урона вместо 2</strong>.') +
-    info('blue','Осталось мало сердец',
-      'Отдай две красные руны за одну синюю. Следующий удар врага станет <strong>слабее на 1</strong>.') +
-    '<p class="note"><strong>Зачем обмен?</strong> Лишние находки можно превратить в то, чего не хватало. Цена выбора — один потерянный заряд.</p>';
-}
-
-// A flat-topped field. Odd columns are offset down by half a cell.
-function position(x,y) {
-  return `left:${1.5+x*15.25}%;top:${y*25+(x%2)*12.5}%`;
-}
-
-function piece(name,x,y,extra='',action='',title='',cap='') {
-  const inside = art(name) + (cap ? '<em>'+cap+'</em>' : '');
-  const attr = `class="place piece ${extra}" style="${position(x,y)}"`;
-  return action ? `<button ${attr} data-act="${action}" aria-label="${title}">${inside}</button>`
-    : `<div ${attr}>${inside}</div>`;
-}
-
-function scene(content, tones = {}) {
-  let tiles = '';
-  for (let x=0; x<6; x++) {
-    for (let y=0; y<(x%2 ? 3 : 4); y++) {
-      const tone = tones[x+','+y] || ((x===0 || x===5) ? 'dim' : '');
-      tiles += `<div class="place tile ${tone}" style="${position(x,y)}"></div>`;
+// Animate only the changed pieces. Both moves in a corridor share a timeline.
+function animate(frame,previous) {
+  const board=$('#board');
+  const unitNode=id=>board.querySelector(`[data-unit="${id}"]`);
+  const now=new Map(frame.units.map(u=>[u[0],u]));
+  const before=new Map(previous.units.map(u=>[u[0],u]));
+  const ease={duration:390,easing:'cubic-bezier(.2,.62,.23,1)',fill:'both'};
+  const delta=(start,end,fraction=1)=>{
+    const [x,y]=center(...start),[u,v]=center(...end);
+    return `translate(${(x-u)*fraction*board.clientWidth/100}px,${(y-v)*fraction*board.clientHeight/100}px)`;
+  };
+  const still=(key,old)=>now.has(key)&&at(now.get(key).slice(2),old[2],old[3]);
+  const roll=before.has('barrel')&&!now.has('barrel')&&before.get('far');
+  const hang=before.has('chain')&&!now.has('chain');
+  const hero=before.get('me');
+  const flying=hero[1]==='thrower' && previous.focus[0]!==hero[2];
+  const recalling=hero[1]==='thrower'&&!flying;
+  const axeCell=recalling ? frames[0].focus : null;
+  const shot=hero[1]==='archer' && previous.focus[0]!==hero[2] && still('me',hero);
+  if (flying || recalling || shot) {
+    const start=recalling?axeCell:hero.slice(2);
+    const end=recalling?hero.slice(2):previous.focus;
+    const missile=document.createElement('div');
+    missile.className='missile';
+    missile.style.cssText=position(...start);
+    missile.innerHTML=art(shot?'arrow':'axe');
+    board.append(missile);
+    missile.animate([{transform:'none'},{transform:delta(end,start)+(shot?'':' rotate(510deg)'),offset:.92},
+      {transform:delta(end,start),opacity:0}],{...ease,easing:'linear',duration:285});
+  }
+  if(previous.ice){
+    const frost=document.createElement('div');
+    frost.className='missile';
+    frost.style.cssText=position(...previous.ice);
+    frost.innerHTML=art('ice');
+    board.append(frost);
+    frost.animate([{opacity:0},{opacity:1,transform:'scale(1.7)'},{opacity:0,transform:'scale(2.5)'}],{...ease,delay:140,duration:540});
+  }
+  if(hang) {
+    board.insertAdjacentHTML('beforeend',piece(['fall','chandelier',2,0]));
+    unitNode('fall').animate([{transform:'translateY(-120%)'},{transform:'translateY(0)',opacity:1,offset:.55},
+      {transform:'scale(1.3)',opacity:0}],{...ease,duration:670});
+  }
+  for(const [key,old] of before) {
+    const next=now.get(key);
+    const el=unitNode(key);
+    const [,artName,x,y,hp]=old;
+    const target=next?next.slice(2):[x,y];
+    const moved=next&&!still(key,old);
+    const life=hp!=null?(next?.[4]??0)-hp:0;
+    if(moved) el.animate([{transform:delta([x,y],target)},{transform:'translate(0,0)'}],ease);
+    if(roll&&key==='barrel') el.animate([{transform:'none'},{transform:delta(roll.slice(2),[x,y])+' rotate(430deg)',opacity:0}],ease);
+    else if(!next) el.animate([{transform:'scale(1)'},{transform:'scale(1.08)',offset:.3},{transform:'scale(.3) rotate(25deg)',opacity:0}],
+      {...ease,delay:roll||hang||flying||shot?275:110});
+    else if(life<0) el.querySelector('.art').animate([{filter:'brightness(2)'},{transform:'translateX(7%)'},{transform:'translateX(-4%)'},{transform:'none'}],{...ease,fill:'none',delay:140});
+    else if(!moved&&humans.includes(artName)&&previous.focus&&!at(previous.focus,x,y)) {
+      el.animate([{transform:'none'},{transform:delta(previous.focus,[x,y],.17)},{transform:'none'}],{...ease,fill:'none'});
+    }
+    if(life) {
+      const fx=document.createElement('span');
+      fx.className='float '+(life>0?'plus':'');
+      fx.textContent=(life>0?'+':'−')+Math.abs(life);
+      fx.style.cssText=position(...target)+';animation-delay:'+(moved||roll||hang||shot||flying?320:130)+'ms';
+      board.append(fx);
     }
   }
-  const [x,y,text] = state.effect || [];
-  const hit = text ? `<b class="place piece hit" style="${position(x,y)}">${text}</b>` : '';
-  return `<div class="board">${tiles}${content}${hit}</div>`;
 }
 
-function stats() {
-  const heart = '<i class="heart">♥</i>', ward = '<i class="heart ward">♥</i>';
-  const damage = page==='hook' && !state.step ? 'Топор на поле' : art('sword')+(2+2*Number(state.red>0));
-  const power = page === 'forge' ? 'Кузница' : damage;
-  return `<div class="stats">
-    <span>${page==='forge' ? 'Запас рун' : heart.repeat(state.hp)+ward.repeat(state.ward)}</span>
-    <span>${power} ${art('red')} ${state.red} ${art('blue')} ${state.blue}</span>
-  </div>`;
+function paint(previous) {
+  const frame=frames[step], end=!frame.action;
+  const combo=end && active.every(Boolean) && pages[current].kind!==2;
+  $('#progress').innerHTML=`<span class="dots">${frames.slice(1).map((_,i)=>`<i class="${i<=step?'lit':''}"></i>`).join('')}</span>${combo?'Связка!':end?'Итог':'Ход '+(step+1)}`;
+  $('#stat').textContent=frame.stat||'';
+  $('#event').textContent=frame.line;
+  $('#again').disabled=step===0;
+  $('#advance').textContent=end?'Повторить':frame.action;
+  $('.arena').classList.toggle('finished',end);
+  $('#cards').classList.toggle('combo',combo);
+  const live=previous&&!reduced.matches;
+  const lost=live?previous.units.filter(u=>!frame.units.some(v=>v[0]===u[0])):[];
+  $('#board').innerHTML=tiles(frame)+frame.units.map(u=>piece(u)).join('')+lost.map(u=>piece(u,true)).join('')+
+    (frame.focus?`<button class="hitbox" style="${position(...frame.focus)}" aria-label="${frame.action} на поле"><span></span></button>`:'');
+  if(frame.focus) $('.hitbox').onclick=advance;
+  if(live) animate(frame,previous);
 }
 
-function act(key, caption) {
-  return `<button class="go" data-act="${key}">${caption}</button>`;
+function byHash() {
+  openPage(Math.max(0,pages.findIndex(page=>page.id===location.hash.slice(1))));
 }
-const resetButton = '<button class="again" data-act="reset" title="Начать заново" aria-label="Начать заново">↻</button>';
-
-function demo(board,defaultMessage,buttons) {
-  byId('battle').innerHTML = stats()+board;
-  byId('event').innerHTML = '<div>'+(state.message || defaultMessage)+'</div>';
-  byId('controls').innerHTML = (buttons || act('reset','Ещё раз'))+(buttons ? resetButton : '');
-}
-
-function flags(tier,number) {
-  return chosen[tier] === number && !state.used[tier];
-}
-function bonus(i) {
-  const tier = state.hits[i] === (i===0?4:6) ? 0 : 1;
-  return flags(tier,0) ? tier : -1;
-}
-
-function tanks() {
-  let content = piece('hero',2,2,'hero');
-  let buttons = '';
-  const tones = {};
-  state.hits.forEach((hp,i) => {
-    if (!hp) return;
-    const rank = i===0 ? 'II' : 'III';
-    const cap = rank+' <i>♥</i> '+hp+'/'+(i===0?4:6);
-    content += piece('tank',i?3:1,1,i?'':'mirror','hit'+i,'Ударить танка '+rank,cap);
-    const tier = bonus(i);
-    const preview = tier===-1 ? 2 : 4;
-    buttons += act('hit'+i, 'Танк '+rank+' · −'+preview);
-    if (tier!==-1) tones[i?'3,1':'1,1'] = 'target';
-  });
-  demo(scene(content,tones),'У тебя <b>2 урона</b>. Один танк цел, второй уже ранен. Сколько атак потребуется, чтобы победить обоих?',buttons);
-}
-
-function hitTank(i) {
-  const tier = bonus(i);
-  const damage = tier===-1 ? 2 : 4;
-  if (tier!==-1) state.used[tier] = true;
-  const hp = state.hits[i];
-  state.hits[i] = Math.max(0,hp-damage);
-  state.attacks++;
-  state.effect = [i?3:1,1,'−'+Math.min(damage,hp)];
-  const cause = tier===-1 ? 'Обычный удар' : skills[tier][0][1]+' · +2';
-  const after = state.hits.some(Boolean)
-    ? (state.hits[i] ? 'У танка осталось '+state.hits[i]+' сердца.' : 'Танк повержен. Ударь второго.')
-    : (state.attacks===4 ? 'На обоих ушло 4 атаки.' : 'Победа за '+state.attacks+' атаки вместо 4.');
-  state.message = '<b>'+cause+'.</b> '+after;
-}
-
-function defense() {
-  const guard = state.nextBlock ? 'Заслон' : '';
-  const board = scene(piece('hero',2,2,'hero','','',guard)+
-    piece('skeleton',3,1,'',state.step<3 ? 'receive' : '','Принять удар','Урон 1'),{'2,2':'target'});
-  const tip = chosen[1]===1 && chosen[0]!==1
-    ? 'Для «Заслона» нужно синее сердце. Возьми «Второе дыхание» или проверь без него.'
-    : 'Щит Стража уже упал. Скелет ударит три раза по 1. Без защиты у тебя останется <b>2 сердца</b>.';
-  demo(board,tip,state.step===3 ? '' : act('receive','Принять удар · '+(state.step+1)+' из 3'));
-}
-
-function receive() {
-  state.step++;
-  if (state.nextBlock) {
-    state.nextBlock = false;
-    state.used[1] = true;
-    state.message = '<b>Заслон.</b> Враг бьёт на 1 слабее. Урон равен нулю.';
-    state.effect = [2,2,'0'];
-  } else if (state.ward>0) {
-    state.ward--;
-    state.nextBlock = flags(1,1);
-    state.message = 'Синее сердце разбито. '+(state.nextBlock ? '<b>Заслон готов.</b>' : 'Красные целы.');
-    state.effect = [2,2,'−1'];
-  } else {
-    state.hp--;
-    state.effect = [2,2,'−1'];
-    if (flags(0,1)) {
-      state.ward++;
-      state.used[0] = true;
-      state.message = '<b>Второе дыхание.</b> Потерял красное сердце и получил одно синее.';
-    } else state.message = 'Удар снял одно красное сердце.';
-  }
-  if (state.step===3) state.message += ' Осталось <b>'+state.hp+' из 5</b>.';
-}
-function mage() {
-  const tones = state.zone ? {'2,1':'danger','2,2':'danger'} : {};
-  if (state.step===0 && !state.zone) tones['2,2']='target';
-  const collected = state.red>0;
-  let content = piece('mage',2,0,'mage','range','Радиус мага');
-  if (!collected) content += piece('red',2,1,'collect');
-  content += piece('archer',2,state.y ?? 3,'hero');
-  const message = 'Нажми на мага, чтобы увидеть его дальность. Забери руну и попробуй избежать выстрела.';
-  let buttons = '';
-  if (!state.done) {
-    if (state.canLeave) buttons = act('leave','Отойти')+act('stay','Остаться');
-    else buttons = act('advance',state.step===0 ? 'Шаг к руне' : 'Встать на руну');
-  }
-  demo(scene(content,tones),message,buttons);
-}
-
-function fire() {
-  state.hp--;
-  state.effect = [2,state.y,'−1'];
-  state.done = !!state.red;
-  if (!state.done) {
-    state.message = 'Маг попал. <b>−1 сердце.</b> До руны ещё один шаг.';
-    return;
-  }
-  const payoff = flags(1,0) ? 'По раненой цели теперь можно нанести <b>6 урона</b> с «Добиванием».'
-    : 'Следующая атака оружием сильнее на 2.';
-  state.message = 'Маг попал. Ты потерял '+(state.hp===4?'одно сердце':'два сердца')+'. '+payoff;
-}
-
-function advance() {
-  state.step++;
-  state.y = 3-state.step;
-  state.zone = true;
-  if (flags(0,2) || state.y===1) {
-    state.red++;
-    const long = flags(0,2);
-    if (long) state.used[0]=true;
-    if (flags(1,2)) {
-      state.canLeave=true;
-      state.message = (long ? '<b>Дальний сбор.</b> Руна у тебя.' : 'Руна у тебя.')+
-        ' «Отход» даёт ещё один шаг до выстрела.';
-      return;
-    }
-  }
-  fire();
-}
-
-function leave() {
-  state.used[1]=true;
-  state.y++;
-  state.canLeave=false;
-  if (state.y<=2) {
-    fire();
-    state.message = 'Одного шага мало. Ты всё ещё под огнём! Попробуй добавить <b>«Дальний сбор»</b>.';
-  } else {
-    state.message = '<b>Вне прицела!</b> Все сердца целы. Следующий выстрел Лучника нанесёт 4 урона вместо 2.';
-    state.done=true;
-    state.effect=[2,2,'+2'];
-  }
-}
-
-function pickup(blue,x,y,action,off=false) {
-  return piece(blue?'blue':'red',x,y,'collect'+(off?' still':''),action,blue?'Взять руну щита':'Взять руну удара');
-}
-
-function runes() {
-  const blue = example===1;
-  let content = piece('archer',state.step===0 ? 1 : 2,2,'hero');
-  if (state.step===0) content+=pickup(blue,2,2,'take');
-  if (state.step<2 || blue) content+=piece(blue?'skeleton':'tank',3,1,'',state.step===1?'use':'',
-      blue?'Принять удар скелета':'Атаковать танка',blue?'Урон 1':'<i>♥</i> 4/4');
-  const take = 'Подбери '+(blue?'синюю':'красную')+' руну. Смотри, как изменится запас над полем.';
-  const buttons = [act('take','Шаг на руну'),act('use',blue?'Принять удар':'Выстрелить'), ''];
-  demo(scene(content,{'2,2':state.step===0 ? 'target':''}),take,buttons[state.step]);
-}
-
-function useRune() {
-  state.step=2;
-  if (state.blue) {
-    state.blue--;
-    state.effect=[2,2,'0'];
-    state.message='<b>1 − 1 = 0.</b> Сердца целы. Руна потрачена, следующий удар снова опасен.';
-  } else {
-    state.red--;
-    state.effect=[3,1,'−4'];
-    state.message='<b>2 + 2 = 4.</b> Танк повержен. Руна потрачена, урон снова равен 2.';
-  }
-}
-
-function plates() {
-  const blue = state.choice==='near';
-  const taken = state.step>=2;
-  const full = example===1;
-  if (state.step>=3) {
-    const alive = blue && state.step===3;
-    let group = piece('hero',2,2,'hero');
-    if (alive) group+=piece('tank',3,1,'','','','<i>♥</i> 2/4');
-    demo(scene(group), '', alive ? act('attack','Атаковать танка') : '');
-    return;
-  }
-  const hero = state.step===0 ? [1,2] : state.step===1 ? [2,2] : blue ? [2,3] : [3,1];
-  let content = piece('hero',...hero,'hero')+piece('skeleton',3,2,'small','','','Урон 1');
-  content += piece('tank',4,1,'','','','<i>♥</i> 4/4');
-  if (!blue || !taken) content+=pickup(true,2,3,state.step===0?'near':'',taken);
-  if (blue || !taken) content+=pickup(false,3,1,state.step===0?'far':'',taken);
-  const tones = {'2,3':taken?'dim':'cool','3,1':taken?'dim':'hot','2,2':state.step===1?'target':''};
-  const text = full ? 'В запасе две руны щита. Попробуй взять ещё одну, затем выбери красную.'
-    : 'Скелет успеет ударить один раз. Что ценнее перед следующим боем — сердце или усиленный удар?';
-  let buttons = '';
-  if (!state.step) buttons=act('near','Щит · 1 шаг')+act('far','Удар · 2 шага');
-  else if (state.step===1) buttons=act('reach','Шаг на красную плиту');
-  else buttons=act('attack','Подойти и ударить танка');
-  demo(scene(content,tones),text,buttons);
-}
-
-function choosePlate(key) {
-  if (key==='near' && state.blue===2) {
-    state.message='<b>Нет места.</b> Обе плиты горят. Ты можешь выбрать руну удара.';
-    return;
-  }
-  state.choice=key;
-  if (key==='near') {
-    state.step=2;
-    state.message='<b>Урон поглощён.</b> Синяя руна сразу потрачена, красная погасла. Проверим бой с танком.';
-    state.effect=[2,3,'0'];
-  } else {
-    state.step=1;
-    const guarded = state.blue>0;
-    if (guarded) state.blue--;
-    else state.hp--;
-    state.effect=[2,2,guarded?'0':'−1'];
-    state.message=(guarded?'Сработал щит из запаса.':'Скелет ранил тебя.')+' Ещё шаг до руны удара.';
-  }
-}
-
-function plateAttack() {
-  const strong = state.red>0;
-  state.red=0;
-  state.step++;
-  state.effect=[3,1,strong?'−4':'−2'];
-  state.message=strong ? '<b>Одна атака.</b> Танк повержен. Осталось сердец — '+state.hp+'.'
-    : state.step===3 ? 'У танка осталось <b>2 сердца</b>. Нужен ещё удар.'
-    : '<b>Две атаки.</b> Танк повержен. Все пять сердец целы.';
-}
-
-function hook() {
-  let content = piece('thrower',2,3,'hero');
-  if (!state.step || example!==0) content+=piece('skeleton',2,1,'small','','','<i>♥</i> 1');
-  if (!state.step || example!==1) content+=pickup(false,3,0,'');
-  if (!state.step) content+=piece('axe',2,0,'collect','return','Вернуть топор');
-  else {
-    content+=piece('axe',2,3,'returning');
-    if (example===1) content+=piece('red',2,3,'caught');
-  }
-  demo(scene(content,{'2,0':'cool','2,1':'target','2,2':'target'}),
-    'Между тобой и топором стоит скелет. Справа от топора лежит руна удара.',
-    state.step ? '' : act('return','Ждать · вернуть топор'));
-}
-
-function recall() {
-  state.step=1;
-  if (example===0) {
-    state.message = '<b>−1 сердце.</b> Скелет повержен. Руна осталась на земле.';
-    state.effect = [2,1,'−1'];
-  } else if (example===1) {
-    state.red++;
-    state.message = '<b>Крюк подхватил руну.</b> У скелета осталось сердце. Следующая атака сильнее на 2.';
-  } else {
-    state.message = '<b>Запас полон.</b> Вернулся только топор. Приём ещё можно применить в этом бою.';
-  }
-}
-
-function forge() {
-  const source = example===1?'blue':'red';
-  const dest = example===1?'red':'blue';
-  const offer = state.step ? art(dest) : art(source)+art(source)+' ➜ '+art(dest);
-  const text = state.step ? 'Готово' : 'Обмен рун';
-  const line = example===2 ? 'Оба запаса полны. Кузнец не возьмёт руны. Попробуй другой вариант.'
-    : 'Проверь запас сверху. После обмена кузнец сможет помочь снова только в следующий визит.';
-  const place = `<div class="exchange"><p>${text}</p>${offer}</div>`;
-  demo(place,line,state.step || example===2 ? '' : act('trade','Обменять две руны'));
-}
-
-function render() {
-  const scenes = {builds:labels,runes:['Руна удара','Руна щита'],plates:['Пустой запас','Две руны щита'],hook:['Обратный бросок','Крюк','Крюк · нет места'],forge:['Защита','Урон','Полный запас']};
-  byId('choices').innerHTML = explain();
-  if (page==='builds') {
-    const tip = tactics[chosen[0]]?.[chosen[1]] || (chosen.every(n => n<0)
-      ? 'Сыграй без умений, а затем сравни результат с готовой парой.'
-      : 'Выбери ещё одну карту. В каждом ряду можно взять по одному умению.');
-    byId('purpose').innerHTML = '<strong>Тактика</strong> · '+tip;
-  }
-  byId('examples').innerHTML = scenes[page].map((s,i)=>option('example',i,s,example===i)).join('');
-  if (page==='plates' && !state.choice && example===1) state.blue=2;
-  if (page==='builds') [tanks,defense,mage][example]();
-  else ({runes,plates,hook,forge})[page]();
-}
-
-function action(key) {
-  state.effect=null;
-  switch (key) {
-    case 'reset': return reset();
-    case 'hit0': case 'hit1': hitTank(Number(key[3])); break;
-    case 'receive': receive(); break;
-    case 'range':
-      state.zone = !state.zone;
-      if (!state.step) state.message = state.zone
-        ? 'Маг бьёт на <b>две клетки</b>. Красные полосы показывают опасную зону.' : '';
-      break;
-    case 'advance': advance(); break;
-    case 'leave': leave(); break;
-    case 'stay': fire(); break;
-    case 'take':
-      state.step=1;
-      if (example===1) {
-        state.blue=1;
-        state.message='Руна щита в запасе. Скелет сейчас ударит на 1.';
-      } else {
-        state.red=1;
-        state.message='Руна удара в запасе. Урон вырос <b>с 2 до 4</b> на одну атаку.';
-      }
-      break;
-    case 'use': useRune(); break;
-    case 'near': case 'far': choosePlate(key); break;
-    case 'reach':
-      state.step=2;
-      state.red=1;
-      state.message='<b>+2 к урону.</b> Синяя плита погасла. Проверим удар по танку.';
-      break;
-    case 'attack': plateAttack(); break;
-    case 'return': recall(); break;
-    case 'trade':
-      state.step=1;
-      state.red=example===1?1:0;
-      state.blue=example===0?1:0;
-      state.message='Запас обновлён. До следующего визита обмен закрыт.';
-      break;
-  }
-  render();
-}
-
-document.addEventListener('click', event => {
-  const button = event.target.closest('button');
-  if (!button) return;
-  const {skill,pair,example:sceneId,act:key} = button.dataset;
-  if (skill) {
-    const [tier,id] = skill.split('-').map(Number);
-    chosen[tier] = id;
-    if (chosen[0]===chosen[1]) example=id;
-    reset();
-  } else if (pair) {
-    if (Number(pair)>=0) example=Number(pair);
-    chosen.fill(Number(pair));
-    reset();
-  } else if (sceneId) {
-    example=Number(sceneId);
-    reset();
-  } else if (key) action(key);
-  if (event.detail===0) {
-    const attribute = Object.keys(button.dataset)[0];
-    const next = document.querySelector(`button[data-${attribute}="${button.dataset[attribute]}"]`) ||
-      document.querySelector('#controls button');
-    next?.focus({preventScroll:true});
+function go(by) { openPage(current+by,true); }
+$('#prev').onclick=()=>go(-1);
+$('#next').onclick=()=>go(1);
+window.addEventListener('hashchange',byHash);
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey) return;
+  const n={ArrowDown:1,ArrowUp:-1,PageDown:1,PageUp:-1,Home:-current,End:pages.length-1-current}[e.key];
+  if(n!==undefined){
+    e.preventDefault();
+    go(n);
+    if(e.target.closest('nav')) links[current].focus({preventScroll:true});
   }
 });
 
-window.addEventListener('hashchange',load);
-load();
+// Keep normal scrolling for long copy on small screens. In the rail, a physical
+// wheel detent advances once. Trackpad inertia must not skip several proposals.
+let accumulated=0,lastWheel=-Infinity,lastFlip=-Infinity,previousDelta=0;
+window.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+  if(!e.target.closest('aside')&&document.documentElement.scrollHeight>innerHeight+2) return;
+  e.preventDefault();
+  const t=performance.now(),delta=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);
+  const gap=t-lastWheel,turn=delta*previousDelta<0;
+  const tail=gap<100&&Math.abs(delta)<60&&Math.abs(delta)<=Math.abs(previousDelta);
+  if(gap>170||turn) accumulated=0;
+  lastWheel=t;
+  previousDelta=delta;
+  if(!turn && (t-lastFlip<235 || (tail && t-lastFlip<560))) return;
+  accumulated+=delta;
+  if(Math.abs(accumulated)<30) return;
+  go(Math.sign(accumulated));
+  accumulated=0;
+  lastFlip=t;
+},{passive:false});
+byHash();

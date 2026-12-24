@@ -6,7 +6,9 @@ const data = file => fs.readFileSync(path.resolve(__dirname, file)).toString('ba
 const out = path.resolve(__dirname, '../../Builds');
 const style = read('style.css').replace(/url\('([^']+)'\)/g, (_, file) =>
   `url('data:${file.endsWith('.ttf') ? 'font/ttf' : 'image/png'};base64,${data(file)}')`);
-const source = read('preview.js');
+const documentSource = read('index.html');
+const scripts = /<script defer src="([a-z]+\.js)"><\/script>/g;
+const source = Array.from(documentSource.matchAll(scripts), m => read(m[1])).join('\n');
 const files = new Set(Array.from(source.matchAll(/: \['([A-Za-z]+)',\d+,\d+,/g), m => m[1]));
 const images = Object.fromEntries([...files].map(name => [name, data('../../Assets/Resources/Saga/'+name+'.png')]));
 const script = source.replace("const artRoot = '../../Assets/Resources/Saga/';", () =>
@@ -14,9 +16,9 @@ const script = source.replace("const artRoot = '../../Assets/Resources/Saga/';",
      const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
      return [name, URL.createObjectURL(new Blob([bytes], {type:'image/png'}))];
    }));`).replace('${artRoot}${file}.png', '${atlasUrls.get(file)}');
-const html = read('index.html').replace('<link rel="stylesheet" href="style.css">', () => '<style>'+style+'</style>')
-  .replace('<script defer src="preview.js"></script>', '')
+const html = documentSource.replace('<link rel="stylesheet" href="style.css">', () => '<style>'+style+'</style>')
+  .replace(scripts, '')
   .replace('</body>', () => '<script>'+script+'</script></body>');
-if (html.includes('../../Assets/') || files.size!==5) throw Error('Review asset references in the portable file');
+if (html.includes('../../Assets/') || files.size!==6 || html.includes('script defer')) throw Error('Review asset references in the portable file');
 fs.mkdirSync(out,{recursive:true});
-fs.writeFileSync(path.join(out,'Builds14.html'), html);
+fs.writeFileSync(path.join(out,'Builds15.html'), html);

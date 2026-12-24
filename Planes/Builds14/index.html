@@ -3,32 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Викинг в подземелье — умения и руны</title>
+  <meta name="theme-color" content="#061c1a">
+  <title>Викинг в подземелье · Совет кланов</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="relics.js"></script>
+  <script defer src="common.js"></script>
+  <script defer src="paths.js"></script>
+  <script defer src="field.js"></script>
   <script defer src="preview.js"></script>
 </head>
 <body>
-  <header>
-    <div class="brand"><i class="knot"></i> Викинг в подземелье</div>
-    <nav aria-label="Примеры">
-      <a href="#builds">Общие умения</a><a href="#runes">Руны в игре</a>
-      <a href="#plates">Две плиты</a><a href="#hook">Метатель</a><a href="#forge">Переплавка</a>
-    </nav>
-  </header>
+  <aside>
+    <div class="brand"><span class="knot"></span><span>Совет кланов<small>Викинг в подземелье</small></span></div>
+    <nav aria-label="Идеи для обсуждения"></nav>
+    <div class="tip"><svg width="16" height="22" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="14" height="20" rx="7"/><path d="M8 5v4" stroke-width="3" stroke-linecap="round"/></svg>Листай колёсиком</div>
+  </aside>
   <main>
-    <section id="intro"></section>
-    <div class="spread">
-      <section id="choices" aria-label="Выбор усилений"></section>
-      <section id="play" aria-label="Пример боя">
-        <div id="examples" role="group" aria-label="Условия примера"></div>
-        <div id="battle"></div>
-        <div class="reading">
-          <div id="event" aria-live="polite"></div>
-          <div id="controls"></div>
+    <div class="wrap">
+      <header>
+        <div class="topic"><span class="diamond"></span><span id="group"></span><span class="rule"></span><span class="review">На обсуждении</span></div>
+        <div class="pager">
+          <button type="button" aria-label="Предыдущая идея" id="prev">‹</button>
+          <span id="count"></span>
+          <button type="button" aria-label="Следующая идея" id="next">›</button>
         </div>
-      </section>
+      </header>
+      <article id="paper" aria-labelledby="heading"></article>
     </div>
-    <footer id="purpose"></footer>
   </main>
 </body>
 </html>
