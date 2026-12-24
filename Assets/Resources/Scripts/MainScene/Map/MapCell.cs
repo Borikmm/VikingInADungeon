@@ -37,7 +37,8 @@ public class MapCell : MonoBehaviour
     public bool HasAlly => Helper != null;
     public bool CanHeroEnter => !IsBlocked && (!HasAlly || Helper.CanSwap) && (!EntityInside || !EntityInside.IsAlife);
     internal GuardianShield DroppedShield { get; set; }
-    public bool CanEnemyEnter => !HasAlly && CanHeroEnter && !Pickup && !DroppedShield;
+    internal bool IsEnemyTerrain => !HasAlly && !IsBlocked && !Pickup && !DroppedShield;
+    public bool CanEnemyEnter => IsEnemyTerrain && (!EntityInside || !EntityInside.IsAlife);
 
 
     public int X;
@@ -142,14 +143,13 @@ public class MapCell : MonoBehaviour
 
     public void SetObjectInside(GameObject go)
     {
-        Hollow = false;
-
-        var ent = go.GetComponent<BaseEntity>();
-        if (ent != null)
-        {
-            EntityInside = ent;
-        }
+        SetObjectOnCellBaforeAnim(go);
         ContainsObjects.Add(go);
+        Attach(go);
+    }
+
+    internal void Attach(GameObject go)
+    {
         go.transform.position = transform.position;
         go.transform.SetParent(transform, true);
     }

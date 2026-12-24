@@ -21,6 +21,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
 
     private bool _canAction = true;
     public bool ReadingStory { get; set; }
+    internal EnemyRoutes EnemyRoutes { get; set; }
 
 
 
@@ -74,7 +75,13 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
         {
             to.Helper.SwapWithHero(from);
         }
-        to.SetObjectInside(what);
+        ReserveMove(from, to, what);
+        FinishMove(to, what);
+    }
+
+    internal void FinishMove(MapCell to, GameObject what)
+    {
+        to.Attach(what);
 
         var entity = what.GetComponent<BaseEntity>();
         if (entity != null)
@@ -84,7 +91,13 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
             entity.Move(to);
         }
 
-        // Убираем обьект у клетки в которой он был
+    }
+
+    // Transfer occupancy once. Finishing an animation must never clear a follower's reservation.
+    internal void ReserveMove(MapCell from, MapCell to, GameObject what)
+    {
+        to.SetObjectOnCellBaforeAnim(what);
+        to.ContainsObjects.Add(what);
         from.RemoveObjectInside(what);
 
 
@@ -334,12 +347,21 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
 
     internal MapCell NextStepToward(MapCell from, MapCell to)
     {
+        return FindOpenStep(from, to, null);
+    }
+
+    internal MapCell FindOpenStep(MapCell from, MapCell to, HashSet<MapCell> avoid)
+    {
         bool CanEnter((int x, int y) position)
         {
             var cell = _mapModel.MapCells[position.y][position.x];
             if (cell == to)
             {
                 return !cell.IsBlocked;
+            }
+            if (avoid != null && avoid.Contains(cell))
+            {
+                return false;
             }
             return from.EntityInside is Player ? cell.CanHeroEnter : cell.CanEnemyEnter;
         }

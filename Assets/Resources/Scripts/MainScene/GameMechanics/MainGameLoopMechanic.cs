@@ -56,8 +56,19 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
                 return;
             }
         }
-        await UniTask.WhenAll(_map.entitiesOnMap.ToArray()
-            .Select(entity => Allies.RespondAsync(_map, entity)));
+        var actors = _map.entitiesOnMap.ToArray();
+        var presenter = _map.Presenter;
+        var routes = !IsTutor && actors.Length > 1 ? new EnemyRoutes(_map, actors) : null;
+        presenter.EnemyRoutes = routes;
+        try
+        {
+            var order = routes?.InOrder(actors) ?? actors;
+            await UniTask.WhenAll(order.Select(entity => Allies.RespondAsync(_map, entity)));
+        }
+        finally
+        {
+            presenter.EnemyRoutes = null;
+        }
 
 
         if (IsTutor || !_player || _player.XP <= 0) return;

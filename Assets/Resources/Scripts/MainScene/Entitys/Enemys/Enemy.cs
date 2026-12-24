@@ -117,12 +117,12 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
             return;
         }
 
-        // All enemies plan on the same turn. Reserve this destination before yielding.
-        destination.SetObjectOnCellBaforeAnim(gameObject);
+        // The badge and sprite keep their origin until arrival. The next actor sees the new board.
+        Map.Presenter.ReserveMove(ThisMapSell, destination, gameObject);
         await MovePlayerAsync(destination);
         if (this && destination)
         {
-            Map.MoveToCell(ThisMapSell, destination, gameObject);
+            Map.Presenter.FinishMove(destination, gameObject);
         }
     }
 

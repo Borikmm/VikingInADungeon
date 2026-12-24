@@ -68,7 +68,10 @@ public class Warrior : Enemy
         // Moving and attacking are mutually exclusive, including on the assassin's second step.
         for (int step = 0; step < StepsPerTurn; step++)
         {
-            var next = Map.Presenter.NextStepToward(ThisMapSell, playerCell);
+            var routes = Map.Presenter.EnemyRoutes;
+            var next = step == 0 && routes != null
+                ? routes.FirstStep(this)
+                : Map.Presenter.NextStepToward(ThisMapSell, playerCell);
             if (!next)
             {
                 return;
