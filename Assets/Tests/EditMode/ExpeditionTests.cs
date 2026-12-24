@@ -82,6 +82,7 @@ namespace Viking.Tests
             importer.GetMethod("Validate").Invoke(null, null);
             var lookup = Type.GetType("DataBook, Assembly-CSharp", true).GetMethod("Text");
             foreach (string key in new[] { "warrior.1.gold", "wave.19.count", "shop.bomb.price",
+                "arena.50.archerArmor", "arena.20.health", "arena.berserker", "Voyage16.ArenaTitle",
                 "event.bjorn.weight", "event.forge.chance", "event.archer.limit", "event.roger.first",
                 "field.lampChance", "field.iceDamage", "ach.FieldForge.floor", "ach.FieldForge.0.tip",
                 "feat.Push.power4", "feat.Roll.rarity2", "feat.Chase.uses4", "feat.ReturnHit.info",

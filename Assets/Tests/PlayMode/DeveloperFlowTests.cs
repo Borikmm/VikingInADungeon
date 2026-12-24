@@ -228,14 +228,34 @@ namespace Viking.Tests
             Call(profile, "Init");
             var saved = Read(Read(profile, "Pack"), "Journey");
             Assert.AreEqual(21, Read(Read(saved, "Passage"), "Floor"));
-            Assert.AreEqual(20, Read(Read(saved, "Start20"), "Floor"));
+            Assert.AreEqual(20, Read(saved, "HighestBoss"));
             Assert.IsFalse(CanPress("StartAt50"));
             yield return Snapshot("choose-boss-start");
+            string before = JsonUtility.ToJson(Read(ExpeditionState(), "Passage"));
             PressVisibleButton("StartAt20");
+            yield return null;
+            Assert.IsTrue(CanPress("ArenaGuardian"));
+            Assert.IsTrue(CanPress("ArenaBerserker"));
+            Assert.IsTrue(CanPress("ArenaThrower"));
+            Assert.IsFalse(CanPress("ArenaScout"));
+            Assert.IsFalse(CanPress("ArenaSniper"));
+            PressVisibleButton("ArenaBack");
+            yield return null;
+            Assert.IsTrue(CanPress("ResumeRun"));
+            Assert.AreEqual(21, JourneyValue("NextFloor"));
+            Assert.AreEqual(before, JsonUtility.ToJson(Read(ExpeditionState(), "Passage")));
+            PressVisibleButton("StartAt20");
+            yield return null;
+            PressVisibleButton("ArenaBerserker");
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual(20, JourneyValue("CurrentFloor"));
             Assert.IsNotNull(Find("DungeonBoss"));
+            var build = Read(Hero, "Build");
+            Assert.AreEqual("Berserker", Read(build, "Path").ToString());
+            Assert.AreEqual(5, Read(build, "HealthUpgrades"));
+            Assert.AreEqual(3, Read(build, "DamageUpgrades"));
+            Assert.AreEqual(3, Read(build, "WardCapacity"));
         }
 
         [UnityTest]

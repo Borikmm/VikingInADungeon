@@ -84,25 +84,26 @@ public class MenuManager : MonoBehaviour
         }
         if (Campaign.NextFloor == 1)
         {
-            Begin(1);
+            Begin(1, HeroPath.None);
             return;
         }
         Depart();
     }
 
-    private void Begin(int floor)
+    private void Begin(int floor, HeroPath path)
     {
         if (floor == 1 && _classManager.MoreOneClass())
         {
             _classManager.gameObject.SetActive(true);
             return;
         }
-        CommitStart(floor);
+        CommitStart(floor, path);
     }
 
-    private static void CommitStart(int floor)
+    private static void CommitStart(int floor, HeroPath path = HeroPath.None)
     {
-        if (!BootStrap.GameInfoManager.Pack.Journey.Start(floor))
+        var journey = BootStrap.GameInfoManager.Pack.Journey;
+        if (!(floor == 1 ? journey.Start(1) : journey.StartArena(floor, path)))
         {
             return;
         }

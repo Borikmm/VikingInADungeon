@@ -26,37 +26,53 @@ namespace Viking.Tests
         private static bool StartAt(object record, int floor) =>
             (bool)Record.GetMethod("Start", Internal).Invoke(record, new object[] { floor });
 
+        private static bool StartArena(object record, int floor, string path) =>
+            (bool)Record.GetMethod("StartArena", Internal).Invoke(record, new object[]
+            {
+                floor, Enum.Parse(Type.GetType("HeroPath, Assembly-CSharp", true), path)
+            });
+
         [Test]
-        public void MigrationPreservesARealContinuationAndCopiesOnlyTheBuildToTheArena()
+        public void MigrationPreservesContinuationAndRejectedArenaStartsChangeNothing()
         {
-            var record = Load(@"{""Hub"":true,""Roger"":5,""Meetings"":[1,2,3,4],""Passage"":
-                {""Floor"":51,""Path"":2,""Damage"":6,""PowerRunes"":2,""ShieldRunes"":1,""Bonus"":1,
-                ""Skills"":{""Ranks"":[1,0,0]}}}");
+            var record = Load(@"{""Hub"":true,""Roger"":5,""Meetings"":[1,2,3,4],""Start50"":{""Damage"":99},
+                ""Passage"":{""Floor"":51,""Path"":2,""Damage"":6,""PowerRunes"":2,""ShieldRunes"":1,
+                ""Bonus"":1,""Skills"":{""Ranks"":[1,0,0]}}}");
             record = Load(JsonUtility.ToJson(record));
             Assert.AreEqual(50, Get(record, "HighestBoss"));
-            Assert.AreEqual(51, Get(Get(record, "Passage"), "Floor"));
-            Assert.AreEqual(2, Get(Get(record, "Passage"), "PowerRunes"));
-            Assert.IsFalse(StartAt(record, 100));
-            Assert.IsFalse(StartAt(record, 51));
-            Assert.IsFalse(StartAt(record, 21));
-            Assert.AreEqual(5, Get(record, "Roger"));
-            Assert.IsTrue(StartAt(record, 50));
+            var oldRun = Get(record, "Passage");
+            Assert.AreEqual(51, Get(oldRun, "Floor"));
+            Assert.AreEqual(2, Get(oldRun, "PowerRunes"));
+            Assert.AreEqual(1, ((int[])Get(Get(oldRun, "Skills"), "Ranks"))[0]);
+            string before = JsonUtility.ToJson(record);
+            foreach (int floor in new[] { 20, 50, 100, 21, 51 })
+            {
+                Assert.IsFalse(StartAt(record, floor));
+            }
+            foreach (int floor in new[] { 1, 21, 51, 100 })
+            {
+                Assert.IsFalse(StartArena(record, floor, "Guardian"));
+            }
+            Assert.IsFalse(StartArena(record, 20, "None"));
+            Assert.IsFalse(StartArena(record, 50, "Sniper"));
+            Assert.IsFalse(StartArena(record, 20, "Scout"));
+            Assert.AreEqual(before, JsonUtility.ToJson(record));
+
+            Assert.IsTrue(StartArena(record, 50, "Thrower"));
             var start = Get(record, "Passage");
+            Assert.AreNotSame(oldRun, start);
             Assert.AreEqual(50, Get(start, "Floor"));
-            Assert.AreEqual(6, Get(start, "Damage"));
+            Assert.AreEqual("Thrower", Get(start, "Path").ToString());
+            Assert.AreEqual(false, Get(start, "Archer"));
             Assert.AreEqual(0, Get(start, "PowerRunes"));
             Assert.AreEqual(0, Get(start, "ShieldRunes"));
             Assert.AreEqual("None", Get(start, "Bonus").ToString());
             Assert.AreEqual(0, Get(record, "Roger"));
             CollectionAssert.AreEqual(new int[4], (int[])Get(record, "Meetings"));
-            int[] ranks = (int[])Get(Get(start, "Skills"), "Ranks");
-            Assert.AreEqual(1, ranks[0]);
-            ranks[0] = 0;
-            Assert.AreEqual(1, ((int[])Get(Get(Get(record, "Start50"), "Skills"), "Ranks"))[0]);
+            Assert.AreEqual(1, ((int[])Get(Get(oldRun, "Skills"), "Ranks"))[0]);
             Assert.IsTrue(StartAt(record, 1));
             Assert.IsNull(Get(record, "Passage"));
-            Assert.IsTrue(StartAt(record, 20));
-            Assert.AreEqual(20, Get(Get(record, "Passage"), "Floor"));
+            Assert.IsTrue(StartArena(record, 20, "Guardian"));
             Assert.AreEqual(20, Get(Get(Load(JsonUtility.ToJson(record)), "Passage"), "Floor"));
         }
 
@@ -64,15 +80,49 @@ namespace Viking.Tests
         public void ArenaRequiresVictoryAndFinalIsNeverAStart()
         {
             var fresh = Load("{}");
-            Assert.IsFalse(StartAt(fresh, 20));
+            Assert.IsFalse(StartArena(fresh, 20, "Berserker"));
             Assert.IsTrue(StartAt(fresh, 1));
             var first = Load(@"{""Hub"":true}");
-            Assert.IsFalse(StartAt(first, 50));
-            Assert.IsTrue(StartAt(first, 20));
-            var final = Load(@"{""Hub"":true,""LastBoss"":100}");
-            Assert.IsFalse(StartAt(final, 100));
-            Assert.IsTrue(StartAt(final, 50));
+            Assert.IsFalse(StartArena(first, 50, "Guardian"));
+            Assert.IsTrue(StartArena(first, 20, "Guardian"));
+            var final = Load(@"{""Hub"":true,""LastBoss"":100,""Levels"":[0,1,0]}");
+            Assert.IsFalse(StartArena(final, 100, "Scout"));
+            Assert.AreEqual(100, Get(final, "LastBoss"));
+            Assert.IsTrue(StartArena(final, 50, "Scout"));
             Assert.AreEqual(0, Get(final, "LastBoss"));
+            Assert.AreEqual(true, Get(Get(final, "Passage"), "Archer"));
+            Assert.AreEqual("Scout", Get(Get(final, "Passage"), "Path").ToString());
+        }
+
+        [TestCase(20, "Guardian", 4, 3, 2, 1)]
+        [TestCase(20, "Thrower", 4, 3, 2, 1)]
+        [TestCase(20, "Berserker", 5, 3, 3, 1)]
+        [TestCase(20, "Sniper", 3, 2, 2, 1)]
+        [TestCase(20, "Scout", 3, 2, 2, 1)]
+        [TestCase(50, "Guardian", 9, 8, 5, 2)]
+        [TestCase(50, "Thrower", 9, 8, 5, 2)]
+        [TestCase(50, "Berserker", 10, 8, 6, 2)]
+        [TestCase(50, "Sniper", 8, 6, 4, 2)]
+        [TestCase(50, "Scout", 8, 6, 4, 2)]
+        public void ArenaOffersAFreshKitForEveryPath(int floor, string path, int health, int damage,
+            int armor, int rank)
+        {
+            var record = Load(@"{""Hub"":true,""HighestBoss"":50,""Levels"":[0,1,0],
+                ""Passage"":{""Floor"":51,""Path"":1,""PowerRunes"":2,""Skills"":{""Ranks"":[1,1]}}}");
+            Assert.IsTrue(StartArena(record, floor, path));
+            var kit = Get(record, "Passage");
+            Assert.AreEqual(floor, Get(kit, "Floor"));
+            Assert.AreEqual(path, Get(kit, "Path").ToString());
+            Assert.AreEqual(path is "Sniper" or "Scout", Get(kit, "Archer"));
+            Assert.AreEqual(health, Get(kit, "Health"));
+            Assert.AreEqual(damage, Get(kit, "Damage"));
+            Assert.AreEqual(armor, Get(kit, "Armor"));
+            Assert.AreEqual(rank, Get(kit, "Attack"));
+            Assert.AreEqual(rank, Get(kit, "Support"));
+            Assert.AreEqual(rank, Get(kit, "Speed"));
+            Assert.AreEqual(0, Get(kit, "PowerRunes"));
+            Assert.AreEqual(0, Get(kit, "ShieldRunes"));
+            Assert.IsTrue(Array.TrueForAll((int[])Get(Get(kit, "Skills"), "Ranks"), value => value == 0));
         }
 
         [Test]

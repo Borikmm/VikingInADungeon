@@ -1,5 +1,7 @@
 # Меню и оформление «Резная сага»
 
+Для открытых арен экран выбора этажа ведёт к выбору пути. «Назад» на этом экране сохраняет продолжение. После подтверждения применяется [стартовый набор](campaign.md) из книги баланса. Возвращение к текущей вылазке доступно отдельной кнопкой без выбора нового пути.
+
 [Указатель](README.md) · [Сцена Menu](../../Assets/Scenes/Menu.unity) · [Проверка переходов](../../Assets/Tests/PlayMode/DungeonFlowTests.cs)
 
 [MenuManager.Start](../../Assets/Resources/Scripts/Menu/MenuManager.cs) инициализирует [карточки героев](../../Assets/Resources/Scripts/Menu/PlayerSelect/PlayerClassSelectManager.cs) и применяет [SagaMenu](../../Assets/Resources/Scripts/Menu/SagaMenu.cs) к существующим объектам Canvas. Изменения вёрстки видны при запуске. Имена веток `Buttons`, `SelectPlayerPanel/BG` и их дочерних элементов используются для привязки. Кнопки сохраняют обработчики сцены. Тестовые `Tavern` и `Test` скрыты.

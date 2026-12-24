@@ -133,14 +133,60 @@ namespace Viking.Tests
             Assert.IsTrue(CanPress("StartAt1"));
             Assert.IsFalse(CanPress("StartAt50"));
             Click("StartAt20");
+            yield return null;
+            PressVisibleButton("ArenaGuardian");
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual(20, JourneyValue("CurrentFloor"));
             Assert.IsNotNull(Find("DungeonBoss"));
             Assert.AreEqual("Guardian", Read(Read(Hero, "Build"), "Path").ToString());
             Assert.AreEqual(3, Read(Read(Hero, "Build"), "DamageUpgrades"));
+            Assert.AreEqual(4, Read(Read(Hero, "Build"), "HealthUpgrades"));
+            Assert.AreEqual(1, Read(Read(Hero, "Build"), "SupportRank"));
             Assert.Greater((int)ExpeditionValue("AxePower"), 0);
             Assert.AreEqual(ExpeditionValue("AxePower"), Read(Read(Hero, "Build"), "WeaponPower"));
+        }
+
+        [UnityTest]
+        public IEnumerator ArenaPathsAllowArcherAfterRescueAndKeepContinuationOnCancel()
+        {
+            yield return LoadAtHall(51);
+            Rescue(1);
+            var record = ExpeditionState();
+            Call(record, "Restore");
+            Assert.AreEqual(50, Read(record, "HighestBoss"));
+            string before = JsonUtility.ToJson(Read(record, "Passage"));
+            Click("Canvas/Buttons/Start");
+            yield return null;
+            Assert.IsFalse(CanPress("StartAt100"));
+            PressVisibleButton("StartAt50");
+            yield return null;
+            foreach (string path in new[] { "Guardian", "Berserker", "Thrower", "Sniper", "Scout" })
+            {
+                Assert.IsTrue(CanPress("Arena" + path), path);
+            }
+            yield return Snapshot("arena-paths");
+            PressVisibleButton("ArenaBack");
+            yield return null;
+            Assert.AreEqual(51, JourneyValue("NextFloor"));
+            Assert.AreEqual(before, JsonUtility.ToJson(Read(record, "Passage")));
+            Assert.IsTrue(CanPress("ResumeRun"));
+            Assert.IsFalse(CanPress("StartAt100"));
+            PressVisibleButton("StartAt50");
+            yield return null;
+            PressVisibleButton("ArenaSniper");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Assert.AreEqual(50, JourneyValue("CurrentFloor"));
+            Assert.IsNotNull(Find("DungeonBoss"));
+            var build = Read(Hero, "Build");
+            Assert.AreEqual(true, Read(build, "IsArcher"));
+            Assert.AreEqual("Sniper", Read(build, "Path").ToString());
+            Assert.AreEqual(8, Read(build, "HealthUpgrades"));
+            Assert.AreEqual(6, Read(build, "DamageUpgrades"));
+            Assert.AreEqual(4, Read(build, "WardCapacity"));
+            Assert.AreEqual(2, Read(build, "AttackRank"));
+            Assert.AreEqual(2, Read(build, "SupportRank"));
         }
 
         [UnityTest]
