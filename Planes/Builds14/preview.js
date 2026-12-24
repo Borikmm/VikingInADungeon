@@ -12,8 +12,6 @@ const atlas = {
   tank: ['Tank',1254,1254,0,0,1254,1254],
   red: ['HubGoods',1024,1024,0,512,256,256],
   blue: ['HubGoods',1024,1024,256,512,256,256],
-  star: ['HubGoods',1024,1024,512,512,256,256],
-  power: ['HubGoods',1024,1024,256,256,256,256],
   armor: ['HubGoods',1024,1024,512,256,256,256],
   axe: ['Symbols',1024,512,256,0,256,256],
   boot: ['Symbols',1024,512,0,0,256,256],
@@ -44,7 +42,7 @@ const skills = [
 
 const pages = {
   builds: ['Два умения на вылазку',
-    'Выбери по карте из каждого ряда вместо награды. Для любого класса, раз за этаж.',
+    'Выбери по карте в каждом ряду. Умения доступны всем классам и срабатывают раз за этаж.',
     'Умение можно взять вместо обычной награды. Выбери по карте в каждом ряду или попробуй готовую пару.'],
   runes: ['Как работают руны',
     'Шагни на руну. Она сработает сама, когда наступит подходящий момент.',
@@ -173,7 +171,8 @@ function scene(content, tones = {}) {
 
 function stats() {
   const heart = '<i class="heart">♥</i>', ward = '<i class="heart ward">♥</i>';
-  const power = page === 'forge' ? 'Кузница' : art('sword')+(2+2*Number(state.red>0));
+  const damage = page==='hook' && !state.step ? 'Топор на поле' : art('sword')+(2+2*Number(state.red>0));
+  const power = page === 'forge' ? 'Кузница' : damage;
   return `<div class="stats">
     <span>${page==='forge' ? 'Запас рун' : heart.repeat(state.hp)+ward.repeat(state.ward)}</span>
     <span>${power} ${art('red')} ${state.red} ${art('blue')} ${state.blue}</span>
@@ -290,7 +289,7 @@ function fire() {
   }
   const payoff = flags(1,0) ? 'По раненой цели теперь можно нанести <b>6 урона</b> с «Добиванием».'
     : 'Следующая атака оружием сильнее на 2.';
-  state.message = 'Маг попал. Потеряно сердец — '+(5-state.hp)+'. '+payoff;
+  state.message = 'Маг попал. Ты потерял '+(state.hp===4?'одно сердце':'два сердца')+'. '+payoff;
 }
 
 function advance() {
@@ -370,7 +369,7 @@ function plates() {
   if (!blue || !taken) content+=pickup(true,2,3,state.step===0?'near':'',taken);
   if (blue || !taken) content+=pickup(false,3,1,state.step===0?'far':'',taken);
   const tones = {'2,3':taken?'dim':'cool','3,1':taken?'dim':'hot','2,2':state.step===1?'target':''};
-  const text = full ? 'У тебя уже две руны щита. Попробуй взять ещё одну, затем выбери красную.'
+  const text = full ? 'В запасе две руны щита. Попробуй взять ещё одну, затем выбери красную.'
     : 'Скелет успеет ударить один раз. Что ценнее перед следующим боем — сердце или усиленный удар?';
   let buttons = '';
   if (!state.step) buttons=act('near','Щит · 1 шаг')+act('far','Удар · 2 шага');

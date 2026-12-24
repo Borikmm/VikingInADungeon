@@ -5,7 +5,7 @@ const { extname, resolve } = require('node:path');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.ttf': 'font/ttf' };
 const files = new Map(['index.html', 'preview.js', 'style.css'].map(file => ['/' + file, resolve(__dirname, file)]));
-for (const name of ['Symbols', 'HubGoods', 'Cast', 'Tank', 'Dungeon', 'Insignia', 'Paths', 'Objects']) {
+for (const name of ['Symbols', 'HubGoods', 'Cast', 'Tank', 'Dungeon', 'Insignia', 'Paths']) {
     const file = '/Assets/Resources/Saga/' + name + '.png';
     files.set(file, resolve(__dirname, '../..' + file));
 }
