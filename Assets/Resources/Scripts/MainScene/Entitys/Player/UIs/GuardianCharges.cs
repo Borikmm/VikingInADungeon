@@ -59,13 +59,6 @@ internal sealed class GuardianCharges
         if (_ready != ready)
         {
             _fallen.enabled = _pickup.enabled = ready == 0;
-            if (ready == 0)
-            {
-                _fallen.CrossFadeAlpha(0, 0, false);
-                _pickup.CrossFadeAlpha(0, 0, false);
-                _fallen.CrossFadeAlpha(1, .32f, false);
-                _pickup.CrossFadeAlpha(1, .32f, false);
-            }
             _ready = ready;
         }
     }

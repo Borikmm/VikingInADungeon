@@ -154,7 +154,7 @@ public static class HubArt
     public static void Shine(SpriteRenderer view)
     {
         // Only the artwork floats. The parent stays at the tile centre for pickup and combat.
-        view.transform.DOLocalMoveY(view.transform.localPosition.y + .075f, .72f)
+        view.transform.DOLocalMoveY(view.transform.localPosition.y + .048f, .72f)
             .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(view.gameObject);
         var spark = new GameObject("Shine").AddComponent<SpriteRenderer>();
         spark.transform.SetParent(view.transform, false);

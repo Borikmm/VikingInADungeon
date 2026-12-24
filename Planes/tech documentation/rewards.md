@@ -51,9 +51,9 @@
 
 При выборе пути, попадании, подборе щита и спуске [Player.RefreshStatus](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Player.cs) обновляет [QuestPanel](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/QuestPanel.cs). В строке Armor [GuardianCharges](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/GuardianCharges.cs) рисует по одному щиту на каждый оставшийся блок. Число мест задаёт RunBuild.MaxArmor, заполнение задаёт ArmorPoints. Сначала место одно. С «Оплотом» их два по умолчанию, в [Баланс.xlsx](../../Assets/Resources/Баланс/Баланс.xlsx) значение `guardian.strength` допускает от двух до четырёх. Второй ранг «Оплота» меняет силу блока. Руны защиты остаются в собственной строке.
 
-При попадании крайний правый из оставшихся щитов поворачивается и падает, освобождая гнездо. После последнего блока появляется подсказка «Подбери» из `QuestPanel.04`. На поле при этом выпадает [один щит](map.md), который возвращает сразу все блоки. Подбор и переход на следующий этаж вновь заполняют гнёзда. У других классов строка скрыта.
+При попадании крайний правый из оставшихся щитов поворачивается и падает, освобождая гнездо. После последнего блока сразу видна светлая подсказка «Подбери» из `QuestPanel.04`. На поле при этом выпадает [один щит](map.md), который возвращает сразу все блоки. Подбор и переход на следующий этаж вновь заполняют гнёзда. У других классов строка скрыта.
 
-[GuardianChargeFlowTests](../../Assets/Tests/PlayMode/GuardianChargeFlowTests.cs) проверяет один блок при выборе пути, два с «Оплотом», два отдельных попадания, сохранение руны защиты и восстановление после шага на выпавший щит. При заданном VIKING_TEST_IMAGES доступны кадры `shields-base`, `shields-two`, `shields-hit`, `shields-one`, `shields-empty` и `shields-recovered`.
+[GuardianChargeFlowTests](../../Assets/Tests/PlayMode/GuardianChargeFlowTests.cs) проверяет один блок при выборе пути, два с «Оплотом», два отдельных попадания, яркость подсказки, сохранение руны защиты и восстановление после шага на выпавший щит. При заданном VIKING_TEST_IMAGES доступны кадры `shields-base`, `shields-two`, `shields-hit`, `shields-one`, `shields-empty` и `shields-recovered`.
 
 ## Регрессия
 

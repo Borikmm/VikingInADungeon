@@ -137,7 +137,21 @@ namespace Viking.Tests
             Assert.That(Read(Read(crate, "Pickup"), "Kind").ToString(), Is.EqualTo("Power").Or.EqualTo("Shield"));
             Assert.AreEqual(0, Runes());
             Assert.AreEqual(2, Enemies.Count);
-            CheckPickupSize(crate, 0.84f, 0.86f);
+            // Cover the whole hover cycle. A single frame can miss the upper edge of the hex.
+            var rune = ((Component)Read(crate, "Pickup")).transform.Find("Item");
+            Assert.IsNotNull(rune);
+            float lowest = rune.position.y;
+            float highest = lowest;
+            float elapsed = 0;
+            while (elapsed < 1.5f)
+            {
+                CheckPickupSize(crate, 0.84f, 0.86f);
+                lowest = Mathf.Min(lowest, rune.position.y);
+                highest = Mathf.Max(highest, rune.position.y);
+                yield return null;
+                elapsed += Time.deltaTime;
+            }
+            Assert.Greater(highest - lowest, .03f, "The rune still floats inside the cell");
             yield return Snapshot("rune");
 
             // Isolate collection from a shield being consumed on the enemies' very next hit.

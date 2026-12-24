@@ -20,7 +20,7 @@ namespace Viking.Tests
             Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
 
             var row = GameObject.Find("Armor").transform;
-            var hint = (Behaviour)row.Find("Label").GetComponent("TextMeshProUGUI");
+            var hint = (Graphic)row.Find("Label").GetComponent("TextMeshProUGUI");
             Image[] Charges() => row.GetComponentsInChildren<Image>().Where(i => i.name == "Charge").ToArray();
             bool Settled(int count) => Charges().Length == count && Charges().All(i => i.transform.localScale == Vector3.one);
 
@@ -61,6 +61,9 @@ namespace Viking.Tests
             yield return Until(() => Settled(0) && dropped.sortingOrder == 8, "pickup on the board");
             Assert.IsTrue(hint.enabled);
             Assert.AreEqual("Подбери", Read(hint, "text"));
+            var tint = hint.canvasRenderer.GetColor() * hint.color;
+            Assert.Greater(tint.a, .95f, "The pickup hint must be opaque after the last block");
+            Assert.Greater(tint.grayscale, .8f, "Keep the pickup hint bright on the dark panel");
             Assert.AreEqual(1, Read(build, "ShieldRunes"));
             yield return Snapshot("shields-empty");
 
