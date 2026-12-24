@@ -83,7 +83,7 @@ internal static class EnemyAlmanac
             }
             else
             {
-                Padlock(SagaMenu.Place(SagaMenu.Create(tile, "Locked"), .31f, .35f, .69f, .77f));
+                SagaMenu.Padlock(SagaMenu.Place(SagaMenu.Create(tile, "Locked"), .31f, .35f, .69f, .77f));
             }
 
             Label(tile, "Name", known ? entry.name : DataBook.Format("EnemyAlmanac.31", $"Этаж {entry.floor}"), 39,
@@ -150,7 +150,7 @@ internal static class EnemyAlmanac
         var entry = Entries[index];
         if (!BootStrap.GameInfoManager.HasEncountered(entry.type))
         {
-            Padlock(SagaMenu.Place(SagaMenu.Create(card, "Locked"), .387f, .52f, .613f, .766f));
+            SagaMenu.Padlock(SagaMenu.Place(SagaMenu.Create(card, "Locked"), .387f, .52f, .613f, .766f));
             Label(card, "Title", DataBook.Text("EnemyAlmanac.33", "Незнакомый враг"), 66, SagaMenu.Gold, .12f, .377f, .88f, .5f);
             Label(card, "Hint", DataBook.Format("EnemyAlmanac.34", $"Спустись на {entry.floor}-й этаж.\nПосле встречи с врагом здесь\nпоявятся его приёмы."), 49,
                 SagaMenu.Cream, .106f, .122f, .894f, .365f);
@@ -200,22 +200,6 @@ internal static class EnemyAlmanac
     private static void Portrait(RectTransform area, EnemyType type)
     {
         SagaMenu.Art(area, Illustration(type)).preserveAspect = true;
-    }
-
-    private static void Padlock(Transform area)
-    {
-        // The padlock atlas stores the shackle and the body on separate rows.
-        var sheet = Resources.Load<Texture2D>("Saga/Lock");
-        var steel = SagaMenu.Place(SagaMenu.Create(area, "Shackle"), .169f, .38f, .831f, 1f)
-            .gameObject.AddComponent<RawImage>();
-        steel.raycastTarget = false;
-        steel.texture = sheet;
-        steel.uvRect = new Rect(.20f, .53f, .59f, .47f);
-        var gold = SagaMenu.Place(SagaMenu.Create(area, "Gold"), 0, 0, 1, .531f)
-            .gameObject.AddComponent<RawImage>();
-        gold.raycastTarget = false;
-        gold.texture = sheet;
-        gold.uvRect = new Rect(.06f, 0, .88f, .46f);
     }
 
     internal static TMP_Text Label(Transform parent, string name, string value, float size, Color tint,

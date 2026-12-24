@@ -11,6 +11,7 @@ public sealed class QuestPanel : MonoBehaviour
     private Player _player;
     private Image _panel;
     private TMP_Text _armor;
+    private GuardianCharges _charges;
     private TMP_Text _ammo;
     private TMP_Text _power;
     private TMP_Text _shield;
@@ -49,6 +50,8 @@ public sealed class QuestPanel : MonoBehaviour
         }
 
         _armor = Badge("Armor", GuardianShield.Icon);
+        _armor.color = SagaMenu.Cream;
+        _armor.transform.parent.GetChild(0).GetComponent<Image>().color = new Color(.68f, .68f, .68f);
         _ammo = Badge("Quiver", SagaArt.Item(6));
         _power = Badge("Power", HubArt.Rune(1));
         _shield = Badge("Shield", HubArt.Rune(2));
@@ -157,14 +160,9 @@ public sealed class QuestPanel : MonoBehaviour
 
         Set(_dash, build.Bonus == FloorBonus.FreeStep ? (build.DashReady ? DataBook.Text("QuestPanel.02", "Иди ×2") : DataBook.Text("QuestPanel.03", "Рывок")) : null);
         _dash.color = build.DashReady ? new Color32(94, 255, 195, 255) : SagaMenu.Cream;
-        string block = build.ArmorPoints == 0 ? DataBook.Text("QuestPanel.04", "Подбери") : DataBook.Format("QuestPanel.05", $"Блок {build.ArmorPoints}/{build.MaxArmor}");
-        Set(_armor, build.Path == HeroPath.Guardian ? block : null);
-        if (build.Path == HeroPath.Guardian)
-        {
-            _armor.color = build.ArmorPoints == 0 ? new Color32(197, 189, 164, 255) : new Color32(110, 233, 255, 255);
-            _armor.transform.parent.GetChild(0).GetComponent<Image>().color = build.ArmorPoints > 0
-                ? Color.white : new Color(.68f, .68f, .68f);
-        }
+        Set(_armor, build.Path == HeroPath.Guardian
+            ? (build.ArmorPoints == 0 ? DataBook.Text("QuestPanel.04", "Подбери") : string.Empty)
+            : null);
         Set(_ammo, _player is PlayerArcher ? $"{build.Arrows}/{RunBuild.Capacity}" : null);
         Set(_power, build.StrikeRunes > 0 ? DataBook.Format("QuestPanel.06", $"Сила ×{build.StrikeRunes}") : null);
         Set(_shield, build.ShieldRunes > 0 ? DataBook.Format("QuestPanel.07", $"Щит ×{build.ShieldRunes}") : null);
@@ -196,6 +194,11 @@ public sealed class QuestPanel : MonoBehaviour
             SagaHud.Place(badge, 0, 1, 309, stride, 171, -348 - (i + .5f) * stride);
             SagaHud.Place(badge.GetChild(0), .5f, .5f, size, size, -103);
             SagaHud.Place(_visible[i].transform, .5f, .5f, 190, stride - 10, 32);
+        }
+        if (build.Path == HeroPath.Guardian)
+        {
+            _charges ??= new GuardianCharges(_armor);
+            _charges.Display(build.MaxArmor, build.ArmorPoints, stride);
         }
     }
 

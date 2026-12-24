@@ -4,7 +4,7 @@ using UnityEngine;
 public class MenuManager : MonoBehaviour
 {
     [SerializeField] PlayerClassSelectManager _classManager;
-
+    private ArcherSeal _archerSeal;
 
     internal static bool ReturnToHub;
 
@@ -33,6 +33,11 @@ public class MenuManager : MonoBehaviour
         _classManager.gameObject.SetActive(false);
         Campaign.PrepareHero();
         var buttons = _classManager.transform.parent.Find("Buttons");
+        if (!_archerSeal)
+        {
+            _archerSeal = ArcherSeal.Create(buttons);
+        }
+        _archerSeal.Refresh();
         var marker = buttons.Find("TestProfile");
         if (!marker && DeveloperMode.Enabled)
         {
@@ -168,8 +173,7 @@ public class MenuManager : MonoBehaviour
     public void ResetProgress()
     {
         AchievementsManager.Instance.ResetProgress();
-        _classManager.Init();
-        _classManager.gameObject.SetActive(false);
+        BindProfile();
     }
 
 

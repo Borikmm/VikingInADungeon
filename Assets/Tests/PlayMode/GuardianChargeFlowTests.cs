@@ -1,0 +1,81 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Viking.Tests
+{
+    public sealed partial class DungeonFlowTests
+    {
+        [UnityTest]
+        public IEnumerator GuardianShieldsFallIndividuallyAndReturnOnPickup()
+        {
+            yield return LoadDamageHero(@"{""Stage4"":1,""FirstBlood"":1}", false);
+            yield return ClearWave();
+            Assert.IsNull(GameObject.Find("Armor"));
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+
+            var row = GameObject.Find("Armor").transform;
+            var hint = (Behaviour)row.Find("Label").GetComponent("TextMeshProUGUI");
+            Image[] Charges() => row.GetComponentsInChildren<Image>().Where(i => i.name == "Charge").ToArray();
+            bool Settled(int count) => Charges().Length == count && Charges().All(i => i.transform.localScale == Vector3.one);
+
+            yield return Until(() => Settled(1), "initial single shield");
+            Assert.IsFalse(hint.enabled);
+            Assert.AreEqual(string.Empty, Read(hint, "text"));
+            yield return Snapshot("shields-base");
+
+            var build = Read(Hero, "Build");
+            Call(build, "Upgrade", Enum.Parse(GameType("PathTalent"), "Support"));
+            Call(build, "Descend", false, Enum.Parse(GameType("FloorBonus"), "None"));
+            Call(build, "TryStoreRune", Enum.Parse(GameType("FloorObject"), "Shield"));
+            Call(Hero, "RefreshStatus");
+            yield return Until(() => Settled(2), "two shields after Bastion");
+            Assert.IsFalse(row.GetComponentsInChildren<Graphic>().Any(g => g.raycastTarget));
+            var shields = Charges();
+            Assert.Greater(shields[1].transform.position.x, shields[0].transform.position.x);
+            Assert.IsTrue(row.parent.Find("Shield").gameObject.activeInHierarchy);
+            yield return Snapshot("shields-two");
+
+            float speed = Time.timeScale;
+            Time.timeScale = .1f;
+            yield return null;
+            Damage(Hero, 1);
+            yield return Until(() => shields[1].rectTransform.anchoredPosition.y < -2, "falling shield");
+            Time.timeScale = 0;
+            yield return Snapshot("shields-hit");
+            Time.timeScale = speed;
+            yield return Until(() => Settled(1), "right shield gone");
+            Assert.AreSame(shields[0], Charges().Single());
+            Assert.IsFalse(Find("GuardianShield"));
+            Assert.IsFalse(hint.enabled);
+            yield return Snapshot("shields-one");
+
+            Damage(Hero, 1);
+            var landing = LandscapeCells().Single(c => Read(c, "DroppedShield") != null);
+            var dropped = Find("GuardianShield").GetComponentInChildren<SpriteRenderer>();
+            yield return Until(() => Settled(0) && dropped.sortingOrder == 8, "pickup on the board");
+            Assert.IsTrue(hint.enabled);
+            Assert.AreEqual("Подбери", Read(hint, "text"));
+            Assert.AreEqual(1, Read(build, "ShieldRunes"));
+            yield return Snapshot("shields-empty");
+
+            for (int step = 0; step < 2 && !ReferenceEquals(Cell(Hero), landing); step++)
+            {
+                Tap(Cell(Hero));
+                Tap(Call(Presenter, "NextStepToward", Cell(Hero), landing));
+                yield return Ready();
+            }
+            Assert.AreSame(landing, Cell(Hero));
+            yield return Until(() => Settled(2), "both shields restored");
+            Assert.IsFalse(hint.enabled);
+            Assert.AreEqual(2, Read(build, "ArmorPoints"));
+            yield return Snapshot("shields-recovered");
+        }
+    }
+}
+#endif

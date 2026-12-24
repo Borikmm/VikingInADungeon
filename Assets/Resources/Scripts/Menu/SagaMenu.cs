@@ -139,6 +139,22 @@ public static class SagaMenu
         Action(Place(close.Find("Button")), DataBook.Text("SagaMenu.23", "Назад"), 1);
     }
 
+    internal static void Padlock(Transform area)
+    {
+        // The padlock atlas stores the shackle and the body on separate rows.
+        var sheet = Resources.Load<Texture2D>("Saga/Lock");
+        var steel = SagaMenu.Place(SagaMenu.Create(area, "Shackle"), .169f, .38f, .831f, 1f)
+            .gameObject.AddComponent<RawImage>();
+        steel.raycastTarget = false;
+        steel.texture = sheet;
+        steel.uvRect = new Rect(.20f, .53f, .59f, .47f);
+        var gold = SagaMenu.Place(SagaMenu.Create(area, "Gold"), 0, 0, 1, .531f)
+            .gameObject.AddComponent<RawImage>();
+        gold.raycastTarget = false;
+        gold.texture = sheet;
+        gold.uvRect = new Rect(.06f, 0, .88f, .46f);
+    }
+
     private static void PlayClick()
     {
         BootStrap.MusicManager.PlaySound("Button");
