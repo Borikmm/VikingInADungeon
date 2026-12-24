@@ -50,7 +50,7 @@ namespace Viking.Tests
             UnlockHub();
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 777 });
             yield return null;
-            Click("OpenHub");
+            OpenMarketAfterDeath();
             Assert.IsFalse(GameObject.Find("HubDepart").GetComponent<Button>().enabled);
             yield return Snapshot("hub-first-visit");
             Click("SkipTour");
@@ -94,7 +94,7 @@ namespace Viking.Tests
             Assert.IsTrue(GameObject.Find("HubDepart").GetComponent<Button>().enabled);
             Click("HubBack");
             yield return null;
-            Click("OpenHub");
+            OpenMarketAfterDeath();
             Assert.IsNull(GameObject.Find("Tour"), "The tour is not forced again");
         }
 
@@ -109,7 +109,7 @@ namespace Viking.Tests
             Rescue(0);
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 20000 });
             yield return null;
-            Click("OpenHub");
+            OpenMarketAfterDeath();
             Click("Friend-0");
             Assert.IsNull(GameObject.Find("CompanionPanel"), "Chat requires walking to the companion");
             yield return WalkInHub(4, 4);
@@ -167,7 +167,7 @@ namespace Viking.Tests
             yield return Loaded("Menu");
             UnlockHub();
             yield return null;
-            Click("Canvas/Buttons/OpenHub");
+            OpenMarketAfterDeath();
             foreach (var shop in new[] { "Axe", "Potions", "Skin", "Slot" })
             {
                 yield return ApproachShop(shop);
@@ -196,7 +196,7 @@ namespace Viking.Tests
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 650 });
             UnlockHub();
             yield return null;
-            Click("Canvas/Buttons/OpenHub");
+            OpenMarketAfterDeath();
             yield return ApproachShop("Skin");
             Click("Item-skin2");
             Click("Buy-skin2");
@@ -237,8 +237,8 @@ namespace Viking.Tests
             }
             if (full && SceneManager.GetActiveScene().name == "Menu")
             {
-                yield return Until(() => CanPress("EnterHall"), "boss victory in the hub");
-                Click("EnterHall");
+                yield return Until(() => CanPress("NewRun"), "boss victory");
+                Assert.IsFalse(GameObject.Find("Hub"));
                 Assert.IsNotNull(ExpeditionValue("Skin"));
                 Assert.IsNotNull(ExpeditionValue("Axe"));
                 yield break;
@@ -269,7 +269,7 @@ namespace Viking.Tests
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1000 });
             UnlockHub();
             yield return null;
-            Click("Canvas/Buttons/OpenHub");
+            OpenMarketAfterDeath();
             yield return ApproachShop("Axe");
             Click("Buy-axe1");
             Click("ShopBack");
@@ -286,6 +286,8 @@ namespace Viking.Tests
             Assert.AreEqual("Bows2", GameObject.Find("Traveler/Bow").GetComponent<Image>().sprite.name);
             yield return Snapshot("hub-thunder-bow");
             yield return ApproachShop("Depart");
+            Click("Canvas/SelectPlayerPanel/BG/Buttons/Right");
+            Click("Canvas/SelectPlayerPanel/BG/Cards/Archer/Play");
             yield return Loaded("SampleScene");
             yield return Ready();
             var actor = Hero.transform.Find("Saga");
@@ -309,7 +311,7 @@ namespace Viking.Tests
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1000 });
             UnlockHub();
             yield return null;
-            Click("Canvas/Buttons/OpenHub");
+            OpenMarketAfterDeath();
             yield return Until(() => CanPress("SkipTour"), "Market lesson");
             Click("SkipTour");
             Click("ConfirmSkip");
@@ -398,7 +400,7 @@ namespace Viking.Tests
             Assert.IsNotNull(GameObject.Find("Empty-1"), "Extra slot survives defeat");
             Assert.AreEqual("Trainees0", GameObject.Find("Traveler/Hero").GetComponent<Image>().sprite.name);
             Click("HubBack");
-            Assert.IsTrue(CanPress("Canvas/Buttons/OpenHub"));
+            Assert.IsFalse(CanPress("Canvas/Buttons/OpenHub"));
         }
     }
 }

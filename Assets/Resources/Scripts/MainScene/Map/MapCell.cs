@@ -30,14 +30,16 @@ public class MapCell : MonoBehaviour
 
     public bool IsAbyss = false;
     public bool IsRock => _rock;
-    public bool IsBlocked => IsAbyss || IsRock;
+    internal bool Fixture { get; set; }
+    public bool IsBlocked => IsAbyss || IsRock || Fixture;
     public FloorPickup Pickup { get; internal set; }
     public bool HasCrate => Pickup && Pickup.Kind == FloorObject.Crate;
     internal AllyUnit Helper { get; set; }
     public bool HasAlly => Helper != null;
     public bool CanHeroEnter => !IsBlocked && (!HasAlly || Helper.CanSwap) && (!EntityInside || !EntityInside.IsAlife);
     internal GuardianShield DroppedShield { get; set; }
-    internal bool IsEnemyTerrain => !HasAlly && !IsBlocked && !Pickup && !DroppedShield;
+    internal bool AvoidIce { get; set; }
+    internal bool IsEnemyTerrain => !AvoidIce && !HasAlly && !IsBlocked && !Pickup && !DroppedShield;
     public bool CanEnemyEnter => IsEnemyTerrain && (!EntityInside || !EntityInside.IsAlife);
 
 

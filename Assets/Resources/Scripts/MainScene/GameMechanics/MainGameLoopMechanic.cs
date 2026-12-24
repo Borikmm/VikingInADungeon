@@ -63,13 +63,25 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
         try
         {
             var order = routes?.InOrder(actors) ?? actors;
-            await UniTask.WhenAll(order.Select(entity => Allies.RespondAsync(_map, entity)));
+            await UniTask.WhenAll(order.Select(entity => IsTutor ? Allies.RespondAsync(_map, entity) : FieldEvents.RespondAsync(_map, entity)));
         }
         finally
         {
             presenter.EnemyRoutes = null;
         }
 
+
+        if (!IsTutor && _map)
+        {
+            await FieldEvents.AfterTurnAsync(_map);
+            foreach (var actor in actors)
+            {
+                if (actor && actor is Enemy enemy)
+                {
+                    enemy.Rooted = false;
+                }
+            }
+        }
 
         if (IsTutor || !_player || _player.XP <= 0) return;
 

@@ -10,10 +10,45 @@ internal static class CombatFloat
         {
             return;
         }
+        if (target.DamageSources is { Count: > 0 } effects)
+        {
+            Card(target, effects, "−" + loss);
+            return;
+        }
         var root = Root(target, "HitNumber", -.34f);
         Backing(root, loss >= 10 ? .92f : .69f, .52f);
         var label = Label(root, "−" + loss, 5.2f, target is Player ? new Color32(255, 103, 90, 255) : Color.white);
         Rise(root, label, -.16f);
+    }
+
+    internal static void Card(BaseEntity target, System.Collections.Generic.IList<Feat> effects, string value)
+    {
+        if (!target || !target.ThisMapSell)
+        {
+            return;
+        }
+        var root = Root(target, "TalentHit", -.14f);
+        float offset = target.CardHeight();
+        root.position += Vector3.up * offset;
+        bool number = !string.IsNullOrEmpty(value);
+        float icons = effects.Count * .41f;
+        float width = number ? Mathf.Max(.67f, .22f * value.Length) : 1.24f;
+        Backing(root, icons + width + .21f, .58f);
+        for (int i = 0; i < effects.Count; i++)
+        {
+            var icon = new GameObject(effects[i].ToString()).AddComponent<SpriteRenderer>();
+            icon.transform.SetParent(root, false);
+            SagaArt.Fit(icon, Feats.Icon(effects[i]), .4f, .4f, 118);
+            icon.transform.localPosition = Vector3.right * (i * .41f + .2f - (icons + width) / 2f);
+        }
+        var text = Label(root, number ? value : Feats.Name(effects[0]), number ? 4.1f : 2.8f,
+            number ? Color.white : new Color32(255, 227, 144, 255));
+        text.rectTransform.sizeDelta = new Vector2(width, .51f);
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 1.5f;
+        text.fontSizeMax = text.fontSize;
+        text.transform.localPosition = Vector3.right * (icons * .5f);
+        Rise(root, text, -.09f);
     }
 
     internal static void Coin(Enemy target, int amount)

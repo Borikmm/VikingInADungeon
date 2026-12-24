@@ -26,6 +26,9 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     private bool _spent;
     public bool IsRare { get; private set; }
 
+    internal bool Rooted, Silenced, Dented, Intercepted;
+    internal int FullHealth { get; private set; }
+
     public EnemyType Type => _enemyType;
     public int Rank { get; private set; }
     public int Damage => _damage;
@@ -35,6 +38,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     {
         (_xp, _damage) = EnemyRanks.Stats(type, rank);
         _xp += Campaign.BonusHealth;
+        FullHealth = _xp;
         _damage += Campaign.BonusDamage;
         _enemyType = type;
         Rank = rank;
@@ -48,6 +52,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         }
         IsRare = true;
         _xp += DataBook.Int("rare.health", 2);
+        FullHealth = _xp;
     }
 
     protected bool UseSpecial()
@@ -112,7 +117,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
 
     internal async UniTask MoveToOpenCell(MapCell destination)
     {
-        if (destination == null || !destination.CanEnemyEnter)
+        if (Rooted || destination == null || !destination.CanEnemyEnter)
         {
             return;
         }
@@ -123,6 +128,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         if (this && destination)
         {
             Map.Presenter.FinishMove(destination, gameObject);
+            await BattleSkills.Approach(this);
         }
     }
 

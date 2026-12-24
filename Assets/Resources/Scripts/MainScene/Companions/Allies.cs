@@ -20,6 +20,8 @@ public sealed class Allies : MonoBehaviour
 
     public static Sprite Gem => RareDrop.Gem;
     public static bool ExitLocked => _current && _current._rescue;
+    internal static bool ForceField { get; private set; }
+    internal static bool Forge { get; private set; }
 
     public static Sprite Portrait(int id)
     {
@@ -35,6 +37,7 @@ public sealed class Allies : MonoBehaviour
 
     public static void Enter(Map map, int floor, bool isBoss)
     {
+        Forge = ForceField = false;
         if (_current)
         {
             _current.Close();
@@ -53,7 +56,9 @@ public sealed class Allies : MonoBehaviour
         if (forced >= 0)
         {
             party._forceRare = forced == 3;
-            if (!party._forceRare)
+            Forge = forced == 4;
+            ForceField = forced == 5;
+            if (forced < 3)
             {
                 party.Encounter(forced);
             }
@@ -63,21 +68,21 @@ public sealed class Allies : MonoBehaviour
         {
             BootStrap.GameInfoManager.RecordSpecial(floor == 50 ? "frost" : "fire");
         }
-        if (!isBoss && floor >= DataBook.Int("rescue.first", 25) &&
-            Random.Range(0, 100) < DataBook.Int("rescue.chance", 16))
+        if (isBoss)
         {
-            var available = new List<int>();
-            for (int id = 0; id < 3; id++)
-            {
-                if (!Fellowship.Recruited(id))
-                {
-                    available.Add(id);
-                }
-            }
-            if (available.Count > 0)
-            {
-                party.Encounter(available[Random.Range(0, available.Count)]);
-            }
+            return;
+        }
+        var journey = BootStrap.GameInfoManager.Pack.Journey;
+        int selected = FloorMeeting.Draw(journey, floor, FieldEvents.ForgeUnlocked);
+        if (selected < 0)
+        {
+            return;
+        }
+        journey.Meetings[selected]++;
+        Forge = selected == FloorMeeting.Forge;
+        if (!Forge)
+        {
+            party.Encounter(selected);
         }
     }
 

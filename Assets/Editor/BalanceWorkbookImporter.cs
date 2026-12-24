@@ -12,7 +12,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-[ScriptedImporter(2, "xlsx")]
+[ScriptedImporter(3, "xlsx")]
 public sealed class BalanceWorkbookImporter : ScriptedImporter
 {
     private const string Folder = "Assets/Resources/Баланс/";
@@ -169,6 +169,37 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                 }
                 switch (format)
                 {
+                    case "С этажа":
+                        if (id is not ("event.bjorn" or "event.archer" or "event.roger" or "event.forge"))
+                        {
+                            throw new InvalidDataException(location + " — неизвестная встреча.");
+                        }
+                        int first = Value(2, 1, Campaign.Last);
+                        Put(id + ".first", first.ToString());
+                        Put(id + ".last", Value(3, first, Campaign.Last).ToString());
+                        Put(id + ".limit", Value(4, 0, Campaign.Last).ToString());
+                        if (id == "event.forge")
+                        {
+                            Put(id + ".chance", Value(6, 0, 100).ToString());
+                            Put(id + ".priority", Value(7, 0, 1).ToString());
+                        }
+                        else
+                        {
+                            Put(id + ".weight", Value(5, 0, 10000).ToString());
+                        }
+                        break;
+                    case "Уровень":
+                        if (!id.StartsWith("feat.", StringComparison.Ordinal) ||
+                            !Enum.TryParse(id.Substring(5), out Feat talent) || !Enum.IsDefined(typeof(Feat), talent) ||
+                            Feats.Id(talent) != id)
+                        {
+                            throw new InvalidDataException(location + " — неизвестный талант.");
+                        }
+                        int level = Value(2, 1, Feats.Max(talent));
+                        Put(id + ".power" + level, Value(3, talent == Feat.Push ? -1 : 0, 999).ToString());
+                        Put(id + ".uses" + level, Value(4, 0, 100).ToString());
+                        Put(id + ".rarity" + level, Value(5, 1, 5).ToString());
+                        break;
                     case "Текст":
                         string text = fields[2];
                         if (int.TryParse(fields[3], out int count) && count > 0)
@@ -255,6 +286,30 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
         if (rows.Count == 0)
         {
             throw new InvalidDataException(path);
+        }
+        if (rows.Keys.Any(key => key.StartsWith("event.", StringComparison.Ordinal)))
+        {
+            foreach (string key in new[] { "event.bjorn", "event.archer", "event.roger", "event.forge" })
+            {
+                if (!rows.ContainsKey(key + ".first"))
+                {
+                    throw new InvalidDataException("Нет строки события " + key);
+                }
+            }
+        }
+        if (rows.Keys.Any(key => key.StartsWith("feat.", StringComparison.Ordinal)
+            && key.Contains(".rarity")))
+        {
+            foreach (var feat in Feats.All)
+            {
+                for (int level = 1; level <= Feats.Max(feat); level++)
+                {
+                    if (!rows.ContainsKey(Feats.Id(feat) + ".power" + level))
+                    {
+                        throw new InvalidDataException($"Нет уровня {level} таланта {Feats.Id(feat)}");
+                    }
+                }
+            }
         }
         return rows;
     }

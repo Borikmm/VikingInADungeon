@@ -6,10 +6,10 @@ public static class HubLesson
     internal static LessonSlide[] Slides() => new[]
     {
         new LessonSlide(DataBook.Text("HubLesson.01", "Хаб"), DataBook.Text("HubLesson.17", "Встань рядом с лавкой и нажми на неё."),
-            DataBook.Text("HubLesson.03", "Покупай вещи за золото с врагов."),
-            DataBook.Text("HubLesson.18", "Спуск в подземелье — у каменной арки."), DrawMarket),
+            DataBook.Text("HubLesson.03", "Вернуться в хаб можно после поражения."),
+            DataBook.Text("HubLesson.18", "У арки выбери этаж для новой вылазки."), DrawMarket),
         new LessonSlide(DataBook.Text("HubLesson.05", "Снаряжение"), DataBook.Text("HubLesson.06", "Оружие усиливает атаки, одежда даёт сердца."),
-            DataBook.Text("HubLesson.07", "После победы вещи изнашиваются."),
+            DataBook.Text("HubLesson.07", "За победу на 100-м этаже −1 к прочности."),
             DataBook.Text("HubLesson.08", "При поражении потеряешь всё, что взял."), card => LessonCard.Icon(card, HubArt.Weapon(2)), true),
         new LessonSlide(DataBook.Text("HubLesson.09", "Рюкзак"), DataBook.Text("HubLesson.10", "Бери зелья и бомбы с собой."),
             DataBook.Text("HubLesson.11", "В бою нажми на предмет, чтобы его применить."),

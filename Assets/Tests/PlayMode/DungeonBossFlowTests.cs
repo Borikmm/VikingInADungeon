@@ -110,7 +110,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator FloorMilestonesUnlockBossAndVictoryReturnsToHall()
+        public IEnumerator FloorMilestonesUnlockBossAndVictoryContinuesToNextFloor()
         {
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
@@ -198,13 +198,29 @@ namespace Viking.Tests
             Assert.IsTrue(Earned("Finall"));
             yield return ReadDiscoveries();
             yield return Loaded("Menu");
-            yield return Until(() => CanPress("EnterHall"), "Boss return to hall");
+            yield return Until(() => CanPress("ContinueRun"), "Boss victory");
             Assert.AreEqual(21, JourneyValue("NextFloor"));
             Assert.IsTrue(Earned("Finall"));
             Assert.IsNull(Find("DungeonBoss"));
             yield return new WaitForSeconds(.4f);
             yield return Snapshot("first-boss-victory");
-            Click("EnterHall");
+            Assert.IsFalse(GameObject.Find("Hub"));
+            int gold = (int)ExpeditionValue("Gold");
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            Assert.AreEqual(gold, ExpeditionValue("Gold"));
+            Click("ContinueRun");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Assert.AreEqual(21, JourneyValue("CurrentFloor"));
+            Damage(Hero, 999);
+            yield return Until(() => CanPress("VisitHub"), "unlocked hub after defeat");
+            Click("Canvas/GameOverPanel/Button");
+            yield return Loaded("Menu");
+            Assert.IsFalse(GameObject.Find("Hub"));
+            Assert.IsTrue(CanPress("StartAt1"));
+            Assert.IsTrue(CanPress("StartAt20"));
+            Assert.IsFalse(CanPress("ResumeRun"));
         }
     }
 }

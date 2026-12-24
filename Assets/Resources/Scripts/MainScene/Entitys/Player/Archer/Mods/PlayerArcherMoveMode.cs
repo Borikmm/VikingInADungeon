@@ -49,6 +49,7 @@ public class PlayerArcherMoveMode : PlayerMode
 
     public override void ModeSeeCells()
     {
+        BattleSkills.ShowRoll(_thisPlayer);
         foreach (var cell in _map.Presenter.GetNeighbors(_thisPlayer.ThisMapSell))
         {
             if (cell.CanHeroEnter)

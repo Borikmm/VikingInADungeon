@@ -91,7 +91,7 @@ public sealed class ExpeditionBar : MonoBehaviour
         string summary = DataBook.Format("ExpeditionBar.02", $"Золото за вылазку   +{Expedition.Gold - _startGold}");
         if (_hadGear)
         {
-            summary += "\n" + (won ? DataBook.Text("ExpeditionBar.03", "Проверь прочность вещей в хабе.") :
+            summary += "\n" + (won ? DataBook.Text("ExpeditionBar.03", "Проверь прочность вещей в рюкзаке.") :
                 insured ? DataBook.Text("ExpeditionBar.04", "Страховка спасла вещи!") : DataBook.Text("ExpeditionBar.05", "Взятые вещи потеряны. Склад цел."));
         }
         _result.text = summary;

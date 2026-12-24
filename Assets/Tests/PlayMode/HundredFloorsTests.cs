@@ -15,6 +15,13 @@ namespace Viking.Tests
     {
         private static object JourneyValue(string key) => GameType("Campaign").GetProperty(key).GetValue(null);
         private static void UnlockHub() => GameType("Campaign").GetMethod("Unlock").Invoke(null, null);
+        private static void OpenMarketAfterDeath()
+        {
+            Assert.IsFalse(CanPress("OpenHub"));
+            GameType("MenuManager").GetField("ReturnToHub", BindingFlags.Static | BindingFlags.NonPublic)
+                .SetValue(null, true);
+            Call(Find("MenuManager"), "ShowHub");
+        }
         private static void Rescue(int id)
         {
             UnlockHub();
@@ -48,11 +55,13 @@ namespace Viking.Tests
                 GameType("Descent"));
             data.GetType().GetField("Passage").SetValue(data, run);
             yield return null;
-            Assert.IsTrue(CanPress("OpenHub"));
+            Assert.IsFalse(CanPress("OpenHub"));
+            Call(Find("MenuManager"), "ShowHub");
+            Assert.IsFalse(GameObject.Find("Hub"));
         }
 
         [UnityTest]
-        public IEnumerator ClearedPortalKeepsTheFourthRewardAndContinuesOnNextFloor()
+        public IEnumerator ClearedFloorKeepsTheFourthRewardWithoutOpeningAGate()
         {
             yield return LoadAtHall(25);
             Rescue(0);
@@ -69,26 +78,14 @@ namespace Viking.Tests
             yield return Ready();
             Assert.AreEqual(25, JourneyValue("CurrentFloor"));
             Assert.IsFalse(GameObject.Find("HallGate"));
-            foreach (var actor in Enemies.Cast<Component>().ToList())
-            {
-                Damage(actor, 999);
-            }
-            yield return ReadDiscoveries();
-            yield return Until(() => CanPress("HallGate"), "Clear floor to reveal hall gate");
-            yield return Snapshot("hall-gate");
-            Click("HallGate");
-            yield return Until(() => CanPress("InspectBoard"), "reward before hall");
+            yield return OpenRewardChoice();
+            Assert.IsFalse(GameObject.Find("HallGate"));
             var offers = RewardButtons();
             Assert.AreEqual(4, offers.Length);
             offers.Single(button => (string)Read(RewardOf(button), "Id") == "roger").onClick.Invoke();
-            yield return Loaded("Menu");
-            Assert.AreEqual(before + 1, Attack());
-            Assert.AreEqual(26, JourneyValue("NextFloor"));
-            Assert.IsTrue(GameObject.Find("Hub"));
+            yield return Until(() => (int)JourneyValue("CurrentFloor") == 26, "next floor without the hub");
+            Assert.IsFalse(GameObject.Find("Hub"));
             Assert.IsFalse(GameObject.Find("BossVictory"));
-            Click("HubBack");
-            Click("Canvas/Buttons/Start");
-            yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual(26, Read(Find("MSManager"), "Floor"));
             Assert.AreEqual(before + 1, Attack());
@@ -104,7 +101,9 @@ namespace Viking.Tests
             yield return LoadAtHall(21);
             Rescue(0);
             GameType("Fellowship").GetMethod("Select").Invoke(null, new object[] { 0 });
+            Call(ExpeditionState(), "Restore");
             Click("Canvas/Buttons/Start");
+            Click("ResumeRun");
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual(21, Read(Find("MSManager"), "Floor"));
@@ -125,10 +124,27 @@ namespace Viking.Tests
             Assert.AreEqual(true, JourneyValue("Unlocked"));
             Assert.AreEqual(0, GameType("Fellowship").GetProperty("Selected").GetValue(null));
             Assert.IsTrue(GameObject.Find("Hub"));
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1000 });
+            yield return ApproachShop("Axe");
+            Click("Buy-axe1");
+            Click("ShopBack");
+            yield return ApproachShop("Depart");
+            Assert.IsFalse(CanPress("ResumeRun"));
+            Assert.IsTrue(CanPress("StartAt1"));
+            Assert.IsFalse(CanPress("StartAt50"));
+            Click("StartAt20");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Assert.AreEqual(20, JourneyValue("CurrentFloor"));
+            Assert.IsNotNull(Find("DungeonBoss"));
+            Assert.AreEqual("Guardian", Read(Read(Hero, "Build"), "Path").ToString());
+            Assert.AreEqual(3, Read(Read(Hero, "Build"), "DamageUpgrades"));
+            Assert.Greater((int)ExpeditionValue("AxePower"), 0);
+            Assert.AreEqual(ExpeditionValue("AxePower"), Read(Read(Hero, "Build"), "WeaponPower"));
         }
 
         [UnityTest]
-        public IEnumerator LaterBossesEndInHallAndOnlyLastResetsTheRun()
+        public IEnumerator LaterBossesSkipHallAndOnlyLastResetsTheRun()
         {
             yield return LoadAtHall(50);
             for (int floor = 50; floor <= 100; floor += 50)
@@ -154,11 +170,24 @@ namespace Viking.Tests
                 Damage(lord, 999);
                 yield return ReadDiscoveries();
                 yield return Loaded("Menu");
-                yield return Until(() => CanPress("EnterHall"), "Automatic victory");
+                string action = floor == 50 ? "NewRun" : "FinishCampaign";
+                yield return Until(() => CanPress(action), "Victory without visiting the hub");
                 yield return new WaitForSeconds(.38f);
                 yield return Snapshot("victory-" + floor);
-                Click("EnterHall");
+                Assert.IsFalse(GameObject.Find("Hub"));
+                Click(action);
                 Assert.AreEqual(floor == 50 ? 51 : 1, JourneyValue("NextFloor"));
+                if (floor == 100)
+                {
+                    Click("Canvas/Buttons/Start");
+                }
+                Assert.IsFalse(CanPress("StartAt100"));
+                Assert.IsTrue(CanPress("StartAt50"));
+                Assert.IsTrue(CanPress("StartAt20"));
+                Assert.IsTrue(CanPress("StartAt1"));
+                Assert.AreEqual(floor == 50, CanPress("ResumeRun"));
+                yield return Snapshot("choose-after-" + floor);
+                Click("FloorBack");
             }
         }
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class VikingRewardsManager : BaseRewardsManager
+public partial class VikingRewardsManager : BaseRewardsManager
 {
     public List<BaseLineReward> BerserlRewards = new();
 
@@ -12,6 +12,7 @@ public class VikingRewardsManager : BaseRewardsManager
 
     protected override void InitHandlers()
     {
+        CreateTalentButtons();
     }
 
     private static Rarity? Tier(string id)
@@ -224,6 +225,7 @@ public class VikingRewardsManager : BaseRewardsManager
                 DataBook.Format("VikingRewardsManager.83", $"+{RunBuild.StrikeHeal} сердце за первую победу."), NextFloor, () => _player.NextBonus = FloorBonus.Strike);
         }
 
+        PrepareTalentPages(build);
         if (Fellowship.RogerActive)
         {
             Offer(RogerInfo(), Fellowship.TrainRoger);
@@ -285,12 +287,17 @@ public class VikingRewardsManager : BaseRewardsManager
 
     protected override void ProcessingPlayerRewardChouse(PlayerChouseReward choice)
     {
-        if (!_options.Contains(choice.Reward) || !gameObject.activeInHierarchy)
+        var current = _pageCards.Count > 0 ? _pageCards : _options;
+        if (!gameObject.activeInHierarchy || !current.Contains(choice.Reward))
         {
             return;
         }
         BootStrap.MusicManager.PlaySound("Button");
         choice.Reward.Action();
+        if (choice.Reward == _trioCard)
+        {
+            return;
+        }
         ClearOptions();
         gameObject.SetActive(false);
         BootStrap.EventBus.Raise(new NextLevel());
@@ -298,6 +305,7 @@ public class VikingRewardsManager : BaseRewardsManager
 
     private void ClearOptions()
     {
+        ClearTalentPages();
         foreach (var reward in _options)
         {
             Destroy(reward);

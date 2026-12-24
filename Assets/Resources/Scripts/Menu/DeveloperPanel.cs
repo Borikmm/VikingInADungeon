@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 internal sealed class DeveloperPanel : MonoBehaviour
 {
-    private enum Section { Quick, Late, Achievements }
+    private enum Section { Quick, Late, Achievements, Talents }
     private const int PageSize = 8;
     private static readonly int[] Presets = { 1, 4, 5, 20, 50, Campaign.Last };
 
@@ -15,6 +15,8 @@ internal sealed class DeveloperPanel : MonoBehaviour
     private Section _section;
     private int _floor = 1;
     private int _page;
+    private int _talentPage;
+    private RunSkills _talents = new();
     private HeroPath _path;
     private bool _archer;
     private bool _strong;
@@ -82,6 +84,7 @@ internal sealed class DeveloperPanel : MonoBehaviour
         {
             DeveloperMode.Switch(!testing);
             _section = Section.Quick;
+            _talents = new RunSkills();
             _message = null;
             Draw();
         });
@@ -111,6 +114,9 @@ internal sealed class DeveloperPanel : MonoBehaviour
                 break;
             case Section.Achievements:
                 Achievements();
+                break;
+            case Section.Talents:
+                Talents();
                 break;
         }
     }
@@ -169,13 +175,24 @@ internal sealed class DeveloperPanel : MonoBehaviour
                 AddPath(path.ToString(), path, _archer, 979 + step * (i + .5f), 643, step - 10);
             }
             Label(_path == HeroPath.None ? DataBook.Text("DeveloperPanel.18", "Без специализации") :
-                DataBook.Format("DeveloperPanel.19", $"Путь · {PathGuide.PathName(_path, _archer)}"), 1415, 791, 830, 38, HubUi.Mint);
+                DataBook.Format("DeveloperPanel.19", $"Путь · {PathGuide.PathName(_path, _archer)}"), 1415, 867, 830, 34, HubUi.Mint);
+        }
+        if (_floor > 1)
+        {
+            int count = Feats.All.Count(f => _talents.Rank(f) > 0);
+            Control("DevTalents", DataBook.Format("DeveloperPanel.40", $"Настроить таланты · {count}"),
+                1415, 787, 830, 106, () =>
+                {
+                    _section = Section.Talents;
+                    _talentPage = 0;
+                    Draw();
+                }, count > 0 ? 0 : 4);
         }
 
         Control("DevStart", DataBook.Format("DeveloperPanel.20", $"В бой · этаж {_floor}"), 365, 965, 572, 119,
-            () => DeveloperMode.StartFloor(_floor, _path, _strong, false, _archer), 0);
+            () => DeveloperMode.StartFloor(_floor, _path, _strong, false, _archer, _talents), 0);
         Control("DevBoss", DataBook.Format("DeveloperPanel.21", $"Пройти босса · {Campaign.Target(_floor)}"), 960, 965, 572, 119,
-            () => DeveloperMode.StartFloor(_floor, _path, _strong, true, _archer), 2);
+            () => DeveloperMode.StartFloor(_floor, _path, _strong, true, _archer, _talents), 2);
         Control("DevHub", DataBook.Text("DeveloperPanel.22", "В хаб"), 1555, 965, 572, 119, DeveloperMode.Hub);
     }
 
@@ -184,7 +201,11 @@ internal sealed class DeveloperPanel : MonoBehaviour
         _floor = Mathf.Clamp(floor, 1, Campaign.Last);
         if (_floor < 5)
         {
-            _path = HeroPath.None;
+            SetPath(HeroPath.None);
+        }
+        if (_floor == 1)
+        {
+            _talents = new RunSkills();
         }
         Draw();
     }
@@ -194,10 +215,84 @@ internal sealed class DeveloperPanel : MonoBehaviour
         bool selected = archer == _archer && (path == HeroPath.None || path == _path);
         Control("DevPath" + id, PathGuide.PathName(path, archer), x, y, width, 93, () =>
         {
-            _path = path;
+            SetPath(path);
             _archer = archer;
             Draw();
         }, selected ? 0 : 4);
+    }
+
+    private void SetPath(HeroPath path)
+    {
+        _path = path;
+        foreach (var feat in Feats.All)
+        {
+            if (Feats.Path(feat) != HeroPath.None && Feats.Path(feat) != path)
+            {
+                _talents.Ranks[(int)feat] = 0;
+            }
+        }
+    }
+
+    private void Talents()
+    {
+        var choices = Feats.All.Where(f => Feats.Path(f) == HeroPath.None || Feats.Path(f) == _path)
+            .OrderBy(f => Feats.Path(f) == HeroPath.None).ToArray();
+        int pages = (choices.Length + PageSize - 1) / PageSize;
+        Label(DataBook.Text("DeveloperPanel.41", "Нажимай, чтобы поднять уровень. После максимума талант отключится."),
+            960, 371, 1780, 32, HubUi.Mint);
+        for (int i = 0; i < PageSize && i + _talentPage * PageSize < choices.Length; i++)
+        {
+            var feat = choices[i + _talentPage * PageSize];
+            int rank = _talents.Rank(feat);
+            var card = HubUi.Plate(_layout, "DevFeat-" + feat, rank > 0 ? 0 : 4, 510 + i % 2 * 900,
+                464 + i / 2 * 120, 880, 111);
+            HubUi.Art(card, "Icon", Feats.Icon(feat), 105, 55, 81, 81);
+            HubUi.Text(card, "Name", Feats.Name(feat), 36, 406, 37, 494, 47, rank > 0 ? HubUi.Mint : HubUi.Pale);
+            int group = Feats.Group(feat);
+            string note = group > 0 ? DataBook.Format("DeveloperPanel.42", $"Один на выбор · группа {group}")
+                : Feats.Path(feat) == HeroPath.None ? DataBook.Text("TalentOffers.05", "Общее умение") : PathGuide.PathName(_path, _archer);
+            HubUi.Text(card, "Kind", note, 25, 406, 77, 493, 36, SagaMenu.Gold);
+            HubUi.Text(card, "Rank", $"{rank}/{Feats.Max(feat)}", 39, 731, 55, 148, 60, HubUi.Pale);
+            HubUi.Bind(card, () =>
+            {
+                if (group > 0)
+                {
+                    foreach (var other in choices)
+                    {
+                        if (other != feat && Feats.Group(other) == group)
+                        {
+                            _talents.Ranks[(int)other] = 0;
+                        }
+                    }
+                }
+                if (!_talents.Learn(feat))
+                {
+                    _talents.Ranks[(int)feat] = 0;
+                }
+                Draw();
+            });
+        }
+        Control("DevFeatPrev", DataBook.Text("DeveloperPanel.35", "Назад"), 230, 971, 330, 102, () =>
+        {
+            _talentPage--;
+            Draw();
+        }).interactable = _talentPage > 0;
+        Label($"{_talentPage + 1} / {pages}", 511, 971, 202, 42, SagaMenu.Gold);
+        Control("DevFeatNext", DataBook.Text("DeveloperPanel.36", "Дальше"), 781, 971, 330, 102, () =>
+        {
+            _talentPage++;
+            Draw();
+        }).interactable = _talentPage + 1 < pages;
+        Control("DevFeatClear", DataBook.Text("DeveloperPanel.43", "Сбросить"), 1170, 971, 388, 102, () =>
+        {
+            _talents = new RunSkills();
+            Draw();
+        }, 2);
+        Control("DevFeatDone", DataBook.Text("DeveloperPanel.44", "Готово"), 1614, 971, 477, 102, () =>
+        {
+            _section = Section.Quick;
+            Draw();
+        }, 0);
     }
 
     private void Late()
@@ -208,7 +303,9 @@ internal sealed class DeveloperPanel : MonoBehaviour
         Encounter("DevArcher", Fellowship.Name(1), 1, 647);
         Encounter("DevRoger", DataBook.Text("DeveloperPanel.25", "Роджер без кости"), 2, 764);
         Encounter("DevBone", DataBook.Text("DeveloperPanel.26", "Роджер с костью"), 2, 881, true);
-        Control("DevRare", DataBook.Text("DeveloperPanel.27", "Редкие враги"), 486, 998, 815, 101, () => DeveloperMode.Encounter(3));
+        Control("DevRare", DataBook.Text("DeveloperPanel.27", "Редкие враги"), 218, 998, 281, 101, () => DeveloperMode.Encounter(3));
+        Control("DevForge", DataBook.Text("Voyage16.Forge", "Кузница"), 493, 998, 245, 101, () => DeveloperMode.Encounter(4));
+        Control("DevField", DataBook.Text("Voyage16.Field", "Поле боя"), 760, 998, 267, 101, () => DeveloperMode.Encounter(5));
         Control("DevSupplies", DataBook.Text("DeveloperPanel.28", "+10 000 золота и 30 камней"), 1430, 530, 815, 101, () =>
         {
             DeveloperMode.Supplies();

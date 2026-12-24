@@ -81,6 +81,10 @@ public class Mag : Enemy, IShowRangeAttack
 
         if (CanShootPlayer(thisCell, playerCell))
         {
+            if (BattleSkills.StopShot(this))
+            {
+                return;
+            }
             await CastAsync(playerCell.transform);
             if (this)
             {

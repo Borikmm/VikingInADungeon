@@ -74,7 +74,10 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
                 ChainHound => DataBook.Int("hound.gold", 65),
                 _ => EnemyRanks.Gold(enemy.Type, enemy.Rank)
             };
-            Expedition.Collect(amount);
+            if (enemy is not DungeonBoss)
+            {
+                Expedition.Collect(amount);
+            }
             CombatFloat.Coin(enemy, amount);
         }
         if (@event.Enemy is DungeonBoss)

@@ -54,7 +54,7 @@ public class Archer : Enemy, IShowRangeAttack
         }
 
         // At most one retreat before firing. A melee hero who follows can catch the archer.
-        if (distance == 1 && !_retreated)
+        if (distance == 1 && !_retreated && !Rooted)
         {
             var retreat = FindRetreat(hero);
             if (retreat)
@@ -67,6 +67,10 @@ public class Archer : Enemy, IShowRangeAttack
 
         if (CanShootPlayer(ThisMapSell, hero))
         {
+            if (BattleSkills.StopShot(this))
+            {
+                return;
+            }
             _retreated = false;
             await ShoutAnimation(hero.transform);
             if (this)

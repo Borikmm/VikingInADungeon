@@ -22,8 +22,9 @@ internal sealed class TreeView : MonoBehaviour
     private RectTransform _map;
     private TreeLinks _links;
     private TreeScroll _scroll;
-    private Image _paths;
-    private Image _common;
+    private readonly List<(Image Button, float Position)> _sections = new();
+    private float _commonY;
+    private float _baseY;
     private RectTransform _thumb;
     private RectTransform _details;
     private RectTransform _focus;
@@ -57,7 +58,7 @@ internal sealed class TreeView : MonoBehaviour
         int discovered = nodes.Count(n => n.Known && n.ParentId != null);
         HubUi.Text(progress, "Counter", DataBook.Format("TreeView.03", $"Открыто {discovered} / {nodes.Count - 1}"),
             35, 253, 51, 308, 67, Gold);
-        CreateMap();
+        CreateMap(nodes);
         var card = HubUi.Art(_layout, "TreeCard", SagaArt.Card(true), 1573, 597, 613, 873, false);
         _details = card.rectTransform;
 
@@ -92,12 +93,18 @@ internal sealed class TreeView : MonoBehaviour
         }
     }
 
-    private void CreateMap()
+    private void CreateMap(IReadOnlyList<TalentNode> nodes)
     {
+        int extra = nodes.Where(n => n.MaxRank > 0 && n.Path != HeroPath.None)
+            .GroupBy(n => n.Path).Select(g => (g.Count() + 1) / 2).DefaultIfEmpty(0).Max();
+        int shared = (nodes.Count(n => n.MaxRank > 0 && n.Path == HeroPath.None) + 3) / 4;
+        _commonY = Page + 111 + extra * 180;
+        _baseY = _commonY + 242 + shared * 183;
+        float height = _baseY + 380;
         var viewport = HubUi.Box(_layout, "TreeScroll", 647, 538, MapWidth, Page);
         SagaMenu.Art(viewport, null, true).color = new Color32(0, 17, 23, 190);
         viewport.gameObject.AddComponent<RectMask2D>();
-        _map = HubUi.Box(viewport, "Branches", Center, 0, MapWidth, Page * 2);
+        _map = HubUi.Box(viewport, "Branches", Center, 0, MapWidth, height);
         _map.pivot = new Vector2(.5f, 1);
         _links = SagaMenu.Place(SagaMenu.Create(_map, "Links")).gameObject.AddComponent<TreeLinks>();
         _links.raycastTarget = false;
@@ -115,10 +122,23 @@ internal sealed class TreeView : MonoBehaviour
         thumb.color = Gold;
         _thumb = thumb.rectTransform;
         HubUi.Art(_thumb, "Knot", SagaArt.Insignia(0), 6, 104, 35, 35);
-        _paths = Control("TreePaths", DataBook.Text("TreeView.04", "Пути героя"), 226, 993, 342, () => _scroll.Jump(false));
-        _common = Control("TreeCommon", DataBook.Text("TreeView.05", "Общие умения"), 608, 993, 382, () => _scroll.Jump(true));
-        HubUi.Art(_layout, "Chosen", SagaArt.Insignia(3), 874, 994, 65, 65);
-        HubUi.Text(_layout, "Legend", DataBook.Text("TreeView.06", "В этой вылазке"), 34, 1066, 993, 310, 71, Mint);
+        float step = 921f / (extra > 0 ? 4 : 3);
+        void Section(string key, string title, float offset)
+        {
+            float position = 1 - offset / (height - Page);
+            float x = 47 + step * (_sections.Count + .5f);
+            var button = Control(key, title, x, 993, step - 6, () => _scroll.Jump(position));
+            _sections.Add((button, position));
+        }
+        Section("TreePaths", DataBook.Text("TreeView.18", "Пути"), 0);
+        if (extra > 0)
+        {
+            Section("TreeTalents", DataBook.Text("TreeView.19", "Таланты"), 560);
+        }
+        Section("TreeShared", DataBook.Text("TreeView.20", "Общие"), _commonY + 112);
+        Section("TreeCommon", DataBook.Text("TreeView.21", "Усиления"), height - Page);
+        HubUi.Art(_layout, "Chosen", SagaArt.Insignia(3), 1007, 994, 60, 60);
+        HubUi.Text(_layout, "Legend", DataBook.Text("TreeView.06", "В этой вылазке"), 27, 1138, 993, 193, 81, Mint, false, true);
         _scroll.onValueChanged.AddListener(value => SetScroll(value.y));
         SetScroll(1);
     }
@@ -126,8 +146,15 @@ internal sealed class TreeView : MonoBehaviour
     private void SetScroll(float position)
     {
         _thumb.anchoredPosition = new Vector2(3, -Mathf.Lerp(Page - 104, 104, position));
-        _paths.sprite = SagaArt.Plate(position >= .5f ? 0 : 4);
-        _common.sprite = SagaArt.Plate(position >= .5f ? 4 : 0);
+        int index = 0;
+        while (index + 1 < _sections.Count && position < (_sections[index].Position + _sections[index + 1].Position) / 2)
+        {
+            index++;
+        }
+        for (int i = 0; i < _sections.Count; i++)
+        {
+            _sections[i].Button.sprite = SagaArt.Plate(i == index ? 0 : 4);
+        }
     }
 
     private Image Control(string key, string caption, float x, float y, float width, UnityEngine.Events.UnityAction click)
@@ -140,7 +167,7 @@ internal sealed class TreeView : MonoBehaviour
     private void AddTalents(IReadOnlyList<TalentNode> nodes, TalentNode path, Vector2 start)
     {
         int column = 0;
-        foreach (var first in nodes.Where(n => n.ParentId == path.Id))
+        foreach (var first in nodes.Where(n => n.ParentId == path.Id && n.MaxRank == 0))
         {
             var position = new Vector2(start.x + (column++ == 0 ? -94 : 94), 483);
             Connect(start, position, first);
@@ -150,6 +177,14 @@ internal sealed class TreeView : MonoBehaviour
             Connect(position, end, second);
             AddNode(second, end, 104);
         }
+        int index = 0;
+        foreach (var node in nodes.Where(n => n.ParentId == path.Id && n.MaxRank > 0))
+        {
+            var position = new Vector2(start.x + (index % 2 == 0 ? -94 : 94), 839 + index / 2 * 180);
+            _links.Add(node.Known, node.Active, start, new Vector2(start.x, position.y - 39), position);
+            AddNode(node, position, 104);
+            index++;
+        }
     }
 
     private void AddCommon(IReadOnlyList<TalentNode> nodes, TalentNode root)
@@ -157,22 +192,34 @@ internal sealed class TreeView : MonoBehaviour
         // Bring the common branch down the margin instead of sharing the line
         // through the centre path. It can light up before choosing a class.
         var common = nodes.Where(n => n.ParentId == root.Id && n.Path == HeroPath.None).ToArray();
-        var start = new Vector2(Center, Page + 111);
+        var start = new Vector2(Center, _commonY);
         _links.Add(common.Any(n => n.Known), common.Any(n => n.Active),
             Root, new Vector2(1148, Root.y), new Vector2(1179, Root.y + 31),
-            new Vector2(1179, Page + 80), new Vector2(1148, start.y), start);
+            new Vector2(1179, start.y - 31), new Vector2(1148, start.y), start);
         var crest = HubUi.Art(_map, "Shared", TreeArt.Medallion, Center, start.y, 147, 147);
         Caption(crest.rectTransform, DataBook.Text("TreeView.05", "Общие умения"), 320, 38, Gold);
-        for (int i = 0; i < common.Length; i++)
+        int index = 0;
+        foreach (var node in common.Where(n => n.MaxRank > 0))
         {
-            var first = common[i];
-            var position = new Vector2(Center + (i - (common.Length - 1) * .5f) * 230, Page + 378);
-            Connect(start, position, first);
+            var position = new Vector2(Center + (index % 4 - 1.5f) * 285, _commonY + 222 + index / 4 * 183);
+            var fork = new Vector2(Center, position.y - 72);
+            _links.Add(node.Known, node.Active, start, fork, new Vector2(position.x, fork.y), position);
+            AddNode(node, position, 114);
+            index++;
+        }
+        var bonuses = common.Where(n => n.MaxRank == 0).ToArray();
+        var split = new Vector2(Center, _baseY - 146);
+        _links.Add(bonuses.Any(n => n.Known), bonuses.Any(n => n.Active), start, split);
+        for (int i = 0; i < bonuses.Length; i++)
+        {
+            var first = bonuses[i];
+            var position = new Vector2(Center + (i - (bonuses.Length - 1) * .5f) * 230, _baseY);
+            Connect(split, position, first);
             AddNode(first, position, 141);
             var second = nodes.FirstOrDefault(n => n.ParentId == first.Id);
             if (second != null)
             {
-                var end = new Vector2(position.x, Page + 626);
+                var end = new Vector2(position.x, _baseY + 248);
                 Connect(position, end, second);
                 AddNode(second, end, 141);
             }
@@ -215,7 +262,8 @@ internal sealed class TreeView : MonoBehaviour
         bool large = size > 120;
         if (node.Known)
         {
-            float width = large ? node.Path == HeroPath.None && node.ParentId != null ? 218 : 261 : 185;
+            float width = large ? node.Path == HeroPath.None && node.ParentId != null ? 218 : 261
+                : node.Path == HeroPath.None ? 248 : 185;
             Caption(face, node.Name, width, large ? 36 : 29, node.Active ? Mint : Cream);
         }
         if (node.Active)
@@ -227,7 +275,8 @@ internal sealed class TreeView : MonoBehaviour
         if (node.Count > 1)
         {
             var count = HubUi.Plate(face, "Stacks", 0, 12, 16, 93, 51);
-            HubUi.Text(count, "Value", "×" + node.Count, 32, 46, 26, 72, 39, Cream);
+            string value = node.MaxRank > 0 ? $"{node.Count}/{node.MaxRank}" : "×" + node.Count;
+            HubUi.Text(count, "Value", value, 32, 46, 26, 72, 39, Cream);
         }
 
         HubUi.Bind(face, () => Select(node, face));
@@ -312,6 +361,10 @@ internal sealed class TreeView : MonoBehaviour
         string status = node.Active
             ? node.Count > 1 ? DataBook.Format("TreeView.08", $"В этой вылазке ×{node.Count}") : DataBook.Text("TreeView.09", "В этой вылазке")
             : node.Known ? DataBook.Text("TreeView.10", "Открыто ранее") : DataBook.Text("TreeView.11", "Неизвестно");
+        if (node.Active && node.MaxRank > 1)
+        {
+            status = DataBook.Format("TreeView.22", $"В вылазке · Ур. {node.Rank}/{node.MaxRank}");
+        }
         var plate = HubUi.Plate(card, "Status", node.Active ? 0 : 4, middle, 379, 455, 83);
         HubUi.Text(plate, "TreeStatus", status, 35, 227, 41, 394, 58, node.Active ? Mint : Cream);
 

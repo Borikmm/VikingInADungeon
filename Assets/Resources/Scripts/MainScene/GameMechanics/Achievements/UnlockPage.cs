@@ -6,7 +6,7 @@ public sealed class UnlockPage
     public enum Emblem
     {
         Wait, Paths, Abyss, Axe, SkeletonArcher, Mage, Archer, Knife, Chasm, Boss,
-        PowerRune, ShieldRune, Rocks
+        PowerRune, ShieldRune, Rocks, Barrel, Ice, Chandelier, Horn, Forge
     }
 
     public Emblem art;
@@ -28,6 +28,11 @@ public sealed class UnlockPage
         Emblem.PowerRune => HubArt.Rune(1),
         Emblem.ShieldRune => HubArt.Rune(2),
         Emblem.Rocks => SagaArt.Landscape(3),
+        Emblem.Barrel => FieldArt.Barrel,
+        Emblem.Ice => FieldArt.Ice,
+        Emblem.Chandelier => FieldArt.Chandelier,
+        Emblem.Horn => FieldArt.Horn,
+        Emblem.Forge => FieldArt.Forge,
         _ => null
     };
 }

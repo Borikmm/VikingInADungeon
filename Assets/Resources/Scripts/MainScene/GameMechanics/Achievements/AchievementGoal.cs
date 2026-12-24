@@ -40,9 +40,11 @@ public readonly struct AchievementGoal
         }
 
         bool Completed(string id) => progress.TryGetValue(id, out float value) && value >= 1;
-        bool CanPursue(string id) => id switch
+        bool CanPursue(AchievementData goal) => goal.id switch
         {
             // Introduce throwing before the path reminder.
+            "FieldBarrel" or "FieldIce" or "FieldChandelier" =>
+                floor == goal.RecommendedFloor - 1,
             "Stage4" => !isArcher && floor <= 3,
             "RewardScroll" => floor <= 4 && (isArcher || Completed("Stage4")),
             "ArcherKnife" => isArcher,
@@ -57,7 +59,7 @@ public readonly struct AchievementGoal
 
         return achievements.Where(data => data.Path == path && data.Priority > 0 && !data.hiddenArchivement &&
                 !string.IsNullOrEmpty(data.GoalTitle) && access.TryGetValue(data.id, out bool unlocked) &&
-                unlocked && progress[data.id] < data.maxProgress && CanPursue(data.id))
+                unlocked && progress[data.id] < data.maxProgress && CanPursue(data))
             .Select(data => new AchievementGoal(data, progress[data.id], floor))
             .OrderByDescending(goal => goal.Score)
             .ThenByDescending(goal => goal.Priority)

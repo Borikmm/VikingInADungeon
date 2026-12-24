@@ -96,6 +96,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
     // Transfer occupancy once. Finishing an animation must never clear a follower's reservation.
     internal void ReserveMove(MapCell from, MapCell to, GameObject what)
     {
+        _map.Events?.Leaving(from);
         to.SetObjectOnCellBaforeAnim(what);
         to.ContainsObjects.Add(what);
         from.RemoveObjectInside(what);
@@ -156,6 +157,14 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
         }
 
         var cell = _mapModel.MapCells[y][x];
+        if (cell.EntityInside == _mapModel.Player && BattleSkills.CancelStep(_mapModel.Player))
+        {
+            return;
+        }
+        if (_map.Events?.Click(cell) == true)
+        {
+            return;
+        }
         if (_mapModel.Player.IsTutor && MSManager.MapHollow && _mapModel.StairPosition == (x, y) &&
             !GreenCells.Contains(cell))
         {
@@ -408,6 +417,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
 
     public void OnEvent(CanNotAction @event)
     {
+        FieldEvents.CancelAim(_map);
         _canAction = false;
         if (_mapModel.Player != null)
         {

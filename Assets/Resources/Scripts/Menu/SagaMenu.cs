@@ -7,7 +7,7 @@ public static class SagaMenu
     internal static readonly Color Cream = new Color32(255, 236, 195, 255);
     internal static readonly Color Gold = new Color32(255, 189, 74, 255);
 
-    public static void Apply(PlayerClassSelectManager selection, UnityEngine.Events.UnityAction openHub)
+    public static void Apply(PlayerClassSelectManager selection)
     {
         var canvas = selection.transform.parent;
         var background = Place(canvas.Find("BG"));
@@ -21,14 +21,11 @@ public static class SagaMenu
         var settings = buttons.Find("Settings");
         ConfigureSettings(canvas, settings);
         Action(Place(buttons.Find("Start"), .35f, .416f, .65f, .526f), DataBook.Text("SagaMenu.01", "Играть"), 0);
-        Action(Place(buttons.Find("Arhives"), .36f, .216f, .64f, .312f), DataBook.Text("SagaMenu.02", "Достижения"), 1);
-        var almanac = Place(Create(buttons, "Almanac"), .36f, .117f, .64f, .213f);
+        Action(Place(buttons.Find("Arhives"), .36f, .296f, .64f, .401f), DataBook.Text("SagaMenu.02", "Достижения"), 1);
+        var almanac = Place(Create(buttons, "Almanac"), .36f, .176f, .64f, .281f);
         Action(almanac, DataBook.Text("SagaMenu.03", "Альманах"), 1);
         almanac.GetComponent<Button>().onClick.AddListener(() => EnemyAlmanac.Show(buttons));
-        Action(Place(settings, .36f, .018f, .64f, .114f), DataBook.Text("SagaMenu.04", "Настройки"), 1);
-        var hub = Place(Create(buttons, "OpenHub"), .36f, .315f, .64f, .411f);
-        Action(hub, DataBook.Text("SagaMenu.05", "Хаб"), 2);
-        hub.GetComponent<Button>().onClick.AddListener(openHub);
+        Action(Place(settings, .36f, .056f, .64f, .161f), DataBook.Text("SagaMenu.04", "Настройки"), 1);
         ConfigureHeroes(selection.transform);
     }
 

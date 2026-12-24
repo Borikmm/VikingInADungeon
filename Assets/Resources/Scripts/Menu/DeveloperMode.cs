@@ -126,7 +126,7 @@ internal static class DeveloperMode
 
     internal static void Encounter(int id, bool bone = false)
     {
-        if (!Enabled || id is < 0 or > 3)
+        if (!Enabled || id is < 0 or > 5)
         {
             return;
         }
@@ -139,10 +139,11 @@ internal static class DeveloperMode
         {
             Fellowship.Select(-1);
         }
-        StartFloor(id switch { 2 => 51, 3 => 21, _ => 25 }, HeroPath.Guardian, true);
+        StartFloor(id switch { 2 => 51, 3 => 21, 4 => 26, 5 => 27, _ => 25 }, HeroPath.Guardian, true);
     }
 
-    internal static void StartFloor(int floor, HeroPath path, bool strong, bool winBoss = false, bool archer = false)
+    internal static void StartFloor(int floor, HeroPath path, bool strong, bool winBoss = false, bool archer = false,
+        RunSkills skills = null)
     {
         if (!Enabled)
         {
@@ -182,6 +183,20 @@ internal static class DeveloperMode
         if (floor > 1)
         {
             var run = new Descent { Floor = floor, Archer = archer, Path = floor >= 5 ? path : HeroPath.None };
+            if (_encounter == 4)
+            {
+                run.PowerRunes = 2;
+            }
+            if (_encounter == 5)
+            {
+                run.Skills.Learn(Feat.Push);
+                run.Skills.Learn(Feat.Barrel);
+                run.Skills.Learn(Feat.Gather);
+            }
+            else if (skills != null)
+            {
+                run.Skills = skills.Copy();
+            }
             if (strong)
             {
                 run.Health = RunBuild.MaxHealthUpgrades;
@@ -206,6 +221,9 @@ internal static class DeveloperMode
         "FirstBlood" => floor > 1,
         "Stage4" => floor >= 4,
         "RewardScroll" or "Stage5" => floor >= 5,
+        "FieldBarrel" => floor >= DataBook.Int("ach.FieldBarrel.floor", 7),
+        "FieldIce" => floor >= DataBook.Int("ach.FieldIce.floor", 12),
+        "FieldChandelier" => floor >= DataBook.Int("ach.FieldChandelier.floor", 18),
         "Stage10" => floor >= 10,
         "Stage15" => floor >= 15,
         "Stage20" => floor >= 20,

@@ -21,7 +21,9 @@ public sealed class QuestPanel : MonoBehaviour
     private TMP_Text _dash;
     private TMP_Text _protected;
     private TMP_Text _empowered;
-    private readonly TMP_Text[] _visible = new TMP_Text[10];
+    private TMP_Text _push;
+    private TMP_Text _barrel;
+    private readonly TMP_Text[] _visible = new TMP_Text[12];
     private int _floor;
     private HeroPath _path;
     private bool _refresh = true;
@@ -68,7 +70,22 @@ public sealed class QuestPanel : MonoBehaviour
         dash.navigation = new Navigation { mode = Navigation.Mode.None };
         dash.onClick.AddListener(_player.ToggleDash);
         SagaFocus.Create(back.transform);
+        _push = ActiveBadge(Feat.Push, FieldArt.Push);
+        _barrel = ActiveBadge(Feat.Barrel, FieldArt.Barrel);
         Refresh();
+    }
+
+    private TMP_Text ActiveBadge(Feat feat, Sprite icon)
+    {
+        var label = Badge(feat.ToString(), icon);
+        var back = label.transform.parent.GetComponent<Image>();
+        back.raycastTarget = true;
+        var button = back.gameObject.AddComponent<Button>();
+        button.targetGraphic = back;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        button.onClick.AddListener(() => _player.Map.Events?.Aim(feat));
+        SagaFocus.Create(back.transform).rectTransform.sizeDelta = new Vector2(-14, -15);
+        return label;
     }
 
     private TMP_Text Badge(string id, Sprite icon)
@@ -77,7 +94,7 @@ public sealed class QuestPanel : MonoBehaviour
         {
             "Armor" or "Shield" => 6,
             "Power" or "OpeningStrike" or "Empowered" => 5,
-            "Quiver" or "Dash" => 7,
+            "Quiver" or "Dash" or "Push" or "Barrel" => 7,
             "Invulnerable" => 6,
             _ => 4
         };
@@ -158,6 +175,21 @@ public sealed class QuestPanel : MonoBehaviour
             }
         }
 
+        void Skill(TMP_Text label, Feat feat, string name)
+        {
+            bool selected = _player.Map && _player.Map.Events?.Selected == feat;
+            int left = build.Skills.Remaining(feat);
+            bool ready = left > 0;
+            label.color = selected ? new Color32(255, 215, 72, 255) : ready ? Color.white : Color.gray;
+            label.fontSizeMin = 22;
+            var badge = label.transform.parent;
+            badge.GetComponent<Button>().interactable = ready;
+            badge.GetComponentInChildren<SagaFocus>(true).enabled = ready;
+            string title = left == int.MaxValue ? name : name + " ×" + left;
+            Set(label, build.Skills.Rank(feat) == 0 ? null : selected ? DataBook.Text("Field.Cancel", "Отмена") : title);
+        }
+        Skill(_push, Feat.Push, DataBook.Text("Field.Push", "Толкнуть"));
+        Skill(_barrel, Feat.Barrel, DataBook.Text("Field.Barrel", "Бочка"));
         Set(_dash, build.Bonus == FloorBonus.FreeStep ? (build.DashReady ? DataBook.Text("QuestPanel.02", "Иди ×2") : DataBook.Text("QuestPanel.03", "Рывок")) : null);
         _dash.color = build.DashReady ? new Color32(94, 255, 195, 255) : SagaMenu.Cream;
         Set(_armor, build.Path == HeroPath.Guardian

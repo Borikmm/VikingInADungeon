@@ -13,6 +13,8 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     protected BaseRewardsHandler _rewardsHandler;
 
     protected Player _player;
+    protected RectTransform ChoiceActions { get; private set; }
+    protected string Subtitle => _subtitle.text;
 
 
     /// <summary>
@@ -72,6 +74,8 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         SagaHud.Place(_adButton.transform, 0.5f, 0.5f, 680, 122, 0, -442);
         _adButton.gameObject.SetActive(false);
         CreateInspectButtons(shade);
+        ChoiceActions = SagaMenu.Create(transform, "ChoiceActions");
+        SagaHud.Place(ChoiceActions, .5f, .5f, 1920, 120, 0, -442);
         InitHandlers();
         BootStrap.EventBus.Register(this as IEventReceiver<PlayerChouseReward>);
     }
@@ -156,6 +160,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         _shade.color = inspect ? new Color(0, 0, 0, .02f) : _shadeColor;
         _heading.transform.parent.gameObject.SetActive(!inspect);
         _rewardsGrid.gameObject.SetActive(!inspect);
+        ChoiceActions.gameObject.SetActive(!inspect);
         _adButton.gameObject.SetActive(!inspect && _hadAd);
     }
 
@@ -255,7 +260,11 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         Floor = floor;
         _adButton.gameObject.SetActive(!_healUsed && _player.XP < _player.MaxHealth && YandexGameBridge.CanOfferHeal);
         SetHeading(DataBook.Text("BaseRewardsManager.04", "Выбери одну награду"), DataBook.Format("BaseRewardsManager.05", $"Этаж {floor} пройден"));
-        var rewards = GetRewardsForSet();
+        Display(GetRewardsForSet());
+    }
+
+    protected void Display(IReadOnlyList<BaseReward> rewards)
+    {
         FitRow(rewards.Count);
         foreach (var previous in _accessCardsList)
         {
@@ -315,6 +324,10 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
             EventSystem.current.SetSelectedGameObject(null);
         }
         _cards = _rewardsGrid.GetComponentsInChildren<Button>();
+        var actions = ChoiceActions.GetComponentsInChildren<Button>();
+        var left = actions.Length > 0 ? actions[0] : null;
+        var right = actions.Length > 1 ? actions[1] : left;
+        var heal = _adButton.gameObject.activeSelf ? _adButton : null;
         for (int i = 0; i < _cards.Length; i++)
         {
             _cards[i].navigation = new Navigation
@@ -322,7 +335,8 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
                 mode = Navigation.Mode.Explicit,
                 selectOnLeft = i > 0 ? _cards[i - 1] : null,
                 selectOnRight = i + 1 < _cards.Length ? _cards[i + 1] : null,
-                selectOnDown = _adButton.gameObject.activeSelf ? _adButton : null
+                selectOnDown = heal && (i > 0 && i < _cards.Length - 1 || !left)
+                    ? heal : i < _cards.Length / 2 ? left : right
             };
         }
         if (_cards.Length > 0)
@@ -330,8 +344,20 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
             _adButton.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
+                selectOnLeft = left,
+                selectOnRight = right == left ? null : right,
                 selectOnUp = _cards[_cards.Length / 2]
             };
+            foreach (var action in actions)
+            {
+                action.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = action == left ? null : heal ? heal : left,
+                    selectOnRight = action != left ? null : heal ? heal : right != left ? right : null,
+                    selectOnUp = action == left ? _cards[0] : _cards[_cards.Length - 1]
+                };
+            }
         }
     }
 

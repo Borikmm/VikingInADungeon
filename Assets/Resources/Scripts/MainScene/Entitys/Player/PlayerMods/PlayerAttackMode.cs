@@ -41,10 +41,14 @@ public class PlayerAttackMode : PlayerMode
         var second = UniTask.FromResult(false);
         void Hit()
         {
-            first = DamageAsync(targets[0], damage);
+            first = BattleSkills.Attack(_thisPlayer, (Enemy)targets[0], damage, melee: true);
             if (targets.Length > 1)
             {
-                second = DamageAsync(targets[1], damage);
+                second = BattleSkills.Attack(_thisPlayer, (Enemy)targets[1], damage, melee: true, secondary: true);
+            }
+            if (_thisPlayer.HasAxe || _thisPlayer.Build.IsArcher)
+            {
+                _thisPlayer.Build.Skills.Grit = _thisPlayer.Build.Skills.Charged = false;
             }
         }
 
@@ -61,18 +65,9 @@ public class PlayerAttackMode : PlayerMode
         bool killedSecond = await second;
         if (targets.Length > 1)
         {
-            if (killedFirst && killedSecond && _thisPlayer.Build.Path == HeroPath.Berserker &&
-                _thisPlayer.HasAxe && _thisPlayer.XP > 0)
-            {
-                _thisPlayer.Heal(DataBook.Int("berserker.heal", 2)); // Лечение за двойное убийство
-            }
+            await BattleSkills.DoubleSwing(_thisPlayer, targets, killedFirst, killedSecond);
             AchievementsManager.Instance.AddProgress("DoubleStrike", 1);
         }
-    }
-
-    private static UniTask<bool> DamageAsync(BaseEntity enemy, int damage)
-    {
-        return enemy && enemy.IsAlife ? enemy.GetDamage(damage) : UniTask.FromResult(false);
     }
 
     public override void ModeSeeCells()

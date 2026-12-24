@@ -6,12 +6,12 @@ internal sealed class TreeScroll : ScrollRect
 {
     private Tween _jump;
 
-    internal void Jump(bool common)
+    internal void Jump(float position)
     {
         _jump?.Kill();
         StopMovement();
         _jump = DOTween.To(() => verticalNormalizedPosition, value => verticalNormalizedPosition = value,
-            common ? 0f : 1f, .34f).SetEase(Ease.InOutSine).SetLink(gameObject);
+            position, .34f).SetEase(Ease.InOutSine).SetLink(gameObject);
     }
 
     public override void OnBeginDrag(PointerEventData eventData)

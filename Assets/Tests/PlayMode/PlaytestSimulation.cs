@@ -61,19 +61,11 @@ namespace Viking.Tests
             // Each path starts a separate run. Recruitment is covered in the encounter tests.
             foreach (var path in new[] { "Thrower", "Berserker", "Guardian", "Sniper", "Scout" })
             {
-                yield return Until(() => GameObject.Find("Canvas/GameOverPanel") || CanPress("EnterHall"), "End of act");
-                if (CanPress("EnterHall"))
+                yield return Until(() => GameObject.Find("Canvas/GameOverPanel") || CanPress("NewRun"), "End of act");
+                if (CanPress("NewRun"))
                 {
-                    Click("EnterHall");
-                    yield return Until(() => CanPress("SkipTour") || CanPress("HubBack"), "visit the hall");
-                    if (CanPress("SkipTour"))
-                    {
-                        Click("SkipTour");
-                        Click("ConfirmSkip");
-                    }
-                    yield return Until(() => CanPress("HubBack"), "return from hall");
-                    Click("HubBack");
-                    GameType("Campaign").GetMethod("End", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).Invoke(null, null);
+                    Click("NewRun");
+                    Click("FloorBack");
                 }
                 else
                 {
@@ -86,6 +78,10 @@ namespace Viking.Tests
                 Assert.IsTrue(!archer || unlocked, "Archer not rescued");
                 UnityEngine.Random.InitState(seed);
                 Click("Canvas/Buttons/Start");
+                if (CanPress("StartAt1"))
+                {
+                    Click("StartAt1");
+                }
                 if (unlocked)
                 {
                     if (archer)
@@ -219,7 +215,7 @@ namespace Viking.Tests
                 if (floor != 20) Tap(stairs);
                 if (floor == 20)
                 {
-                    yield return Until(() => CanPress("EnterHall"), "Victory");
+                    yield return Until(() => CanPress("ContinueRun"), "Victory");
                     Assert.AreEqual(true, Call(Find("AchievementsManager"), "CheckAchievement", "Finall"));
                     Debug.Log($"Playtest victory hp={health} {summary}");
                     yield break;

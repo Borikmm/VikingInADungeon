@@ -234,9 +234,14 @@ internal sealed class AllyUnit : BaseEntity
         {
             return;
         }
-        int blocked = Mathf.Min(_armour, attacker.Damage);
+        await TakeHitAsync(attacker.Damage);
+    }
+
+    internal async UniTask TakeHitAsync(int damage)
+    {
+        int blocked = Mathf.Min(_armour, damage);
         _armour -= blocked;
-        int taken = Mathf.Min(_xp, attacker.Damage - blocked);
+        int taken = Mathf.Min(_xp, damage - blocked);
         _xp -= taken;
         UpdateStatus();
         CombatFloat.Damage(this, taken);

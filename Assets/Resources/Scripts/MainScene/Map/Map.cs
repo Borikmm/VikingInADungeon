@@ -57,6 +57,7 @@ public class Map : MonoBehaviour
     public List<List<MapCell>> MapCells => _model.MapCells;
 
     public MapPresenter Presenter => _presenter;
+    internal FieldEvents Events { get; set; }
 
 
     public MapModel Model => _model;
@@ -313,6 +314,7 @@ public class Map : MonoBehaviour
     /// </summary>
     public void RedrawMap()
     {
+        Events = null;
 
         _presenter.ClearPlayerMove();
         // Удаляем клетки

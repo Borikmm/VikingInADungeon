@@ -11,6 +11,7 @@ public sealed class TalentNode
     public string ParentId { get; }
     public HeroPath Path { get; }
     public int Rank { get; }
+    internal int MaxRank { get; }
     public bool Known { get; }
     public bool Active => Count > 0;
     public int Count { get; }
@@ -21,12 +22,14 @@ public sealed class TalentNode
     public string Warning => _card.Warning;
     public string Duration => _card.Duration;
 
-    internal TalentNode(UpgradeInfo card, string parentId, HeroPath path, int rank, int count, CampaignRecord history)
+    internal TalentNode(UpgradeInfo card, string parentId, HeroPath path, int rank, int count, CampaignRecord history,
+        int maxRank = 0)
     {
         Id = card.Id;
         ParentId = parentId;
         Path = path;
         Rank = rank;
+        MaxRank = maxRank;
         Count = Math.Max(0, count);
         Known = Active || history.Talents.Contains(Id);
         _card = Known ? card : default;
@@ -62,6 +65,7 @@ public static class TalentTree
             nodes.Add(new TalentNode(branch, root.Id, path, 0, selected ? 1 : 0, history));
             AppendRanks(PathTalent.Attack, run.Attack);
             AppendRanks(PathTalent.Support, run.Support);
+            AppendSkills(branch.Id, path);
 
             void AppendRanks(PathTalent talent, int level)
             {
@@ -72,6 +76,20 @@ public static class TalentTree
                     nodes.Add(new TalentNode(card, parent, path, rank, selected && level >= rank ? 1 : 0, history));
                     parent = card.Id;
                 }
+            }
+        }
+
+        void AppendSkills(string parent, HeroPath path)
+        {
+            foreach (var feat in Feats.All)
+            {
+                if (Feats.Path(feat) != path)
+                {
+                    continue;
+                }
+                int rank = path == HeroPath.None || path == run.Path ? run.Skills?.Rank(feat) ?? 0 : 0;
+                nodes.Add(new TalentNode(Feats.Info(feat, rank), parent, path, Math.Max(1, rank), rank, history,
+                    Feats.Max(feat)));
             }
         }
 
@@ -87,6 +105,7 @@ public static class TalentTree
         Append(first, run.Speed >= 1 ? 1 : 0, 1);
         Append(VikingRewardsManager.SpeedInfo(2), run.Speed >= 2 ? 1 : 0, 2, first.Id);
         Append(VikingRewardsManager.RogerInfo(), history.RogerUpgrades);
+        AppendSkills(root.Id, HeroPath.None);
         return nodes;
     }
 

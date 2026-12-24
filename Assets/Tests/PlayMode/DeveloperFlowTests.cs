@@ -85,7 +85,7 @@ namespace Viking.Tests
             Assert.AreEqual(10000, DeveloperGold);
             Assert.AreEqual(30, TeamValue("Stones"));
             CollectionAssert.AreEqual(new[] { 1, 1, 1 }, (int[])Read(ExpeditionState(), "Levels"));
-            Assert.AreEqual(31, KnownTalents.Count);
+            Assert.AreEqual(61, KnownTalents.Count);
             yield return Snapshot("dev-late");
 
             string developer = CurrentSaveDirectory;
@@ -107,7 +107,7 @@ namespace Viking.Tests
             yield return null;
             Assert.AreEqual(developer, CurrentSaveDirectory);
             Assert.AreEqual(10000, DeveloperGold);
-            Assert.AreEqual(31, KnownTalents.Count);
+            Assert.AreEqual(61, KnownTalents.Count);
             Assert.IsTrue((bool)Call(progress, "CheckAchievement", "Stage4"));
             Assert.IsTrue((bool)Call(progress, "CheckReward", "PlayerArcher"));
             PressVisibleButton("DeveloperClose");
@@ -206,21 +206,21 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator DeveloperBossShortcutReturnsToHallWithTheNextFloorSaved()
+        public IEnumerator DeveloperBossShortcutSavesVictoryAndOffersBossRestart()
         {
             yield return OpenDeveloperPanel();
             Assert.IsFalse((bool)JourneyValue("Unlocked"));
             PressVisibleButton("DevBoss");
-            yield return Until(() => GameObject.Find("BossVictory"), "direct boss victory and return to the hall");
+            yield return Until(() => GameObject.Find("BossVictory"), "direct boss victory");
             Assert.AreEqual("Menu", SceneManager.GetActiveScene().name);
-            Assert.IsTrue(GameObject.Find("Hub"));
+            Assert.IsFalse(GameObject.Find("Hub"));
             Assert.IsTrue((bool)JourneyValue("Unlocked"));
             Assert.AreEqual(21, JourneyValue("NextFloor"));
             Assert.AreEqual(20, Read(ExpeditionState(), "LastBoss"));
             Assert.IsTrue(DeveloperEnabled);
             yield return new WaitForSeconds(.4f);
             yield return Snapshot("dev-boss");
-            PressVisibleButton("EnterHall");
+            PressVisibleButton("NewRun");
             yield return null;
             Assert.AreEqual(0, Read(ExpeditionState(), "LastBoss"));
             Assert.IsNull(GameObject.Find("BossVictory"));
@@ -228,6 +228,14 @@ namespace Viking.Tests
             Call(profile, "Init");
             var saved = Read(Read(profile, "Pack"), "Journey");
             Assert.AreEqual(21, Read(Read(saved, "Passage"), "Floor"));
+            Assert.AreEqual(20, Read(Read(saved, "Start20"), "Floor"));
+            Assert.IsFalse(CanPress("StartAt50"));
+            yield return Snapshot("choose-boss-start");
+            PressVisibleButton("StartAt20");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Assert.AreEqual(20, JourneyValue("CurrentFloor"));
+            Assert.IsNotNull(Find("DungeonBoss"));
         }
 
         [UnityTest]

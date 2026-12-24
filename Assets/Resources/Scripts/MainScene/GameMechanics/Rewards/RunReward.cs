@@ -8,7 +8,8 @@ public enum RewardCategory
     Health,
     Range,
     Arrows,
-    Ally
+    Ally,
+    Talent
 }
 
 public sealed class RunReward : BaseReward

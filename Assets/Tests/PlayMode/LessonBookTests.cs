@@ -123,7 +123,7 @@ namespace Viking.Tests
             yield return Loaded("Menu");
             UnlockHub();
             yield return null;
-            Click("OpenHub");
+            OpenMarketAfterDeath();
             yield return Until(() => CanPress("SkipTour"), "hub arrival");
             Click("SkipTour");
             Click("ConfirmSkip");
@@ -138,7 +138,7 @@ namespace Viking.Tests
             }
             Click("HubBack");
             yield return null;
-            Click("OpenHub");
+            OpenMarketAfterDeath();
             Assert.IsNull(GameObject.Find("HubLessons"));
             Click("HubHelp");
             Assert.IsNotNull(GameObject.Find("Replay-Arrival"));

@@ -58,6 +58,15 @@ internal sealed class DamageMedallion
             damage = build.PreviewAttack(player.MeleePower, player.HasAxe);
         }
 
+        // Only include bonuses that do not depend on which enemy is picked.
+        if (damage > 0 && (player.HasAxe || player is PlayerArcher) && build.Skills.Charged)
+        {
+            damage += build.Skills.Power(Feat.Charge);
+        }
+        if (player.HasAxe && player.ModeNow is not PlayerVikingRangeAttackMode && build.Skills.Grit)
+        {
+            damage += build.Skills.Power(Feat.Grit);
+        }
         _action.text = action;
         _amount.text = damage > 0 ? damage.ToString() : "—";
         _amount.color = damage == 0 ? Color.gray : new Color32(255, 182, 115, 255);

@@ -49,12 +49,13 @@ public class PlayerVikingRangeAttackMode : PlayerMode
             cell.Pickup.BreakCrate();
             _axe.transform.position += new Vector3(.26f, -.06f);
             _axe.transform.rotation = Quaternion.Euler(0, 0, -21);
+            await BattleSkills.ThrownCrate(_thisPlayer, cell);
         }
         else
         {
             int damage = _thisPlayer.Build.Throw(_thisPlayer.ThrowPower);
             BootStrap.MusicManager.PlaySound("Punch", .65f);
-            if (await target.GetDamage(damage))
+            if (await BattleSkills.Attack(_thisPlayer, target, damage, thrown: true))
             {
                 AchievementsManager.Instance.AddProgress("Kill10Range", 1);
                 AchievementsManager.Instance.AddProgress("Kill50Range", 1);

@@ -62,7 +62,7 @@ internal sealed class HubGround
         Armor => DataBook.Text("HubView.06", "Доспехи"),
         Forge => DataBook.Text("HubView.05", "Кузница"),
         Supplies => DataBook.Text("HubView.07", "Припасы"),
-        Gate => DataBook.Format("HubGround.01", $"Этаж {Campaign.NextFloor}"),
+        Gate => DataBook.Text("Voyage16.Gate", "В поход"),
         _ => Fellowship.Name(id - Seats)
     };
 

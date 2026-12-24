@@ -28,6 +28,17 @@ public abstract class BaseEntity : MonoBehaviour
     [HideInInspector] public Map Map;
 
 
+    internal System.Collections.Generic.List<Feat> DamageSources;
+
+    private float _cardTime;
+    private int _cards;
+    internal float CardHeight()
+    {
+        _cards = Time.time - _cardTime < .32f ? (_cards + 1) % 4 : 0;
+        _cardTime = Time.time;
+        return .25f + _cards * .56f;
+    }
+
     private bool isTakingDamage = false; // Флаг анимации урона
 
 
@@ -156,9 +167,12 @@ public abstract class BaseEntity : MonoBehaviour
 
         var completionSource = new UniTaskCompletionSource();
 
-        transform
-            .DOMove(cell.transform.position, MoveAnimSpeed)  // Перемещаем объект
-            .OnComplete(() => completionSource.TrySetResult());  // Уведомляем, что DoTween завершился
+        bool roll = this is Player hero && hero.Build.Skills.Ready(Feat.Roll) && ThisMapSell &&
+            BattleSkills.Distance(ThisMapSell, cell) > 1;
+        Tween move = roll
+            ? transform.DOJump(cell.transform.position, .52f, 1, MoveAnimSpeed * 1.35f)
+            : transform.DOMove(cell.transform.position, MoveAnimSpeed);
+        move.OnComplete(() => completionSource.TrySetResult());
 
         await completionSource.Task;  // Ждём завершения анимации
     }

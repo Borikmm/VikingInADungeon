@@ -1,0 +1,312 @@
+using System.Collections.Generic;
+using System.Linq;
+using Cysharp.Threading.Tasks;
+using DG.Tweening;
+using UnityEngine;
+
+// Owned by one map floor. A replay, a new floor or a restart discards all targets.
+internal sealed partial class FieldEvents
+{
+    private readonly Map _map;
+    private readonly Player _player;
+    private MapCell _ice;
+    private MapCell _horn;
+    private MapCell _forge;
+    private MapCell _chain;
+    private SpriteRenderer _iceView;
+    private SpriteRenderer _hornView;
+    private SpriteRenderer _chainView;
+    private SpriteRenderer _lamp;
+    private List<MapCell> _danger;
+    private bool _sounded;
+    private bool _steppedOnPickup;
+    private bool _exchanged;
+    private bool _acting;
+
+    private FieldEvents(Map map)
+    {
+        _map = map;
+        _player = map.Model.Player;
+    }
+
+    private static bool Open(string id) =>
+        AchievementsManager.Instance && AchievementsManager.Instance.CheckAchievement(id);
+
+    internal static bool BarrelUnlocked => Open("FieldBarrel");
+    internal static bool ForgeUnlocked => Open("FieldForge");
+
+    internal static void BerserkerSwing(int floor, int kills)
+    {
+        if (kills >= 2 && floor >= DataBook.Int("ach.FieldHorn.floor", 5))
+        {
+            AchievementsManager.Instance.AddProgress("FieldHorn", 1);
+        }
+        if (kills >= 1 && floor >= DataBook.Int("ach.FieldForge.floor", 16))
+        {
+            AchievementsManager.Instance.AddProgress("FieldForge", 1);
+        }
+    }
+
+    internal static bool PairedFloor(int floor)
+    {
+        int first = DataBook.Int("field.pairStart", 11); // Первый этаж с парными рунами
+        int gap = DataBook.Int("field.pairEvery", 10); // Интервал между парами рун
+        return gap > 0 && floor >= first && (floor - first) % gap == 0;
+    }
+
+    internal static void Enter(Map map, int floor, bool isBoss, bool forge)
+    {
+        var field = map.Events = new FieldEvents(map);
+        if (isBoss || field._player.IsTutor)
+        {
+            return;
+        }
+        var progress = AchievementsManager.Instance;
+        int ice = DataBook.Int("ach.FieldIce.floor", 12);
+        int lamp = DataBook.Int("ach.FieldChandelier.floor", 18);
+        if (floor >= DataBook.Int("ach.FieldBarrel.floor", 7))
+        {
+            progress.AddProgress("FieldBarrel", 1);
+        }
+        if (floor >= ice)
+        {
+            progress.AddProgress("FieldIce", 1);
+        }
+        if (floor >= lamp)
+        {
+            progress.AddProgress("FieldChandelier", 1);
+        }
+
+        bool force = Allies.ForceField;
+        bool pair = force || PairedFloor(floor) && progress.CheckReward("Loot");
+        bool encounters = force || !forge && !Allies.ExitLocked;
+        if (!forge && !pair && !encounters)
+        {
+            return;
+        }
+        var layout = new FieldLayout(map);
+        if (forge)
+        {
+            field.AddForge(layout);
+        }
+        if (pair)
+        {
+            layout.Pair();
+        }
+        if (encounters)
+        {
+            field.Populate(layout, floor, ice, lamp, force);
+        }
+    }
+
+    private void Populate(FieldLayout layout, int floor, int ice, int lamp, bool force)
+    {
+        // One obstacle event at most. A first encounter is guaranteed on the unlocking floor.
+        var roll = Random.Range(0, 100);
+        bool Pick(int chance)
+        {
+            roll -= Mathf.Clamp(chance, 0, 100);
+            return roll < 0;
+        }
+        if (force || (floor >= ice && floor != lamp && Open("FieldIce") &&
+            (floor == ice || Pick(DataBook.Int("field.iceChance", 15))))) // Шанс появления тонкого льда, %
+        {
+            _ice = layout.Take(true);
+            if (_ice)
+            {
+                _ice.AvoidIce = true;
+                _iceView = FieldArt.Place(_ice, FieldArt.Ice, .7f, 1);
+                _iceView.transform.DOScale(_iceView.transform.localScale * .91f, .8f)
+                    .SetLoops(-1, LoopType.Yoyo).SetLink(_iceView.gameObject);
+            }
+            if (!force)
+            {
+                return;
+            }
+        }
+        if (force || (floor >= lamp && Open("FieldChandelier") &&
+            (floor == lamp || Pick(DataBook.Int("field.lampChance", 15))))) // Шанс появления люстры, %
+        {
+            AddLamp(layout);
+            if (!force)
+            {
+                return;
+            }
+        }
+        if (force || floor >= DataBook.Int("ach.FieldHorn.floor", 5) && Open("FieldHorn") &&
+            Pick(DataBook.Int("field.hornChance", 15))) // Шанс появления рога, %
+        {
+            _horn = layout.Take(false);
+            if (_horn)
+            {
+                _hornView = FieldArt.Place(_horn, FieldArt.Horn, .84f, 2);
+                _hornView.transform.DOLocalRotate(new Vector3(0, 0, -12), .64f)
+                    .SetLoops(-1, LoopType.Yoyo).SetLink(_hornView.gameObject);
+            }
+        }
+    }
+
+    private void AddForge(FieldLayout layout)
+    {
+        _forge = layout.Take(true, true);
+        if (_forge)
+        {
+            FieldArt.Place(_forge, FieldArt.Forge, 1.05f);
+        }
+    }
+
+    private void AddLamp(FieldLayout layout)
+    {
+        _chain = layout.Take(true, true);
+        if (!_chain)
+        {
+            return;
+        }
+        _danger = layout.Danger(_chain, Random.Range(1, 7));
+        if (_danger.Count == 0)
+        {
+            FreeChain();
+            return;
+        }
+        foreach (var cell in _danger)
+        {
+            _map.Presenter.RecolorToAnyColorCell(cell, Color.red);
+        }
+        _chainView = FieldArt.Place(_chain, FieldArt.Chain, .75f);
+        _lamp = FieldArt.Place(_chain, FieldArt.Chandelier, .59f, 4);
+        _lamp.transform.position += new Vector3(.3f, .18f);
+        _lamp.transform.DOLocalRotate(new Vector3(0, 0, 9), .5f)
+            .SetLoops(-1, LoopType.Yoyo).SetLink(_lamp.gameObject);
+    }
+
+    private void FreeChain()
+    {
+        _chain.Fixture = false;
+        _map.Model.WisdomCells.Add((_chain.X, _chain.Y));
+        _chain = null;
+    }
+
+    internal void Leaving(MapCell from)
+    {
+        // Called only on a real move, never merely by standing or dying on the ice.
+        if (from != _ice || !from.AvoidIce)
+        {
+            return;
+        }
+        from.AvoidIce = false;
+        _iceView.color = new Color(1f, .38f, .36f);
+        _map.Presenter.RecolorToAnyColorCell(from, Color.red);
+    }
+
+    internal static UniTask RespondAsync(Map map, BaseEntity actor)
+    {
+        if (map.Events?._sounded != true || actor is not Warrior warrior)
+        {
+            return Allies.RespondAsync(map, actor);
+        }
+        if (!warrior.IsAlife || warrior.Rooted || Allies.Distance(warrior.ThisMapSell, map.GetPlayerCell()) <= 1)
+        {
+            return UniTask.CompletedTask;
+        }
+        return warrior.MoveToOpenCell(map.Presenter.NextStepToward(warrior.ThisMapSell, map.GetPlayerCell()));
+    }
+
+    internal static async UniTask AfterTurnAsync(Map map)
+    {
+        var field = map.Events;
+        if (field == null)
+        {
+            return;
+        }
+        field._sounded = false;
+        var ice = field._ice;
+        if (!ice || ice.AvoidIce)
+        {
+            return;
+        }
+        field._ice = null;
+        Object.Destroy(field._iceView.gameObject);
+        Restore(ice);
+        int damage = DataBook.Int("field.iceDamage", 2); // Урон от расколовшегося льда
+        await ImpactAsync(ice, FieldArt.Ice, damage);
+    }
+
+    private static void Restore(MapCell cell)
+    {
+        cell.ColorNow = cell.DefaultColor;
+        cell.SetStartColor();
+    }
+
+    private static async UniTask ImpactAsync(MapCell cell, Sprite icon, int damage)
+    {
+        var target = cell.HasAlly ? cell.Helper : cell.EntityInside;
+        if (!target || !target.IsAlife)
+        {
+            return;
+        }
+        PickupEffect.Label(cell, icon, DataBook.Format("Field.Impact", $"Урон {damage}"));
+        if (target is AllyUnit helper)
+        {
+            await helper.TakeHitAsync(damage);
+        }
+        else
+        {
+            await target.GetDamage(damage);
+        }
+    }
+
+    internal void SteppedOnPickup() => _steppedOnPickup = true;
+
+    internal static async UniTask AfterStepAsync(Player player)
+    {
+        var field = player.Map.Events;
+        if (field == null)
+        {
+            return;
+        }
+        var hero = player.Map.GetPlayerCell();
+        if (hero == field._horn)
+        {
+            field._sounded = true;
+            field._horn = null;
+            Object.Destroy(field._hornView.gameObject);
+            PickupEffect.Label(hero, FieldArt.Horn, DataBook.Text("Field.Horn", "На зов рога!"));
+            BootStrap.MusicManager.PlaySound("Pickup");
+        }
+        bool stepped = field._steppedOnPickup;
+        field._steppedOnPickup = false;
+        if (stepped || !player.Build.Skills.Ready(Feat.Gather))
+        {
+            return;
+        }
+        var choices = player.Map.Presenter.GetNeighbors(hero).Select(cell => cell.Pickup)
+            .Where(item => item && item.Available).ToList();
+        if (choices.Count == 0)
+        {
+            return;
+        }
+        var rune = choices[0];
+        if (choices.Count > 1 || rune.Linked)
+        {
+            rune = await RuneChoice.GatherAsync(player, choices);
+        }
+        if (player && rune && rune.Collect(true))
+        {
+            player.Build.Skills.Spend(Feat.Gather);
+            SkillFX.Signal(player, Feat.Gather);
+        }
+    }
+
+    internal static bool Hook(Player player, MapCell axe)
+    {
+        if (!axe || !player.Build.Skills.Ready(Feat.Hook))
+        {
+            return false;
+        }
+        if (axe.Pickup && axe.Pickup.Collect(true))
+        {
+            return true;
+        }
+        return player.Map.Presenter.GetNeighbors(axe).Any(cell => cell.Pickup && cell.Pickup.Collect(true));
+    }
+}

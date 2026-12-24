@@ -63,7 +63,7 @@ public class PlayeArcherRangeAttackMode : PlayerMode
 
                 Object.Destroy(_arrow);
 
-                bool result = await cell.EntityInside.GetDamage(damage);
+                bool result = await BattleSkills.Attack(_thisPlayer, (Enemy)target, damage);
 
                 if (result)
                 {

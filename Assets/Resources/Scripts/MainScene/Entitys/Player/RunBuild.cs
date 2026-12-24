@@ -84,8 +84,29 @@ public sealed class RunBuild
     public bool CanShoot => Arrows > 0;
     public int Reflection => Path == HeroPath.Guardian ? (IsBossFloor ? CounterBoss : Counter) + AttackRank * ReturnBonus : 0;
 
+    public RunSkills Skills { get; private set; } = new();
+    internal int BeforeCrowd { get; private set; }
+    internal int Prevented { get; private set; }
+    internal bool BrokeWard { get; private set; }
+
+    internal bool ExchangeRune(FloorObject spend)
+    {
+        if (spend == FloorObject.Power && StrikeRunes >= 2 && TryStoreRune(FloorObject.Shield))
+        {
+            StrikeRunes -= 2;
+            return true;
+        }
+        if (spend == FloorObject.Shield && ShieldRunes >= 2 && TryStoreRune(FloorObject.Power))
+        {
+            ShieldRunes -= 2;
+            return true;
+        }
+        return false;
+    }
+
     internal void Restore(Descent run)
     {
+        Skills = run.Skills?.Copy() ?? new RunSkills();
         AttackRank = Math.Clamp(run.Attack, 0, 2);
         SupportRank = Math.Clamp(run.Support, 0, 2);
         DamageUpgrades = Math.Clamp(run.Damage, 0, MaxDamageUpgrades);
@@ -225,6 +246,7 @@ public sealed class RunBuild
 
     public void Descend(bool boss, FloorBonus bonus)
     {
+        Skills.OnFloor();
         Bonus = bonus;
         Ward = Math.Min(WardLimit, WardCapacity);
         if (bonus == FloorBonus.Block)
@@ -369,8 +391,13 @@ public sealed class RunBuild
         }
     }
 
-    public int TakeHit(int damage)
+    public int TakeHit(int damage) => ResolveHit(damage, false);
+
+    internal int ResolveHit(int damage, bool surrounded)
     {
+        BeforeCrowd = -1;
+        Prevented = 0;
+        BrokeWard = false;
         if (damage <= 0 || ProtectedTurns > 0)
         {
             return 0;
@@ -379,6 +406,11 @@ public sealed class RunBuild
         {
             damage = Math.Max(0, damage * DataBook.Int("berserker.penalty", 2) - Guard);
             Guard = 0;
+            if (surrounded && damage > 0 && Skills.Spend(Feat.Crowd))
+            {
+                BeforeCrowd = damage;
+                damage = Math.Max(0, damage - Skills.Power(Feat.Crowd));
+            }
         }
         if (ArmorPoints > 0)
         {
@@ -391,9 +423,28 @@ public sealed class RunBuild
             ShieldRunes--;
             damage = Math.Max(0, damage - RuneShield);
         }
+        if (damage > 0 && Skills.Covered)
+        {
+            Prevented = Math.Min(damage, Skills.Power(Feat.Cover));
+            damage -= Prevented;
+            Skills.Covered = false;
+        }
         int absorbed = Math.Min(Ward, damage);
         damage -= absorbed;
         Ward -= absorbed;
+        BrokeWard = absorbed > 0 && Ward == 0;
+        if (absorbed > 0 && !Skills.Charged)
+        {
+            Skills.Charged = Skills.Spend(Feat.Charge);
+        }
+        if (BrokeWard && !Skills.Covered)
+        {
+            Skills.Covered = Skills.Spend(Feat.Cover);
+        }
+        if (damage > 0 && !Skills.Grit)
+        {
+            Skills.Grit = Skills.Spend(Feat.Grit);
+        }
         if (Path == HeroPath.Berserker && damage > 0)
         {
             Fury = AttackRank * FuryBonus;

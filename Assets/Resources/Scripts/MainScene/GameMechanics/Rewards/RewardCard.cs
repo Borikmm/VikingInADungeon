@@ -109,8 +109,11 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _description.text = reward.Description;
 
         var card = reward as RunReward;
+        _take.text = card?.Category == RewardCategory.Talent
+            ? DataBook.Text("RewardCard.09", "Посмотреть") : DataBook.Text("RewardCard.01", "Выбрать");
         var (category, plate, accent) = (card?.Category ?? RewardCategory.Health) switch
         {
+            RewardCategory.Talent => (DataBook.Text("RewardCard.10", "ТАЛАНТ"), 4, new Color32(255, 222, 146, 255)),
             RewardCategory.Protection => (DataBook.Text("RewardCard.02", "ЗАЩИТА"), 2, new Color32(166, 230, 255, 255)),
             RewardCategory.Damage => (DataBook.Text("RewardCard.03", "УРОН"), 1, new Color32(255, 180, 140, 255)),
             RewardCategory.Health => (DataBook.Text("RewardCard.04", "ЗДОРОВЬЕ"), 3, new Color32(255, 197, 250, 255)),
@@ -155,9 +158,10 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _category.text = card ? category : "";
         _effect.color = accent;
         _effect.text = card?.Effect ?? "";
-        bool longEffect = card?.Category == RewardCategory.Range;
-        Layout(_effect, 390, longEffect ? 88 : 64, longEffect ? -22 : -7, longEffect ? 36 : 42, longEffect);
-        Layout(_description, 396, 141, longEffect ? -133 : -104, 35, true);
+        bool skill = card != null && card.Id != null && card.Id.StartsWith("feat.", System.StringComparison.Ordinal);
+        bool longEffect = skill || card?.Category == RewardCategory.Range;
+        Layout(_effect, 390, longEffect ? 65 : 64, longEffect ? -11 : -7, longEffect ? 35 : 42, longEffect);
+        Layout(_description, 396, longEffect ? 124 : 141, longEffect ? -111 : -104, 35, true);
         _footer.text = card?.Warning ?? card?.Duration ?? "";
         _footer.color = card?.Warning != null
             ? new Color32(255, 145, 135, 255)

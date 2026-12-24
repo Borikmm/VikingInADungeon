@@ -123,6 +123,7 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
         _cell.DroppedShield = null;
         if (_owner.Build.RecoverShield())
         {
+            BattleSkills.Armor(_owner, Feat.Skin);
             Equip(_actor);
             BootStrap.MusicManager.PlaySound("Pickup");
             PickupEffect.Label(_cell, _disc, DataBook.Text("GuardianShield.01", "Блок +") + _owner.Build.ArmorPoints);

@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using System.Linq;
 
 
 
@@ -58,7 +59,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
     private bool _healOnKill;
     private bool _shieldPending;
     public bool IsBusy { get; private set; }
-    public bool CanUseItem => CanAction && !IsBusy && !IsTutor && _xp > 0 && !MSManager.MapHollow &&
+    public bool CanUseItem => CanAction && !IsBusy && !Build.Skills.BonusStep && !IsTutor && _xp > 0 && !MSManager.MapHollow &&
         Map && !Map.Presenter.ReadingStory && !AchievementsManager.Instance.IsRevealing && Time.timeScale > 0;
 
     public void EndItemTurn()
@@ -234,7 +235,21 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         BootStrap.EventBus.Raise(new CanNotAction());
         BootStrap.EventBus.Raise(new NextIterAlways());
         bool moving = ModeNow is PlayerVikingMoveMode || ModeNow is PlayerArcherMoveMode;
+        bool roll = moving && ThisMapSell && BattleSkills.Distance(ThisMapSell, to) > 1;
+        Build.Skills.BonusStep = false;
         await _modsManager.ModeNowAction(to);
+        if (moving && this && !IsTutor && MainGameLoopMechanic.CanIter)
+        {
+            if (roll)
+            {
+                SkillFX.Signal(this, Feat.Roll);
+            }
+            await FieldEvents.AfterStepAsync(this);
+            if (this && _xp > 0)
+            {
+                BattleSkills.AfterStep(this);
+            }
+        }
         if (!this)
         {
             return;
@@ -245,23 +260,55 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
             MainGameLoopMechanic.CanIter = true;
             return;
         }
-        CompleteAction(moving && Build.Step(!MSManager.MapHollow));
+        if (_xp > 0)
+        {
+            bool free = moving && Build.Step(!MSManager.MapHollow);
+            if (free)
+            {
+                Build.Skills.HasRune = false;
+            }
+            CompleteAction(free || BattleSkills.ExtraStep(this));
+        }
+    }
+
+    internal void BeginFieldAction()
+    {
+        IsBusy = true;
+        BootStrap.EventBus.Raise(new CanNotAction());
+        BootStrap.EventBus.Raise(new NextIterAlways());
+    }
+
+    internal void CompleteFieldAction()
+    {
+        IsBusy = false;
+        if (_xp > 0)
+        {
+            CompleteAction(false);
+        }
     }
 
     public bool CheckSkipCycle()
     {
+        if (Build.Skills.BonusStep && CanAction && !IsBusy)
+        {
+            Build.Skills.BonusStep = false;
+            return CompleteAction(false);
+        }
         if (!CanAction || IsBusy || _xp <= 0 || MSManager.MapHollow ||
             !AchievementsManager.Instance.CheckReward("SkipCycle"))
         {
             return true;
         }
         Build.Wait();
+        BattleSkills.Waiting(this);
         if (Build.Path == HeroPath.Thrower && MSManager.PlayerAxe != null && this is PlayerViking viking)
         {
-            viking.SetAxe(MSManager.PlayerAxe);
+            var axe = MSManager.PlayerAxe;
+            BattleSkills.Returning(this, axe.GetComponentInParent<MapCell>());
+            viking.SetAxe(axe);
             AchievementsManager.Instance.AddProgress("ThrowerReturn", 1);
         }
-        return CompleteAction(false);
+        return CompleteAction(BattleSkills.ExtraStep(this));
     }
 
     private bool CompleteAction(bool freeStep)
@@ -365,10 +412,38 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         // Damage is applied synchronously before the hit flash yields. Other enemies can
         // strike during that flash, so remember this hit's actual loss immediately.
         int before = _xp;
+        int shield = Build.ArmorPoints;
         var hit = GetDamage(damage);
+        var enemy = whoAttacked as Enemy;
+        bool blocked = enemy && shield > Build.ArmorPoints;
+        var skills = Build.Skills;
+        if (blocked && !enemy.Dented && skills.Spend(Feat.Dent))
+        {
+            enemy.Dented = true;
+            SkillFX.Signal(enemy, Feat.Dent);
+        }
+        bool chime = enemy && Build.BrokeWard && skills.Spend(Feat.Chime);
+        bool thorns = blocked && skills.Ready(Feat.Thorns) && enemy.ThisMapSell && ThisMapSell &&
+            BattleSkills.Distance(enemy.ThisMapSell, ThisMapSell) == 1 && skills.Spend(Feat.Thorns);
         bool counter = Build.Reflection > 0 && _xp < before;
         await hit;
-        if (this && _xp > 0 && counter && whoAttacked && whoAttacked.IsAlife)
+        if (!this || _xp <= 0 || !whoAttacked || !whoAttacked.IsAlife)
+        {
+            return;
+        }
+        if (thorns)
+        {
+            await BattleSkills.Damage(enemy, skills.Power(Feat.Thorns), Feat.Thorns);
+        }
+        if (!whoAttacked || !whoAttacked.IsAlife)
+        {
+            return;
+        }
+        if (chime)
+        {
+            await BattleSkills.Damage(enemy, Build.Reflection + skills.Power(Feat.Chime), Feat.Chime);
+        }
+        else if (counter)
         {
             await whoAttacked.GetDamage(Build.Reflection);
         }
@@ -381,7 +456,28 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
             return true;
         }
         int block = Build.ArmorPoints;
-        int loss = Build.TakeHit(damage);
+        var skills = Build.Skills;
+        bool charged = skills.Charged;
+        bool grit = skills.Grit;
+        bool surrounded = skills.Ready(Feat.Crowd) && Map &&
+            BattleSkills.Neighbors(this, ThisMapSell).Skip(1).Any();
+        int loss = Build.ResolveHit(damage, surrounded);
+        if (Build.BeforeCrowd >= 0)
+        {
+            SkillFX.Signal(this, Feat.Crowd, $"−{Mathf.Min(loss, _xp)} ({Build.BeforeCrowd})");
+        }
+        if (Build.Prevented > 0)
+        {
+            SkillFX.Signal(this, Feat.Cover, "−" + Build.Prevented);
+        }
+        if (!charged && skills.Charged)
+        {
+            SkillFX.Signal(this, Feat.Charge);
+        }
+        if (!grit && skills.Grit)
+        {
+            SkillFX.Signal(this, Feat.Grit);
+        }
         if (block > 0 && Build.ArmorPoints == 0 && loss < _xp && Build.Path == HeroPath.Guardian)
         {
             _shieldPending = true;
@@ -394,12 +490,13 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         _playerXPBar.GetDamage(loss);
         int taken = _xp - _playerXPBar.XP;
         _xp = _playerXPBar.XP;
-        if (taken > 0)
+        if (taken > 0 && Build.BeforeCrowd < 0)
         {
             CombatFloat.Damage(this, taken);
         }
         if (taken > 0 && _xp > 0)
         {
+            BattleSkills.Armor(this, Feat.Breath);
             BootStrap.MusicManager.PlaySound("Hurt");
         }
         var achievements = AchievementsManager.Instance;
@@ -482,6 +579,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         {
             guidance.Init(Map, this, _portrait);
             Campaign.RestoreHero(this);
+            gameObject.AddComponent<SkillFX>().Init(this, _canvas);
         }
     }
 
@@ -489,6 +587,14 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     public virtual void OnEvent(ChangePlayerMode @event)
     {
+        if (Build.Skills.BonusStep && @event.Mode != PlayerMods.Move)
+        {
+            return;
+        }
+        if (Map)
+        {
+            FieldEvents.CancelAim(Map);
+        }
         if (@event.Mode != PlayerMods.Move && Build.DashReady)
         {
             Build.CancelDash();

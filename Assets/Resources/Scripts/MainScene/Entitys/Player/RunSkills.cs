@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Keep the order append-only. A save holds ranks, never targets or spent charges.
+public enum Feat
+{
+    Pierce, Breath, Gather, Finish, Cover, Retreat,
+    Intercept, Split, Stock, Charge, Roll, Wall,
+    Chase, Disarm, Thorns, Dent, Skin, Chime,
+    Crowd, Grit, Press, Overflow, Pin, Rest,
+    Chips, Bounce, Push, Barrel, ReturnHit, Hook
+}
+
+[Serializable]
+public sealed class RunSkills
+{
+    public int[] Ranks = new int[Feats.All.Length];
+    [NonSerialized] private int[] _spent;
+    [NonSerialized] internal bool Charged;
+    [NonSerialized] internal bool Grit;
+    [NonSerialized] internal bool Covered;
+    [NonSerialized] internal bool BonusStep;
+    [NonSerialized] internal bool HasRune;
+    [NonSerialized] internal bool Killed;
+
+    public RunSkills Copy()
+    {
+        var copy = new RunSkills();
+        foreach (var feat in Feats.All)
+        {
+            copy.Ranks[(int)feat] = Rank(feat);
+        }
+        return copy;
+    }
+
+    public int Rank(Feat feat) => Ranks == null || (int)feat >= Ranks.Length
+        ? 0 : Math.Clamp(Ranks[(int)feat], 0, Feats.Max(feat));
+
+    public bool CanLearn(Feat feat)
+    {
+        if (Rank(feat) >= Feats.Max(feat))
+        {
+            return false;
+        }
+        int group = Feats.Group(feat);
+        if (group == 0 || Rank(feat) > 0)
+        {
+            return true;
+        }
+        foreach (var other in Feats.All)
+        {
+            if (group == Feats.Group(other) && Rank(other) > 0)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public bool Learn(Feat feat)
+    {
+        if (!CanLearn(feat))
+        {
+            return false;
+        }
+        if (Ranks == null || Ranks.Length < Feats.All.Length)
+        {
+            Array.Resize(ref Ranks, Feats.All.Length);
+        }
+        Ranks[(int)feat] = Rank(feat) + 1;
+        return true;
+    }
+
+    public int Power(Feat feat) => Rank(feat) == 0 ? 0 : Feats.Power(feat, Rank(feat));
+    public int Remaining(Feat feat)
+    {
+        int rank = Rank(feat);
+        if (rank == 0)
+        {
+            return 0;
+        }
+        int uses = Feats.Uses(feat, rank);
+        return uses == 0 ? int.MaxValue : Math.Max(0, uses - (_spent?[(int)feat] ?? 0));
+    }
+
+    public bool Ready(Feat feat) => Remaining(feat) > 0;
+    public bool Spend(Feat feat)
+    {
+        int remaining = Remaining(feat);
+        if (remaining == 0)
+        {
+            return false;
+        }
+        if (remaining < int.MaxValue)
+        {
+            _spent ??= new int[Feats.All.Length];
+            _spent[(int)feat]++;
+        }
+        return true;
+    }
+
+    internal void OnFloor()
+    {
+        _spent = null;
+        Killed = Charged = Grit = Covered = HasRune = BonusStep = false;
+    }
+}

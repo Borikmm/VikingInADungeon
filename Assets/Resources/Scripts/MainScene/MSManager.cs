@@ -111,6 +111,12 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         {
             return;
         }
+        if (_ended && _player && _player.XP <= 0 && BootStrap.GameInfoManager.Pack.Journey.HighestBoss >= 20)
+        {
+            MenuManager.ChooseStart = true;
+            ExitInMenu();
+            return;
+        }
         DOTween.KillAll();
         BootStrap.LoadScene(1);
     }
@@ -128,6 +134,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         if (Campaign.IsBoss(floor))
         {
             map.SpawnBoss();
+            FieldEvents.Enter(map, floor, true, false);
             return;
         }
         int archers = RunFloors.Archers(floor);
@@ -143,6 +150,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         map.SpawnEnemys(tanks, EnemyType.tank, floor);
         map.SpawnEnemys(brutes, EnemyType.brute, floor);
         map.SpawnLandscape(floor);
+        FieldEvents.Enter(map, floor, false, Allies.Forge);
     }
 
     public void OnEvent(GameOver @event)
@@ -182,11 +190,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     {
         if (!_changingFloor && !_ended && !Allies.ExitLocked && !Campaign.IsBoss(_stage))
         {
-            if (_returning)
-            {
-                BackToHall();
-                return;
-            }
             NextLevelAsync().Forget();
         }
     }
@@ -195,10 +198,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     {
         _changingFloor = true;
         BootStrap.EventBus.Raise(new CanNotAction());
-        if (_portal)
-        {
-            Destroy(_portal.gameObject);
-        }
         _overlay.gameObject.SetActive(true);
         _overlay.enabled = true;
         _overlay.color = new Color(0, 0, 0, 0);
@@ -290,9 +289,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _guidance.ShowRewards(rewardsManager, _stage);
     }
 
-    private bool _returning;
-    private Button _portal;
-
     private void LateUpdate()
     {
         if (DeveloperMode.Enabled)
@@ -309,20 +305,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             _ended = true;
             BossReturnAsync().Forget();
         }
-        else if (!_portal && Campaign.HasGate(_stage) && !rewardsManager.gameObject.activeSelf)
-        {
-            _portal = HallGate.Show(map, _gameOverPanel.transform.parent, () =>
-            {
-                if (_ended || _changingFloor || _player.IsBusy || !_player.CanAction ||
-                    map.Presenter.ReadingStory || AchievementsManager.Instance.IsRevealing || Time.timeScale <= 0)
-                {
-                    return;
-                }
-                _returning = true;
-                BootStrap.EventBus.Raise(new CanNotAction());
-                ShowRewards();
-            });
-        }
     }
 
     private async UniTask BossReturnAsync()
@@ -331,20 +313,14 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         await UniTask.Delay(820, cancellationToken: destroyCancellationToken);
         await UniTask.WaitUntil(() => !_player.IsBusy && !AchievementsManager.Instance.IsRevealing,
             cancellationToken: destroyCancellationToken);
-        BackToHall();
-    }
-
-    private void BackToHall()
-    {
         _changingFloor = true;
         Campaign.Return(_player, _stage);
-        MenuManager.ReturnToHub = true;
         ExitInMenu();
     }
 
     public void VisitHub()
     {
-        if (!_ended || !Campaign.Unlocked)
+        if (!_ended || !_player || _player.XP > 0 || !Campaign.Unlocked)
         {
             return;
         }

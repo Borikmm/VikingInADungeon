@@ -5,7 +5,8 @@ using Object = UnityEngine.Object;
 
 internal static class PickupEffect
 {
-    private static readonly Sprite[] Pieces = new Sprite[4];
+    private static readonly Sprite[] CratePieces = new Sprite[4];
+    private static readonly Sprite[] BarrelPieces = new Sprite[4];
 
     private static Transform Root(MapCell cell, string name)
     {
@@ -31,16 +32,17 @@ internal static class PickupEffect
         var area = crate.rect;
         var half = area.size * 0.5f;
         var size = view.bounds.extents;
-        var parts = new Transform[Pieces.Length];
+        var pieces = crate == FieldArt.Barrel ? BarrelPieces : CratePieces;
+        var parts = new Transform[pieces.Length];
         for (int i = 0; i < parts.Length; i++)
         {
-            if (!Pieces[i])
+            if (!pieces[i])
             {
                 var point = area.position + new Vector2(i % 2 * half.x, i / 2 * half.y);
-                Pieces[i] = Sprite.Create(crate.texture, new Rect(point, half), Vector2.one * 0.5f, 100, 0,
+                pieces[i] = Sprite.Create(crate.texture, new Rect(point, half), Vector2.one * 0.5f, 100, 0,
                     SpriteMeshType.FullRect);
             }
-            parts[i] = Place(root, Pieces[i], size.x, size.y, 70).transform;
+            parts[i] = Place(root, pieces[i], size.x, size.y, 70).transform;
         }
         Vector3 scale = parts[0].localScale;
         void Animate(float t)

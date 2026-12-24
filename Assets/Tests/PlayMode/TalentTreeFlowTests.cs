@@ -74,6 +74,114 @@ namespace Viking.Tests
             RewardButtons().Single(card => (string)Read(RewardOf(card), "Id") == id);
 
         [UnityTest]
+        public IEnumerator TalentTrioRetainsRogerHealingAndPreviewUntilOneAbilityIsChosen()
+        {
+            yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
+            var state = ExpeditionState();
+            state.GetType().GetField("Bone").SetValue(state, true);
+            Rescue(2);
+            GameType("Fellowship").GetMethod("Select").Invoke(null, new object[] { 2 });
+            yield return OpenRewardChoice();
+            Damage(Hero, 1);
+            OfferTreeCards(9);
+            var offers = RewardButtons().Select(RewardOf).ToArray();
+            CollectionAssert.AreEqual(new[] { "heal2", "speed1", "trio", "roger" },
+                offers.Select(option => (string)Read(option, "Id")));
+            TreeCard("trio").onClick.Invoke();
+            CollectionAssert.AreEqual(new[] { "feat.Pierce", "feat.Breath", "feat.Gather", "roger" },
+                RewardButtons().Select(b => (string)Read(RewardOf(b), "Id")));
+            yield return Snapshot("talent-trio");
+            yield return null;
+            PressVisibleButton("InspectBoard");
+            Assert.IsNull(GameObject.Find("BackToOffers"));
+            yield return null;
+            PressVisibleButton("BackToRewards");
+            yield return null;
+            PressVisibleButton("BackToOffers");
+            CollectionAssert.AreEqual(offers, RewardButtons().Select(RewardOf));
+            Assert.IsEmpty(KnownTalents);
+            TreeCard("trio").onClick.Invoke();
+            var pick = TreeCard("feat.Pierce");
+            pick.onClick.Invoke();
+            pick.onClick.Invoke();
+            yield return Ready();
+            CollectionAssert.AreEqual(new[] { "feat.Pierce" }, KnownTalents);
+            var skills = Read(Read(Hero, "Build"), "Skills");
+            var pierce = System.Enum.Parse(GameType("Feat"), "Pierce");
+            Assert.AreEqual(1, Call(skills, "Rank", pierce));
+
+            yield return OpenRewardChoice();
+            OfferTreeCards(13);
+            Assert.IsFalse(RewardButtons().Any(b => (string)Read(RewardOf(b), "Id") == "trio"));
+            yield return null;
+            PressVisibleButton("OpenCommonTalents");
+            var first = RewardButtons().Select(b => (string)Read(RewardOf(b), "Id")).ToArray();
+            Assert.AreEqual("feat.Pierce", first[0]);
+            yield return null;
+            PressVisibleButton("MoreTalents");
+            CollectionAssert.DoesNotContain(RewardButtons().Select(b => Read(RewardOf(b), "Id")), "feat.Pierce");
+            yield return null;
+            PressVisibleButton("BackToOffers");
+            yield return null;
+            PressVisibleButton("OpenCommonTalents");
+            TreeCard("feat.Pierce").onClick.Invoke();
+            yield return Ready();
+            Assert.AreEqual(2, Call(skills, "Rank", pierce));
+            CollectionAssert.AreEqual(new[] { "feat.Pierce" }, KnownTalents);
+            PressVisibleButton("OpenTree");
+            yield return null;
+            PressVisibleButton("TreeShared");
+            yield return new WaitForSeconds(.45f);
+            CheckTreeNode("feat.Pierce", true, true);
+            CheckTreeNode("feat.Gather", false, false);
+            PressVisibleButton("TreeNode-feat.Pierce");
+            StringAssert.Contains("2/3", TreeText("TreeStatus"));
+            yield return Snapshot("tree-new-common");
+            PressVisibleButton("TreeClose");
+            yield return Ready();
+        }
+
+        [UnityTest]
+        public IEnumerator DeveloperCanCombinePathAndSharedAbilitiesAndReplaceExclusiveChoices()
+        {
+            yield return OpenDeveloperPanel();
+            foreach (string key in new[] { "DevFloor5", "DevPathThrower", "DevTalents", "DevFeat-Pin", "DevFeat-Pin",
+                "DevFeat-ReturnHit", "DevFeat-Hook", "DevFeat-Pierce" })
+            {
+                PressVisibleButton(key);
+                yield return null;
+            }
+            yield return Snapshot("dev-talent-ranks");
+            PressVisibleButton("DevFeatDone");
+            yield return null;
+            PressVisibleButton("DevStart");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            var skills = Read(Read(Hero, "Build"), "Skills");
+            int Rank(string name) => (int)Call(skills, "Rank", System.Enum.Parse(GameType("Feat"), name));
+            Assert.AreEqual(2, Rank("Pin"));
+            Assert.AreEqual(1, Rank("Hook"));
+            Assert.AreEqual(0, Rank("ReturnHit"));
+            Assert.AreEqual(1, Rank("Pierce"));
+            CollectionAssert.IsSubsetOf(new[] { "feat.Pin", "feat.Hook", "feat.Pierce" }, KnownTalents);
+            PressVisibleButton("OpenTree");
+            yield return null;
+            PressVisibleButton("TreeTalents");
+            yield return new WaitForSeconds(.45f);
+            PressVisibleButton("TreeNode-feat.Pin");
+            StringAssert.Contains("2/2", TreeText("TreeStatus"));
+            yield return Snapshot("tree-thrower-path");
+            PressVisibleButton("TreeClose");
+            yield return Ready();
+            yield return OpenRewardChoice();
+            yield return null;
+            PressVisibleButton("OpenPathTalents");
+            var ids = RewardButtons().Select(b => (string)Read(RewardOf(b), "Id")).ToArray();
+            CollectionAssert.AreEquivalent(new[] { "feat.Rest", "feat.Chips", "feat.Bounce" }, ids);
+            yield return Snapshot("thrower-talents");
+        }
+
+        [UnityTest]
         public IEnumerator TalentTreeBlocksBoardUntilClosedAndKeepsUnknownCardsSecret()
         {
             yield return LoadDamageHero(@"{""Stage5"":1,""FirstBlood"":1}", false);
@@ -82,7 +190,7 @@ namespace Viking.Tests
             yield return Snapshot("tree-hud");
             PressVisibleButton("OpenTree");
             yield return new WaitForSeconds(.4f);
-            var scroll = CheckTreeMap(22);
+            var scroll = CheckTreeMap(52);
             Assert.IsTrue((bool)Read(Presenter, "ReadingStory"));
             Assert.IsFalse((bool)Read(Hero, "CanAction"));
             Assert.IsFalse(EventSystem.current.sendNavigationEvents);
@@ -201,12 +309,12 @@ namespace Viking.Tests
             var build = Read(Hero, "Build");
             var strength = Read(build, "DamageUpgrades");
             GameType("TalentTree").GetMethod("RevealAll", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
-            Assert.AreEqual(31, KnownTalents.Count);
+            Assert.AreEqual(61, KnownTalents.Count);
             Assert.AreEqual(strength, Read(build, "DamageUpgrades"));
             Assert.AreEqual("Scout", Read(build, "Path").ToString());
             PressVisibleButton("OpenTree");
             yield return new WaitForSeconds(.4f);
-            var scroll = CheckTreeMap(17);
+            var scroll = CheckTreeMap(33);
             Assert.IsNull(GameObject.Find("TreeNode-guardian"));
             CheckTreeNode("archer", true, true);
             CheckTreeNode("scout", true, true);

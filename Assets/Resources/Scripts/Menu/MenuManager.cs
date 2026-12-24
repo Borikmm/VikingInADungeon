@@ -7,23 +7,30 @@ public class MenuManager : MonoBehaviour
     private ArcherSeal _archerSeal;
 
     internal static bool ReturnToHub;
+    internal static bool ChooseStart;
 
     private void Start()
     {
         DeveloperMode.EndVisit();
         BindProfile();
-        SagaMenu.Apply(_classManager, ShowHub);
+        SagaMenu.Apply(_classManager);
         if (!Campaign.Unlocked && AchievementsManager.Instance.CheckAchievement("Finall"))
         {
-            Campaign.Unlock();
+            Campaign.LegacyVictory();
         }
-        RefreshHub();
-        if (ReturnToHub || BootStrap.GameInfoManager.Pack.Journey.LastBoss != 0)
+        if (ReturnToHub)
         {
-            ReturnToHub = false;
             ShowHub();
-            HallWelcome.Show(_classManager.transform.parent.Find("Hub"));
         }
+        else if (BootStrap.GameInfoManager.Pack.Journey.LastBoss != 0)
+        {
+            HallWelcome.Victory(_classManager.transform.parent, Depart, RunGame);
+        }
+        else if (ChooseStart)
+        {
+            RunGame();
+        }
+        ChooseStart = false;
     }
 
     internal void BindProfile()
@@ -54,80 +61,52 @@ public class MenuManager : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        if (_hubUnlocked != Campaign.Unlocked)
-        {
-            RefreshHub();
-        }
-    }
-
-    private bool _hubUnlocked;
-    private void RefreshHub()
-    {
-        _hubUnlocked = Campaign.Unlocked;
-        var hub = _classManager.transform.parent.Find("Buttons/OpenHub");
-        hub.GetComponent<UnityEngine.UI.Button>().interactable = _hubUnlocked;
-        var caption = hub.GetComponentInChildren<TMPro.TMP_Text>(true);
-        var icon = hub.Find("Closed");
-        if (!icon)
-        {
-            icon = SagaHud.Image(hub, "Closed", SagaArt.Insignia(2)).transform;
-            SagaMenu.Place(icon, .144f, .22f, .268f, .78f);
-            icon.GetComponent<UnityEngine.UI.Image>().preserveAspect = true;
-        }
-        icon.gameObject.SetActive(!_hubUnlocked);
-        if (_hubUnlocked)
-        {
-            SagaMenu.Label(SagaMenu.Place(caption.transform, .14f, .083f, .86f, .917f),
-                DataBook.Text("SagaMenu.05", "Хаб"), 62, SagaMenu.Cream);
-            return;
-        }
-        SagaMenu.Place(caption.transform, .262f, .08f, .875f, .92f);
-        caption.text = DataBook.Text("MenuManager.01", "Хаб\n<size=70%>Победи босса на 20-м этаже</size>");
-        caption.font = SagaHud.Readable;
-        caption.fontStyle = TMPro.FontStyles.Bold;
-        caption.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
-        caption.fontSizeMin = 20;
-        caption.fontSizeMax = 36;
-        caption.color = SagaMenu.Gold;
-    }
-
     public void ShowHub()
     {
+        if (!ReturnToHub)
+        {
+            return;
+        }
+        ReturnToHub = false;
         Transform canvas = _classManager.transform.parent;
         if (Campaign.Unlocked && !canvas.Find("Hub"))
         {
-            HubView.Show(canvas, DepartFromHub, () => { });
+            HubView.Show(canvas, RunGame, () => { });
         }
     }
 
-    private void DepartFromHub()
+    public void RunGame()
     {
-        if (Campaign.NextFloor == 1 && CheckClasses() && BootStrap.GameInfoManager.PlayerClassNow != PlayerClasses.archer)
+        if (BootStrap.GameInfoManager.Pack.Journey.HighestBoss >= 20)
         {
-            _classManager.gameObject.SetActive(true);
+            HallWelcome.Choose(_classManager.transform.parent, Begin, Depart);
+            return;
+        }
+        if (Campaign.NextFloor == 1)
+        {
+            Begin(1);
             return;
         }
         Depart();
     }
 
-    private bool CheckClasses()
+    private void Begin(int floor)
     {
-        if (_classManager.MoreOneClass())
-            return true;
-        return false;
-    }
-
-    public void RunGame()
-    {
-
-        if (Campaign.NextFloor == 1 && CheckClasses() && !_classManager.gameObject.activeSelf)
+        if (floor == 1 && _classManager.MoreOneClass())
         {
             _classManager.gameObject.SetActive(true);
             return;
         }
+        CommitStart(floor);
+    }
 
+    private static void CommitStart(int floor)
+    {
+        if (!BootStrap.GameInfoManager.Pack.Journey.Start(floor))
+        {
+            return;
+        }
+        Expedition.Save();
         Depart();
     }
 
@@ -161,7 +140,7 @@ public class MenuManager : MonoBehaviour
             default:
                 return;
         }
-        RunGame();
+        CommitStart(1);
     }
 
     public void GoToTavern()
