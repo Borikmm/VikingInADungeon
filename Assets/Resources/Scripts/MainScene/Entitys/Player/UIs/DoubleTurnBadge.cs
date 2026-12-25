@@ -16,10 +16,11 @@ internal sealed class DoubleTurnBadge
         _label.font = SagaHud.Readable;
         _label.fontStyle = FontStyles.Bold;
         _label.enableAutoSizing = true;
-        _label.fontSizeMin = 16;
+        _label.fontSizeMin = 14;
+        _label.characterWidthAdjustment = 28;
         _label.fontSizeMax = 24;
         _label.alignment = TextAlignmentOptions.Midline;
-        SagaHud.Place(_label.transform, 0.5f, 0.5f, 157, 76);
+        SagaHud.Place(_label.transform, 0.5f, 0.5f, 161, 76);
     }
 
     public void Refresh(SpeedManager speed)

@@ -108,6 +108,46 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator CombatLabelsStayBetweenSidebarAndTaskPanel()
+        {
+            yield return OpenRouteBoard();
+            var left = SpawnWarrior(0, 4);
+            var right = SpawnWarrior(10, 4);
+            yield return null;
+            float speed = Time.timeScale;
+            try
+            {
+                // WebGLTemplates/Yandex locks the canvas to 16:9. The batch editor can use 4:3.
+                Camera.main.aspect = 16f / 9f;
+                Time.timeScale = 1;
+                var floating = GameType("CombatFloat");
+                var flags = BindingFlags.Static | BindingFlags.NonPublic;
+                foreach (var actor in new[] { left, right })
+                {
+                    floating.GetMethod("Damage", flags).Invoke(null, new object[] { actor, 12 });
+                    floating.GetMethod("Coin", flags).Invoke(null, new object[] { actor, 350 });
+                }
+                yield return new WaitForSeconds(.32f);
+                Time.timeScale = 0;
+                yield return Snapshot("outer-column-coins");
+                foreach (var actor in new[] { left, right })
+                {
+                    var cell = ((Component)Cell(actor)).transform;
+                    var coin = cell.Find("GoldEarned/Contrast").GetComponent<SpriteRenderer>().bounds;
+                    var hit = cell.Find("HitNumber/Contrast").GetComponent<SpriteRenderer>().bounds;
+                    Assert.Greater(coin.center.x, hit.center.x);
+                    Assert.Greater(Camera.main.WorldToViewportPoint(hit.min).x, .18f);
+                    Assert.Less(Camera.main.WorldToViewportPoint(coin.max).x, .81f);
+                }
+            }
+            finally
+            {
+                Camera.main.ResetAspect();
+                Time.timeScale = speed;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator EnemyRanksAreDistinctAndUseUncompressedSheets()
         {
             yield return OpenRouteBoard();

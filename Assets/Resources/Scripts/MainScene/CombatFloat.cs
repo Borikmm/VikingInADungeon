@@ -133,11 +133,11 @@ internal static class CombatFloat
             return;
         }
         var root = Root(target, "GoldEarned", .56f);
-        Backing(root, amount >= 10 ? 1.15f : .98f, .46f);
+        Backing(root, amount >= 100 ? 1.47f : amount >= 10 ? 1.15f : .98f, .46f);
         var coin = new GameObject("Coin").AddComponent<SpriteRenderer>();
         coin.transform.SetParent(root, false);
         SagaArt.Fit(coin, HubArt.Coin, .39f, .39f, 118);
-        coin.transform.localPosition = Vector3.left * .29f;
+        coin.transform.localPosition = Vector3.left * (amount >= 100 ? .46f : .29f);
         var label = Label(root, "+" + amount, 3.8f, new Color32(255, 221, 78, 255));
         label.transform.localPosition = Vector3.right * .24f;
         Rise(root, label, .18f);
@@ -147,7 +147,10 @@ internal static class CombatFloat
     {
         var root = new GameObject(name).transform;
         root.SetParent(target.ThisMapSell.transform, true);
-        root.position = target.ThisMapSell.transform.position + new Vector3(x, .35f);
+        // Keep the damage and gold together, clear of both HUD columns, including the outward drift.
+        int column = target.ThisMapSell.X;
+        float inset = column == 0 ? .69f : target.Map && column == target.Map.X - 1 ? -.96f : 0;
+        root.position = target.ThisMapSell.transform.position + new Vector3(x + inset, .35f);
         return root;
     }
 
