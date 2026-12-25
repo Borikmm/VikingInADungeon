@@ -61,8 +61,8 @@ namespace Viking.Tests
             yield return OpenRewardChoice();
             var cards = DrawContaining(1, "ward", "dash", "strike");
             var offers = cards.Select(RewardOf).ToArray();
-            CollectionAssert.AreEquivalent(new[] { "Common", "Unusual", "Rare" },
-                offers.Select(option => Read(option, "Rarity").ToString()));
+            Assert.IsTrue(offers.All(option => Read(option, "Rarity").ToString() == "Common"));
+            Assert.IsTrue(cards.All(card => !card.transform.Find("TalentLabel").gameObject.activeSelf));
             Assert.AreEqual(3, cards.Select(button => button.transform.Find("TypeBand")
                 .GetComponent<Image>().color).Distinct().Count());
 
@@ -247,13 +247,29 @@ namespace Viking.Tests
             Call(build, "Upgrade", Enum.Parse(GameType("PathTalent"), "Attack"));
             var panel = (Component)Read(Find("MSManager"), "rewardsManager");
             panel.gameObject.SetActive(true);
+            var stats = DrawContaining(6, "edge", "heart", "armor");
+            foreach (var choice in stats)
+            {
+                var reward = RewardOf(choice);
+                Assert.AreEqual((string)Read(reward, "Id") == "armor" ? "Epic" : "Unusual", Read(reward, "Rarity").ToString());
+                Assert.IsFalse(choice.transform.Find("TalentLabel").gameObject.activeSelf);
+            }
             foreach (int floor in new[] { 6, 8 })
             {
-                DrawContaining(floor == 6 ? 6 : 10, floor == 6 ? "edge" : "riposte2");
+                DrawContaining(floor == 6 ? 6 : 10, floor == 6 ? "armor" : "riposte2");
                 string expected = floor == 6 ? "Epic" : "Legendary";
                 var card = RewardButtons().First(b => Read(RewardOf(b), "Rarity").ToString() == expected);
                 Assert.IsTrue(card.transform.Find("Halo").gameObject.activeInHierarchy);
                 Assert.IsTrue(card.transform.Find("Rarity").gameObject.activeInHierarchy);
+                if (floor == 8)
+                {
+                    card.Select();
+                    var frame = card.transform.Find("FocusFrame");
+                    Assert.IsTrue(frame.GetComponent<Image>().enabled);
+                    Assert.Greater(card.transform.Find("TalentSeal").GetSiblingIndex(), frame.GetSiblingIndex());
+                    Assert.AreEqual("Талант", TalentLabel(card.transform, "TalentLabel/Caption"));
+                    Assert.IsTrue(card.transform.Find("TalentLabel").gameObject.activeInHierarchy);
+                }
                 yield return Snapshot("rewards-" + expected);
             }
         }

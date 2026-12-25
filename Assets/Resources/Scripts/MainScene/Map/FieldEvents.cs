@@ -18,7 +18,8 @@ internal sealed partial class FieldEvents
     private SpriteRenderer _chainView;
     private SpriteRenderer _lamp;
     private List<MapCell> _danger;
-    private bool _sounded;
+    private int _hornResponses;
+    internal bool AttacksBlocked => _hornResponses > 0;
     private bool _steppedOnPickup;
     private bool _exchanged;
     private bool _acting;
@@ -137,13 +138,18 @@ internal sealed partial class FieldEvents
         if (force || floor >= DataBook.Int("ach.FieldHorn.floor", 5) && Open("FieldHorn") &&
             Pick(DataBook.Int("field.hornChance", 15))) // Шанс появления рога, %
         {
-            _horn = layout.Take(false);
-            if (_horn)
-            {
-                _hornView = FieldArt.Place(_horn, FieldArt.Horn, .84f, 2);
-                _hornView.transform.DOLocalRotate(new Vector3(0, 0, -12), .64f)
-                    .SetLoops(-1, LoopType.Yoyo).SetLink(_hornView.gameObject);
-            }
+            PlaceHorn(layout.Take(false));
+        }
+    }
+
+    private void PlaceHorn(MapCell cell)
+    {
+        if (cell)
+        {
+            _horn = cell;
+            _hornView = FieldArt.Place(_horn, FieldArt.Horn, .84f, 2);
+            _hornView.transform.DOLocalRotate(new Vector3(0, 0, -12), .64f)
+                .SetLoops(-1, LoopType.Yoyo).SetLink(_hornView.gameObject);
         }
     }
 
@@ -201,15 +207,26 @@ internal sealed partial class FieldEvents
 
     internal static UniTask RespondAsync(Map map, BaseEntity actor)
     {
-        if (map.Events?._sounded != true || actor is not Warrior warrior)
+        if (map.Events?.AttacksBlocked != true || actor is not Enemy enemy)
         {
             return Allies.RespondAsync(map, actor);
         }
-        if (!warrior.IsAlife || warrior.Rooted || Allies.Distance(warrior.ThisMapSell, map.GetPlayerCell()) <= 1)
+        // Bypass attacks on allies too. Ranged enemies still seek a firing position,
+        // but StopShot prevents the attack without using up a separate disarm.
+        if (!enemy.IsAlife || enemy.Rooted)
         {
             return UniTask.CompletedTask;
         }
-        return warrior.MoveToOpenCell(map.Presenter.NextStepToward(warrior.ThisMapSell, map.GetPlayerCell()));
+        if (enemy is Archer or Mag)
+        {
+            return enemy.Action();
+        }
+        var hero = map.GetPlayerCell();
+        if (enemy is Warrior warrior && Allies.Distance(enemy.ThisMapSell, hero) > 1)
+        {
+            return warrior.MoveEnemyTowardsPlayer(hero);
+        }
+        return UniTask.CompletedTask;
     }
 
     internal static async UniTask AfterTurnAsync(Map map)
@@ -219,7 +236,10 @@ internal sealed partial class FieldEvents
         {
             return;
         }
-        field._sounded = false;
+        if (field.AttacksBlocked)
+        {
+            field._hornResponses--;
+        }
         var ice = field._ice;
         if (!ice || ice.AvoidIce)
         {
@@ -272,10 +292,10 @@ internal sealed partial class FieldEvents
         var hero = player.Map.GetPlayerCell();
         if (hero == field._horn)
         {
-            field._sounded = true;
+            field._hornResponses = 2;
             field._horn = null;
             Object.Destroy(field._hornView.gameObject);
-            PickupEffect.Label(hero, FieldArt.Horn, DataBook.Text("Field.Horn", "На зов рога!"));
+            PickupEffect.Label(hero, FieldArt.Horn, DataBook.Text("Field.Horn", "Два ответа без атак!"));
             BootStrap.MusicManager.PlaySound("Pickup");
         }
         bool stepped = field._steppedOnPickup;

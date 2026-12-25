@@ -4,7 +4,11 @@ public class SpeedManager
 {
     public const int MaxRank = 2;
     public int Speed { get; private set; }
-    public int Remaining { get; private set; }
+    private int _speedRemaining;
+    private int _agilityPeriod;
+    private int _agilityRemaining;
+    public int Remaining => _agilityRemaining == 0 ? _speedRemaining :
+        _speedRemaining == 0 ? _agilityRemaining : Math.Min(_speedRemaining, _agilityRemaining);
     public bool BonusTurn { get; private set; }
     public static int ColMoveForNextDoubleMove { get; private set; }
 
@@ -22,40 +26,58 @@ public class SpeedManager
         return Math.Max(1, interval + MaxRank - speed);
     }
 
+    internal static int AgilityInterval(int rank) => rank <= 0 ? 0 :
+        Math.Max(1, DataBook.Int("thrower.interval" + rank, 6 - rank));
+
     public void Init(int speed)
     {
         // RageBar can temporarily add 5 on top of a permanent reward.
         Speed = Math.Max(0, speed);
-        ColMoveForNextDoubleMove = Interval(Speed);
+        StartFloor(0);
+    }
+
+    public void StartFloor(int agilityRank)
+    {
+        _agilityPeriod = AgilityInterval(agilityRank);
         ResetRemain();
     }
 
     public void ResetRemain()
     {
-        Remaining = Interval(Speed);
+        _speedRemaining = Interval(Speed);
+        _agilityRemaining = _agilityPeriod;
+        ColMoveForNextDoubleMove = Remaining;
         BonusTurn = false;
     }
 
     public bool CheckDoubleMove()
     {
         // Only regular actions advance the counter. A bonus action cannot grant another bonus.
-        if (Speed == 0 || BonusTurn)
+        if (BonusTurn)
         {
             BonusTurn = false;
             return false;
         }
-        if (--Remaining > 0)
+        // Advance each learned talent on the same regular action. Coincident triggers
+        // are still a double turn, so the next action never starts another chain.
+        if (_speedRemaining > 0 && --_speedRemaining == 0)
         {
-            return false;
+            _speedRemaining = Interval(Speed);
+            BonusTurn = true;
         }
-        Remaining = Interval(Speed);
-        BonusTurn = true;
-        return true;
+        if (_agilityRemaining > 0 && --_agilityRemaining == 0)
+        {
+            _agilityRemaining = _agilityPeriod;
+            BonusTurn = true;
+        }
+        return BonusTurn;
     }
 
     public void AddSpeed(int speed)
     {
-        Init(Speed + speed);
+        Speed = Math.Max(0, Speed + speed);
+        _speedRemaining = Interval(Speed);
+        ColMoveForNextDoubleMove = Remaining;
     }
 
     public void SubSpeed(int speed)

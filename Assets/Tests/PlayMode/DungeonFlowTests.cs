@@ -560,7 +560,9 @@ namespace Viking.Tests
             Assert.IsTrue(border.enabled);
             Assert.AreEqual(true, Read(border, "Banner"));
             Assert.AreEqual("Trim1", grid.transform.parent.Find("Heading").GetComponent<Image>().sprite.name);
-            Assert.AreEqual(3, cards.Select(button => button.GetComponent<Image>().sprite).Distinct().Count());
+            Assert.IsTrue(cards.All(button => button.GetComponent<Image>().sprite.name == "RewardStyles0"));
+            Assert.AreEqual(3, cards.Select(button =>
+                ((Image)Read(button.GetComponent(GameType("RewardCard")), "_image")).sprite).Distinct().Count());
             Assert.IsFalse(border.raycastTarget);
             Assert.AreEqual(Selectable.Transition.None, choice.transition);
             var background = grid.transform.parent.Find("BG").gameObject;

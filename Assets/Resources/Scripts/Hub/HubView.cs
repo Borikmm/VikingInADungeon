@@ -260,11 +260,6 @@ public sealed class HubView : MonoBehaviour
                 _ => new Color32(242, 218, 191, 255)
             };
             tile.Value.transform.Find("Mark").gameObject.SetActive(steps == 1);
-            var focus = tile.Value.transform.Find("FocusFrame");
-            if (focus)
-            {
-                focus.gameObject.SetActive(false);
-            }
         }
         for (int id = 0; id < HubGround.Names.Length; id++)
         {
@@ -277,7 +272,7 @@ public sealed class HubView : MonoBehaviour
         }
     }
 
-    private void Walk((int x, int y) target)
+    private void Walk((int x, int y) target, Action enter = null)
     {
         if (_steps != null || _position == target || !_ground.CanEnter(target))
         {
@@ -303,20 +298,34 @@ public sealed class HubView : MonoBehaviour
                 MarkSteps();
             });
         }
-        _steps = walk.OnComplete(Arrived);
+        // Dismissing the guide or unpacking a slot would destroy this page mid-route.
+        var blocker = HubUi.Art(_page, "Walking", null, 960, 540, Width, Height);
+        blocker.color = Color.clear;
+        blocker.raycastTarget = true;
+        _steps = walk.OnComplete(() =>
+        {
+            _steps = null;
+            blocker.gameObject.SetActive(false);
+            Destroy(blocker.gameObject);
+            _tour?.Next();
+            if (enter != null)
+            {
+                enter();
+                return;
+            }
+            Arrived();
+        });
     }
 
     private void Arrived()
     {
-        _steps = null;
         if (_tour != null)
         {
-            _tour.Next();
             OpenMap();
             return;
         }
         var message = _notice.GetComponentInChildren<TMPro.TMP_Text>();
-        message.text = DataBook.Text("HubView.10", "Подойди к лавке, а затем нажми на неё");
+        message.text = DataBook.Text("HubView.10", "Нажми на здание. Герой сам подойдёт к нему.");
         for (int id = 0; id < HubGround.Names.Length; id++)
         {
             if (_ground.Near(_position, id))
@@ -335,21 +344,18 @@ public sealed class HubView : MonoBehaviour
         }
         if (!_ground.Near(_position, id))
         {
-            if (_tour != null)
+            var door = _tour?.Entrance ?? _ground.Door(_position, id);
+            if (!door.HasValue)
             {
                 return;
             }
-            MarkSteps();
-            var tile = _tiles[_ground.Door(_position, id, _tiles.Keys)];
-            tile.color = new Color32(91, 255, 166, 255);
-            var focus = tile.transform.Find("FocusFrame");
-            if (!focus)
+            if (_tour == null)
             {
-                focus = SagaFocus.Create(tile.transform).transform;
+                _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
+                    DataBook.Text("HubView.12", "Герой идёт к цели…");
             }
-            focus.gameObject.SetActive(true);
-            _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
-                DataBook.Text("HubView.12", "Сначала подойди ближе. Нажми на подсвеченную клетку");
+            // The tour ends at the gate. Its final acknowledgement never launches a run.
+            Walk(door.Value, _tour != null && id == HubGround.Gate ? null : () => Visit(id, preferred));
             return;
         }
 
@@ -405,7 +411,11 @@ public sealed class HubView : MonoBehaviour
     private void OpenTemple()
     {
         Page(HubGround.Title(HubGround.Shrine), true);
-        TempleView.Draw(_page, OpenTemple);
+        TempleView.Draw(_page, () =>
+        {
+            OpenMap();
+            TempleView.Celebrate(_page, OpenTemple);
+        });
     }
 
     private void OpenShop(GearItem item)

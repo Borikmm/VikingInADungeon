@@ -37,6 +37,16 @@ public sealed class GearItem
 }
 
 [Serializable]
+public struct RunIncome
+{
+    public int Enemies;
+    public int Rare;
+    public int Lamp;
+    public int Heart;
+    public int Other;
+}
+
+[Serializable]
 public sealed class ExpeditionPack
 {
     public CampaignRecord Journey = new();
@@ -51,8 +61,16 @@ public sealed class ExpeditionPack
     internal void Restore()
     {
         Journey ??= new CampaignRecord();
+        bool hadBalanceSnapshot = Journey.SeparateHubAccess && Journey.StartingGold >= 0;
         Journey.Restore();
         Gold = Math.Max(0, Gold);
+        // YG-17 saved the original balance as part of a boss checkpoint. Earlier
+        // versions lacked it, and an arena start does not count as a continuation.
+        if (hadBalanceSnapshot && Journey.Passage?.Floor is 21 or 51)
+        {
+            Journey.Income.Other = Math.Max(0, Gold - Journey.StartingGold);
+        }
+        Journey.StartingGold = -1;
         Journey.Hub |= Gold >= Expedition.HubThreshold;
         Slots = Math.Clamp(Slots, 1, 3);
         Stock ??= new List<string>();
@@ -77,19 +95,35 @@ public sealed class ExpeditionPack
         }
     }
 
-    internal void Credit(int amount)
+    internal int Credit(int amount)
     {
+        int before = Gold;
         Gold = (int)Math.Min(int.MaxValue, (long)Gold + Math.Max(0, amount));
         Journey.SeparateHubAccess = true;
         Journey.Hub |= Gold >= Expedition.HubThreshold;
+        return Gold - before;
+    }
+
+    internal int CreditEnemy(int amount, bool rare, bool lamp)
+    {
+        int before = Gold;
+        long multiplier = rare ? DataBook.Int("gold.rare", 2) : 1;
+        int bounty = (int)Math.Clamp(amount * multiplier, 0, int.MaxValue);
+        int basic = Math.Min(bounty, amount);
+        Journey.Income.Enemies += Credit(basic);
+        Journey.Income.Rare += Credit(bounty - basic);
+        if (lamp)
+        {
+            Journey.Income.Lamp += Credit(DataBook.Int("gold.lamp", 10));
+        }
+        return Gold - before;
     }
 
     internal void SettleRunes(int gathered)
     {
         Journey.LastRuneCount = Math.Max(0, gathered);
-        int rate = DataBook.Int("gold.rune", 3) * (Journey.TempleLevel >= 4 ? 2 : 1);
-        Journey.LastRuneGold = (int)Math.Min(int.MaxValue, (long)Journey.LastRuneCount * rate);
-        Credit(Journey.LastRuneGold);
+        long rate = DataBook.Int("gold.rune", 3) * (Journey.TempleLevel >= 4 ? 2L : 1L);
+        Journey.LastRuneGold = Credit((int)Math.Clamp(Journey.LastRuneCount * rate, 0, int.MaxValue));
         Journey.RunesGathered = 0;
     }
 
@@ -233,7 +267,13 @@ public static class Expedition
 
     public static void Collect(int amount)
     {
-        Pack.Credit(amount);
+        Pack.Journey.Income.Other += Pack.Credit(amount);
+        Save(true);
+    }
+
+    internal static void LastHeart(int floor)
+    {
+        Pack.Journey.Income.Heart += Pack.Credit(floor);
         Save(true);
     }
 

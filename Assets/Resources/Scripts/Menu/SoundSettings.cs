@@ -47,10 +47,10 @@ internal static class SoundSettings
         {
             var control = Place(Create(row, name), x, .09f, x + .15f, .91f);
             var label = Action(control, sign, 1, false);
-            control.GetComponent<Image>().sprite = SagaArt.Frame(3);
+            control.GetComponent<Image>().sprite = SagaArt.Plate(6);
             label.font = SagaHud.Readable;
             label.fontSizeMax = 76;
-            label.color = new Color32(52, 23, 12, 255);
+            label.color = Cream;
             label.fontStyle = FontStyles.Bold;
             return control.GetComponent<Button>();
         }

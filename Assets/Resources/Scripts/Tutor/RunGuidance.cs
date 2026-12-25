@@ -188,7 +188,7 @@ public sealed class RunGuidance : MonoBehaviour
             if (goals)
             {
                 var panel = (RectTransform)goals.transform;
-                Explain("Tasks", DataBook.Text("RunGuidance.01", "Твои задачи"), DataBook.Text("RunGuidance.02", "Выполняй их, чтобы открывать награды."),
+                Explain("Tasks", DataBook.Text("RunGuidance.01", "Твои квесты"), DataBook.Text("RunGuidance.02", "Выполняй их, чтобы открывать награды."),
                     panel, panel.rect.size + new Vector2(8, 16));
                 return;
             }

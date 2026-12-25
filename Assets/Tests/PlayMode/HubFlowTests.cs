@@ -74,7 +74,16 @@ namespace Viking.Tests
 
             foreach (var (shop, sample) in new[] { ("Skin", "skin2"), ("Axe", "axe2"), ("Potions", "bomb") })
             {
-                yield return ApproachShop(shop);
+                if (shop == "Axe")
+                {
+                    yield return null; // Let the square replace the previous counter in the raycaster.
+                    PressVisibleButton("Shop-Axe");
+                    yield return Until(() => CanPress("Item-axe2"), "guided walk straight to the forge");
+                }
+                else
+                {
+                    yield return ApproachShop(shop);
+                }
                 Assert.IsFalse(GameObject.Find("ShopBack").GetComponent<Button>().enabled);
                 Click("Item-" + sample);
                 yield return Snapshot("hub-trial-" + sample);
@@ -112,8 +121,7 @@ namespace Viking.Tests
             OpenMarketAfterDeath();
             Click("Friend-0");
             Assert.IsNull(GameObject.Find("CompanionPanel"), "Chat requires walking to the companion");
-            yield return WalkInHub(4, 4);
-            Click("Friend-0");
+            yield return Until(() => CanPress("TakeCompanion"), "chat on arrival");
             Click("TakeCompanion");
             Click("LeaveCompanion");
             yield return null;
@@ -317,15 +325,23 @@ namespace Viking.Tests
             Click("ConfirmSkip");
             Assert.IsNull(GameObject.Find("Tour"));
             Assert.IsNull(GameObject.Find("Canvas/Buttons/Start"), "Menu must not overlap the map");
-            Click("Shop-Skin");
+            yield return WalkInHub(5, 3);
+            yield return Snapshot("hub-market");
+            PressVisibleButton("Shop-Skin");
             Assert.IsNull(GameObject.Find("Counter"), "No shopping from across the map");
+            var hub = Find("HubView");
+            var walk = Read(hub, "_steps");
+            Assert.IsNotNull(walk);
+            Click("Shop-Skin");
             Click("Inventory-Skin");
             Assert.IsNull(GameObject.Find("Counter"), "Equipment shortcuts respect the walking rule");
             Click("HubDepart");
-            Assert.IsTrue(GameObject.Find("Traveler"), "No departure across the map");
-            yield return WalkInHub(5, 3);
-            yield return Snapshot("hub-market");
-            yield return ApproachShop("Skin");
+            Assert.AreSame(walk, Read(hub, "_steps"), "Repeated taps must not change the destination");
+            yield return Until(() => CanPress("Item-skin2"), "open the first selected shop on arrival");
+            Assert.IsNull(Read(hub, "_steps"));
+            Click("ShopBack");
+            Click("Shop-Skin");
+            Assert.IsTrue(CanPress("Item-skin2"), "The near shop opens without waiting");
             Click("Item-skin2");
             Click("PreviewPath");
             var example = GameObject.Find("Details/Icon").GetComponent<Image>();
@@ -337,15 +353,19 @@ namespace Viking.Tests
             Assert.IsNull(ExpeditionValue("Skin"), "The purchased skin can be stored");
             Click("Equip-skin2");
             Click("ShopBack");
+            yield return null;
             Assert.AreEqual("Jarls0", GameObject.Find("Traveler/Hero").GetComponent<Image>().sprite.name);
-            yield return ApproachShop("Axe");
+            PressVisibleButton("Inventory-Axe");
+            yield return Until(() => CanPress("Item-axe2"), "walk to the forge from the inventory");
             Click("Item-axe2");
             Click("Buy-axe2");
             Click("Shop-Slot");
             Click("Buy-slot");
             Assert.IsNotNull(GameObject.Find("Empty-1"));
             Click("ShopBack");
-            yield return ApproachShop("Potions");
+            yield return null;
+            PressVisibleButton("Shop-Potions");
+            yield return Until(() => CanPress("Item-bomb"), "walk to the supplies stand");
             Click("Item-bomb");
             Click("Buy-bomb");
             Click("Unpack-0");
@@ -356,7 +376,8 @@ namespace Viking.Tests
             int remaining = (int)ExpeditionValue("Gold");
             Assert.Less(remaining, 1000);
             Click("ShopBack");
-            yield return ApproachShop("Depart");
+            yield return null;
+            PressVisibleButton("HubDepart");
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual("Jarls0", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);

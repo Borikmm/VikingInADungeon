@@ -29,7 +29,7 @@ public class AchivementUI
 
         var page = _page = Place(buttons.transform.parent);
         Art(page, SagaArt.Background(false), true);
-        Label(Place(Create(page, "Title"), .25f, .853f, .75f, .993f), DataBook.Text("AchivementUI.01", "Задачи"), 92, Gold);
+        Label(Place(Create(page, "Title"), .25f, .853f, .75f, .993f), DataBook.Text("AchivementUI.01", "Квесты"), 92, Gold);
         var back = Place(page.Find("Close"), .785f, .866f, .985f, .978f);
         back.Find("Image").gameObject.SetActive(false);
         back.Find("Image (1)").gameObject.SetActive(false);

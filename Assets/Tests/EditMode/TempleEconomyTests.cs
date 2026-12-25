@@ -70,12 +70,75 @@ namespace Viking.Tests
         [Test]
         public void RareAndChandelierBonusesStackButNoOrdinaryKillBonusIsAdded()
         {
-            int Gold(bool rare, bool lamp) => (int)Game("ScoreManager").GetMethod("Bounty", Static)
-                .Invoke(null, new object[] { 9, rare, lamp });
+            object pack = Activator.CreateInstance(Game("ExpeditionPack"));
+            int Gold(bool rare, bool lamp) => (int)Game("ExpeditionPack").GetMethod("CreditEnemy", Internal)
+                .Invoke(pack, new object[] { 9, rare, lamp });
             Assert.AreEqual(9, Gold(false, false));
             Assert.AreEqual(18, Gold(true, false));
             Assert.AreEqual(19, Gold(false, true));
             Assert.AreEqual(28, Gold(true, true));
+            var income = Read(Read(pack, "Journey"), "Income");
+            Assert.AreEqual(36, Read(income, "Enemies"));
+            Assert.AreEqual(18, Read(income, "Rare"));
+            Assert.AreEqual(20, Read(income, "Lamp"));
+            Assert.AreEqual(74, Read(pack, "Gold"));
+        }
+
+        [Test]
+        public void SavedIncomeContinuesOnlyTheCurrentRunAndNeverRecreditsTheWallet()
+        {
+            object pack = JsonUtility.FromJson(@"{""Gold"":1123,""Journey"":{""Passage"":{""Floor"":21},
+                ""StartingGold"":1000,""SeparateHubAccess"":true,""HighestBoss"":20}}", Game("ExpeditionPack"));
+            Call(pack, "Restore");
+            Assert.AreEqual(123, Read(Read(Read(pack, "Journey"), "Income"), "Other"));
+            Call(pack, "CreditEnemy", 6, true, true);
+            pack = JsonUtility.FromJson(JsonUtility.ToJson(pack), Game("ExpeditionPack"));
+            Call(pack, "Restore");
+            object state = Read(pack, "Journey");
+            object income = Read(state, "Income");
+            Assert.AreEqual(123, Read(income, "Other"));
+            Assert.AreEqual(6, Read(income, "Enemies"));
+            Assert.AreEqual(6, Read(income, "Rare"));
+            Assert.AreEqual(10, Read(income, "Lamp"));
+            Call(state, "StartArena", 20, Enum.Parse(Game("HeroPath"), "Guardian"));
+            Assert.AreEqual(20, Read(Read(state, "Passage"), "Floor"));
+            Assert.AreEqual(1145, Read(pack, "Gold"));
+            foreach (string source in new[] { "Enemies", "Rare", "Lamp", "Heart", "Other" })
+            {
+                Assert.AreEqual(0, Read(Read(state, "Income"), source));
+            }
+        }
+
+        [Test]
+        public void ARecordedZeroBalanceDiffersFromAnUnknownWallet()
+        {
+            int Other(string json)
+            {
+                var pack = JsonUtility.FromJson(json, Game("ExpeditionPack"));
+                Call(pack, "Restore");
+                return (int)Read(Read(Read(pack, "Journey"), "Income"), "Other");
+            }
+            Assert.AreEqual(0, Other(@"{""Gold"":500,""Journey"":{""Passage"":{""Floor"":21}}}"));
+            Assert.AreEqual(500, Other(@"{""Gold"":500,""Journey"":{""Passage"":{""Floor"":21},
+                ""StartingGold"":0,""SeparateHubAccess"":true}}"));
+            Assert.AreEqual(0, Other(@"{""Gold"":500,""Journey"":{""Passage"":{""Floor"":20},
+                ""StartingGold"":0,""SeparateHubAccess"":true}}"));
+        }
+
+        [Test]
+        public void GoldCapAppliesToActualBonusesAndRunePayment()
+        {
+            object pack = Activator.CreateInstance(Game("ExpeditionPack"));
+            Call(pack, "Credit", int.MaxValue - 13);
+            Call(pack, "CreditEnemy", 8, true, true);
+            Call(pack, "SettleRunes", 2);
+            var state = Read(pack, "Journey");
+            var income = Read(state, "Income");
+            Assert.AreEqual(8, Read(income, "Enemies"));
+            Assert.AreEqual(5, Read(income, "Rare"));
+            Assert.AreEqual(0, Read(income, "Lamp"));
+            Assert.AreEqual(0, Read(state, "LastRuneGold"));
+            Assert.AreEqual(int.MaxValue, Read(pack, "Gold"));
         }
 
         [Test]

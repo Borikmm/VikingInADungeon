@@ -67,10 +67,22 @@ namespace Viking.Tests
                     continue;
                 }
                 Assert.False((bool)Call("Near", (6, 2), id));
-                var door = (Cell)Call("Door", (6, 2), id, paths);
-                Assert.True((bool)Call("Near", door, id));
-                CollectionAssert.Contains(paths, door);
+                foreach (var start in paths)
+                {
+                    var door = (Cell)Call("Door", start, id);
+                    Assert.True((bool)Call("Near", door, id));
+                    CollectionAssert.Contains(paths, door);
+                    Cell traveler = start;
+                    int steps = 0;
+                    while (traveler != door)
+                    {
+                        Assert.False((bool)Call("Near", traveler, id), "Do not walk past a usable entrance");
+                        traveler = (Cell)Call("Step", traveler, door);
+                        Assert.Less(++steps, paths.Count);
+                    }
+                }
             }
+            Assert.IsNull(Call("Door", (6, 2), 8), "No destination must never start a walk");
         }
     }
 }

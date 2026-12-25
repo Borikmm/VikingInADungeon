@@ -34,9 +34,9 @@ public sealed class QuestPanel : MonoBehaviour
         _progress = AchievementsManager.Instance;
         _progress.ProgressChanged += OnProgressChanged;
         _panel = SagaHud.Image(transform, "Goals", SagaArt.TaskPanel);
-        var tab = SagaHud.Image(_panel.transform, "TaskHeader", SagaArt.Frame(0));
+        var tab = SagaHud.Image(_panel.transform, "TaskHeader", SagaArt.Plate(0));
         SagaHud.Place(tab.transform, .5f, 1, 299, 89, 0, -57);
-        var title = SagaHud.Text(tab.transform, DataBook.Text("QuestPanel.01", "Задачи") + "  ›", 38);
+        var title = SagaHud.Text(tab.transform, DataBook.Text("QuestPanel.01", "Квесты") + "  ›", 38);
         title.color = SagaMenu.Cream;
         title.font = SagaHud.Readable;
         title.fontStyle = FontStyles.Bold;
@@ -75,10 +75,10 @@ public sealed class QuestPanel : MonoBehaviour
         _power = Badge("Power", HubArt.Rune(1));
         _shield = Badge("Shield", HubArt.Rune(2));
         _stance = Badge("Stance", SagaArt.Item(5));
-        _strike = Badge("OpeningStrike", SagaArt.Symbol(1));
+        _strike = Badge("OpeningStrike", TalentArt.Get("strike"));
         _protected = Badge("Invulnerable", HubArt.Icon(Expedition.Item("immunity")));
         _empowered = Badge("Empowered", HubArt.Icon(Expedition.Item("power")));
-        _dash = Badge("Dash", SagaArt.Symbol(0));
+        _dash = Badge("Dash", TalentArt.Get("dash"));
         var back = _dash.transform.parent.GetComponent<Image>();
         back.raycastTarget = true;
         var dash = back.gameObject.AddComponent<Button>();
@@ -228,14 +228,20 @@ public sealed class QuestPanel : MonoBehaviour
         float statusSpace = Mathf.Clamp(Mathf.Max(index * 47, Mathf.Min(index * 82, 195)), 0, 290);
         float reserved = _talents.Refresh(444 - statusSpace);
         float stride = Mathf.Min(106, (444 - reserved) / Mathf.Max(index, 1));
-        float size = Mathf.Min(87, stride - 5);
+        // The corners and gold bevel occupy a fixed inset. Keep a gap around the
+        // rune or potion even when a shelf of talents shortens every row.
+        float size = Mathf.Min(72, stride * .68f);
+        const float innerHalfWidth = 120;
+        const float gap = 8;
+        float labelWidth = 2 * innerHalfWidth - size - gap;
         for (int i = 0; i < index; i++)
         {
             var badge = _visible[i].transform.parent;
             SagaHud.Place(badge, 0, 1, 309, stride, 171, -348 - reserved - (i + .5f) * stride);
-            SagaHud.Place(badge.GetChild(0), .5f, .5f, size, size, -103);
+            badge.GetComponent<Image>().pixelsPerUnitMultiplier = Mathf.Max(1, 86 / stride);
+            SagaHud.Place(badge.GetChild(0), .5f, .5f, size, size, -innerHalfWidth + size / 2);
             _visible[i].fontSizeMin = Mathf.Min(_visible[i] == _push ? 22 : 27, stride * .52f);
-            SagaHud.Place(_visible[i].transform, .5f, .5f, 190, stride - 6, 32);
+            SagaHud.Place(_visible[i].transform, .5f, .5f, labelWidth, stride - 6, (size + gap) / 2);
         }
         if (build.Path == HeroPath.Guardian)
         {

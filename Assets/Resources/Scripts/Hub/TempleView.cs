@@ -1,9 +1,58 @@
 using System;
+using DG.Tweening;
 using UnityEngine;
+using UnityEngine.UI;
 
 internal static class TempleView
 {
-    internal static Sprite Icon => SagaArt.Slice("Temple", 0, new Rect(0, 0, 512, 512), 512, 512);
+    private static readonly Rect[] Stages =
+    {
+        new(37, 540, 484, 484), new(525, 540, 484, 484), new(1037, 540, 484, 484),
+        new(18, 24, 514, 514), new(509, 24, 514, 514), new(1021, 24, 514, 514)
+    };
+
+    private static Sprite Stage(int level) => SagaArt.Slice("TempleStages", level, Stages[level], 1536, 1024);
+    internal static Sprite Icon => Stage(Temple.Level);
+
+    internal static void Celebrate(RectTransform square, Action finished)
+    {
+        var temple = square.Find(HubGround.Names[HubGround.Shrine]);
+        var stall = temple.Find("Stall").GetComponent<Image>();
+        var shade = HubUi.Art(square, "TempleUpgrade", null, 960, 540, 1920, 1080);
+        shade.color = new Color32(2, 14, 16, 0);
+        shade.raycastTarget = true;
+        temple.SetAsLastSibling();
+        temple.GetComponent<Button>().enabled = false;
+        stall.sprite = Stage(Temple.Level - 1);
+        var roof = stall.rectTransform;
+        roof.pivot = new Vector2(.5f, 0);
+        roof.anchoredPosition -= Vector2.up * roof.rect.height * .5f;
+
+        var show = DOTween.Sequence().SetLink(square.gameObject, LinkBehaviour.KillOnDisable);
+        show.Append(shade.DOFade(.55f, .22f))
+            .Join(roof.DOScale(1.26f, .22f).SetEase(Ease.OutCubic))
+            .Append(roof.DOScale(1.08f, .11f).SetEase(Ease.InQuad))
+            .AppendCallback(() =>
+            {
+                BootStrap.MusicManager.PlaySound("Pickup");
+                stall.sprite = Icon;
+            })
+            .Append(roof.DOScale(1.82f, .36f).SetEase(Ease.OutBack));
+        for (int i = 0; i < 12; i++)
+        {
+            float angle = (i + .5f) * Mathf.PI / 12;
+            var spark = HubUi.Art(temple, "Spark", HubArt.Star, 144, 101, 41, 41);
+            var point = spark.rectTransform;
+            point.localScale = Vector3.zero;
+            var delta = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * 1.45f) * (i % 2 == 0 ? 284 : 340);
+            show.Insert(.31f, point.DOScale(1, .17f))
+                .Insert(.31f, point.DOAnchorPos(point.anchoredPosition + delta, .66f).SetEase(Ease.OutCubic))
+                .Insert(.57f, spark.DOFade(0, .4f));
+        }
+        show.Append(roof.DOScale(1, .23f).SetEase(Ease.InOutSine))
+            .Join(shade.DOFade(0, .23f))
+            .OnComplete(() => finished());
+    }
 
     internal static void Draw(RectTransform page, Action refresh)
     {

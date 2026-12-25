@@ -5,8 +5,8 @@ public static class HubLesson
 {
     internal static LessonSlide[] Slides() => new[]
     {
-        new LessonSlide(DataBook.Text("HubLesson.01", "Хаб"), DataBook.Text("HubLesson.17", "Встань рядом с лавкой и нажми на неё."),
-            DataBook.Text("HubLesson.03", "Вернуться в хаб можно после поражения."),
+        new LessonSlide(DataBook.Text("HubLesson.01", "Хаб"), DataBook.Text("HubLesson.17", "Нажми на лавку. Герой сам подойдёт к ней."),
+            DataBook.Text("HubLesson.03", "В хаб ведёт и кнопка «Начать заново»."),
             DataBook.Text("HubLesson.18", "У арки выбери этаж для новой вылазки."), DrawMarket),
         new LessonSlide(DataBook.Text("HubLesson.05", "Снаряжение"), DataBook.Text("HubLesson.06", "Оружие усиливает атаки, одежда даёт сердца."),
             DataBook.Text("HubLesson.07", "За победу на 100-м этаже −1 к прочности."),

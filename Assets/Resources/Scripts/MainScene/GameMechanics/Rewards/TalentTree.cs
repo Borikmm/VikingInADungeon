@@ -70,7 +70,7 @@ public static class TalentTree
             void AppendRanks(PathTalent talent, int level)
             {
                 string parent = branch.Id;
-                for (int rank = 1; rank <= 2; rank++)
+                for (int rank = 1; rank <= RunBuild.MaxRank(path, talent); rank++)
                 {
                     var card = VikingRewardsManager.TalentInfo(path, talent, rank);
                     nodes.Add(new TalentNode(card, parent, path, rank, selected && level >= rank ? 1 : 0, history));

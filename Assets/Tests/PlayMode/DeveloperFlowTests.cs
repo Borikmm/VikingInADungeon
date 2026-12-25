@@ -85,7 +85,7 @@ namespace Viking.Tests
             Assert.AreEqual(10000, DeveloperGold);
             Assert.AreEqual(30, TeamValue("Stones"));
             CollectionAssert.AreEqual(new[] { 1, 1, 1 }, (int[])Read(ExpeditionState(), "Levels"));
-            Assert.AreEqual(61, KnownTalents.Count);
+            Assert.AreEqual(63, KnownTalents.Count);
             yield return Snapshot("dev-late");
 
             string developer = CurrentSaveDirectory;
@@ -107,7 +107,7 @@ namespace Viking.Tests
             yield return null;
             Assert.AreEqual(developer, CurrentSaveDirectory);
             Assert.AreEqual(10000, DeveloperGold);
-            Assert.AreEqual(61, KnownTalents.Count);
+            Assert.AreEqual(63, KnownTalents.Count);
             Assert.IsTrue((bool)Call(progress, "CheckAchievement", "Stage4"));
             Assert.IsTrue((bool)Call(progress, "CheckReward", "PlayerArcher"));
             PressVisibleButton("DeveloperClose");
@@ -191,6 +191,8 @@ namespace Viking.Tests
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual(49, JourneyValue("CurrentFloor"));
+            Assert.AreEqual(4, Read(Read(Hero, "Build"), "SupportRank"));
+            CollectionAssert.Contains(KnownTalents, "agility4");
             var boss = System.Enum.Parse(GameType("EnemyType"), "Boss");
             Assert.IsTrue((bool)Call(ProfileForParty(), "HasEncountered", boss));
             Assert.IsFalse((bool)Call(ProfileForParty(), "HasSpecial", "frost"));

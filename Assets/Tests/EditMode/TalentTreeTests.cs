@@ -44,7 +44,7 @@ namespace Viking.Tests
             Campaign.GetMethod("Restore", Internal).Invoke(_history, null);
         }
 
-        [TestCase(false, "viking", 52)]
+        [TestCase(false, "viking", 54)]
         [TestCase(true, "archer", 33)]
         public void PreviewShowsOnlyTheHeroAndDoesNotSaveAnything(bool archer, string hero, int total)
         {
@@ -62,6 +62,34 @@ namespace Viking.Tests
                 }
             }
             Assert.IsEmpty(Field<List<string>>("Talents"));
+        }
+
+        [Test]
+        public void EveryTalentHasItsOwnSpriteAcrossBothTrees()
+        {
+            var icons = new Dictionary<string, Rect>();
+            foreach (bool archer in new[] { false, true })
+            {
+                var run = Blank(archer);
+                Tree.GetMethod("Reveal", Static).Invoke(null, new object[] { _history, run, false });
+                foreach (var node in Nodes(run).Values.Where(n => Read<int>(n, "Rank") > 0))
+                {
+                    string key = Id(node).TrimEnd('1', '2', '3', '4');
+                    var icon = Read<Sprite>(node, "Icon");
+                    Assert.IsNotNull(icon, Id(node));
+                    Assert.AreEqual("Talents", icon.texture.name, Id(node));
+                    if (icons.TryGetValue(key, out var previous))
+                    {
+                        Assert.AreEqual(previous, icon.rect, Id(node));
+                    }
+                    else
+                    {
+                        Assert.IsFalse(icons.ContainsValue(icon.rect), Id(node));
+                        icons.Add(key, icon.rect);
+                    }
+                }
+            }
+            Assert.AreEqual(41, icons.Count);
         }
 
         [Test]
@@ -130,9 +158,30 @@ namespace Viking.Tests
                 Assert.IsTrue(nodes.Values.All(Known));
                 Assert.AreEqual(1, nodes.Values.Count(Active));
             }
-            Assert.AreEqual(61, Field<List<string>>("Talents").Count);
+            Assert.AreEqual(63, Field<List<string>>("Talents").Count);
             SetUp();
             Assert.AreEqual(1, Nodes(Blank()).Values.Count(Known));
+        }
+
+        [Test]
+        public void ThrowerRemembersFourAgilityRanksWithoutRevealingAnyOtherPath()
+        {
+            Load("{\"Passage\":{\"Floor\":21,\"Path\":3,\"Support\":4}}");
+            var passage = Field<object>("Passage");
+            var nodes = Nodes(passage);
+            for (int rank = 1; rank <= 4; rank++)
+            {
+                var node = nodes["agility" + rank];
+                Assert.IsTrue(Known(node) && Active(node));
+                Assert.AreEqual(rank == 1 ? "thrower" : "agility" + (rank - 1), Parent(node));
+                StringAssert.Contains((6 - rank).ToString(), Read<string>(node, "Effect"));
+            }
+            CollectionAssert.AreEquivalent(new[] { "thrower", "agility1", "agility2", "agility3", "agility4" },
+                Field<List<string>>("Talents"));
+            var build = Activator.CreateInstance(Type.GetType("RunBuild, Assembly-CSharp", true));
+            build.GetType().GetMethod("Choose").Invoke(build, new[] { Run.GetField("Path").GetValue(passage) });
+            build.GetType().GetMethod("Restore", Internal).Invoke(build, new[] { passage });
+            Assert.AreEqual(4, Read<int>(build, "SupportRank"));
         }
 
         [Test]

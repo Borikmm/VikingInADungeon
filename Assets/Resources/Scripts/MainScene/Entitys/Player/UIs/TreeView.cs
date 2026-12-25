@@ -95,7 +95,7 @@ internal sealed class TreeView : MonoBehaviour
 
     private void CreateMap(IReadOnlyList<TalentNode> nodes)
     {
-        int extra = nodes.Where(n => n.MaxRank > 0 && n.Path != HeroPath.None)
+        int extra = nodes.Where(n => n.Path != HeroPath.None && (n.MaxRank > 0 || n.Rank > 2))
             .GroupBy(n => n.Path).Select(g => (g.Count() + 1) / 2).DefaultIfEmpty(0).Max();
         int shared = (nodes.Count(n => n.MaxRank > 0 && n.Path == HeroPath.None) + 3) / 4;
         _commonY = Page + 111 + extra * 180;
@@ -166,24 +166,32 @@ internal sealed class TreeView : MonoBehaviour
 
     private void AddTalents(IReadOnlyList<TalentNode> nodes, TalentNode path, Vector2 start)
     {
+        // Two vertical chains of path upgrades. Keep the shorter column available
+        // for independent abilities beside Agility III and IV.
+        float[] nextRow = { 483, 483 };
         int column = 0;
         foreach (var first in nodes.Where(n => n.ParentId == path.Id && n.MaxRank == 0))
         {
-            var position = new Vector2(start.x + (column++ == 0 ? -94 : 94), 483);
-            Connect(start, position, first);
-            AddNode(first, position, 104);
-            var second = nodes.First(n => n.ParentId == first.Id);
-            var end = new Vector2(position.x, 659);
-            Connect(position, end, second);
-            AddNode(second, end, 104);
+            var previous = start;
+            var rank = first;
+            while (rank != null)
+            {
+                var position = new Vector2(start.x + (column == 0 ? -94 : 94), nextRow[column]);
+                Connect(previous, position, rank);
+                AddNode(rank, position, 104);
+                previous = position;
+                nextRow[column] += rank.Rank == 1 ? 176 : 180;
+                rank = nodes.FirstOrDefault(n => n.ParentId == rank.Id);
+            }
+            column++;
         }
-        int index = 0;
         foreach (var node in nodes.Where(n => n.ParentId == path.Id && n.MaxRank > 0))
         {
-            var position = new Vector2(start.x + (index % 2 == 0 ? -94 : 94), 839 + index / 2 * 180);
+            column = nextRow[0] <= nextRow[1] ? 0 : 1;
+            var position = new Vector2(start.x + (column == 0 ? -94 : 94), nextRow[column]);
             _links.Add(node.Known, node.Active, start, new Vector2(start.x, position.y - 39), position);
             AddNode(node, position, 104);
-            index++;
+            nextRow[column] += 180;
         }
     }
 
@@ -289,17 +297,7 @@ internal sealed class TreeView : MonoBehaviour
         if (node.Known)
         {
             float diameter = size * .77f;
-            if (node.Id is "bastion1" or "bastion2")
-            {
-                // На краю игрового щита остаётся часть руки из общего спрайта.
-                var clip = HubUi.Art(face, "ShieldClip", TreeArt.Ring(false, false), size / 2, size / 2, diameter, diameter);
-                clip.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-                HubUi.Art(clip.transform, "Icon", node.Icon, diameter / 2, diameter / 2, diameter, diameter);
-            }
-            else
-            {
-                HubUi.Art(face, "Icon", node.Icon, size / 2, size / 2, diameter, diameter);
-            }
+            HubUi.Art(face, "Icon", node.Icon, size / 2, size / 2, diameter, diameter);
         }
         else
         {
@@ -312,8 +310,13 @@ internal sealed class TreeView : MonoBehaviour
     private static void Caption(RectTransform face, string name, float width, float size, Color color)
     {
         var ribbon = HubUi.Plate(face, "Name", 4, face.sizeDelta.x / 2, face.sizeDelta.y + 11, width, size + 27);
-        ribbon.GetComponent<Image>().raycastTarget = true;
-        HubUi.Text(ribbon, "Caption", name, size, width / 2, (size + 27) / 2, width * .88f, size + 10, color);
+        var plate = ribbon.GetComponent<Image>();
+        plate.raycastTarget = true;
+        plate.pixelsPerUnitMultiplier = 1.35f;
+        var caption = HubUi.Text(ribbon, "Caption", name, size, width / 2, (size + 27) / 2,
+            width - 44, size + 10, color);
+        caption.fontSizeMin = 18;
+        caption.characterWidthAdjustment = 10;
     }
 
     private void Select(TalentNode node, RectTransform face)

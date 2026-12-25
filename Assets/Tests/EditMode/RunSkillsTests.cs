@@ -115,6 +115,10 @@ namespace VikingInADungeon.Tests
             Assert.AreEqual(2, Game("RunBuild").GetProperty("BeforeCrowd", Instance).GetValue(_hero));
             Assert.AreEqual(3, Call(_hero, "ResolveHit", 2, true));
             Assert.IsTrue(Flag("Grit") && !Flag("Covered"));
+            Assert.AreEqual(1, Call(_hero, "PreviewAttack", 1, false), "Fists ignore both prepared effects");
+            Assert.AreEqual(4, Call(_hero, "PreviewThrow", 2), "A throw uses Charge without Grit");
+            Assert.AreEqual(4, Call(_hero, "PreviewAttack", 1, true), "The swing combines Charge and Grit");
+            Assert.IsTrue(Flag("Charged") && Flag("Grit"), "A preview never spends an effect");
             Call(_hero, "Descend", false, Enum.Parse(Game("FloorBonus"), "None"));
             Assert.IsFalse(Flag("Grit") || Flag("Charged") || Flag("Covered"));
             Assert.AreEqual(1, Call(_hero, "ResolveHit", 1, true));

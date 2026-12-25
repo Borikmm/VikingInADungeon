@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using Hex = System.ValueTuple<int, int>;
 
@@ -85,10 +84,6 @@ internal sealed class HubGround
         return false;
     }
 
-    internal Hex Door(Hex traveler, int id, IEnumerable<Hex> tiles)
-    {
-        return tiles.Where(cell => CanEnter(cell) && Near(cell, id))
-            .OrderBy(cell => FlatHexGrid.Distance(traveler, cell))
-            .ThenBy(cell => FlatHexGrid.Distance((6, 2), cell)).First();
-    }
+    internal Hex? Door(Hex traveler, int id) =>
+        _grid.Nearest(traveler, CanEnter, cell => Near(cell, id));
 }

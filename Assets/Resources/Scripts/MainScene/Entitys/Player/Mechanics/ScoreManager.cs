@@ -24,7 +24,7 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
 
     private void DisplayStage()
     {
-        _stageScoreEnd.text = _stage.ToString();
+        _stageScoreEnd.text = DataBook.Text("SagaHud.08", "Этаж") + " " + _stage;
         _stageScoreMain.text =
             DataBook.Format("ScoreManager.01", $"ЭТАЖ <color=#FFD279><size=160%><b>{_stage}</b></size></color>");
     }
@@ -63,19 +63,6 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
         }
     }
 
-    internal static int Bounty(int amount, bool rare, bool chandelier)
-    {
-        if (rare)
-        {
-            amount *= DataBook.Int("gold.rare", 2);
-        }
-        if (chandelier)
-        {
-            amount += DataBook.Int("gold.lamp", 10);
-        }
-        return amount;
-    }
-
     public void OnEvent(EnemyDead @event)
     {
         var enemy = @event.Enemy;
@@ -89,8 +76,9 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
             };
             if (enemy is not DungeonBoss)
             {
-                amount = Bounty(amount, enemy.IsRare, enemy.Map && enemy.Map.Events?.LampTarget == enemy);
-                Expedition.Collect(amount);
+                amount = BootStrap.GameInfoManager.Pack.CreditEnemy(amount, enemy.IsRare,
+                    enemy.Map && enemy.Map.Events?.LampTarget == enemy);
+                Expedition.Save();
             }
             CombatFloat.Coin(enemy, amount);
         }

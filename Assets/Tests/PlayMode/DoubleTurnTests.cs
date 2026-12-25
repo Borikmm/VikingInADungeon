@@ -70,6 +70,61 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator ThrowerLearnsFourAgilityCardsAndActsTwiceOnTheSecondTurn()
+        {
+            yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Thrower"));
+            var warrior = (Component)Enemies[0];
+            Call(Map, "MoveToCell", Cell(warrior), RouteCell(10, 7), warrior.gameObject);
+            var panel = (Component)Read(Find("MSManager"), "rewardsManager");
+            panel.gameObject.SetActive(true);
+            for (int rank = 1; rank <= 4; rank++)
+            {
+                string key = "agility" + rank;
+                DrawContaining(5, key);
+                var offer = RewardOf(TreeCard(key));
+                StringAssert.Contains((6 - rank).ToString(), (string)Read(offer, "Effect"));
+                Call(offer, "Action");
+                Assert.AreEqual(rank, Read(Read(Hero, "Build"), "SupportRank"));
+            }
+            panel.gameObject.SetActive(false);
+            Call(Hero, "NextStage", false);
+            Assert.IsNotNull(GameObject.Find("Learned-agility4"));
+            StringAssert.Contains("Осталось ходов — 2", DoubleTurnText());
+            var previous = Cell(warrior);
+            Tap(Cell(Hero));
+            Tap(RouteCell(4, 0));
+            yield return Ready();
+            Assert.AreNotSame(previous, Cell(warrior), "The first step must no longer be free");
+            Assert.AreEqual("Ходи дважды!", DoubleTurnText());
+            previous = Cell(warrior);
+            Click("SkipCycle");
+            yield return Ready();
+            Assert.AreSame(previous, Cell(warrior));
+            Assert.AreEqual("Ещё ход!", DoubleTurnText());
+            Click("SkipCycle");
+            yield return Ready();
+            Assert.AreNotSame(previous, Cell(warrior));
+            StringAssert.Contains("Осталось ходов — 2", DoubleTurnText());
+            PressVisibleButton("OpenTree");
+            yield return null;
+            PressVisibleButton("TreeTalents");
+            yield return new WaitForSeconds(.45f);
+            CheckTreeNode("agility4", true, true);
+            Canvas.ForceUpdateCanvases();
+            for (int rank = 1; rank <= 4; rank++)
+            {
+                var ribbon = (RectTransform)GameObject.Find("TreeNode-agility" + rank + "/Name").transform;
+                var label = ribbon.Find("Caption").GetComponent("TextMeshProUGUI");
+                Assert.LessOrEqual((float)Read(label, "renderedWidth"), ribbon.rect.width - 38,
+                    "Leave space for the two ornaments on rank " + rank);
+            }
+            PressVisibleButton("TreeNode-agility4");
+            StringAssert.Contains("IV", TreeText("TreeTitle"));
+            yield return Snapshot("agility-four");
+        }
+
+        [UnityTest]
         public IEnumerator ArcherCanDrawDoubleTurnAlongsideHealingAndMaxItTwice()
         {
             yield return LoadDamageHero(@"{""Kill10Range"":10,""FirstBlood"":1,""ArcherKnife"":5}", true);

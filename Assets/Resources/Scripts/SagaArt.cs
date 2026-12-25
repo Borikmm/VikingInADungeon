@@ -75,10 +75,12 @@ public static class SagaArt
     };
 
     public static Sprite Frame(int index) =>
-        Slice("Frames", index, new Rect(index % 2 == 0 ? 16 : 843, index < 2 ? 520 : 211, 814, 210));
+        Slice("Frames", index, new Rect(index % 2 == 0 ? 16 : 843, index < 2 ? 520 : 211, 814, 210),
+            border: new Vector4(153, 101, 153, 101), pixelsPerUnit: 156);
 
     public static Sprite Plate(int index) =>
-        Slice("Plates", index, new Rect(index % 2 * 512, (3 - index / 2) * 256, 512, 256));
+        Slice("Plates", index, new Rect(index % 2 * 512, (3 - index / 2) * 256, 512, 256),
+            border: new Vector4(74, 74, 74, 74), pixelsPerUnit: 215);
 
     public static Sprite Trim(int index) =>
         Slice("Trim", index, new Rect(0, (2 - index) * 264, 1840, 264));
@@ -106,10 +108,22 @@ public static class SagaArt
     public static Sprite Card(bool achievement) =>
         Slice("Cards", achievement ? 1 : 0, new Rect(achievement ? 770 : 34, 16, 733, 993));
 
+    internal static void Style(UnityEngine.UI.Image image)
+    {
+        image.type = image.sprite && image.sprite.border != Vector4.zero
+            ? UnityEngine.UI.Image.Type.Sliced
+            : UnityEngine.UI.Image.Type.Simple;
+        if (image.sprite && image.sprite.texture.name == "Cards" && !image.TryGetComponent<CarvedBorder>(out _))
+        {
+            image.gameObject.AddComponent<CarvedBorder>();
+        }
+    }
+
     public static Sprite Background(bool menu) =>
         Slice(menu ? "Menu" : "Dungeon", 0, new Rect(0, 0, 1672, 941));
 
-    internal static Sprite Slice(string sheet, int index, Rect area, int sourceWidth = 0, int sourceHeight = 0)
+    internal static Sprite Slice(string sheet, int index, Rect area, int sourceWidth = 0, int sourceHeight = 0,
+        Vector4 border = default, float pixelsPerUnit = 100)
     {
         if (Sprites.TryGetValue((sheet, index), out var cached) && cached)
         {
@@ -122,7 +136,7 @@ public static class SagaArt
             var scale = new Vector2((float)texture.width / sourceWidth, (float)texture.height / sourceHeight);
             area = new Rect(area.position * scale, area.size * scale);
         }
-        var sprite = Sprite.Create(texture, area, Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect);
+        var sprite = Sprite.Create(texture, area, Vector2.one * 0.5f, pixelsPerUnit, 0, SpriteMeshType.FullRect, border);
         sprite.name = sheet + index;
         Sprites[(sheet, index)] = sprite;
         return sprite;

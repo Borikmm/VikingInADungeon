@@ -50,7 +50,7 @@ internal static class TaskDetails
                 result.Add(new Prize(SagaArt.Actor(5), DataBook.Text("tasks17.arena", "Старт с 20-го этажа"), Rarity.Epic));
                 break;
             case "HubGold":
-                result.Add(new Prize(HubArt.Stall(0), DataBook.Text("tasks17.hub", "Вход в хаб после гибели"), Rarity.Legendary));
+                result.Add(new Prize(HubArt.Stall(0), DataBook.Text("tasks17.hub", "Хаб после гибели или из паузы"), Rarity.Legendary));
                 break;
             case "FirstBlood":
                 result.Add(new Prize(SagaArt.Landscape(0), DataBook.Text("tasks17.crates", "Ящики на этажах"), Rarity.Common));
@@ -64,7 +64,7 @@ internal static class TaskDetails
             Rarity tier = task.id.EndsWith("Boss") ? Rarity.Legendary :
                 task.id.EndsWith("Kills") || task.id == "Kill100" ? Rarity.Epic :
                 task.id.EndsWith("Talent") || task.maxProgress >= 25 ? Rarity.Rare : Rarity.Common;
-            result.Add(new Prize(SagaArt.Insignia(1), DataBook.Text("tasks17.medal", "Медаль за задачу"), tier));
+            result.Add(new Prize(SagaArt.Insignia(1), DataBook.Text("tasks17.medal", "Медаль за квест"), tier));
         }
         return result;
     }
@@ -82,8 +82,8 @@ internal static class TaskDetails
         var panel = Place(Create(root, "DetailPanel"), .08f, .03f, .92f, .97f);
         var header = Place(Create(panel, "Header"), .22f, .832f, .78f, .984f);
         Art(header, SagaArt.Frame(1));
-        string caption = done ? DataBook.Text("tasks17.done", "Задача выполнена") :
-            DataBook.Format("tasks17.progress", $"Задача  ·  {(int)progress} / {(int)task.maxProgress}");
+        string caption = done ? DataBook.Text("tasks17.done", "Квест выполнен") :
+            DataBook.Format("tasks17.progress", $"Квест  ·  {(int)progress} / {(int)task.maxProgress}");
         Label(Place(Create(header, "Progress"), .1f, .06f, .9f, .94f), caption, 62, Gold);
         var title = Label(Place(Create(panel, "Condition"), .035f, .684f, .965f, .824f),
             task.description, 45, Cream);

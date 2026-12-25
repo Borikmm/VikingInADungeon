@@ -47,7 +47,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         loop.InitPlayer(_player);
         _overlay.gameObject.SetActive(false);
         SagaHud.Game(this, _player, _gameOverPanel);
-        _bag = ExpeditionBar.Create(this, _player, _gameOverPanel);
+        _bag = ExpeditionBar.Create(_player, _gameOverPanel);
         _guidance = map.gameObject.AddComponent<RunGuidance>();
     }
 
@@ -112,7 +112,20 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         {
             return;
         }
-        if (_ended && _player && _player.XP <= 0 && BootStrap.GameInfoManager.Pack.Journey.HighestBoss >= 20)
+        _changingFloor = true;
+        if (!_ended)
+        {
+            // A voluntary restart settles the run, but does not consume insurance or equipped gear.
+            _ended = true;
+            Campaign.End();
+            if (Campaign.Unlocked)
+            {
+                MenuManager.ReturnToHub = true;
+                ExitInMenu();
+                return;
+            }
+        }
+        else if (_player && _player.XP <= 0 && BootStrap.GameInfoManager.Pack.Journey.HighestBoss >= 20)
         {
             MenuManager.ChooseStart = true;
             ExitInMenu();
@@ -162,9 +175,10 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
         _ended = true;
-        Campaign.End();
-        bool insured = Expedition.Finish(_player.XP > 0);
-        _bag.Finish(insured, _player.XP > 0);
+        var income = Campaign.End();
+        bool won = _player.XP > 0;
+        bool insured = Expedition.Finish(won);
+        _bag.gameObject.SetActive(false);
         BootStrap.EventBus.Raise(new CanNotAction());
         map.Presenter.ClearPlayerMove();
         if (_player.XP <= 0)
@@ -173,17 +187,18 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             HeroFall.Play(_player).OnComplete(() =>
             {
                 BootStrap.MusicManager.PlaySound("DefeatSong", oneSound: true);
-                ShowResult();
+                ShowResult(insured, won, income);
             });
             return;
         }
-        ShowResult();
+        ShowResult(insured, won, income);
     }
 
-    private void ShowResult()
+    private void ShowResult(bool insured, bool won, RunIncome income)
     {
         _gameOverPanel.transform.SetAsLastSibling();
         _gameOverPanel.SetActive(true);
+        _bag.Finish(insured, won, income);
         var group = _gameOverPanel.GetComponent<CanvasGroup>();
         group.DOFade(1, 0.25f).SetLink(_gameOverPanel);
     }
@@ -301,7 +316,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _checkedLastHeart = true;
         if (_player.XP == 1)
         {
-            Expedition.Collect(_stage);
+            Expedition.LastHeart(_stage);
             CombatFloat.Coin(_player, _stage);
         }
     }

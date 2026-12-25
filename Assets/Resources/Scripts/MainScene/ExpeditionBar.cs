@@ -11,17 +11,15 @@ public sealed class ExpeditionBar : MonoBehaviour
     private Player _hero;
     private Transform _canvas;
     private TMP_Text _wallet;
-    private TMP_Text _result;
-    private TMP_Text _hubHint;
+    private Transform _panel;
     private Image _aim;
     private Image _weapon;
     private int _shownGold = -1;
-    private int _startGold;
     private readonly List<Image> _slots = new();
     private bool _throwing;
     private bool _hadGear;
 
-    internal static ExpeditionBar Create(MSManager game, Player hero, GameObject result)
+    internal static ExpeditionBar Create(Player hero, GameObject result)
     {
         Transform canvas = result.transform.parent;
         var plate = SagaHud.Image(canvas, "Supplies", SagaArt.Plate(4));
@@ -29,7 +27,7 @@ public sealed class ExpeditionBar : MonoBehaviour
         var bar = plate.gameObject.AddComponent<ExpeditionBar>();
         bar._canvas = canvas;
         bar._hero = hero;
-        bar._startGold = Mathf.Min(Expedition.Gold, BootStrap.GameInfoManager.Pack.Journey.StartingGold);
+        bar._panel = result.transform;
         bar._hadGear = Expedition.Skin != null || Expedition.Axe != null || Expedition.Bag.Count > 0;
         plate.transform.SetAsFirstSibling();
         var coin = SagaHud.Image(plate.transform, "Coin", HubArt.Coin);
@@ -55,21 +53,6 @@ public sealed class ExpeditionBar : MonoBehaviour
         }
         bar.UpdateBag();
 
-        Transform panel = result.transform;
-        SagaHud.Place(panel.Find("Button"), .5f, .5f, 358, 111, -191, -253);
-        SagaHud.Place(panel.Find("Return"), .5f, .5f, 358, 111, 191, -253);
-        SagaHud.Place(SagaHud.Button(panel, "VisitHub", DataBook.Text("ExpeditionBar.01", "В хаб"), 2, game.VisitHub).transform,
-            .5f, .5f, 542, 110, 0, -137);
-        panel.Find("VisitHub").gameObject.SetActive(Campaign.Unlocked);
-        bar._result = Caption(panel, "", 31, 856, 97, 0, -35);
-        if (!Campaign.Unlocked)
-        {
-            bar._hubHint = Caption(panel, "", 30, 733, 74, 0, -137);
-            bar._hubHint.name = "HubUnlock";
-            bar._hubHint.color = HubUi.Frost;
-        }
-        bar._result.name = "LootSummary";
-        bar._result.color = SagaMenu.Gold;
         return bar;
     }
 
@@ -99,27 +82,101 @@ public sealed class ExpeditionBar : MonoBehaviour
         }
     }
 
-    internal void Finish(bool insured, bool won)
+    internal void Finish(bool insured, bool won, RunIncome income)
     {
-        string summary = DataBook.Format("ExpeditionBar.02", $"Золото за вылазку   +{Expedition.Gold - _startGold}");
-        _result.transform.parent.Find("VisitHub").gameObject.SetActive(!won && Campaign.Unlocked);
-        if (_hubHint)
+        bool hub = !won && Campaign.Unlocked;
+        _panel.Find("VisitHub").gameObject.SetActive(hub);
+        PlaceButton("Button", hub ? -344 : -198);
+        PlaceButton("Return", hub ? 344 : 198);
+        if (hub)
         {
-            _hubHint.gameObject.SetActive(!won && !Campaign.Unlocked);
-            _hubHint.text = DataBook.Format("Temple.Unlock",
-                $"До открытия хаба осталось собрать {Mathf.Max(0, Expedition.HubThreshold - Expedition.Gold)} золота.");
+            PlaceButton("VisitHub", 0);
         }
-        if (BootStrap.GameInfoManager.Pack.Journey.LastRuneCount > 0)
+        else if (!won)
         {
-            summary += "\n" + Campaign.RuneSummary;
+            var hint = Caption(_panel, DataBook.Format("Temple.Unlock",
+                $"Собери ещё {Mathf.Max(0, Expedition.HubThreshold - Expedition.Gold)} золота, чтобы открыть хаб."),
+                31, 900, 48, 0, -250);
+            hint.name = "HubUnlock";
+            hint.color = HubUi.Frost;
         }
         if (_hadGear)
         {
-            summary += "\n" + (won ? DataBook.Text("ExpeditionBar.03", "Проверь прочность вещей в рюкзаке.") :
-                insured ? DataBook.Text("ExpeditionBar.04", "Страховка спасла вещи!") : DataBook.Text("ExpeditionBar.05", "Взятые вещи потеряны. Склад цел."));
+            string status = won ? DataBook.Text("ExpeditionBar.03", "Проверь прочность вещей в рюкзаке.") :
+                insured ? DataBook.Text("ExpeditionBar.04", "Страховка спасла вещи!") :
+                DataBook.Text("ExpeditionBar.05", "Снаряжение и припасы потеряны.");
+            var gear = Caption(_panel, status, 31, 900, 48, 0, hub ? -221 : -202);
+            gear.name = "GearOutcome";
+            gear.color = insured || won ? HubUi.Mint : HubUi.Ember;
         }
-        _result.text = summary;
-        gameObject.SetActive(false);
+        CountIncome(income);
+    }
+
+    private void PlaceButton(string name, int x)
+    {
+        var action = _panel.Find(name);
+        SagaHud.Place(action, .5f, .5f, 337, 102, x, -339);
+        var label = action.GetComponentInChildren<TMP_Text>();
+        label.alignment = TextAlignmentOptions.Midline;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 27;
+        label.fontSizeMax = 42;
+        SagaHud.Place(label.transform, .5f, .5f, 218, 76);
+    }
+
+    private void CountIncome(RunIncome income)
+    {
+        var record = BootStrap.GameInfoManager.Pack.Journey;
+        var rows = new (string title, int amount)[]
+        {
+            (DataBook.Text("Loot.Enemies", "За врагов и боссов"), income.Enemies),
+            (DataBook.Text("Loot.Rare", "Бонус за редких врагов"), income.Rare),
+            (DataBook.Text("Loot.Lamp", "Убийства люстрой"), income.Lamp),
+            (DataBook.Text("Loot.Heart", "Зачистка с одним сердцем"), income.Heart),
+            (DataBook.Format("Loot.Runes", $"Собрано рун — {record.LastRuneCount}"), record.LastRuneGold),
+            (DataBook.Text("Loot.Other", "Прочее золото"), income.Other)
+        };
+        int count = rows.Count(row => row.amount > 0);
+        float spacing = count < 5 ? 56 : 44;
+        float y = 64 + (count - 1) * spacing * .5f;
+        float totalY = Mathf.Max(-120, 24 - count * 32);
+        var bar = SagaHud.Image(_panel, "TotalGold", SagaArt.Plate(7));
+        SagaHud.Place(bar.transform, .5f, .5f, 846, 93, 0, totalY);
+        var coin = SagaHud.Image(bar.transform, "Gold", HubArt.Coin);
+        SagaHud.Place(coin.transform, .5f, .5f, 64, 64, -340);
+        string Total(int value) => DataBook.Format("ExpeditionBar.02", $"Золото за вылазку +{value}");
+        var total = Caption(bar.transform, Total(0), 42, 660, 68, 39, 0);
+        total.name = "LootSummary";
+        total.color = SagaMenu.Gold;
+
+        // All credits have been saved already, including the final rune payment.
+        var tally = DOTween.Sequence().SetLink(_panel.gameObject).AppendInterval(.16f);
+        int awarded = 0;
+        foreach (var (title, amount) in rows)
+        {
+            if (amount <= 0)
+            {
+                continue;
+            }
+            var label = Caption(_panel, title, 32, 540, 43, -94, y);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            var value = Caption(_panel, "+0", 32, 185, 43, 271, y);
+            value.name = "IncomeAmount";
+            value.alignment = TextAlignmentOptions.MidlineRight;
+            value.color = SagaMenu.Gold;
+            label.alpha = value.alpha = 0;
+            int before = awarded;
+            tally.Append(DOVirtual.Float(0, 1, .31f, t =>
+            {
+                label.alpha = value.alpha = Mathf.Min(1, t * 2);
+                int part = (int)(amount * (double)t);
+                value.text = "+" + part;
+                total.text = Total(before + part);
+            }).SetEase(Ease.OutQuad));
+            awarded += amount;
+            y -= spacing;
+        }
+        tally.Append(bar.transform.DOPunchScale(Vector3.one * .055f, .28f, 2));
     }
 
     private void UpdateBag()

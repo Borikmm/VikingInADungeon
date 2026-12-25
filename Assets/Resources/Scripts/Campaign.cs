@@ -11,7 +11,8 @@ public sealed class CampaignRecord
     public int RunesGathered;
     public int LastRuneCount;
     public int LastRuneGold;
-    public int StartingGold;
+    public int StartingGold = -1; // A legacy balance can be zero. -1 means there is no snapshot.
+    public RunIncome Income;
     public bool Bone;
     public int Gems;
     public int Selected = -1;
@@ -62,7 +63,6 @@ public sealed class CampaignRecord
         }
         TempleLevel = Mathf.Clamp(TempleLevel, 0, Temple.MaxLevel);
         RunesGathered = Mathf.Max(0, RunesGathered);
-        StartingGold = Mathf.Max(0, StartingGold);
         // Before the gold threshold was introduced an open tavern proved a boss victory.
         // Never infer that victory again after migrating a profile.
         if (!Campaign.IsBoss(HighestBoss))
@@ -126,6 +126,8 @@ public sealed class CampaignRecord
     internal void ClearRun()
     {
         Passage = null;
+        StartingGold = -1;
+        Income = default;
         RunesGathered = 0;
         Roger = RogerPower = RogerUpgrades = 0;
         Array.Clear(Ready, 0, Ready.Length);
@@ -264,10 +266,6 @@ public static class Campaign
     {
         PrepareHero();
         CurrentFloor = NextFloor;
-        if (CurrentFloor == 1 || IsBoss(CurrentFloor))
-        {
-            Record.StartingGold = Expedition.Gold;
-        }
         if (CurrentFloor == 1)
         {
             Record.ClearRun();
@@ -299,7 +297,7 @@ public static class Campaign
         // Золото, точка старта и результат боя попадают в одну запись.
         var pack = BootStrap.GameInfoManager.Pack;
         int gold = DungeonBoss.Setting("gold", 65, 165, 350);
-        pack.Credit(gold);
+        Record.Income.Enemies += pack.Credit(gold);
         if (floor == Last)
         {
             pack.SettleRunes(Record.RunesGathered);
@@ -314,10 +312,12 @@ public static class Campaign
     internal static string RuneSummary => DataBook.Format("Temple.Runes",
         $"Собрано рун — {Record.LastRuneCount}. За них ты получаешь ещё {Record.LastRuneGold} золота.");
 
-    internal static void End()
+    internal static RunIncome End()
     {
         BootStrap.GameInfoManager.Pack.SettleRunes(Record.RunesGathered);
+        var income = Record.Income;
         Record.ClearRun();
         Expedition.Save();
+        return income;
     }
 }

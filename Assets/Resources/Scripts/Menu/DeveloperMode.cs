@@ -99,7 +99,8 @@ internal static class DeveloperMode
     {
         if (Enabled)
         {
-            Expedition.Collect(10000);
+            // This is a wallet refill in the menu, even if an expedition can be resumed.
+            BootStrap.GameInfoManager.Pack.Credit(10000);
             Fellowship.AddStones(30);
         }
     }
@@ -211,7 +212,8 @@ internal static class DeveloperMode
                 run.Speed = SpeedManager.MaxRank;
                 if (run.Path != HeroPath.None)
                 {
-                    run.Attack = run.Support = 2;
+                    run.Attack = RunBuild.MaxRank(run.Path, PathTalent.Attack);
+                    run.Support = RunBuild.MaxRank(run.Path, PathTalent.Support);
                 }
             }
             Journey.Passage = run;

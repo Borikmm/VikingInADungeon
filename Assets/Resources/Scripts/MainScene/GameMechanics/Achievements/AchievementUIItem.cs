@@ -30,7 +30,7 @@ public class AchievementUIItem : MonoBehaviour
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(() => TaskDetails.Open(page, _task, _amount));
         var clue = Place(Create(tap, "DetailHint"), .727f, .708f, .9f, .85f);
-        Art(clue, SagaArt.Frame(3)).preserveAspect = true;
+        Art(clue, SagaArt.Plate(6));
         var mark = Label(Place(Create(clue, "Hint")), "?", 34, Gold);
         mark.font = SagaHud.Readable;
         mark.fontStyle = FontStyles.Bold;

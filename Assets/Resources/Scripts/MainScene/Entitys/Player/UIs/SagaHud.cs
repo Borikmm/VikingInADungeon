@@ -24,6 +24,7 @@ public static class SagaHud
         var image = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
         image.transform.SetParent(parent, false);
         image.sprite = sprite;
+        SagaArt.Style(image);
         image.raycastTarget = false;
         return image;
     }
@@ -120,7 +121,7 @@ public static class SagaHud
             menu.gameObject.SetActive(false);
             BootStrap.EventBus.Raise(new CanAction());
         }).transform, 0.5f, 0.5f, 540, 122, 0, 406);
-        Place(Button(menu.transform, "Achievements", DataBook.Text("SagaHud.03", "Задачи"), 1, game.OnnAchivements).transform,
+        Place(Button(menu.transform, "Achievements", DataBook.Text("SagaHud.03", "Квесты"), 1, game.OnnAchivements).transform,
             0.5f, 0.5f, 540, 122, 0, 272);
         Place(Button(menu.transform, "Almanac", DataBook.Text("SagaHud.04", "Альманах"), 1, () =>
         {
@@ -149,48 +150,47 @@ public static class SagaHud
         shade.SetAsFirstSibling();
         var backdrop = panel.Find("BG").GetComponent<Image>();
         backdrop.sprite = SagaArt.Card(true);
-        backdrop.type = UnityEngine.UI.Image.Type.Simple;
+        SagaArt.Style(backdrop);
         backdrop.color = Color.white;
-        Place(backdrop.transform, 0.5f, 0.5f, 940, 865);
+        Place(backdrop.transform, .5f, .5f, 1170, 985);
         var again = panel.Find("Button");
         var againImage = again.GetComponent<Image>();
         againImage.sprite = SagaArt.Frame(0);
-        againImage.type = UnityEngine.UI.Image.Type.Simple;
+        SagaArt.Style(againImage);
         againImage.color = Color.white;
-        Place(again, 0.5f, 0.5f, 500, 120, 0, -112);
         var againText = again.GetComponentInChildren<TMP_Text>();
         againText.text = DataBook.Text("SagaHud.07", "Ещё раз");
-        Place(againText.transform, 0.5f, 0.5f, 420, 88);
         foreach (var text in result.GetComponentsInChildren<TMP_Text>(true))
         {
             text.font = Font;
             text.color = Ink;
             text.enableAutoSizing = false;
             text.fontSize = 48;
-            text.alignment = TextAlignmentOptions.Center;
+            text.alignment = TextAlignmentOptions.Midline;
             if (text == againText)
             {
                 continue;
             }
             if (text.name == "Score")
             {
-                Place(text.transform, 0.5f, 0.5f, 475, 90, 0, 22);
+                text.fontSize = 67;
+                text.color = SagaMenu.Gold;
+                Place(text.transform, .5f, .5f, 540, 80, 0, 249);
             }
             else if (text.text.Contains("счет"))
             {
-                text.text = DataBook.Text("SagaHud.08", "Твой этаж");
-                text.color = new Color32(255, 185, 66, 255);
-                Place(text.transform, 0.5f, 0.5f, 500, 83, 0, 103);
+                // ScoreManager now sets the floor name and number on the same baseline.
+                text.gameObject.SetActive(false);
             }
             else
             {
-                text.text = DataBook.Text("SagaHud.09", "Игра закончена");
-                text.fontSize = 74;
-                Place(text.transform, 0.5f, 0.5f, 760, 146, 0, 210);
+                text.text = DataBook.Text("SagaHud.09", "Вылазка окончена");
+                text.fontSize = 65;
+                Place(text.transform, .5f, .5f, 665, 102, 0, 333);
             }
         }
-        Place(Button(panel, "Return", DataBook.Text("SagaHud.10", "В меню"), 1, game.ExitInMenu).transform,
-            0.5f, 0.5f, 500, 120, 0, -246);
+        Button(panel, "Return", DataBook.Text("SagaHud.10", "В меню"), 1, game.ExitInMenu);
+        Button(panel, "VisitHub", DataBook.Text("ExpeditionBar.01", "В хаб"), 2, game.VisitHub);
     }
 
     public static Image Health(XPBar health, Player player)

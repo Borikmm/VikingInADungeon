@@ -405,25 +405,25 @@ namespace VikingInADungeon.Tests
         }
 
         [Test]
-        public void ThrowerUpgradeOnlyAffectsThrowsAndFreeStepsStackWithFloorBonus()
+        public void ThrowerCanUpgradeAgilityFourTimesWithoutGainingFreeStepsOrChangingWeaponDamage()
         {
             Choose("Thrower");
             var events = RecordSkills();
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 5; i++)
             {
                 Upgrade("Attack");
                 Upgrade("Support");
             }
-            Assert.That(events, Has.Count.EqualTo(4));
+            Assert.That(events, Has.Count.EqualTo(6));
+            Assert.AreEqual(4, Read<int>("SupportRank"));
+            Assert.AreEqual(2, Read<int>("AttackRank"));
             Descend("FreeStep");
             Assert.That(Call("PreviewAttack", 1, true), Is.EqualTo(2));
             Assert.That(Call("PreviewThrow", 2), Is.EqualTo(5));
-            Assert.That(events, Has.Count.EqualTo(4));
+            Assert.That(events, Has.Count.EqualTo(6));
             Assert.That(Call("Throw", 2), Is.EqualTo(5));
-            Assert.That(events[4], Is.EqualTo("ThrowerHit"));
+            Assert.That(events[6], Is.EqualTo("ThrowerHit"));
             Assert.That(Step(false), Is.False);
-            Assert.That(Step(true), Is.True);
-            Assert.That(Step(true), Is.True);
             Assert.That(Step(true), Is.False);
             Call("ToggleDash");
             Assert.That(Step(true), Is.True);

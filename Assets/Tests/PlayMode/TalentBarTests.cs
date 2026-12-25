@@ -14,6 +14,41 @@ namespace Viking.Tests
 {
     public sealed partial class DungeonFlowTests
     {
+        [UnityTest]
+        public IEnumerator UpgradedLessonsShowTwoTargetsAndKeepThePlayerOnTheBoard()
+        {
+            yield return OpenRouteBoard();
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Thrower"));
+            Train("Roll", 2);
+            Train("Pin", 2);
+            Call(Hero, "NextStage", false);
+            var position = Cell(Hero);
+            foreach (var skill in new[] { "Roll", "Pin" })
+            {
+                Click("Learned-feat." + skill);
+                yield return Until(() => CanPress("LessonOK"), skill);
+                var board = GameObject.Find("GuideCard/Example").transform;
+                Assert.AreEqual(2, board.Cast<Transform>().Count(child => child.name == "Target"));
+                if (skill == "Roll")
+                {
+                    var landing = (RectTransform)board.Find("Landing");
+                    var fighter = (RectTransform)board.Find("Fighter");
+                    yield return Until(() => fighter.anchoredPosition.x >= landing.anchoredPosition.x - 1, "landing");
+                    Assert.Greater(landing.anchoredPosition.x, board.Cast<RectTransform>()
+                        .Where(child => child.name == "Target").Max(child => child.anchoredPosition.x));
+                }
+                else
+                {
+                    yield return Until(() => board.Cast<Transform>().Count(child =>
+                        child.name == "Result" && child.localScale.x > .95f) == 2, "both targets pinned");
+                }
+                yield return Snapshot("lesson-upgraded-" + skill);
+                Click("LessonOK");
+                yield return Ready();
+                Assert.AreSame(position, Cell(Hero));
+            }
+        }
+
         private static string TalentLabel(Transform parent, string path)
         {
             var label = parent.Find(path);
@@ -134,7 +169,7 @@ namespace Viking.Tests
             Click("LessonsBack");
             yield return Ready();
             Assert.AreSame(position, Cell(Hero));
-            Assert.AreEqual(1, Read(build, "FreeSteps"));
+            Assert.AreEqual(0, Read(build, "FreeSteps"));
 
             const BindingFlags statics = BindingFlags.Static | BindingFlags.NonPublic;
             GameType("TalentTree").GetMethod("RevealAll", statics).Invoke(null, null);
@@ -144,13 +179,40 @@ namespace Viking.Tests
             Assert.AreEqual(41, all.Count);
             foreach (var lesson in all)
             {
-                var sample = Call(lesson, "Example");
-                Assert.IsNotNull(Read(sample, "Item1"));
-                Assert.IsNotNull(Read(sample, "Item2"));
-                var line = (string)Read(sample, "Item3");
+                var line = (string)Call(lesson, "Example");
                 Assert.AreEqual(2, line.Split('\n').Length, line);
                 StringAssert.DoesNotContain("{", line);
                 StringAssert.DoesNotContain("{", (string)Read(lesson, "Details"));
+                var page = new GameObject("Sample", typeof(RectTransform)).GetComponent<RectTransform>();
+                page.SetParent(plate.root, false);
+                Call(lesson, "Show", page, (Action)(() => { }));
+                var board = page.Find("GuideCard/Example");
+                Assert.NotNull(board.Find("Hex"), line);
+                Assert.NotNull(board.Find("Fighter"), line);
+                Assert.IsEmpty(board.GetComponentsInChildren<Button>(), line);
+                string id = (string)Read(Read(lesson, "Card"), "Id");
+                if (id == "feat.Roll" || id == "feat.Wall")
+                {
+                    var hero = (RectTransform)board.Find("Fighter");
+                    var from = hero.anchoredPosition;
+                    Assert.NotNull(board.Find("Target"));
+                    Assert.NotNull(board.Find("Command"));
+                    if (id == "feat.Roll")
+                    {
+                        var destination = board.Find("Landing").GetComponent<Image>();
+                        yield return Until(() => destination.color != Color.white, "roll landing highlighted");
+                        yield return Snapshot("roll-choice");
+                        yield return Until(() => hero.anchoredPosition.x > from.x + 190, "roll across the enemy");
+                    }
+                    else
+                    {
+                        Assert.NotNull(board.Find("Wall"));
+                        yield return Until(() => board.Find("Result").localScale.x > .95f, "added damage");
+                    }
+                    yield return Snapshot("example-" + id);
+                }
+                page.gameObject.SetActive(false);
+                UnityEngine.Object.Destroy(page.gameObject);
             }
         }
     }

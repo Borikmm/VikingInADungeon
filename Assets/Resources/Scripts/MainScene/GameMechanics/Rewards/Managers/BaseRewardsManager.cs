@@ -80,6 +80,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     private Button _back;
     private Button _inspectClass;
     private Button _inspectTree;
+    private DamageHint _inspectDamage;
     private Image _shade;
     private Color _shadeColor;
     private RectTransform _lesson;
@@ -95,7 +96,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         _back = InspectButton("BackToRewards", DataBook.Text("BaseRewardsManager.03", "К наградам"), true);
         _back.gameObject.SetActive(false);
 
-        // Only the face and the class label are live through the input shield.
+        // Only read-only hero information is available through the input shield.
         var portrait = SagaHud.Image(transform, "InspectClass", null);
         portrait.color = new Color(0, 0, 0, .01f);
         portrait.raycastTarget = true;
@@ -153,6 +154,16 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         _back.gameObject.SetActive(inspect);
         _inspectClass.gameObject.SetActive(inspect);
         _inspectTree.gameObject.SetActive(inspect);
+        if (inspect)
+        {
+            _inspectDamage = DamageHint.Inspect(transform);
+        }
+        else if (_inspectDamage)
+        {
+            _inspectDamage.gameObject.SetActive(false);
+            Destroy(_inspectDamage.gameObject);
+            _inspectDamage = null;
+        }
         _shade.color = inspect ? new Color(0, 0, 0, .02f) : _shadeColor;
         _heading.transform.parent.gameObject.SetActive(!inspect);
         _rewardsGrid.gameObject.SetActive(!inspect);

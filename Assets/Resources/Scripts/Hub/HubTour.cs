@@ -11,6 +11,7 @@ internal sealed class HubTour
     private int _step;
     private int Stop => _step / 4;
     internal bool IsPreview => _step % 4 == 3;
+    internal (int, int)? Entrance => _step % 4 == 0 ? Doors[Stop] : null;
 
     internal HubTour(Action back, Action finish)
     {
@@ -44,9 +45,10 @@ internal sealed class HubTour
         };
 
         // Keep only the real action for the current instruction accessible, including for keyboard submit.
+        var entrance = Entrance.HasValue ? page.Find(HubGround.Names[Stop]) : null;
         foreach (var button in page.GetComponentsInChildren<Button>())
         {
-            button.enabled = button.transform == target && _step != 13;
+            button.enabled = _step != 13 && (button.transform == target || button.transform == entrance);
         }
 
         var shade = Shade(page, "TourShade", 173);
@@ -92,15 +94,15 @@ internal sealed class HubTour
 
     private string Instruction() => _step switch
     {
-        0 => DataBook.Text("HubTour.03", "Добро пожаловать в хаб! Нажми на светящуюся клетку у лавки доспехов."),
+        0 => DataBook.Text("HubTour.03", "Добро пожаловать в хаб! Нажми на лавку доспехов или на светящуюся клетку у неё."),
         1 => DataBook.Text("HubTour.04", "Теперь ты рядом. Нажми на лавку с синим щитом."),
         2 => DataBook.Text("HubTour.05", "Доспехи добавят красные сердца. Примерь второй комплект в списке."),
         3 => DataBook.Text("HubTour.06", "Нажми «Купить» для пробы. Золото останется у тебя, доспехи — в лавке."),
-        4 => DataBook.Text("HubTour.07", "Теперь к оружейнику. Нажми на клетку рядом с кузницей."),
+        4 => DataBook.Text("HubTour.07", "Нажми на кузницу с красной крышей или на клетку у входа."),
         5 => DataBook.Text("HubTour.08", "Нажми на кузницу с красной крышей."),
         6 => DataBook.Text("HubTour.09", "Новое оружие усилит твои атаки. Выбери второе оружие в списке."),
         7 => DataBook.Text("HubTour.10", "Проверь цену и прочность. Нажми «Купить» для пробы. Золото не спишется."),
-        8 => DataBook.Text("HubTour.11", "За зельями! Подойди к зелёной лавке по подсвеченной клетке."),
+        8 => DataBook.Text("HubTour.11", "Пора за припасами! Нажми на зелёную лавку или на клетку у входа."),
         9 => DataBook.Text("HubTour.12", "Нажми на зелёную лавку, чтобы посмотреть припасы."),
         10 => DataBook.Text("HubTour.13", "Зелья и бомбы можно брать в бой. Выбери бомбу в списке."),
         11 => DataBook.Text("HubTour.14", "Обычно покупка попадает в свободный слот рюкзака. Нажми «Купить» для пробы."),

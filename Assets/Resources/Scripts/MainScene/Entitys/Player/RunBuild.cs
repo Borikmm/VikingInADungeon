@@ -111,7 +111,7 @@ public sealed class RunBuild
     {
         Skills = run.Skills?.Copy() ?? new RunSkills();
         AttackRank = Math.Clamp(run.Attack, 0, 2);
-        SupportRank = Math.Clamp(run.Support, 0, 2);
+        SupportRank = Math.Clamp(run.Support, 0, MaxRank(Path, PathTalent.Support));
         DamageUpgrades = Math.Clamp(run.Damage, 0, MaxDamageUpgrades);
         HealthUpgrades = Math.Clamp(run.Health, 0, MaxHealthUpgrades);
         WardCapacity = Math.Clamp(run.Armor, 0, Math.Min(WardLimit + HealthUpgrades, WardUpgrades));
@@ -188,10 +188,13 @@ public sealed class RunBuild
         return true;
     }
 
+    internal static int MaxRank(HeroPath path, PathTalent talent) =>
+        path == HeroPath.Thrower && talent == PathTalent.Support ? 4 : 2;
+
     public bool CanUpgrade(PathTalent talent) => Path != HeroPath.None && (talent switch
     {
-        PathTalent.Attack => AttackRank < 2,
-        PathTalent.Support => SupportRank < 2,
+        PathTalent.Attack => AttackRank < MaxRank(Path, talent),
+        PathTalent.Support => SupportRank < MaxRank(Path, talent),
         _ => false
     });
 
@@ -264,7 +267,7 @@ public sealed class RunBuild
         Fury = 0;
         AimedShots = Path == HeroPath.Sniper ? AttackRank * AimCharges : 0;
         OpeningShots = AimedShots;
-        FreeSteps = Path is HeroPath.Thrower or HeroPath.Scout ? SupportRank : 0;
+        FreeSteps = Path == HeroPath.Scout ? SupportRank : 0;
         _afterStep = false;
         Steps = 0;
         int refill = DataBook.Int("archer.descent", 3); // Стрел на следующем этаже
@@ -313,20 +316,14 @@ public sealed class RunBuild
         return false;
     }
 
-    // The HUD and the actual hit use the same calculation. Only committing a hit spends charges.
-    public int PreviewAttack(int power, bool armed)
-    {
-        if (!armed && !IsArcher)
-        {
-            return Fist;
-        }
-        int weapon = armed ? WeaponPower + DamageUpgrades + (Path == HeroPath.None ? 0 : PathDamage) + Fury : 0;
-        int rune = StrikeRunes > 0 ? RuneDamage : 0;
-        int bonus = Bonus == FloorBonus.Strike ? StrikeDamage : 0;
-        return power + weapon + rune + bonus + ExtraDamage;
-    }
+    internal HitPower MeleePreview(int power, bool armed) =>
+        new(this, armed ? HitKind.Axe : IsArcher ? HitKind.Knife : HitKind.Fist, power);
 
-    public int PreviewThrow(int power) => PreviewAttack(power, true) + (Path == HeroPath.Thrower ? AttackRank * ThrowBonus : 0);
+    internal HitPower ThrowPreview(int power) => new(this, HitKind.Throw, power);
+
+    public int PreviewAttack(int power, bool armed) => MeleePreview(power, armed).Total;
+
+    public int PreviewThrow(int power) => ThrowPreview(power).Total;
 
     public int Throw(int power)
     {
@@ -342,9 +339,8 @@ public sealed class RunBuild
     private int ArrowPower => IsBossFloor
         ? DataBook.Int("archer.bossDamage", 5) // Урон выстрела по боссу
         : DataBook.Int("archer.damage", 2); // Урон выстрела
-    public int ShotDamage => CanShoot
-        ? PreviewAttack(ArrowPower, true) + (IsAiming ? AimDamage : 0) + (_afterStep ? AttackRank * ScoutBonus : 0)
-        : 0;
+    internal HitPower ShotPreview => new(this, HitKind.Shot, ArrowPower);
+    public int ShotDamage => ShotPreview.Total;
 
     public bool TryShoot(out int damage)
     {

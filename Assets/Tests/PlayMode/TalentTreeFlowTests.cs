@@ -93,8 +93,10 @@ namespace Viking.Tests
             yield return Snapshot("talent-row");
             PressVisibleButton("InspectBoard");
             yield return null;
+            Assert.AreEqual("1", TalentLabel(InspectDamage("InspectDamage"), "TotalValue"));
             PressVisibleButton("BackToRewards");
             yield return null;
+            Assert.IsNull(GameObject.Find("DamageBreakdown"));
             CollectionAssert.AreEqual(offers, RewardButtons().Select(RewardOf));
             Assert.IsEmpty(KnownTalents);
             var pick = TreeCard("feat.Pierce");
@@ -185,7 +187,7 @@ namespace Viking.Tests
             yield return Snapshot("tree-hud");
             PressVisibleButton("OpenTree");
             yield return new WaitForSeconds(.4f);
-            var scroll = CheckTreeMap(52);
+            var scroll = CheckTreeMap(54);
             Assert.IsTrue((bool)Read(Presenter, "ReadingStory"));
             Assert.IsFalse((bool)Read(Hero, "CanAction"));
             Assert.IsFalse(EventSystem.current.sendNavigationEvents);
@@ -304,7 +306,7 @@ namespace Viking.Tests
             var build = Read(Hero, "Build");
             var strength = Read(build, "DamageUpgrades");
             GameType("TalentTree").GetMethod("RevealAll", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
-            Assert.AreEqual(61, KnownTalents.Count);
+            Assert.AreEqual(63, KnownTalents.Count);
             Assert.AreEqual(strength, Read(build, "DamageUpgrades"));
             Assert.AreEqual("Scout", Read(build, "Path").ToString());
             PressVisibleButton("OpenTree");

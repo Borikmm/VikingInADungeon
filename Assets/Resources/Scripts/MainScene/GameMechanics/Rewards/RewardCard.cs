@@ -19,6 +19,7 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     private TMP_Text _effect;
     private TMP_Text _footer;
     private TMP_Text _take;
+    private Image _talent;
     private TMP_Text _tier;
     private Image _ribbon;
     private Image _seal;
@@ -81,6 +82,13 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _focus = SagaFocus.Create(transform);
         _focus.Banner = true;
         _focus.enabled = false;
+        _talent = SagaHud.Image(transform, "TalentLabel", SagaArt.Plate(4));
+        SagaHud.Place(_talent.transform, .5f, .5f, 208, 52, 0, -316);
+        var label = Caption(_talent.transform, "Caption");
+        Layout(label, 161, 42, 0, 34);
+        label.color = SagaMenu.Gold;
+        label.text = DataBook.Text("RewardCard.Talent", "Талант");
+        _seal.transform.SetAsLastSibling();
     }
 
     private static TMP_Text Caption(Transform parent, string name)
@@ -116,7 +124,9 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _description.text = reward.Description;
 
         var card = reward as RunReward;
-        _seal.gameObject.SetActive(card?.TalentOwner != null);
+        bool talent = card?.TalentOwner != null;
+        _seal.gameObject.SetActive(talent);
+        _talent.gameObject.SetActive(talent);
         if (card?.TalentOwner is HeroPath owner)
         {
             _owner.sprite = owner == HeroPath.None

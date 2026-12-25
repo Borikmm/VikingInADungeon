@@ -74,7 +74,9 @@ namespace Viking.Tests
             yield return Until(() => GameObject.Find("Hint.Charge") && GameObject.Find("Hint.Wall"), "two previews");
             CheckDamage("Удар", 2);
             yield return Snapshot("wall-charge");
-            Battle("Attack", Hero, target, 1, false, false, false);
+            var power = Call(Read(Hero, "Build"), "Attack", 1, true);
+            Assert.AreEqual(2, power);
+            Battle("Attack", Hero, target, power, false, false, false);
             Assert.AreEqual(6, Read(target, "XP"));
             var hit = ((Component)RouteCell(3, 1)).transform.Find("TalentHit");
             Assert.IsNotNull(hit.Find("Wall"));

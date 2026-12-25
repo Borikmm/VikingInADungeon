@@ -9,7 +9,7 @@ internal static class FieldArt
     internal static Sprite Chandelier => Icon(3);
     internal static Sprite Chain => Icon(4);
     internal static Sprite Fire => Icon(5);
-    internal static Sprite Push => Icon(6);
+    internal static Sprite Push => Feats.Icon(Feat.Push);
     internal static Sprite Forge => HubArt.Stall(0);
 
     private static Sprite Icon(int index) => SagaArt.Slice("FieldRelics", index,

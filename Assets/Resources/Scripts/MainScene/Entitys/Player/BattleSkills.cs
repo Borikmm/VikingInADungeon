@@ -72,6 +72,10 @@ internal static class BattleSkills
 
     internal static bool StopShot(Enemy enemy)
     {
+        if (enemy.Map.Events?.AttacksBlocked == true)
+        {
+            return true;
+        }
         if (!enemy.Silenced)
         {
             return false;
@@ -271,13 +275,14 @@ internal static class BattleSkills
                 Boost(condition);
             }
         }
+        // HitPower already included prepared effects once, even for a two-target swing.
         if (skills.Charged)
         {
-            Boost(Feat.Charge);
+            effects.Add(Feat.Charge);
         }
-        if (melee && skills.Grit)
+        if (melee && player.HasAxe && skills.Grit)
         {
-            Boost(Feat.Grit);
+            effects.Add(Feat.Grit);
         }
         if (enemy.Dented)
         {

@@ -118,7 +118,7 @@ internal static class LessonBook
         }
         if (Profile.HasRead("Tasks"))
         {
-            lessons.Add(Topic("Tasks", DataBook.Text("LessonBook.25", "Задачи"), SagaArt.Landscape(0), new LessonSlide(DataBook.Text("LessonBook.26", "Твои задачи"),
+            lessons.Add(Topic("Tasks", DataBook.Text("LessonBook.25", "Квесты"), SagaArt.Landscape(0), new LessonSlide(DataBook.Text("LessonBook.26", "Твои квесты"),
                 DataBook.Text("LessonBook.27", "Выполняй их, чтобы открывать награды."), DataBook.Text("LessonBook.28", "Шкала показывает, сколько осталось."),
                 DataBook.Text("LessonBook.29", "Снизу подписано, что откроется."), card => LessonCard.Icon(card, SagaArt.TaskPanel))));
         }
@@ -278,7 +278,7 @@ internal static class LessonBook
             }
             for (int i = 0; i < tabs.Length; i++)
             {
-                tabs[i].image.sprite = SagaArt.Frame(tab == i ? 0 : 1);
+                tabs[i].image.sprite = SagaArt.Plate(tab == i ? 0 : 7);
             }
             list = SagaMenu.Place(SagaMenu.Create(panel, "LessonsList"));
             var rows = entries[tab];

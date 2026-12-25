@@ -94,7 +94,7 @@ public abstract class PlayerUIManager : MonoBehaviour
         }
         var image = button.GetComponent<Image>();
         image.sprite = SagaArt.Plate(index);
-        image.type = Image.Type.Simple;
+        SagaArt.Style(image);
         image.color = Color.white;
         image.raycastTarget = true;
         button.targetGraphic = image;

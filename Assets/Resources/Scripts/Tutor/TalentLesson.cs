@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
@@ -53,6 +52,10 @@ internal readonly struct TalentLesson
             if (Left != int.MaxValue)
             {
                 return DataBook.Format("Talents.Left", $"Осталось на этаже — {Left}");
+            }
+            if (!_feat.HasValue && (!_talent.HasValue || _path == HeroPath.Thrower && _talent == PathTalent.Support))
+            {
+                return DataBook.Text("Talents.Cadence", "На новом этаже счёт ходов начнётся заново");
             }
             return DataBook.Text("Talents.Always", "Срабатывает каждый раз");
         }
@@ -128,7 +131,7 @@ internal readonly struct TalentLesson
                 }
                 if (!active)
                 {
-                    for (int prior = 2; prior >= 1; prior--)
+                    for (int prior = RunBuild.MaxRank(path, slot); prior >= 1; prior--)
                     {
                         if (history.Contains(VikingRewardsManager.TalentInfo(path, slot, prior).Id))
                         {
@@ -151,7 +154,7 @@ internal readonly struct TalentLesson
                 int left = !active ? 0 : (path, slot) switch
                 {
                     (HeroPath.Berserker, PathTalent.Support) => build.Guard > 0 ? 1 : 0,
-                    (HeroPath.Thrower or HeroPath.Scout, PathTalent.Support) => build.FreeSteps,
+                    (HeroPath.Scout, PathTalent.Support) => build.FreeSteps,
                     (HeroPath.Sniper, PathTalent.Attack) => build.OpeningShots,
                     _ => int.MaxValue
                 };
@@ -184,108 +187,66 @@ internal readonly struct TalentLesson
         tip.fontSizeMax = 34;
         SagaHud.Place(tip.transform, .5f, .5f, 930, 54, 0, -232);
 
-        var (before, after, text) = Example();
-        var labels = text.Split('\n', 2);
-        var start = Stage("Condition", before, labels[0], -246);
-        var end = Stage("Outcome", after, labels.Length > 1 ? labels[1] : Card.Effect, 246);
-        var arrow = GuideIllustration.Picture(board, "Arrow", SagaArt.Item(6), new Vector2(0, 23), 177);
-        var token = GuideIllustration.Picture(board, "Emblem", TreeArt.Ring(true, true), new Vector2(0, 26), 104);
-        GuideIllustration.Picture(token, "Icon", Card.Icon(), Vector2.zero, 77);
-        DOTween.Sequence().SetLink(board.gameObject, LinkBehaviour.KillOnDisable)
-            .Append(start.DOPunchScale(Vector3.one * .12f, .43f, 1))
-            .Append(arrow.DOAnchorPosX(16, .33f)).Join(token.DOScale(1.13f, .33f))
-            .Append(end.DOPunchScale(Vector3.one * .18f, .5f, 1))
-            .Join(token.DOScale(1, .32f)).Join(arrow.DOAnchorPosX(0, .32f))
-            .AppendInterval(1.6f).SetLoops(-1);
-
-        RectTransform Stage(string id, Sprite art, string label, int x)
-        {
-            var symbol = GuideIllustration.Picture(board, id, art, new Vector2(x, 47), 179);
-            var caption = SagaHud.Text(board, label, 33);
-            caption.name = id + "Label";
-            LessonCard.Readable(caption, 33);
-            caption.color = x < 0 ? SagaMenu.Cream : new Color32(116, 244, 224, 255);
-            caption.textWrappingMode = TextWrappingModes.Normal;
-            SagaHud.Place(caption.transform, .5f, .5f, 422, 92, x, -97);
-            return symbol;
-        }
+        TalentScene.Draw(board, _path, _feat, _talent, Rank, Example());
     }
 
-    private (Sprite before, Sprite after, string text) Example()
+    private string Example()
     {
         int power = _feat.HasValue ? Feats.Power(_feat.Value, Rank) : 0;
-        Sprite heart = SagaArt.Item(8);
-        Sprite blue = RewardArt.Armor;
-        Sprite axe = SagaArt.Symbol(1);
-        Sprite step = SagaArt.Symbol(0);
-        Sprite thrown = SagaArt.Symbol(2);
-        Sprite bow = SagaArt.Symbol(7);
-        Sprite wait = SagaArt.Symbol(3);
-        Sprite enemy = SagaArt.Actor(2);
-        Sprite crate = SagaArt.Landscape(0);
-        Sprite rune = HubArt.Rune(1);
-        Sprite shield = GuardianShield.Icon;
         int incoming = DataBook.Int("berserker.penalty", 2);
         if (_feat.HasValue)
         {
             return _feat.Value switch
             {
-                Feat.Pierce => (heart, axe, DataBook.Format("Trial.Pierce", $"Враг ещё не ранен\nУрон оружием +{power}")),
-                Feat.Breath => (heart, blue, DataBook.Format("Trial.Breath", $"Потеря здоровья\nБроня +{power}")),
-                Feat.Gather => (step, rune, DataBook.Text("Trial.Gather", "Шаг рядом с руной\nРуна уже у тебя")),
-                Feat.Finish => (enemy, axe, DataBook.Format("Trial.Finish", $"Враг уже ранен\nУрон оружием +{power}")),
-                Feat.Cover => (blue, shield, DataBook.Format("Trial.Cover", $"Броня разбита\nСледующий удар врага слабее на {power}")),
-                Feat.Retreat => (rune, step, DataBook.Text("Trial.Retreat", "Подбор руны\nЕщё один шаг")),
-                Feat.Intercept => (enemy, heart, DataBook.Format("Trial.Intercept", $"Враг подошёл\nУ врага −{power} здоровья")),
-                Feat.Split => (axe, enemy, DataBook.Format("Trial.Split", $"Удар на {power + 1} по цели с 1 здоровьем\nЗа ней враг получит {power} урона")),
-                Feat.Stock => (crate, blue, DataBook.Format("Trial.Stock", $"Ящик разбит\nБроня +{power}")),
-                Feat.Charge => (blue, axe, DataBook.Format("Trial.Charge", $"Потрачена броня\nУрон оружием +{power}")),
-                Feat.Roll => (enemy, step, power > 1 ? DataBook.Text("Trial.Roll2", "Двое врагов в ряд\nПрыжок за спину обоим") :
-                    DataBook.Text("Trial.Roll", "Один враг рядом\nПрыжок за его спину")),
-                Feat.Wall => (SagaArt.Landscape(3), axe, DataBook.Format("Trial.Wall", $"За врагом скала\nУрон оружием +{power}")),
-                Feat.Chase => (enemy, step, DataBook.Text("Trial.Chase", "Победа оружием\nЕщё один шаг")),
-                Feat.Disarm => (SagaArt.Actor(3), bow, DataBook.Text("Trial.Disarm", "Шаг к лучнику\nВыстрел сорван")),
-                Feat.Thorns => (shield, enemy, DataBook.Format("Trial.Thorns", $"Щит отбил удар\nВрагу вблизи −{power} здоровья")),
-                Feat.Dent => (shield, axe, DataBook.Format("Trial.Dent", $"Щит отбил удар\nУрон по обидчику +{power}")),
-                Feat.Skin => (shield, blue, DataBook.Format("Trial.Skin", $"Щит снова в руке\nБроня +{power}")),
-                Feat.Chime => (blue, enemy, DataBook.Format("Trial.Chime", $"Броня разбита\nОтвет на {RunBuild.Counter + power} без других талантов")),
-                Feat.Crowd => (enemy, heart, DataBook.Format("Trial.Crowd", $"Два врага рядом\nВместо {incoming} получишь {Math.Max(0, incoming - power)} урона")),
-                Feat.Grit => (heart, axe, DataBook.Format("Trial.Grit", $"Потеряно здоровье\nУрон взмахом +{power}")),
-                Feat.Press => (axe, enemy, DataBook.Format("Trial.Press", $"Один из двух побеждён\nВторому ещё {power} урона")),
-                Feat.Overflow => (heart, blue, DataBook.Format("Trial.Overflow", $"Лечение сверх запаса\nБроня +{power}")),
-                Feat.Pin => (thrown, enemy, power > 1 ? DataBook.Text("Trial.Pin2", "Враг пережил бросок\nОн и его сосед не шагнут") :
-                    DataBook.Text("Trial.Pin", "Враг пережил бросок\nОн не шагнёт в ответ")),
-                Feat.Rest => (wait, blue, DataBook.Format("Trial.Rest", $"Ожидание вдали от врагов\nБроня +{power}")),
-                Feat.Chips => (crate, enemy, DataBook.Format("Trial.Chips", $"Бросок в ящик\nДо двух врагов рядом получат по {power} урона")),
-                Feat.Bounce => (thrown, enemy, DataBook.Format("Trial.Bounce", $"Бросок в цель\nЗа ней враг получит {power} урона")),
-                Feat.Push => (FieldArt.Push, enemy, power < 0 ? DataBook.Text("Trial.PushMax", "У тебя 7 здоровья\nТолчок нанесёт 3 урона") :
-                    DataBook.Format("Trial.Push", $"Толчок врага\nНа { (Rank >= 3 ? 2 : 1) } кл. Урон {power}")),
-                Feat.Barrel => (FieldArt.Barrel, enemy, DataBook.Format("Trial.Barrel", $"Удар по бочке\nВраг на пути получит {power} урона")),
-                Feat.ReturnHit => (wait, thrown, DataBook.Format("Trial.ReturnHit", $"Топор летит назад\nБлижайшему к герою −{power} здоровья")),
-                Feat.Hook => (wait, rune, DataBook.Text("Trial.Hook", "Руна рядом с топором\nТопор принесёт руну")),
+                Feat.Pierce => DataBook.Format("Trial.Pierce", $"Враг ещё не ранен\nУрон оружием +{power}"),
+                Feat.Breath => DataBook.Format("Trial.Breath", $"Потеря здоровья\nБроня +{power}"),
+                Feat.Gather => DataBook.Text("Trial.Gather", "Шаг рядом с руной\nРуна уже у тебя"),
+                Feat.Finish => DataBook.Format("Trial.Finish", $"Враг уже ранен\nУрон оружием +{power}"),
+                Feat.Cover => DataBook.Format("Trial.Cover", $"Броня разбита\nСледующий удар врага слабее на {power}"),
+                Feat.Retreat => DataBook.Text("Trial.Retreat", "Подбор руны\nЕщё один шаг"),
+                Feat.Intercept => DataBook.Format("Trial.Intercept", $"Враг подошёл\nУ врага −{power} здоровья"),
+                Feat.Split => DataBook.Format("Trial.Split", $"Удар на {power + 1} по цели с 1 здоровьем\nЗа ней враг получит {power} урона"),
+                Feat.Stock => DataBook.Format("Trial.Stock", $"Ящик разбит\nБроня +{power}"),
+                Feat.Charge => DataBook.Format("Trial.Charge", $"Потрачена броня\nУрон оружием +{power}"),
+                Feat.Roll => power > 1 ? DataBook.Text("Trial.Roll2", "Двое врагов в ряд\nПрыжок за спину обоим") :
+                    DataBook.Text("Trial.Roll", "Один враг рядом\nПрыжок за его спину"),
+                Feat.Wall => DataBook.Format("Trial.Wall", $"За врагом скала\nУрон оружием +{power}"),
+                Feat.Chase => DataBook.Text("Trial.Chase", "Победа оружием\nЕщё один шаг"),
+                Feat.Disarm => DataBook.Text("Trial.Disarm", "Шаг к лучнику\nВыстрел сорван"),
+                Feat.Thorns => DataBook.Format("Trial.Thorns", $"Щит отбил удар\nВрагу вблизи −{power} здоровья"),
+                Feat.Dent => DataBook.Format("Trial.Dent", $"Щит отбил удар\nУрон по обидчику +{power}"),
+                Feat.Skin => DataBook.Format("Trial.Skin", $"Щит снова в руке\nБроня +{power}"),
+                Feat.Chime => DataBook.Format("Trial.Chime", $"Броня разбита\nОтвет на {RunBuild.Counter + power} без других талантов"),
+                Feat.Crowd => DataBook.Format("Trial.Crowd", $"Два врага рядом\nВместо {incoming} получишь {Math.Max(0, incoming - power)} урона"),
+                Feat.Grit => DataBook.Format("Trial.Grit", $"Потеряно здоровье\nУрон взмахом +{power}"),
+                Feat.Press => DataBook.Format("Trial.Press", $"Один из двух побеждён\nВторому ещё {power} урона"),
+                Feat.Overflow => DataBook.Format("Trial.Overflow", $"Лечение сверх запаса\nБроня +{power}"),
+                Feat.Pin => power > 1 ? DataBook.Text("Trial.Pin2", "Враг пережил бросок\nОн и его сосед не шагнут") :
+                    DataBook.Text("Trial.Pin", "Враг пережил бросок\nОн не шагнёт в ответ"),
+                Feat.Rest => DataBook.Format("Trial.Rest", $"Ожидание вдали от врагов\nБроня +{power}"),
+                Feat.Chips => DataBook.Format("Trial.Chips", $"Бросок в ящик\nДо двух врагов рядом получат по {power} урона"),
+                Feat.Bounce => DataBook.Format("Trial.Bounce", $"Бросок в цель\nЗа ней враг получит {power} урона"),
+                Feat.Push => power < 0 ? DataBook.Text("Trial.PushMax", "У тебя 7 здоровья\nТолчок нанесёт 3 урона") :
+                    DataBook.Format("Trial.Push", $"Толчок врага\nНа { (Rank >= 3 ? 2 : 1) } кл. Урон {power}"),
+                Feat.Barrel => DataBook.Format("Trial.Barrel", $"Удар по бочке\nВраг на пути получит {power} урона"),
+                Feat.ReturnHit => DataBook.Format("Trial.ReturnHit", $"Топор летит назад\nБлижайшему к герою −{power} здоровья"),
+                Feat.Hook => DataBook.Text("Trial.Hook", "Руна рядом с топором\nТопор принесёт руну"),
                 _ => throw new ArgumentOutOfRangeException()
             };
         }
         return (_path, _talent) switch
         {
-            (HeroPath.Berserker, PathTalent.Support) => (enemy, blue,
-                DataBook.Format("Trial.Guard", $"Удар на 1 удвоится до {incoming}\nБроня примет {Math.Max(0, incoming - Rank * RunBuild.GuardBonus)} вместо {incoming}")),
-            (HeroPath.Berserker, PathTalent.Attack) => (heart, axe,
-                DataBook.Format("Trial.Fury", $"Берсерк ранен\nУрон топором +{Rank * RunBuild.FuryBonus}")),
-            (HeroPath.Guardian, PathTalent.Support) => (shield, shield,
-                DataBook.Format("Trial.Bastion", $"Щит в руке\nБлоков {RunBuild.ShieldUses}, каждый сдержит до {(Rank == 2 ? RunBuild.ShieldBlock : 1)} урона")),
-            (HeroPath.Guardian, PathTalent.Attack) => (heart, enemy,
-                DataBook.Format("Trial.Riposte", $"Страж ранен\nВраг получит {RunBuild.Counter + Rank * RunBuild.ReturnBonus} урона")),
-            (HeroPath.Thrower, PathTalent.Attack) => (thrown, enemy,
-                DataBook.Format("Trial.Swing", $"Бросок топора\nУрон +{Rank * RunBuild.ThrowBonus}")),
-            (HeroPath.Sniper, PathTalent.Attack) => (SagaArt.Item(2), bow,
-                DataBook.Format("Trial.Ambush", $"Новый этаж\nМетких выстрелов — {Rank * RunBuild.AimCharges}")),
-            (HeroPath.Sniper, PathTalent.Support) => (wait, SagaArt.Item(6),
-                DataBook.Format("Trial.Quiver", $"Ожидание\nСтрелы +{RunBuild.WaitArrows + Rank}")),
-            (HeroPath.Scout, PathTalent.Attack) => (step, bow, DataBook.Format("Trial.MovingShot", $"Шаг к цели\nУрон выстрелом +{Rank * RunBuild.ScoutBonus}")),
-            (HeroPath.Thrower or HeroPath.Scout, PathTalent.Support) => (SagaArt.Item(2), step,
-                DataBook.Format("Trial.Agility", $"Новый этаж\nШагов без ответа — {Rank}")),
-            _ => (step, axe, DataBook.Format("Trial.Speed", $"Ход №{SpeedManager.Interval(Rank)}\nМожно шагнуть и ударить"))
+            (HeroPath.Berserker, PathTalent.Support) => DataBook.Format("Trial.Guard", $"Удар на 1 удвоится до {incoming}\nБроня примет {Math.Max(0, incoming - Rank * RunBuild.GuardBonus)} вместо {incoming}"),
+            (HeroPath.Berserker, PathTalent.Attack) => DataBook.Format("Trial.Fury", $"Берсерк ранен\nУрон топором +{Rank * RunBuild.FuryBonus}"),
+            (HeroPath.Guardian, PathTalent.Support) => DataBook.Format("Trial.Bastion", $"Щит в руке\nБлоков {RunBuild.ShieldUses}, каждый сдержит до {(Rank == 2 ? RunBuild.ShieldBlock : 1)} урона"),
+            (HeroPath.Guardian, PathTalent.Attack) => DataBook.Format("Trial.Riposte", $"Страж ранен\nВраг получит {RunBuild.Counter + Rank * RunBuild.ReturnBonus} урона"),
+            (HeroPath.Thrower, PathTalent.Attack) => DataBook.Format("Trial.Swing", $"Бросок топора\nУрон +{Rank * RunBuild.ThrowBonus}"),
+            (HeroPath.Sniper, PathTalent.Attack) => DataBook.Format("Trial.Ambush", $"Новый этаж\nМетких выстрелов — {Rank * RunBuild.AimCharges}"),
+            (HeroPath.Sniper, PathTalent.Support) => DataBook.Format("Trial.Quiver", $"Ожидание\nСтрелы +{RunBuild.WaitArrows + Rank}"),
+            (HeroPath.Scout, PathTalent.Attack) => DataBook.Format("Trial.MovingShot", $"Шаг к цели\nУрон выстрелом +{Rank * RunBuild.ScoutBonus}"),
+            (HeroPath.Scout, PathTalent.Support) => DataBook.Format("Trial.Agility", $"Новый этаж\nШагов без ответа — {Rank}"),
+            (HeroPath.Thrower, PathTalent.Support) => DataBook.Format("Trial.Speed", $"Ход №{SpeedManager.AgilityInterval(Rank)}\nМожно шагнуть и ударить"),
+            _ => DataBook.Format("Trial.Speed", $"Ход №{SpeedManager.Interval(Rank)}\nМожно шагнуть и ударить")
         };
     }
 }

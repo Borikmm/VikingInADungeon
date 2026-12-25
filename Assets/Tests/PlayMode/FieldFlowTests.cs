@@ -32,6 +32,59 @@ namespace Viking.Tests
                 .Invoke(null, args);
 
         [UnityTest]
+        public IEnumerator HornStopsTwoWholeResponsesIncludingMagicAndArrowsButLetsEnemiesApproach()
+        {
+            yield return OpenRouteBoard();
+            var field = Read(Map, "Events");
+            var horn = RouteCell(3, 1);
+            var warrior = (Component)Enemies[0];
+            var loop = Find("MainGameLoopMechanic");
+            PutWarrior(warrior, 2);
+            Call(field, "PlaceHorn", horn);
+            Call(loop, "NewIter");
+            yield return Ready();
+            Assert.AreSame(horn, Cell(warrior));
+            Assert.AreSame(horn, Read(field, "_horn"), "Enemies leave the horn for the hero");
+            Assert.IsFalse((bool)Read(field, "AttacksBlocked"));
+            PutWarrior(warrior, 3);
+            warrior.GetType().GetField("_xp", Members).SetValue(warrior, 10);
+            Call(Hero, "PlusMaxXP", 8);
+            int health = (int)Read(Hero, "XP");
+
+            Component Spawn(string type, int x, int y)
+            {
+                var signature = new[] { GameType("EnemyType"), typeof(int), typeof(int) };
+                Map.GetType().GetMethod("SpawnEnemyOnCell", signature).Invoke(Map,
+                    new[] { Enum.Parse(signature[0], type), x, y });
+                return (Component)Read(RouteCell(x, y), "EntityInside");
+            }
+            var archer = Spawn("archer", 6, 3);
+            var mage = Spawn("mag", 2, 1);
+            yield return null;
+            Assert.IsTrue((bool)Call(archer, "CanShootPlayer", Cell(archer), horn));
+            Assert.IsTrue((bool)Call(mage, "CanShootPlayer", Cell(mage), horn));
+            Tap(Cell(Hero));
+            Tap(horn);
+            yield return Ready();
+            Assert.AreSame(horn, Cell(Hero));
+            Assert.IsNull(Read(field, "_horn"));
+            Assert.AreEqual(1, Read(field, "_hornResponses"));
+            Assert.AreEqual(1, HexDistance(Cell(warrior), horn));
+            Assert.AreEqual(health, Read(Hero, "XP"));
+            Click("Meele attack");
+            Tap(Cell(warrior));
+            yield return Ready();
+            Assert.AreEqual(9, Read(warrior, "XP"));
+            Assert.AreEqual(health, Read(Hero, "XP"));
+            Assert.IsFalse((bool)Read(field, "AttacksBlocked"));
+
+            Call(loop, "NewIter");
+            yield return Ready();
+            int damage = new[] { warrior, archer, mage }.Sum(enemy => (int)Read(enemy, "Damage"));
+            Assert.AreEqual(health - damage, Read(Hero, "XP"), "All three can attack on response three");
+        }
+
+        [UnityTest]
         public IEnumerator FieldPushAndBarrelConsumeOnlyConfirmedTargets()
         {
             yield return OpenRouteBoard();
@@ -161,10 +214,10 @@ namespace Viking.Tests
             Assert.AreEqual(false, Read(ice, "AvoidIce"));
             Assert.AreEqual(true, Read(ice, "CanEnemyEnter"));
             FieldCall("AfterStepAsync", Hero);
-            Assert.AreEqual(true, Read(field, "_sounded"));
+            Assert.AreEqual(2, Read(field, "_hornResponses"));
             Assert.IsNull(Read(field, "_horn"));
             FieldCall("AfterTurnAsync", Map);
-            Assert.AreEqual(false, Read(field, "_sounded"));
+            Assert.AreEqual(1, Read(field, "_hornResponses"));
             Assert.IsNull(Read(field, "_ice"));
             Assert.AreEqual(Read(ice, "DefaultColor"), Read(ice, "ColorNow"));
         }

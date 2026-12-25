@@ -401,7 +401,11 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
             GuardianShield.Equip(_spriteRenderer);
         }
         NextBonus = FloorBonus.None;
-        _speedManager.ResetRemain();
+        _speedManager.StartFloor(Build.Path == HeroPath.Thrower ? Build.SupportRank : 0);
+        if (_speedManager.Remaining > 0)
+        {
+            _doubleTurnBadge ??= new DoubleTurnBadge(_canvas);
+        }
         RefreshStatus();
     }
 

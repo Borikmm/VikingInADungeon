@@ -1,9 +1,11 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -19,7 +21,7 @@ namespace Viking.Tests
             Assert.IsFalse(disc.GetComponent<Image>().raycastTarget);
             foreach (var label in disc.GetComponentsInChildren<Graphic>())
             {
-                Assert.IsFalse(label.raycastTarget, label.name);
+                Assert.AreEqual(label.name == "DamageValue", label.raycastTarget, label.name);
             }
             string Caption(string name) =>
                 (string)Read(disc.transform.Find(name).GetComponent("TextMeshProUGUI"), "text");
@@ -56,6 +58,88 @@ namespace Viking.Tests
             }
             yield return Loaded("SampleScene");
             yield return Ready();
+        }
+
+        private static Transform InspectDamage(string target = "DamageValue")
+        {
+            Canvas.ForceUpdateCanvases();
+            var area = (RectTransform)GameObject.Find(target).transform;
+            var canvas = area.GetComponentInParent<Canvas>().rootCanvas;
+            var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(camera, area.TransformPoint(area.rect.center))
+            };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            Assert.IsNotEmpty(hits);
+            Assert.AreSame(area.gameObject, hits[0].gameObject);
+            ExecuteEvents.Execute(area.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+            Canvas.ForceUpdateCanvases();
+            var sheet = GameObject.Find("DamageBreakdown");
+            Assert.IsNotNull(sheet);
+            foreach (var graphic in sheet.GetComponentsInChildren<Graphic>())
+            {
+                Assert.IsFalse(graphic.raycastTarget, graphic.name);
+            }
+            return sheet.transform;
+        }
+
+        private static void LeaveDamage(string target = "DamageValue")
+        {
+            ExecuteEvents.Execute(GameObject.Find(target), new PointerEventData(EventSystem.current),
+                ExecuteEvents.pointerExitHandler);
+            Assert.IsNull(GameObject.Find("DamageBreakdown"));
+        }
+
+        [UnityTest]
+        public IEnumerator HoverExplainsEveryThrowBonusAndTheRealHitSpendsEachOnce()
+        {
+            yield return LoadDamageHero(@"{""Stage5"":1,""FirstBlood"":1}", false);
+            var enemy = (Component)Enemies[0];
+            PutWarrior(enemy, 2);
+            enemy.GetType().GetField("_xp", Members).SetValue(enemy, 35);
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Thrower"));
+            var build = Read(Hero, "Build");
+            build.GetType().GetProperty("WeaponPower").SetValue(build, 2);
+            Call(build, "Upgrade", Enum.Parse(GameType("PathTalent"), "Attack"));
+            Call(build, "UpgradeDamage");
+            Call(build, "TryStoreRune", Enum.Parse(GameType("FloorObject"), "Power"));
+            Call(build, "Empower", 3, 2);
+            Call(build, "Descend", false, Enum.Parse(GameType("FloorBonus"), "Strike"));
+            var skills = Train("Charge");
+            Call(build, "AddArmor", 1);
+            Damage(Hero, 1);
+            Click("RangeAttack");
+            CheckDamage("Бросок", 15);
+            var hud = GameObject.Find("DamageMedallion").transform.parent;
+            foreach (string id in new[] { "Power", "OpeningStrike", "Empowered" })
+            {
+                var icon = (RectTransform)hud.Find(id + "/Icon");
+                var badge = (RectTransform)icon.parent;
+                Assert.LessOrEqual(icon.rect.height, badge.rect.height * .75f, id + " icon inside the gold bevel");
+            }
+            var sheet = InspectDamage();
+            foreach (var row in new[] { ("Base", "2"), ("Weapon", "+2"), ("Path", "+1"), ("Swing", "+1"),
+                ("Charge", "+1"), ("Rune", "+2"), ("Strike", "+3"), ("Potion", "+2"), ("Edge", "+1"), ("Total", "15") })
+            {
+                Assert.AreEqual(row.Item2, TalentLabel(sheet, row.Item1 + "Value"));
+            }
+            Assert.IsTrue((bool)Read(skills, "Charged"));
+            Assert.AreEqual(1, Read(build, "StrikeRunes"));
+            Assert.AreEqual(3, Read(build, "EmpoweredTurns"));
+            yield return Snapshot("damage-breakdown");
+            LeaveDamage();
+            Tap(Cell(enemy));
+            yield return Ready();
+            Assert.AreEqual(20, Read(enemy, "XP"));
+            Assert.IsFalse((bool)Read(skills, "Charged"));
+            Assert.AreEqual(0, Read(build, "StrikeRunes"));
+            sheet = InspectDamage();
+            Assert.AreEqual("1", TalentLabel(sheet, "TotalValue"));
+            Assert.IsNull(sheet.Find("Weapon"));
+            Assert.IsNull(sheet.Find("Potion"));
+            LeaveDamage();
         }
 
         [UnityTest]
@@ -108,8 +192,17 @@ namespace Viking.Tests
             yield return Ready();
             Click("Meele attack");
             CheckDamage("Нож", 6);
+            var sheet = InspectDamage();
+            Assert.AreEqual("6", TalentLabel(sheet, "TotalValue"));
+            Assert.IsNull(sheet.Find("Path"));
+            Assert.IsNull(sheet.Find("Aim"));
+            Assert.IsNull(sheet.Find("Edge"));
             Click("RangeAttack");
             CheckDamage("Выстрел", 13);
+            sheet = GameObject.Find("DamageBreakdown").transform;
+            Assert.AreEqual("+4", TalentLabel(sheet, "AimValue"));
+            Assert.AreEqual("13", TalentLabel(sheet, "TotalValue"));
+            LeaveDamage();
             Assert.AreEqual(5, Read(build, "Arrows"));
             Assert.AreEqual(true, Read(build, "IsAiming"));
             yield return Snapshot("damage-aim");
@@ -127,6 +220,8 @@ namespace Viking.Tests
             GameObject.Find("Meele attack").SetActive(false);
             Call(Hero, "RefreshStatus");
             CheckDamage("Выстрел", 0);
+            Assert.IsNotNull(InspectDamage().Find("Empty"));
+            LeaveDamage();
         }
     }
 }

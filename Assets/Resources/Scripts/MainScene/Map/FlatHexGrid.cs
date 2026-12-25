@@ -284,6 +284,26 @@ internal sealed class FlatHexGrid
         return best;
     }
 
+    internal (int x, int y)? Nearest((int x, int y) from, Func<(int x, int y), bool> canEnter,
+        Func<(int x, int y), bool> isTarget)
+    {
+        if (!Contains(from))
+        {
+            return null;
+        }
+        // Explore fills the queue in increasing walking distance, including detours.
+        int count = Explore(from, canEnter);
+        for (int i = 0; i < count; i++)
+        {
+            var cell = Position(_queue[i]);
+            if (isTarget(cell))
+            {
+                return cell;
+            }
+        }
+        return null;
+    }
+
     public (int x, int y)? FirstStep((int x, int y) from, (int x, int y) to, Func<(int x, int y), bool> canEnter)
     {
         if (from == to || !Contains(from) || !Contains(to))

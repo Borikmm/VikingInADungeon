@@ -42,6 +42,49 @@ namespace VikingInADungeon.Tests
         }
 
         [Test]
+        public void ThrowerAndCommonDoubleTurnKeepIndependentRhythmsWithoutTripleTurns()
+        {
+            SetRank(2);
+            Speed.GetMethod("StartFloor").Invoke(_counter, new object[] { 4 });
+            for (int turn = 1; turn <= 12; turn++)
+            {
+                int next = Math.Min(3 - (turn - 1) % 3, 2 - (turn - 1) % 2);
+                Assert.AreEqual(next, Remaining);
+                bool extra = turn % 2 == 0 || turn % 3 == 0;
+                Assert.AreEqual(extra, Act());
+                if (extra)
+                {
+                    Assert.IsFalse(Act());
+                }
+            }
+        }
+
+        [TestCase(1, 5)]
+        [TestCase(2, 4)]
+        [TestCase(3, 3)]
+        [TestCase(4, 2)]
+        public void ThrowerAgilityCountsRegularActionsOnlyAndResetsOnDescent(int rank, int period)
+        {
+            SetRank(0);
+            Speed.GetMethod("StartFloor").Invoke(_counter, new object[] { rank });
+            for (int cycle = 0; cycle < 3; cycle++)
+            {
+                for (int turn = 1; turn <= period; turn++)
+                {
+                    Assert.AreEqual(period - turn + 1, Remaining);
+                    Assert.AreEqual(turn == period, Act());
+                }
+                Assert.IsTrue(Bonus);
+                Assert.IsFalse(Act());
+            }
+            Assert.IsFalse(Act());
+            Speed.GetMethod("ResetRemain").Invoke(_counter, null);
+            Assert.AreEqual(period, Remaining);
+            SetRank(0);
+            Assert.AreEqual(0, Remaining);
+        }
+
+        [Test]
         public void FloorRestartsCountdownAndNewRunLosesUpgrade()
         {
             SetRank(1);

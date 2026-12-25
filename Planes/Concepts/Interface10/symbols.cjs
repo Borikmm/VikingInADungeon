@@ -41,9 +41,11 @@ const plates = colors.map(([top,bottom], i) => `
     </linearGradient>
     <path d="M47 13H465L504 53V203L465 243H47L8 203V53Z" fill="#130f0a" stroke="#0f0b09" stroke-width="8"/>
     <path d="M48 18H464L499 55V201L464 238H48L13 201V55Z" fill="url(#wash${i})" stroke="url(#rim)" stroke-width="10"/>
-    <path d="M52 29H461L485 56H31Z" fill="#fff3db" opacity=".046"/>
-    <path d="M53 29H459L487 60V196L461 225H51L25 196V60Z" fill="none" stroke="#ffe0a6" opacity=".32" stroke-width="2"/>
-    <path d="M38 26H156M361 231H462" fill="none" stroke="#fff9cd" opacity=".54" stroke-width="3"/>
+    <!-- Keep etched details inside the four 74px corner slices. -->
+    <path d="M51 26H461L487 52H25Z" fill="#fff3db" opacity=".065"/>
+    <path d="M52 29H460L487 56V200L460 227H52L25 200V56Z" fill="none" stroke="#ffe0a6" opacity=".50" stroke-width="3"/>
+    <path d="M21 63V57L51 26H67M445 230H461L491 199V193" fill="none" stroke="#fff9cd" opacity=".72" stroke-width="4"/>
+    <path d="M34 63L54 42L65 53L54 64L46 56M478 193L458 214L447 203L458 192L466 200" fill="none" stroke="#ffd67a" opacity=".84" stroke-width="5"/>
   </g>`).join("");
 const panel = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
 <linearGradient id="rim" x2=".92" y2=".6">
