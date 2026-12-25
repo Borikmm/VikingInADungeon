@@ -6,11 +6,11 @@
 
 [MenuManager.Start](../../Assets/Resources/Scripts/Menu/MenuManager.cs) инициализирует [карточки героев](../../Assets/Resources/Scripts/Menu/PlayerSelect/PlayerClassSelectManager.cs) и применяет [SagaMenu](../../Assets/Resources/Scripts/Menu/SagaMenu.cs) к существующим объектам Canvas. Изменения вёрстки видны при запуске. Имена веток `Buttons`, `SelectPlayerPanel/BG` и их дочерних элементов используются для привязки. Кнопки сохраняют обработчики сцены. Тестовые `Tavern` и `Test` скрыты.
 
-Победа на 20-м этаже открывает [таверну](hub.md) при поражении. На экране поражения кнопка «В хаб» устанавливает одноразовый признак MenuManager.ReturnToHub. Меню сбрасывает его при входе на площадь. Кнопки входа из главного меню нет. Переход через пещеру и кнопка «Играть» используют [выбор этажа](campaign.md#выбор-старта).
+Когда впервые накоплены 500 монет, [хаб](hub.md) остаётся открытым. Войти можно после поражения. На экране поражения кнопка «В хаб» устанавливает одноразовый признак MenuManager.ReturnToHub. Меню сбрасывает его при входе на площадь. Кнопки входа из главного меню нет. Переход через пещеру и кнопка «Играть» используют [выбор этажа](campaign.md#выбор-старта).
 
 До первой победы «Играть» запускает [обучение](tutorial.md) или забег за викинга. Если [награда PlayerArcher](../../Assets/Resources/Assets/Achivements/Rewards/NewClassArcher.asset) уже получена за [спасение пленника](companions.md) и начинается новый забег с первого этажа, сначала открывается выбор героя. Стрелки переключают только доступные карточки. «В бой» сохраняет выбор в [GameInfoManager.PlayerClassNow](../../Assets/Resources/Scripts/Menu/GameInfoManager.cs). Названия путей и подсказки сверять с [наградами забега](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/Managers/VikingRewardsManager.cs) и [RunBuild](../../Assets/Resources/Scripts/MainScene/Entitys/Player/RunBuild.cs).
 
-Ветки `Settings/Panel` и `Settings/SurePanel` при запуске переносятся непосредственно под Canvas. Фон не закрывает экран. Выход через «Назад» или «Отмена». «Звук» переключает громкость между 0 и 1 через [MusicManager.SetVolume](../../Assets/Resources/Scripts/Music/MusicManager.cs), состояние хранится в `PlayerPrefs.SoundVolume`. Описание всех эффектов и управления громкостью — в разделе [Звук](sound.md). Сброс требует отдельного подтверждения. Он вызывает [AchievementsManager.ResetProgress](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementManager.cs), заново выбирает викинга и возвращает обучение.
+Ветки `Settings/Panel` и `Settings/SurePanel` при запуске переносятся непосредственно под Canvas. Фон не закрывает экран. Выход через «Назад» или «Отмена». В [настройках звука](../../Assets/Resources/Scripts/Menu/SoundSettings.cs) доступны кнопки ±10% и отключение звука с возвратом к последнему уровню. В бою те же кнопки открываются через паузу. Возврат из настроек оставляет паузу открытой. Описание всех эффектов и управления громкостью — в разделе [Звук](sound.md). Сброс требует отдельного подтверждения. Он вызывает [AchievementsManager.ResetProgress](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementManager.cs), заново выбирает викинга и возвращает обучение.
 
 ## Альманах врагов
 
@@ -22,13 +22,15 @@
 
 Кнопка «Особые» показывает [вторую страницу](../../Assets/Resources/Scripts/Menu/SpecialEnemies.cs). У неё отдельный счётчик на десять встреч. Под вопросительными знаками закрыты цепной пёс, Роджер, Ледяной ярл, Владыка пламени и шесть видов редких противников. Повторное нажатие «Обычные» возвращает исходный выбор. [Allies](../../Assets/Resources/Scripts/MainScene/Companions/Allies.cs) вызывает GameInfoManager.RecordSpecial при фактической встрече, включая мирный вариант Роджера. Ключи `almanac.special.hound`, `almanac.special.roger`, `almanac.special.frost`, `almanac.special.fire` и `almanac.special.rare.<тип>` сохраняются отдельно от семи основных и очищаются при подтверждённом сбросе. [Тесты встреч](../../Assets/Tests/PlayMode/CompanionFlowTests.cs) проверяют обе страницы, скрытые записи, сохранение и сброс. См. также [помощников и редких врагов](companions.md).
 
-## Достижения
+## Задачи
 
 [Панель](../../Assets/Resources/Prefubs/MainScene/Archevements/Archivement.prefab) открывается через `MenuManager.OnnAchivement` или [MSManager.OnnAchivements](../../Assets/Resources/Scripts/MainScene/MSManager.cs). Оба обновляют список перед показом. [BootStrap](../../Assets/Resources/Scripts/BootStrap.cs) при смене сцены переносит панель под новый Canvas. Путь возврата внутри префаба — `Image/Close/Button`. Фон перехватывает нажатия и оставляет экран открытым.
 
 [AchTypeButtonsManager](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchTypeButtonsManager.cs) начинает с закрытой панели и вкладки «Общие». Кнопки в `Image/Buttons` сохраняют имена `Common`, `Warrior` и `Archer`. Текущая категория выделяется зелёным. [AchivementUI](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchivementUI.cs) фильтрует открытые и видимые цели выбранной категории и выводит невыполненные в начале списка. При переходе между вкладками прокрутка возвращается наверх.
 
-В `Image/Scroll View` используется вертикальный ScrollRect с маской Viewport, полосой прокрутки и перетаскиванием по всей области карточек. Ряды и высота Content рассчитываются через доли размеров видимой области. [AchievementUIItem](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementUIItem.cs) выводит эмблему, описание цели и шкалу. Карточка создаётся один раз для каждого показанного идентификатора. Для новых целей [описание](../../Assets/Resources/Assets/Achivements) должно содержать способ открытия и полезный эффект награды. При необходимости добавить отдельную эмблему в `Emblem`.
+В `Image/Scroll View` используется вертикальный ScrollRect с маской Viewport, полосой прокрутки и перетаскиванием по всей области карточек. Ряды и высота Content рассчитываются через доли размеров видимой области. [AchievementUIItem](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementUIItem.cs) выводит эмблему, описание цели и шкалу. Карточка создаётся один раз для каждого показанного идентификатора. Нажатие на карточку открывает [подробности](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/TaskDetails.cs). Ввод перехватывает верхняя панель. Вернуться можно только кнопкой. Перетаскивание списка не выбирает задачу. На поле [панель задач](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/QuestPanel.cs) подсвечивает заголовок при наведении. Вход из неё приостанавливает ввод в бою до закрытия страницы.
+
+Знак вопроса скрывает каждую награду до выполнения. Пульсация, искры, подпись и цвет обозначают редкость. Количество берётся из unlockPages с учётом отдельных прибавок к здоровью, ящиков, выбора старта и дополнительной карты за Finall. Для задач без игровых бонусов видна памятная медаль. Подробности берут прогресс из копии словаря только после запуска профиля. Открытие окна не меняет счётчики.
 
 ## Графика
 
@@ -42,13 +44,13 @@
 | [Landscape](../../Assets/Resources/Saga/Landscape.png) | Ящик, красная руна удара, синяя руна щита и скала. Для редкого лечения используется сердце Objects |
 | Lock | Сверху дужка, снизу корпус интерактивного замка. Применяется в [окне открытия](combat.md) |
 | Cast | Викинг, лучник, воин, скелет-лучник, маг, босс |
-| [Assassin](../../Assets/Resources/Saga/Assassin.png) | Скелет-убийца на поле и в альманахе. SagaArt.Assassin пересчитывает координаты из 1254 × 1254 в размер импорта 512 × 512 |
+| [Bulwarks](../../Assets/Resources/Saga/Bulwarks.png) и [Raiders](../../Assets/Resources/Saga/Raiders.png) | Три ранга для шести видов скелетов. На странице альманаха над каждой строкой характеристик показан её ранг |
 | Objects | Пол, яма, выход, топор, лук, щит, стрела, свиток, сердце |
 | Actions | Шаг, удар, бросок, ожидание |
 | ActionsArcher | Удар ножом и выстрел |
 | Frames | Зелёная, чёрная, красная и светлая рамки |
 | Cards | Карточки справки, достижений и результатов |
-| [Tank](../../Assets/Resources/Saga/Tank.png) и [Brute](../../Assets/Resources/Saga/Brute.png) | Синий щит танка, рыжий плащ и дубина громилы. [Задание художнику](../Concepts/SagaPrompts.md) |
+| [Храм](../../Assets/Resources/Saga/Temple.png), [медаль](../../Assets/Resources/Saga/CommonTalent.png) и [кулак](../../Assets/Resources/Saga/Fist.png) | Постройка на площади, знак общего таланта, атака без топора |
 | [Tasks](../../Assets/Resources/Saga/Tasks.png) и [Insignia](../../Assets/Resources/Saga/Insignia.png) | Панель задач, три цветных знамени, золотые узлы, замок и медаль |
 | [RewardPlates](../../Assets/Resources/Saga/RewardPlates.png) | Четыре цвета знамён для наград и классов. [Генератор](../Concepts/Interface10/reward-plates.cjs) |
 | [Symbols](../../Assets/Resources/Saga/Symbols.png), [Plates](../../Assets/Resources/Saga/Plates.png) и [Trim](../../Assets/Resources/Saga/Trim.png) | Значки действий, цветные плашки и заголовки. Исходные элементы в [макетах](../Concepts/Interface10/README.md), растровые листы для Unity собирает [symbols.cjs](../Concepts/Interface10/symbols.cjs) |
@@ -97,4 +99,4 @@
 
 При входе, переключении профиля, выдаче через [панель разработчика](developer.md) или сбросе MenuManager.BindProfile синхронизирует награду PlayerArcher и обновляет [ArcherSeal](../../Assets/Resources/Scripts/Menu/ArcherSeal.cs) под Buttons. Игра открывает героя за [спасение пленника](companions.md). Отдельного флага замка нет. Нажатие показывает или скрывает подсказку и не запускает забег.
 
-Части силуэта заданы рядами в координатах Menu.png размером 1672 × 941 от левого верхнего угла. Затемнение не перехватывает ввод. При замене фона сверить контур, центр замка и края подсказки. Замок берётся из того же атласа, что и в альманахе, через SagaMenu.Padlock. Дополнительная привязка объектов сцены не нужна.
+Части силуэта заданы рядами в координатах Menu.png размером 1672 × 941 от левого верхнего угла. Поверх контура по рядам силуэта отрисованы два штриха. У лука отдельная обводка. Затемнение не перехватывает ввод. При замене фона сверить контур, центр замка и края подсказки. Замок берётся из того же атласа, что и в альманахе, через SagaMenu.Padlock. Дополнительная привязка объектов сцены не нужна.
