@@ -56,10 +56,11 @@ namespace Viking.Tests
                 var badge = actor.transform.Find("Enemy badge");
                 Assert.IsTrue(badge.gameObject.activeInHierarchy);
                 Assert.IsNull(badge.Find("Tower shield"), "Equipment is baked into the new tank silhouette");
-                if (key is "tank" or "brute")
+                if (key is "tank" or "brute" or "killer" or "warrior" or "archer" or "mag")
                 {
                     var illustration = actor.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite;
-                    Assert.AreEqual(key == "tank" ? "Tank0" : "Brute0", illustration.name);
+                    int row = Array.IndexOf(new[] { "tank", "brute", "killer", "warrior", "archer", "mag" }, key);
+                    Assert.AreEqual((row < 3 ? "Bulwarks" : "Raiders") + (row * 3 + rank - 1), illustration.name);
                     Assert.Greater(illustration.texture.mipmapCount, 1);
                 }
                 var bounds = badge.Find("Rank " + rank).GetComponent<SpriteRenderer>().bounds;
@@ -159,7 +160,7 @@ namespace Viking.Tests
             var assassin = Find("Assassin");
             int health = (int)Read(Hero, "XP");
             var sprite = assassin.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite;
-            Assert.AreEqual("Assassin0", sprite.name);
+            Assert.AreEqual("Bulwarks6", sprite.name);
             Assert.AreEqual(1, Read(assassin, "XP"));
             Assert.AreEqual(2, Read(assassin, "Damage"));
             Assert.Greater(sprite.texture.mipmapCount, 1);

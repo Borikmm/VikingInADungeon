@@ -142,7 +142,7 @@ internal static class GuideIllustration
         var (bare, bracer, mail) = GuardianShield.Illustration;
         var hip = Picture(fighter, "Mail", mail, new Vector2(-14, -24), 81);
         hip.localScale = new Vector3(-1, 1, 1);
-        var hand = Picture(fighter, "Arm", bracer, new Vector2(-39, -11), 58);
+        var hand = Picture(fighter, "Arm", bracer, new Vector2(-34, -13), 43);
         hand.GetComponent<Image>().useSpriteMesh = true;
         hand.localRotation = Quaternion.Euler(0, 0, -69);
         var disc = Picture(board, "Block", GuardianShield.Icon, drop, 88);

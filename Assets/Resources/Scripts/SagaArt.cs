@@ -25,9 +25,34 @@ public static class SagaArt
     private static readonly Dictionary<(string, int), Sprite> Sprites = new();
 
     public static Sprite Actor(int index) => Slice("Cast", index, Actors[index]);
-    public static Sprite Assassin => Slice("Assassin", 0, new Rect(53, 101, 1146, 1058), 1254, 1254);
-    public static Sprite Tank => Slice("Tank", 0, new Rect(0, 0, 1254, 1254), 1254, 1254);
-    public static Sprite Brute => Slice("Brute", 0, new Rect(0, 0, 1254, 1254), 1254, 1254);
+    private static readonly Rect[] RankedEnemies =
+    {
+        new(44, 860, 312, 326), new(446, 860, 343, 359), new(847, 860, 371, 378),
+        new(50, 432, 303, 375), new(441, 431, 358, 397), new(851, 426, 384, 414),
+        new(41, 32, 323, 326), new(440, 32, 343, 345), new(849, 32, 373, 362),
+        new(60, 856, 304, 323), new(468, 856, 308, 352), new(860, 856, 361, 388),
+        new(22, 460, 334, 338), new(428, 460, 349, 345), new(833, 461, 398, 363),
+        new(51, 30, 299, 371), new(454, 29, 310, 379), new(843, 28, 384, 401)
+    };
+
+    internal static Sprite Ranked(EnemyType type, int rank)
+    {
+        int row = type switch
+        {
+            EnemyType.tank => 0, EnemyType.brute => 1, EnemyType.killer => 2,
+            EnemyType.warrior => 3, EnemyType.archer => 4, EnemyType.mag => 5, _ => -1
+        };
+        if (row < 0)
+        {
+            return Actor(type == EnemyType.Boss ? 5 : 2);
+        }
+        int tile = row * 3 + Mathf.Clamp(rank, 1, 3) - 1;
+        return Slice(row < 3 ? "Bulwarks" : "Raiders", tile, RankedEnemies[tile], 1254, 1254);
+    }
+
+    public static Sprite Assassin => Ranked(EnemyType.killer, 1);
+    public static Sprite Tank => Ranked(EnemyType.tank, 1);
+    public static Sprite Brute => Ranked(EnemyType.brute, 1);
     public static Sprite Item(int index) => Slice("Objects", index, Items[index]);
     public static Sprite Portrait(int index) => Slice("Portraits", index, new Rect(index * 256, 0, 256, 256));
 
@@ -185,7 +210,7 @@ public static class SagaArt
         _ => new Vector3(.49f, .21f, 0)
     };
 
-    private static void FitActor(SpriteRenderer view, Sprite sprite, float height, float footX, int order)
+    internal static void FitActor(SpriteRenderer view, Sprite sprite, float height, float footX, int order)
     {
         // Align the centre between the boots, independent of bows, shields and cloaks.
         float width = height * sprite.rect.width / sprite.rect.height;

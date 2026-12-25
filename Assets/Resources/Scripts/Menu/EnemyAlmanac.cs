@@ -158,9 +158,9 @@ internal static class EnemyAlmanac
         }
 
         Label(card, "Title", entry.title, 64, SagaMenu.Gold, .276f, .783f, .724f, .915f);
-        Portrait(SagaMenu.Place(SagaMenu.Create(card, "Portrait"), .294f, .486f, .706f, .786f), entry.type);
         if (entry.type == EnemyType.Boss)
         {
+            Portrait(SagaMenu.Place(SagaMenu.Create(card, "Portrait"), .294f, .486f, .706f, .786f), entry.type);
             int health = DataBook.Int("boss.hp", 40);
             Label(card, "Phases", DataBook.Format("EnemyAlmanac.35", $"{health} здоровья   •   Три фазы"), 53, SagaMenu.Gold, .077f, .34f, .923f, .492f);
         }
@@ -171,6 +171,9 @@ internal static class EnemyAlmanac
                 var (hp, damage) = EnemyRanks.Stats(entry.type, rank);
                 var plate = EnemyStatPlate.Create(card, rank, hp, damage);
                 float left = .085f + (rank - 1) * .283f;
+                var figure = SagaMenu.Place(SagaMenu.Create(card, rank == 1 ? "Portrait" : "Rank" + rank),
+                    left, .496f, left + .264f, .777f);
+                SagaMenu.Art(figure, SagaArt.Ranked(entry.type, rank)).preserveAspect = true;
                 SagaMenu.Place(plate, left, .394f, left + .264f, .479f);
             }
             Label(card, "Legend", DataBook.Text("EnemyAlmanac.36", "Сердце — здоровье, меч — урон"), 35, SagaMenu.Gold,
@@ -186,16 +189,7 @@ internal static class EnemyAlmanac
         return (entry.title, entry.behavior, entry.tip);
     }
 
-    internal static Sprite Illustration(EnemyType type) => type switch
-    {
-            EnemyType.tank => SagaArt.Tank,
-            EnemyType.brute => SagaArt.Brute,
-            EnemyType.archer => SagaArt.Actor(3),
-            EnemyType.mag => SagaArt.Actor(4),
-            EnemyType.killer => SagaArt.Assassin,
-            EnemyType.Boss => SagaArt.Actor(5),
-            _ => SagaArt.Actor(2)
-    };
+    internal static Sprite Illustration(EnemyType type) => SagaArt.Ranked(type, 1);
 
     private static void Portrait(RectTransform area, EnemyType type)
     {

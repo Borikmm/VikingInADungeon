@@ -108,5 +108,51 @@ public sealed class ArcherSeal : Graphic
                 }
             }
         }
+
+        // Draw the outside edges only. The hood, tunic and quiver overlap.
+        var contour = new (int x, int y)[]
+        {
+            (1282,941), (1242,896), (1253,861), (1271,828), (1341,778), (1266,760),
+            (1236,728), (1220,659), (1241,625), (1260,595), (1272,567), (1266,548),
+            (1269,522), (1293,492), (1314,469), (1294,450), (1322,403), (1290,387),
+            (1268,359), (1282,331), (1296,311), (1326,295), (1393,280), (1441,267),
+            (1473,267), (1510,280), (1524,254), (1563,280), (1558,295), (1514,331),
+            (1579,320), (1658,347), (1672,371), (1662,420), (1640,445), (1644,470),
+            (1626,513), (1619,547), (1640,567), (1672,595)
+        };
+        for (int i = 1; i < contour.Length; i++)
+        {
+            Stroke(contour[i - 1], contour[i]);
+        }
+        var bow = Strips[3];
+        for (int i = 1; i < bow.Length; i++)
+        {
+            var a = bow[i - 1];
+            var b = bow[i];
+            Stroke((a.left, a.y), (b.left, b.y));
+            Stroke((a.right, a.y), (b.right, b.y));
+        }
+        Stroke((bow[0].left, bow[0].y), (bow[0].right, bow[0].y));
+
+        void Stroke((int x, int y) start, (int x, int y) end)
+        {
+            var a = new Vector2(rect.xMin + start.x * scaleX, rect.yMax - start.y * scaleY);
+            var b = new Vector2(rect.xMin + end.x * scaleX, rect.yMax - end.y * scaleY);
+            var extend = (b - a).normalized * (scaleY * 1.8f);
+            var normal = Vector2.Perpendicular(extend);
+            Band(a - extend, b + extend, normal * 3, new Color32(92, 48, 3, 215));
+            Band(a - extend, b + extend, normal * 1.35f, new Color32(255, 202, 87, 255));
+        }
+
+        void Band(Vector2 a, Vector2 b, Vector2 offset, Color32 tint)
+        {
+            int v = mesh.currentVertCount;
+            mesh.AddVert(a - offset, tint, Vector2.zero);
+            mesh.AddVert(a + offset, tint, Vector2.zero);
+            mesh.AddVert(b + offset, tint, Vector2.zero);
+            mesh.AddVert(b - offset, tint, Vector2.zero);
+            mesh.AddTriangle(v, v + 1, v + 2);
+            mesh.AddTriangle(v, v + 2, v + 3);
+        }
     }
 }

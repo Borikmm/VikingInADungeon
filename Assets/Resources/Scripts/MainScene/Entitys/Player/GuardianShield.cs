@@ -87,9 +87,9 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
         {
             var arm = new GameObject("Bracer").AddComponent<SpriteRenderer>();
             arm.transform.SetParent(_actor.transform, false);
-            SagaArt.Fit(arm, set.hand, .49f, .42f, 59);
+            SagaArt.Fit(arm, set.hand, .36f, .31f, 59);
             hand = arm.transform;
-            hand.position = _owner.transform.position + new Vector3(-.263f, .114f);
+            hand.position = _owner.transform.position + new Vector3(-.229f, .092f);
             hand.localRotation = Quaternion.Euler(0, 0, -69);
             var mail = new GameObject("Chainmail").AddComponent<SpriteRenderer>();
             mail.transform.SetParent(hand, false);

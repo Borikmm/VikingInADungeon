@@ -77,6 +77,11 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         {
             AssignRank(type, 1);
         }
+        if (this is not (ChainHound or HostileRoger))
+        {
+            float anchor = type == EnemyType.archer ? .58f : type == EnemyType.mag ? .55f : .5f;
+            SagaArt.FitActor(_spriteRenderer, SagaArt.Ranked(type, Rank), 1.02f, anchor, 40);
+        }
         _badge = new EnemyBadge(this, _spriteRenderer);
         if (IsRare)
         {
