@@ -84,14 +84,11 @@ public class Notification : MonoBehaviour
         _next.transition = Selectable.Transition.None;
 
         var strip = SagaHud.Image(transform, "Achievement", SagaArt.Frame(1));
-        SagaHud.Place(strip.transform, .5f, 1, 540, 112, 0, -56);
         _banner = strip.gameObject.AddComponent<CanvasGroup>();
         _banner.blocksRaycasts = false;
         _badge = SagaHud.Image(strip.transform, "Badge", null);
         _badge.preserveAspect = true;
-        SagaHud.Place(_badge.transform, .5f, .5f, 66, 66, -159);
         _bannerLabel = SagaHud.Text(strip.transform, "", 45);
-        SagaHud.Place(_bannerLabel.transform, .5f, .5f, 314, 88, 39);
         Clear();
     }
 
@@ -257,21 +254,44 @@ public class Notification : MonoBehaviour
         _bannerLabel.enableAutoSizing = true;
         _bannerLabel.fontSizeMax = 45;
         _bannerTween?.Kill();
-        // Keep the entire counter between health and menu, even during the fade.
-        var plate = transform.parent.parent.Find("Floor");
+        var hud = transform.parent.parent;
+        var plate = hud.Find("Floor");
         if (plate && plate.gameObject.activeSelf)
         {
             _floor = plate.gameObject;
             _floor.SetActive(false);
         }
         _banner.alpha = 0;
-        _banner.transform.localScale = Vector3.one * .72f;
         _bannerTween = DOTween.Sequence().SetLink(gameObject)
+            .OnStart(() =>
+            {
+                // A just-earned talent can add a clock during the same turn.
+                PlaceBanner(hud);
+                _banner.transform.localScale = Vector3.one * .72f;
+            })
             .Append(_banner.DOFade(1, .17f))
             .Join(_banner.transform.DOScale(1, .25f).SetEase(Ease.OutBack))
             .AppendInterval(1.7f)
             .Append(_banner.DOFade(0, .22f))
             .OnKill(RestoreFloor);
+    }
+
+    private void PlaceBanner(Transform hud)
+    {
+        // Leave the double-turn clock and ally report readable while a task replaces the floor.
+        var clock = hud.Find("DoubleTurn");
+        var report = hud.Find("FieldReport");
+        bool left = clock && clock.gameObject.activeSelf;
+        bool right = report && report.gameObject.activeSelf;
+        bool compact = left && right;
+        float offset = left == right ? 0 : left ? 86 : -86;
+        float width = compact ? 348 : left || right ? 496 : 540;
+        SagaHud.Place(_banner.transform, .5f, 1, width, 112, offset, -56);
+        _badge.gameObject.SetActive(!compact);
+        SagaHud.Place(_badge.transform, .5f, .5f, 66, 66, -width * .29f);
+        SagaHud.Place(_bannerLabel.transform, .5f, .5f, width * .73f - (compact ? 0 : 80), 88, compact ? 0 : 39);
+        _bannerLabel.textWrappingMode = TextWrappingModes.Normal;
+        _bannerLabel.fontSizeMin = 21;
     }
 
     private void RestoreFloor()

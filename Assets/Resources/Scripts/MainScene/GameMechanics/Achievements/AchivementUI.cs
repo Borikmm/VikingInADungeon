@@ -16,6 +16,7 @@ public class AchivementUI
     private RectTransform _content;
     private ScrollRect _scroll;
     private GameObject _empty;
+    private RectTransform _page;
 
     public void Init(Dictionary<string, AchievementDataHelper> achievements, Transform contentGrid,
         Dictionary<string, bool> isOpen, AchTypeButtonsManager buttons)
@@ -26,9 +27,9 @@ public class AchivementUI
         _content.GetComponent<GridLayoutGroup>().enabled = false;
         _scroll = _content.parent.parent.GetComponent<ScrollRect>();
 
-        var page = Place(buttons.transform.parent);
+        var page = _page = Place(buttons.transform.parent);
         Art(page, SagaArt.Background(false), true);
-        Label(Place(Create(page, "Title"), .25f, .853f, .75f, .993f), DataBook.Text("AchivementUI.01", "Достижения"), 92, Gold);
+        Label(Place(Create(page, "Title"), .25f, .853f, .75f, .993f), DataBook.Text("AchivementUI.01", "Задачи"), 92, Gold);
         var back = Place(page.Find("Close"), .785f, .866f, .985f, .978f);
         back.Find("Image").gameObject.SetActive(false);
         back.Find("Image (1)").gameObject.SetActive(false);
@@ -84,6 +85,7 @@ public class AchivementUI
                 var view = Object.Instantiate(_category.AchivementWithBarPrefub, _content);
                 view.name = item.id;
                 card = view.GetComponent<AchievementUIItem>();
+                card.Bind(_page);
                 _cards.Add(item.id, card);
             }
 

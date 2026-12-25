@@ -59,10 +59,14 @@ internal sealed class HallWelcome : MonoBehaviour
         badge.transform.DOScale(1, .32f).From(.5f).SetEase(Ease.OutBack).SetLink(page.gameObject);
         string detail = boss switch
         {
-            20 => DataBook.Text("Voyage16.First", "Можно начинать с 20-го этажа.\nПосле поражения тебя ждут лавки в хабе."),
+            20 => DataBook.Text("Voyage16.First", "Можно начинать с 20-го этажа.\nТеперь после зачистки у тебя на одну карту больше."),
             50 => DataBook.Text("Voyage16.Frost", "Можно начинать с 50-го этажа."),
             _ => DataBook.Text("Voyage16.Final", "Владыка пламени пал. Подземелье покорено!")
         };
+        if (boss == Campaign.Last && Journey.LastRuneCount > 0)
+        {
+            detail += "\n" + Campaign.RuneSummary;
+        }
         if (bone)
         {
             detail += "\n" + DataBook.Text("Voyage16.Bone", "Кость босса у тебя! Покажи её Роджеру.");

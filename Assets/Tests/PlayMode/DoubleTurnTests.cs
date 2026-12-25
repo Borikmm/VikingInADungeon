@@ -32,18 +32,18 @@ namespace Viking.Tests
             yield return Ready();
             Assert.AreSame(At(4, 0), Cell(Hero));
             Assert.AreSame(At(10, 7), Cell(warrior));
-            StringAssert.Contains("через 4 хода", DoubleTurnText(), "Free steps do not charge a double turn");
+            StringAssert.Contains("Осталось ходов — 4", DoubleTurnText(), "Free steps do not charge a double turn");
             yield return Snapshot("double-turn-countdown");
             Tap(At(3, 0));
             yield return Ready();
             Assert.AreSame(At(3, 0), Cell(Hero));
-            StringAssert.Contains("через 3 хода", DoubleTurnText());
+            StringAssert.Contains("Осталось ходов — 3", DoubleTurnText());
             for (int i = 0; i < 2; i++)
             {
                 Click("SkipCycle");
                 yield return Ready();
             }
-            Assert.AreEqual("Этот ход ×2", DoubleTurnText());
+            Assert.AreEqual("Ходи дважды!", DoubleTurnText());
             var types = new[] { GameType("EnemyType"), typeof(int), typeof(int) };
             Map.GetType().GetMethod("SpawnEnemyOnCell", types).Invoke(Map,
                 new[] { Enum.Parse(types[0], "brute"), 3, 1 });
@@ -66,11 +66,11 @@ namespace Viking.Tests
             Assert.AreEqual(false, Read(brute, "IsCharging"));
             Assert.AreNotSame(previousCell, Cell(warrior));
             Assert.AreEqual(before, Read(Hero, "XP"));
-            StringAssert.Contains("через 4 хода", DoubleTurnText());
+            StringAssert.Contains("Осталось ходов — 4", DoubleTurnText());
         }
 
         [UnityTest]
-        public IEnumerator ArcherCanUpgradeDoubleTurnTwiceWithoutLosingHealingOption()
+        public IEnumerator ArcherCanDrawDoubleTurnAlongsideHealingAndMaxItTwice()
         {
             yield return LoadDamageHero(@"{""Kill10Range"":10,""FirstBlood"":1,""ArcherKnife"":5}", true);
             Damage(Hero, 1);
@@ -79,7 +79,14 @@ namespace Viking.Tests
             cards.gameObject.SetActive(true);
             foreach (int floor in new[] { 7, 9, 13, 17 })
             {
-                Call(cards, "SetRewards", floor);
+                if (floor < 13)
+                {
+                    DrawContaining(floor, "heal2", floor == 7 ? "speed1" : "speed2");
+                }
+                else
+                {
+                    DrawContaining(floor, "heal2");
+                }
                 var choices = ((IList)Read(cards, "_options")).Cast<object>()
                     .ToDictionary(option => (string)Read(option, "Id"));
                 Assert.AreEqual(3, choices.Count);
@@ -94,7 +101,7 @@ namespace Viking.Tests
                 if (floor < 13)
                 {
                     Call(choices[floor == 7 ? "speed1" : "speed2"], "Action");
-                    StringAssert.Contains(floor == 7 ? "через 4 хода" : "через 3 хода", DoubleTurnText());
+                    StringAssert.Contains(floor == 7 ? "Осталось ходов — 4" : "Осталось ходов — 3", DoubleTurnText());
                 }
             }
             Assert.AreEqual(2, Read(Read(Hero, "Model"), "Speed"));
@@ -109,12 +116,12 @@ namespace Viking.Tests
             Call(Map, "MoveToCell", Cell(warrior), Call(Map, "GetCellWithXY", 2, 0), warrior.gameObject);
             Damage(Hero, 1);
             yield return new WaitForSeconds(.3f);
-            Assert.AreEqual(6, Read(Hero, "XP"));
+            Assert.AreEqual(4, Read(Hero, "XP"));
             Click("Meele attack");
             Tap(Cell(warrior));
             yield return Ready();
             Assert.IsEmpty(Enemies);
-            Assert.AreEqual(6, Read(Hero, "XP"));
+            Assert.AreEqual(4, Read(Hero, "XP"));
         }
     }
 }

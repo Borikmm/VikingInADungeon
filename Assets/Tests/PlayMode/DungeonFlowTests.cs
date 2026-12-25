@@ -423,11 +423,11 @@ namespace Viking.Tests
             Assert.IsFalse(CanPress("Step"));
             Assert.IsNull(GameObject.Find("Meele attack"));
             Assert.IsNull(Find("QuestPanel"));
-            yield return Story("Wake", "Кто я?", "training");
+            yield return Story("Wake", "А кто я?", "training");
             Tap(Cell(Hero));
             Assert.IsEmpty((IList)Read(Presenter, "GreenCells"));
             yield return Story("Axe", "топор", "tutorial-axe");
-            yield return Story("Walk", "по точкам", "tutorial-walk", false);
+            yield return Story("Walk", "на точки по пути к топору", "tutorial-walk", false);
             Assert.IsTrue(CanPress("Step"));
             yield return WalkTo(Call(Map, "GetCellWithXY", 3, 1));
             yield return WalkTo(Call(Map, "GetCellWithXY", 3, 2));
@@ -453,7 +453,7 @@ namespace Viking.Tests
             var enemy = Enemies[0];
             var previous = Cell(enemy);
             yield return Story("Health", "здоровье", "tutorial-health");
-            yield return Story("Danger", "ты проиграешь", "tutorial-risk");
+            yield return Story("Danger", "проиграешь", "tutorial-risk");
             yield return Story("Turns", "по очереди", "tutorial-turns");
             yield return Story("Approach", "Шагни", "tutorial-approach", false);
             Assert.AreSame(previous, Cell(enemy));
@@ -517,7 +517,7 @@ namespace Viking.Tests
             Assert.AreEqual(88, (int)Read(Map, "Size"));
             Assert.IsNull(GameObject.Find("RangeAttack"));
             Assert.IsNull(GameObject.Find("SkipCycle"));
-            Assert.AreEqual(5, Read(Hero, "XP"));
+            Assert.AreEqual(3, Read(Hero, "XP"));
             Tap(Cell(Hero));
             Assert.IsNull(GameObject.Find("Status"));
             Assert.IsNotNull(Find("QuestPanel"));
@@ -550,10 +550,10 @@ namespace Viking.Tests
             Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
             yield return Lesson("Reward");
             var grid = GameObject.Find("Canvas/RewardsPanel/Grid");
-            var cards = grid.GetComponentsInChildren<Button>();
+            var cards = DrawContaining(1, "ward", "dash", "strike");
             CollectionAssert.AreEquivalent(new[] { "ЗАЩИТА", "ЛОВКОСТЬ", "УРОН" }, cards.Select(card =>
                 Read(card.transform.Find("Category").GetComponent("TextMeshProUGUI"), "text")));
-            var choice = cards[1];
+            var choice = TreeCard("dash");
             var pointer = new PointerEventData(EventSystem.current);
             ExecuteEvents.Execute(choice.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
             var border = choice.transform.Find("FocusFrame").GetComponent<Graphic>();
@@ -577,12 +577,12 @@ namespace Viking.Tests
             yield return Lesson("Tasks");
             yield return Ready();
             Assert.AreEqual(3, GameObject.Find("Goals").transform.Cast<Transform>()
-                .Count(child => child.name.StartsWith("Task") && child.gameObject.activeSelf));
+                .Count(child => child.Find("Objective") && child.gameObject.activeSelf));
             Assert.AreEqual(2, Read(Find("MSManager"), "_stage"));
             Assert.AreEqual(2, Enemies.Count);
             foreach (Transform row in GameObject.Find("Goals").transform)
             {
-                if (!row.name.StartsWith("Task")) continue;
+                if (!row.Find("Objective")) continue;
                 StringAssert.StartsWith("Tasks", row.GetComponent<Image>().sprite.name);
                 Assert.IsTrue(row.Find("Unlock").GetComponent<Image>().sprite);
                 foreach (string field in new[] { "Objective", "Count", "Prize" })

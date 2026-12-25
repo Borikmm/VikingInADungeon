@@ -163,7 +163,7 @@ namespace Viking.Tests
         }
 
         [Test]
-        public void MilestonesDoNotLeakIntoTheFreeChoiceAndOnlyReofferUnselectedGroups()
+        public void WeightedPoolRespectsMilestonesAndExclusiveGroups()
         {
             var model = Type.GetType("TalentOffers, Assembly-CSharp", true);
             var skills = Activator.CreateInstance(Type.GetType("RunSkills, Assembly-CSharp", true));
@@ -174,45 +174,35 @@ namespace Viking.Tests
                 Assert.IsTrue((bool)learn.Invoke(skills, new[] { feat }));
             }
 
-            string[] Trio(int floor)
-            {
-                var list = (IEnumerable)model.GetMethod("Trio", Static).Invoke(null, new[] { floor, skills });
-                return list?.Cast<object>().Select(x => x.ToString()).ToArray();
-            }
-
-            string[] Pages(string path, bool barrel = false)
+            string[] Choices(int floor, string path = "None", bool barrel = false)
             {
                 var role = Enum.Parse(Run.GetField("Path").FieldType, path);
-                var list = (IEnumerable)model.GetMethod("Pages", Static).Invoke(null, new[] { skills, role, barrel });
-                return list.Cast<Array>().SelectMany(page => page.Cast<object>()).Select(x => x.ToString()).ToArray();
+                var list = (IEnumerable)model.GetMethod("Available", Static)
+                    .Invoke(null, new object[] { floor, skills, role, barrel });
+                return list.Cast<object>().Select(x => x.ToString()).ToArray();
             }
 
-            Assert.IsNull(Trio(8));
-            CollectionAssert.AreEqual(new[] { "Pierce", "Breath", "Gather" }, Trio(9));
-            CollectionAssert.AreEqual(Trio(9), Trio(13));
-            CollectionAssert.AreEqual(new[] { "Finish", "Cover", "Retreat" }, Trio(17));
-            CollectionAssert.AreEqual(Trio(17), Trio(19));
-            Assert.AreEqual(9, Pages("None").Length);
-            CollectionAssert.Contains(Pages("None", true), "Barrel");
-            CollectionAssert.DoesNotContain(Pages("None"), "Pierce");
-            CollectionAssert.DoesNotContain(Pages("None"), "Barrel");
-            CollectionAssert.AreEquivalent(new[] { "Thorns", "Dent", "Skin", "Chime" }, Pages("Guardian"));
-            Assert.AreEqual(4, Pages("Berserker").Length);
-            Assert.AreEqual(6, Pages("Thrower").Length);
-            Assert.IsEmpty(Pages("Scout"));
-            Assert.IsEmpty(Pages("Sniper"));
-
+            Assert.AreEqual(9, Choices(8).Length);
+            CollectionAssert.Contains(Choices(8, barrel: true), "Barrel");
+            CollectionAssert.DoesNotContain(Choices(8), "Barrel");
+            CollectionAssert.DoesNotContain(Choices(8), "Pierce");
+            CollectionAssert.IsSubsetOf(new[] { "Pierce", "Breath", "Gather" }, Choices(9));
+            CollectionAssert.DoesNotContain(Choices(16), "Finish");
+            CollectionAssert.IsSubsetOf(new[] { "Finish", "Cover", "Retreat" }, Choices(17));
+            CollectionAssert.AreEquivalent(new[] { "Thorns", "Dent", "Skin", "Chime" }, Choices(5, "Guardian"));
+            Assert.AreEqual(4, Choices(5, "Berserker").Length);
+            Assert.AreEqual(6, Choices(5, "Thrower").Length);
+            Assert.IsEmpty(Choices(5, "Scout"));
+            Assert.IsEmpty(Choices(5, "Sniper"));
             Pick("Pierce");
-            Assert.IsNull(Trio(13));
-            Assert.IsNotNull(Trio(19));
-            Assert.AreEqual("Pierce", Pages("None")[0]);
-            CollectionAssert.DoesNotContain(Pages("None"), "Gather");
+            CollectionAssert.Contains(Choices(13), "Pierce");
+            CollectionAssert.DoesNotContain(Choices(13), "Gather");
             Pick("Pierce");
             Pick("Pierce");
-            CollectionAssert.DoesNotContain(Pages("None"), "Pierce");
+            CollectionAssert.DoesNotContain(Choices(13), "Pierce");
             Pick("Hook");
-            Assert.AreEqual(4, Pages("Thrower").Length);
-            CollectionAssert.DoesNotContain(Pages("Thrower"), "ReturnHit");
+            Assert.AreEqual(4, Choices(5, "Thrower").Length);
+            CollectionAssert.DoesNotContain(Choices(5, "Thrower"), "ReturnHit");
         }
     }
 }

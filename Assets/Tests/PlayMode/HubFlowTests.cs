@@ -226,7 +226,7 @@ namespace Viking.Tests
             yield return Loaded("SampleScene");
             bool full = System.Environment.GetEnvironmentVariable("VIKING_FULL_PLAYTEST") == "1";
             yield return Ready();
-            Assert.AreEqual(10, Read(Hero, "XP"));
+            Assert.AreEqual(8, Read(Hero, "XP"));
             if (full)
             {
                 yield return PlayCampaign("Guardian", 20, 1066);
@@ -360,7 +360,7 @@ namespace Viking.Tests
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual("Jarls0", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
-            Assert.AreEqual(8, Read(Hero, "XP"), "Jarl armor adds three hearts");
+            Assert.AreEqual(6, Read(Hero, "XP"), "Jarl armor adds three hearts");
             Assert.AreEqual(2, Read(Read(Hero, "Build"), "WeaponPower"));
             Assert.IsNotNull(GameObject.Find("Supply1"), "A second slot is available in combat");
             Click("Supply0");

@@ -99,6 +99,19 @@ public sealed class RunGuidance : MonoBehaviour
         TreeView.Show(_page, _player, Close);
     }
 
+    internal bool CanReadTalent => CanOpen && !_map.Presenter.ReadingStory && Time.timeScale > 0;
+
+    internal void OpenTalent(TalentLesson lesson)
+    {
+        if (!CanReadTalent)
+        {
+            return;
+        }
+        BootStrap.MusicManager.PlaySound("Button");
+        Begin("Talent", true);
+        lesson.Show(_page, Close);
+    }
+
     private void OpenLessons()
     {
         if (!CanOpen || _map.Presenter.ReadingStory)
@@ -390,7 +403,7 @@ public sealed class RunGuidance : MonoBehaviour
         {
             return;
         }
-        if (_key != "Lessons" && _key != "TalentTree" && _key != ClassKey)
+        if (_key != "Lessons" && _key != "TalentTree" && _key != "Talent" && _key != ClassKey)
         {
             Profile.MarkRead(_key);
         }

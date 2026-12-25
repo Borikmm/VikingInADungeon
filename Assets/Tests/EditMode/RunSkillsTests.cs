@@ -73,6 +73,33 @@ namespace VikingInADungeon.Tests
             }
         }
 
+        [TestCase(1, 1)]
+        [TestCase(2, 0)]
+        public void GuardAppliesToOneDoubledHitBeforeArmorThenReturnsOnDescent(int rank, int blueLost)
+        {
+            Call(_hero, "Choose", Enum.Parse(Game("HeroPath"), "Berserker"));
+            for (int i = 0; i < rank; i++)
+            {
+                Call(_hero, "Upgrade", Enum.Parse(Game("PathTalent"), "Support"));
+            }
+            int Read(string name) => (int)Game("RunBuild").GetProperty(name, Instance).GetValue(_hero);
+            var empty = Enum.Parse(Game("FloorBonus"), "None");
+            Call(_hero, "Descend", false, empty);
+            Call(_hero, "AddArmor", 1);
+            Assert.AreEqual(0, Call(_hero, "TakeHit", 0));
+            Assert.AreEqual(rank, Read("Guard"));
+            Assert.AreEqual(0, Call(_hero, "TakeHit", 1));
+            Assert.AreEqual(2, Read("Incoming"));
+            Assert.AreEqual(0, Read("Guard"));
+            Assert.AreEqual(1 - blueLost, Read("Ward"));
+            Assert.AreEqual(1 + blueLost, Call(_hero, "TakeHit", 1));
+            Call(_hero, "Descend", false, empty);
+            Assert.AreEqual(rank, Read("Guard"));
+            Assert.AreEqual(2, Call(_hero, "ResolveHazard", 1, false));
+            Assert.AreEqual(rank, Read("Guard"), "Ice and chandeliers are not enemy hits");
+            Assert.AreEqual(2 - rank, Call(_hero, "TakeHit", 1));
+        }
+
         [Test]
         public void WardArmsChargeAndCoverWhileRedDamageArmsGritAfterCrowd()
         {

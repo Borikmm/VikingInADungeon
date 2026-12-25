@@ -359,7 +359,7 @@ MonoBehaviour:
   MoveAnimSpeed: 0.35
   ThisMapSell: {fileID: 0}
   Map: {fileID: 0}
-  _xpPlayer: 5
+  _xpPlayer: 3
   _playerXPBarPrefub: {fileID: 5564933013105380405, guid: 4930100581324dc4285effd5f7e9f1b9, type: 3}
   _playerUI: {fileID: 273734115859049871, guid: 32e74c41f70c6f8498036fc02c7ade1d, type: 3}
   SkillsManager: {fileID: 0}

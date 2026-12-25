@@ -21,7 +21,7 @@ public static class SagaMenu
         var settings = buttons.Find("Settings");
         ConfigureSettings(canvas, settings);
         Action(Place(buttons.Find("Start"), .35f, .416f, .65f, .526f), DataBook.Text("SagaMenu.01", "Играть"), 0);
-        Action(Place(buttons.Find("Arhives"), .36f, .296f, .64f, .401f), DataBook.Text("SagaMenu.02", "Достижения"), 1);
+        Action(Place(buttons.Find("Arhives"), .36f, .296f, .64f, .401f), DataBook.Text("SagaMenu.02", "Задачи"), 1);
         var almanac = Place(Create(buttons, "Almanac"), .36f, .176f, .64f, .281f);
         Action(almanac, DataBook.Text("SagaMenu.03", "Альманах"), 1);
         almanac.GetComponent<Button>().onClick.AddListener(() => EnemyAlmanac.Show(buttons));
@@ -40,16 +40,7 @@ public static class SagaMenu
         var page = Place(panel.Find("BG"));
         Art(page, SagaArt.Background(false), true);
         Label(Place(Create(page, "Heading"), .2f, .71f, .8f, .9f), DataBook.Text("SagaMenu.06", "Настройки"), 104, Gold);
-        var audio = Place(Create(page, "Sound"), .307f, .50f, .693f, .655f);
-        bool audible = PlayerPrefs.GetFloat("SoundVolume", 1) > 0;
-        var state = Action(audio, SoundLabel(audible), 0, false);
-        audio.GetComponent<Button>().onClick.AddListener(() =>
-        {
-            audible = !audible;
-            BootStrap.MusicManager.SetVolume(audible ? 1f : 0f);
-            PlayClick();
-            state.text = SoundLabel(audible);
-        });
+        SoundSettings.Install(page, .50f);
         Action(Place(page.Find("ResetProgress"), .307f, .328f, .693f, .483f), DataBook.Text("SagaMenu.07", "Сбросить прогресс"), 2);
         BackButton(page);
         if (DeveloperMode.Available)
@@ -60,12 +51,10 @@ public static class SagaMenu
         Art(Place(confirm), SagaArt.Background(false), true);
         Label(Place(Create(confirm, "Heading"), .14f, .64f, .86f, .82f), DataBook.Text("SagaMenu.08", "Сбросить прогресс?"), 92, Gold);
         Label(Place(confirm.Find("Text (TMP)"), .19f, .43f, .81f, .62f),
-            DataBook.Text("SagaMenu.09", "Достижения, умения и записи в альманахе исчезнут.\nИгра начнётся с обучения."), 49, Cream);
+            DataBook.Text("SagaMenu.09", "Задачи, умения и записи в альманахе исчезнут.\nИгра начнётся с обучения."), 49, Cream);
         Action(Place(confirm.Find("No"), .21f, .205f, .49f, .34f), DataBook.Text("SagaMenu.10", "Отмена"), 0);
         Action(Place(confirm.Find("Yes"), .51f, .205f, .79f, .34f), DataBook.Text("SagaMenu.11", "Сбросить"), 2);
     }
-
-    private static string SoundLabel(bool audible) => audible ? DataBook.Text("SagaMenu.12", "Звук включён") : DataBook.Text("SagaMenu.13", "Звук выключен");
 
     private static void ConfigureHeroes(Transform selection)
     {

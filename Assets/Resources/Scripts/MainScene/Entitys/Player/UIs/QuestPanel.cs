@@ -16,13 +16,12 @@ public sealed class QuestPanel : MonoBehaviour
     private TMP_Text _power;
     private TMP_Text _shield;
     private TMP_Text _stance;
-    private TMP_Text _talent;
+    private TalentBar _talents;
     private TMP_Text _strike;
     private TMP_Text _dash;
     private TMP_Text _protected;
     private TMP_Text _empowered;
     private TMP_Text _push;
-    private TMP_Text _barrel;
     private readonly TMP_Text[] _visible = new TMP_Text[12];
     private int _floor;
     private HeroPath _path;
@@ -35,17 +34,35 @@ public sealed class QuestPanel : MonoBehaviour
         _progress = AchievementsManager.Instance;
         _progress.ProgressChanged += OnProgressChanged;
         _panel = SagaHud.Image(transform, "Goals", SagaArt.TaskPanel);
-        var title = SagaHud.Text(_panel.transform, DataBook.Text("QuestPanel.01", "Задачи"), 38);
+        var tab = SagaHud.Image(_panel.transform, "TaskHeader", SagaArt.Frame(0));
+        SagaHud.Place(tab.transform, .5f, 1, 299, 89, 0, -57);
+        var title = SagaHud.Text(tab.transform, DataBook.Text("QuestPanel.01", "Задачи") + "  ›", 38);
         title.color = SagaMenu.Cream;
         title.font = SagaHud.Readable;
         title.fontStyle = FontStyles.Bold;
         title.alignment = TextAlignmentOptions.Midline;
-        SagaHud.Place(title.transform, .5f, 1, 202, 64, 0, -57);
-        for (int side = -1; side <= 1; side += 2)
+        SagaHud.Place(title.transform, .5f, .5f, 214, 64);
+        _panel.raycastTarget = true;
+        var inspect = _panel.gameObject.AddComponent<Button>();
+        inspect.targetGraphic = tab;
+        inspect.navigation = new Navigation { mode = Navigation.Mode.None };
+        inspect.onClick.AddListener(() =>
         {
-            var knot = SagaHud.Image(_panel.transform, "Knot", SagaArt.Insignia(0));
-            SagaHud.Place(knot.transform, .5f, 1, 41, 41, 105 * side, -57);
-        }
+            if (!_player || !_player.CanAction || _player.IsBusy || _progress.IsRevealing)
+            {
+                return;
+            }
+            BootStrap.MusicManager.PlaySound("Button");
+            BootStrap.EventBus.Raise(new CanNotAction());
+            _game.OnnAchivements();
+            var page = BootStrap.Achivements.transform.GetChild(0);
+            if (!page.TryGetComponent<TaskReturn>(out var resume))
+            {
+                resume = page.gameObject.AddComponent<TaskReturn>();
+            }
+            resume.Hero = _player;
+        });
+        _panel.gameObject.AddComponent<TaskHover>().Target = tab.rectTransform;
         for (int i = 0; i < _rows.Length; i++)
         {
             _rows[i] = new GoalRow(_panel.transform, i);
@@ -58,7 +75,6 @@ public sealed class QuestPanel : MonoBehaviour
         _power = Badge("Power", HubArt.Rune(1));
         _shield = Badge("Shield", HubArt.Rune(2));
         _stance = Badge("Stance", SagaArt.Item(5));
-        _talent = Badge("Talent", SagaArt.Action(0));
         _strike = Badge("OpeningStrike", SagaArt.Symbol(1));
         _protected = Badge("Invulnerable", HubArt.Icon(Expedition.Item("immunity")));
         _empowered = Badge("Empowered", HubArt.Icon(Expedition.Item("power")));
@@ -71,7 +87,7 @@ public sealed class QuestPanel : MonoBehaviour
         dash.onClick.AddListener(_player.ToggleDash);
         SagaFocus.Create(back.transform);
         _push = ActiveBadge(Feat.Push, FieldArt.Push);
-        _barrel = ActiveBadge(Feat.Barrel, FieldArt.Barrel);
+        _talents = new TalentBar(transform, _player);
         Refresh();
     }
 
@@ -94,7 +110,7 @@ public sealed class QuestPanel : MonoBehaviour
         {
             "Armor" or "Shield" => 6,
             "Power" or "OpeningStrike" or "Empowered" => 5,
-            "Quiver" or "Dash" or "Push" or "Barrel" => 7,
+            "Quiver" or "Dash" or "Push" => 7,
             "Invulnerable" => 6,
             _ => 4
         };
@@ -189,7 +205,6 @@ public sealed class QuestPanel : MonoBehaviour
             Set(label, build.Skills.Rank(feat) == 0 ? null : selected ? DataBook.Text("Field.Cancel", "Отмена") : title);
         }
         Skill(_push, Feat.Push, DataBook.Text("Field.Push", "Толкнуть"));
-        Skill(_barrel, Feat.Barrel, DataBook.Text("Field.Barrel", "Бочка"));
         Set(_dash, build.Bonus == FloorBonus.FreeStep ? (build.DashReady ? DataBook.Text("QuestPanel.02", "Иди ×2") : DataBook.Text("QuestPanel.03", "Рывок")) : null);
         _dash.color = build.DashReady ? new Color32(94, 255, 195, 255) : SagaMenu.Cream;
         Set(_armor, build.Path == HeroPath.Guardian
@@ -205,27 +220,22 @@ public sealed class QuestPanel : MonoBehaviour
             _stance.transform.parent.GetChild(0).GetComponent<Image>().sprite = build.IsAiming ? SagaArt.Item(4) : SagaArt.Action(0);
         }
         Set(_stance, stance);
-        string talent = build.FreeSteps > 0 ? DataBook.Format("QuestPanel.10", $"Шаг ×{build.FreeSteps}") :
-            build.Guard > 0 ? DataBook.Format("QuestPanel.11", $"Броня {build.Guard}") : build.Fury > 0 ? DataBook.Format("QuestPanel.12", $"Ярость +{build.Fury}") : null;
-        if (talent != null)
-        {
-            _talent.transform.parent.GetChild(0).GetComponent<Image>().sprite = build.Guard > 0 ? SagaArt.Item(5) :
-                build.Fury > 0 ? SagaArt.Item(3) : SagaArt.Action(0);
-        }
-        Set(_talent, talent);
         Set(_strike, build.Bonus == FloorBonus.Strike ? DataBook.Format("QuestPanel.13", $"Урон +{RunBuild.StrikeDamage}") : null);
         Set(_protected, build.ProtectedTurns > 0 ? DataBook.Format("QuestPanel.14", $"Неуязв. ×{build.ProtectedTurns}") : null);
         Set(_empowered, build.EmpoweredTurns > 0 ? DataBook.Format("QuestPanel.15", $"+{build.ExtraDamage} ×{build.EmpoweredTurns} х.") : null);
 
         // Stay between the damage dial and the three inventory slots on either hero.
-        float stride = Mathf.Min(106, 444f / Mathf.Max(index, 1));
+        float statusSpace = Mathf.Clamp(Mathf.Max(index * 47, Mathf.Min(index * 82, 195)), 0, 290);
+        float reserved = _talents.Refresh(444 - statusSpace);
+        float stride = Mathf.Min(106, (444 - reserved) / Mathf.Max(index, 1));
         float size = Mathf.Min(87, stride - 5);
         for (int i = 0; i < index; i++)
         {
             var badge = _visible[i].transform.parent;
-            SagaHud.Place(badge, 0, 1, 309, stride, 171, -348 - (i + .5f) * stride);
+            SagaHud.Place(badge, 0, 1, 309, stride, 171, -348 - reserved - (i + .5f) * stride);
             SagaHud.Place(badge.GetChild(0), .5f, .5f, size, size, -103);
-            SagaHud.Place(_visible[i].transform, .5f, .5f, 190, stride - 10, 32);
+            _visible[i].fontSizeMin = Mathf.Min(_visible[i] == _push ? 22 : 27, stride * .52f);
+            SagaHud.Place(_visible[i].transform, .5f, .5f, 190, stride - 6, 32);
         }
         if (build.Path == HeroPath.Guardian)
         {
@@ -340,13 +350,13 @@ public sealed class QuestPanel : MonoBehaviour
                 "FirstLoot" => (DataBook.Text("QuestPanel.25", "Скалы"), SagaArt.Landscape(3)),
                 "FirstBlood" => (DataBook.Text("QuestPanel.26", "Ожидание"), SagaArt.Symbol(3)),
                 "ArcherKnife" => (DataBook.Text("QuestPanel.27", "Нож"), SagaArt.Symbol(6)),
-                "Kill10Range" => (DataBook.Text("QuestPanel.28", "Лучник"), SagaArt.Portrait(1)),
+                "Kill10Range" => (DataBook.Text("QuestPanel.28", "Медаль"), SagaArt.Insignia(1)),
                 "Stage4" => (DataBook.Text("QuestPanel.29", "Бросок"), SagaArt.Symbol(2)),
                 "RewardScroll" => (DataBook.Text("QuestPanel.30", "Выбор пути"), SagaArt.Item(7)),
                 "Stage5" or "Stage10" => (DataBook.Text("QuestPanel.31", "+1 Викингу"), SagaArt.Item(8)),
                 "Stage15" => (DataBook.Text("QuestPanel.32", "Ущелья"), SagaArt.Item(1)),
                 "Stage20" => (DataBook.Text("QuestPanel.33", "Новый враг"), SagaArt.Item(7)),
-                _ => (DataBook.Text("QuestPanel.34", "Достижение"), SagaArt.Insignia(1))
+                _ => (DataBook.Text("QuestPanel.34", "Медаль"), SagaArt.Insignia(1))
             };
 
             _count.text = $"{current}/{total}";

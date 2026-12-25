@@ -101,7 +101,9 @@ namespace Viking.Tests
             yield return LoadAtHall(21);
             Rescue(0);
             GameType("Fellowship").GetMethod("Select").Invoke(null, new object[] { 0 });
-            Call(ExpeditionState(), "Restore");
+            var heroState = ExpeditionState();
+            heroState.GetType().GetField("HighestBoss").SetValue(heroState, 20);
+            Call(heroState, "Restore");
             Click("Canvas/Buttons/Start");
             Click("ResumeRun");
             yield return Loaded("SampleScene");
@@ -114,7 +116,7 @@ namespace Viking.Tests
             Assert.AreEqual(1, Read(build, "AttackRank"));
             Assert.AreEqual(2, Read(build, "SupportRank"));
             Assert.AreEqual(2, Read(build, "Ward"));
-            Assert.AreEqual(10, Read(Hero, "XP"));
+            Assert.AreEqual(8, Read(Hero, "XP"));
             yield return Snapshot("campaign-21");
             Damage(Hero, 999);
             yield return Until(() => CanPress("VisitHub"), "Return to unlocked hall after defeat");
@@ -153,6 +155,7 @@ namespace Viking.Tests
             yield return LoadAtHall(51);
             Rescue(1);
             var record = ExpeditionState();
+            record.GetType().GetField("HighestBoss").SetValue(record, 50);
             Call(record, "Restore");
             Assert.AreEqual(50, Read(record, "HighestBoss"));
             string before = JsonUtility.ToJson(Read(record, "Passage"));

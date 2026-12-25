@@ -115,6 +115,18 @@ internal sealed class SkillFX : MonoBehaviour
             ShowStack(cell);
         }
 
+        if (choose && skills.Ready(Feat.Barrel) && _player.ModeNow is PlayerAttackMode)
+        {
+            foreach (var cell in map.Presenter.GreenCells)
+            {
+                if (map.Events?.CanStrikeBarrel(cell) == true)
+                {
+                    _stack.Clear();
+                    _stack.Add(Feat.Barrel);
+                    ShowStack(cell);
+                }
+            }
+        }
         if (choose && move && skills.Ready(Feat.Roll))
         {
             foreach (var cell in map.Presenter.GreenCells)

@@ -58,7 +58,6 @@ public class PlayerVikingRangeAttackMode : PlayerMode
             if (await BattleSkills.Attack(_thisPlayer, target, damage, thrown: true))
             {
                 AchievementsManager.Instance.AddProgress("Kill10Range", 1);
-                AchievementsManager.Instance.AddProgress("Kill50Range", 1);
             }
         }
         BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));

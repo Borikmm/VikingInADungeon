@@ -21,6 +21,8 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     private TMP_Text _take;
     private TMP_Text _tier;
     private Image _ribbon;
+    private Image _seal;
+    private Image _owner;
     private Image _halo;
     private readonly Image[] _sparks = new Image[8];
     private int _sparkCount;
@@ -47,6 +49,11 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _tier.enableAutoSizing = true;
         _tier.fontSizeMin = 23;
         _tier.fontSizeMax = 29;
+        _seal = SagaHud.Image(transform, "TalentSeal", SagaArt.Plate(6));
+        SagaHud.Place(_seal.transform, .5f, .5f, 96, 96, -205, 336);
+        _owner = SagaHud.Image(_seal.transform, "TalentOwner", null);
+        _owner.preserveAspect = true;
+        SagaHud.Place(_owner.transform, .5f, .5f, 80, 80);
         _halo = SagaHud.Image(transform, "Halo", RewardArt.Halo);
         _halo.transform.SetSiblingIndex(_image.transform.GetSiblingIndex());
         SagaHud.Place(_halo.transform, .5f, .5f, 168, 111, 0, 201);
@@ -109,10 +116,16 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _description.text = reward.Description;
 
         var card = reward as RunReward;
-        _take.text = card?.Category == RewardCategory.Talent
-            ? DataBook.Text("RewardCard.09", "Посмотреть") : DataBook.Text("RewardCard.01", "Выбрать");
+        _seal.gameObject.SetActive(card?.TalentOwner != null);
+        if (card?.TalentOwner is HeroPath owner)
+        {
+            _owner.sprite = owner == HeroPath.None
+                ? SagaArt.Slice("CommonTalent", 0, new Rect(0, 0, 256, 256), 256, 256)
+                : HubArt.Portrait(owner, owner is HeroPath.Sniper or HeroPath.Scout, Expedition.Skin?.Tier ?? 0);
+        }
         var (category, plate, accent) = (card?.Category ?? RewardCategory.Health) switch
         {
+            RewardCategory.Treasure => (DataBook.Text("Temple.Coins", "Сокровища").ToUpperInvariant(), 4, new Color32(255, 222, 146, 255)),
             RewardCategory.Talent => (DataBook.Text("RewardCard.10", "ТАЛАНТ"), 4, new Color32(255, 222, 146, 255)),
             RewardCategory.Protection => (DataBook.Text("RewardCard.02", "ЗАЩИТА"), 2, new Color32(166, 230, 255, 255)),
             RewardCategory.Damage => (DataBook.Text("RewardCard.03", "УРОН"), 1, new Color32(255, 180, 140, 255)),

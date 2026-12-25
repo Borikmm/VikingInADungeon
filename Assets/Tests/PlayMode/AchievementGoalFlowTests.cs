@@ -53,9 +53,16 @@ namespace Viking.Tests
             CollectionAssert.AreEqual(new[] { "GuardianBlock", "GuardianShield", "GuardianTalent" },
                 Goals().Select(goal => Read(goal, "Id")).ToArray());
             yield return Snapshot("guardian-goals");
+            PressVisibleButton("Goals");
+            yield return null;
+            Assert.IsTrue(GameObject.Find("Image/Scroll View"));
+            Click("Image/Close/Button");
+            yield return Ready();
+            Assert.IsFalse(GameObject.Find("Image/Scroll View"));
             yield return ClearWave();
             Exit();
             yield return Until(() => Find("RewardCard"), "first two talents");
+            DrawContaining(5, "riposte1", "bastion1");
             Assert.IsNotNull(Card("Отпор I"));
             yield return Snapshot("guardian-talents");
             Card("Оплот I").onClick.Invoke();

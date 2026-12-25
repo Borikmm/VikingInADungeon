@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -38,6 +39,7 @@ public class XPBar : MonoBehaviour
             return;
         }
 
+        bool damaged = amount < _ward;
         _ward = amount;
         _capacity = capacity;
         int slots = Mathf.Max(amount, capacity);
@@ -70,6 +72,11 @@ public class XPBar : MonoBehaviour
             heart.color = i < amount ? Color.white : new Color32(103, 134, 168, 180);
             float x = 240 + (i - (slots - 1) * .5f) * stride;
             SagaHud.Place(heart.transform, 0, .5f, stride - 2, stride - 2, x, -36);
+        }
+        if (damaged && show)
+        {
+            _armorCount.transform.DOKill();
+            _armorCount.transform.DOPunchScale(Vector3.one * .35f, .31f, 2).SetLink(_armorCount.gameObject);
         }
         RefreshHud();
     }

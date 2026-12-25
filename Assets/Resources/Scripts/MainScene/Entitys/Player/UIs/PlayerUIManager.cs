@@ -12,6 +12,7 @@ public abstract class PlayerUIManager : MonoBehaviour
     private QuestPanel _quests;
     private DamageMedallion _damage;
     private Button _melee;
+    private Image _meleeIcon;
     private Button _ranged;
     private Button _wait;
     private Button _move;
@@ -107,6 +108,10 @@ public abstract class PlayerUIManager : MonoBehaviour
         int symbol = _player is PlayerArcher && (index == 1 || index == 2) ? index + 5 : index;
         var icon = SagaHud.Image(button.transform, "Icon", SagaArt.Symbol(symbol));
         icon.preserveAspect = true;
+        if (button == _melee)
+        {
+            _meleeIcon = icon;
+        }
         SagaHud.Place(icon.transform, .5f, .5f, 109, 102, -75);
         var label = SagaHud.Text(button.transform, title[0] + title.Substring(1).ToLowerInvariant(), 36);
         label.font = SagaHud.Readable;
@@ -137,6 +142,10 @@ public abstract class PlayerUIManager : MonoBehaviour
         _ranged.interactable = archer ? build.CanShoot : player.Model.IsHaveWeapon;
         if (_quests)
         {
+            if (!archer)
+            {
+                _meleeIcon.sprite = player.HasAxe ? SagaArt.Symbol(1) : DamageMedallion.Fist;
+            }
             _quests.Refresh();
             _damage.Refresh(player, _melee.gameObject.activeSelf);
         }

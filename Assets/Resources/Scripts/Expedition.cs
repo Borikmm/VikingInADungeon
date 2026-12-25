@@ -53,6 +53,7 @@ public sealed class ExpeditionPack
         Journey ??= new CampaignRecord();
         Journey.Restore();
         Gold = Math.Max(0, Gold);
+        Journey.Hub |= Gold >= Expedition.HubThreshold;
         Slots = Math.Clamp(Slots, 1, 3);
         Stock ??= new List<string>();
         Stock.RemoveAll(id => Expedition.Item(id) == null);
@@ -74,6 +75,22 @@ public sealed class ExpeditionPack
                 TryEquip(item);
             }
         }
+    }
+
+    internal void Credit(int amount)
+    {
+        Gold = (int)Math.Min(int.MaxValue, (long)Gold + Math.Max(0, amount));
+        Journey.SeparateHubAccess = true;
+        Journey.Hub |= Gold >= Expedition.HubThreshold;
+    }
+
+    internal void SettleRunes(int gathered)
+    {
+        Journey.LastRuneCount = Math.Max(0, gathered);
+        int rate = DataBook.Int("gold.rune", 3) * (Journey.TempleLevel >= 4 ? 2 : 1);
+        Journey.LastRuneGold = (int)Math.Min(int.MaxValue, (long)Journey.LastRuneCount * rate);
+        Credit(Journey.LastRuneGold);
+        Journey.RunesGathered = 0;
     }
 
     public int Life(GearItem item)
@@ -194,15 +211,16 @@ public static class Expedition
     }
 
     public static GearItem Item(string id) => string.IsNullOrEmpty(id) ? null : Catalog.FirstOrDefault(g => g.Id == id);
+    public static int HubThreshold => DataBook.Int("gold.hub", 500);
     public static int Gold => Pack.Gold;
     public static int Slots => Pack.Slots;
     public static int SlotPrice => ExpansionPrice(Slots + 1);
-    public static int ExpansionPrice(int slotNumber) => slotNumber == 2 ? DataBook.Int("shop.bag2", 80) :
-        slotNumber == 3 ? DataBook.Int("shop.bag3", 220) : 0;
+    public static int ExpansionPrice(int slotNumber) => slotNumber == 2 ? DataBook.Int("shop.bag2", 96) :
+        slotNumber == 3 ? DataBook.Int("shop.bag3", 264) : 0;
     public static GearItem Skin => Item(BootStrap.GameInfoManager?.Pack?.Skin);
     public static GearItem Axe => Item(BootStrap.GameInfoManager?.Pack?.Axe);
-    public static int AxePower => Axe?.Bonus ?? 0;
-    public static int ExtraHealth => Skin?.Bonus ?? 0;
+    public static int AxePower => (Axe?.Bonus ?? 0) + (Temple.Level >= 3 ? 1 : 0);
+    public static int ExtraHealth => (Skin?.Bonus ?? 0) + (Temple.Level >= 2 ? 1 : 0);
     public static IReadOnlyList<GearItem> Bag => Pack.Bag.Select(Item).ToArray();
     public static int Owned(GearItem item) => Pack.Stock.Count(id => id == item.Id);
     public static int Packed(GearItem item) => Pack.Bag.Count(id => id == item.Id);
@@ -215,7 +233,7 @@ public static class Expedition
 
     public static void Collect(int amount)
     {
-        Pack.Gold = (int)Math.Min(int.MaxValue, (long)Pack.Gold + Math.Max(0, amount));
+        Pack.Credit(amount);
         Save(true);
     }
 
@@ -246,21 +264,21 @@ public static class Expedition
         int radius = DataBook.Int("bomb.radius", 1);
         return new[]
         {
-            new GearItem("skin1", DataBook.Text("Expedition.01", "Дружинник"), DataBook.Text("Expedition.02", "Кольчуга и плащ дружины."), GearKind.Skin, 55, 1, 1, 3),
-            new GearItem("skin2", DataBook.Text("Expedition.03", "Ярл севера"), DataBook.Text("Expedition.04", "Золотые доспехи ярла."), GearKind.Skin, 170, 3, 2, 5),
-            new GearItem("skin3", DataBook.Text("Expedition.23", "Ледяной волк"), DataBook.Text("Expedition.24", "Стальные пластины из ледяных шахт."), GearKind.Skin, 390, 5, 3, 6),
-            new GearItem("skin4", DataBook.Text("Expedition.25", "Дракон"), DataBook.Text("Expedition.26", "Чешуя дракона поверх кольчуги."), GearKind.Skin, 720, 7, 4, 7),
-            new GearItem("skin5", DataBook.Text("Expedition.27", "Асгард"), DataBook.Text("Expedition.28", "Доспехи хранителя звёздных врат."), GearKind.Skin, 1200, 10, 5, 8),
-            new GearItem("axe1", archer ? DataBook.Text("Expedition.05", "Ледяной лук") : DataBook.Text("Expedition.06", "Ледоруб"), DataBook.Text("Expedition.07", "Оружие из синей стали."), GearKind.Axe, 100, 1, 1, 3),
-            new GearItem("axe2", archer ? DataBook.Text("Expedition.08", "Лук грома") : DataBook.Text("Expedition.09", "Громобой"), DataBook.Text("Expedition.10", "Оружие с рунами грома."), GearKind.Axe, 285, 2, 2, 5),
-            new GearItem("axe3", DataBook.Text("Expedition.29", "Клык зимы"), DataBook.Text("Expedition.30", "На стали искрится иней."), GearKind.Axe, 470, 3, 3, 6),
-            new GearItem("axe4", DataBook.Text("Expedition.31", "Жар горы"), DataBook.Text("Expedition.32", "Гномы ковали его в сердце вулкана."), GearKind.Axe, 840, 4, 4, 7),
-            new GearItem("axe5", DataBook.Text("Expedition.33", "Звездопад"), DataBook.Text("Expedition.34", "Золотые руны сияют даже в темноте."), GearKind.Axe, 1300, 5, 5, 8),
-            new GearItem("insurance", DataBook.Text("Expedition.11", "Страховка"), DataBook.Text("Expedition.12", "Спасёт вещи при поражении. Сработает сама."), GearKind.Insurance, 60),
-            new GearItem("bomb", DataBook.Text("Expedition.13", "Бомба"), DataBook.Format("Expedition.14", $"Взрывается вокруг врага. Радиус — {radius}."), GearKind.Bomb, 28, 3),
-            new GearItem("immunity", DataBook.Text("Expedition.15", "Бессмертие"), DataBook.Text("Expedition.16", "Не получаешь урон."), GearKind.Immunity, 48, 3),
-            new GearItem("power", DataBook.Text("Expedition.17", "Сила"), DataBook.Format("Expedition.18", $"Усиливает атаки на {damage} хода."), GearKind.Power, 23, 2),
-            new GearItem("armor", DataBook.Text("Expedition.19", "Броня"), DataBook.Text("Expedition.20", "Даёт синие сердца до конца этажа."), GearKind.Armor, 20, 3),
+            new GearItem("skin1", DataBook.Text("Expedition.01", "Дружинник"), DataBook.Text("Expedition.02", "Кольчуга и плащ дружины."), GearKind.Skin, 66, 1, 1, 3),
+            new GearItem("skin2", DataBook.Text("Expedition.03", "Ярл севера"), DataBook.Text("Expedition.04", "Золотые доспехи ярла."), GearKind.Skin, 204, 3, 2, 5),
+            new GearItem("skin3", DataBook.Text("Expedition.23", "Ледяной волк"), DataBook.Text("Expedition.24", "Стальные пластины из ледяных шахт."), GearKind.Skin, 468, 5, 3, 6),
+            new GearItem("skin4", DataBook.Text("Expedition.25", "Дракон"), DataBook.Text("Expedition.26", "Чешуя дракона поверх кольчуги."), GearKind.Skin, 864, 7, 4, 7),
+            new GearItem("skin5", DataBook.Text("Expedition.27", "Асгард"), DataBook.Text("Expedition.28", "Доспехи хранителя звёздных врат."), GearKind.Skin, 1440, 10, 5, 8),
+            new GearItem("axe1", archer ? DataBook.Text("Expedition.05", "Ледяной лук") : DataBook.Text("Expedition.06", "Ледоруб"), DataBook.Text("Expedition.07", "Оружие из синей стали."), GearKind.Axe, 120, 1, 1, 3),
+            new GearItem("axe2", archer ? DataBook.Text("Expedition.08", "Лук грома") : DataBook.Text("Expedition.09", "Громобой"), DataBook.Text("Expedition.10", "Оружие с рунами грома."), GearKind.Axe, 342, 2, 2, 5),
+            new GearItem("axe3", DataBook.Text("Expedition.29", "Клык зимы"), DataBook.Text("Expedition.30", "На стали искрится иней."), GearKind.Axe, 564, 3, 3, 6),
+            new GearItem("axe4", DataBook.Text("Expedition.31", "Жар горы"), DataBook.Text("Expedition.32", "Гномы ковали его в сердце вулкана."), GearKind.Axe, 1008, 4, 4, 7),
+            new GearItem("axe5", DataBook.Text("Expedition.33", "Звездопад"), DataBook.Text("Expedition.34", "Золотые руны сияют даже в темноте."), GearKind.Axe, 1560, 5, 5, 8),
+            new GearItem("insurance", DataBook.Text("Expedition.11", "Страховка"), DataBook.Text("Expedition.12", "Спасёт вещи при поражении. Сработает сама."), GearKind.Insurance, 72),
+            new GearItem("bomb", DataBook.Text("Expedition.13", "Бомба"), DataBook.Format("Expedition.14", $"Взрывается вокруг врага. Радиус — {radius}."), GearKind.Bomb, 34, 3),
+            new GearItem("immunity", DataBook.Text("Expedition.15", "Бессмертие"), DataBook.Text("Expedition.16", "Не получаешь урон."), GearKind.Immunity, 58, 3),
+            new GearItem("power", DataBook.Text("Expedition.17", "Сила"), DataBook.Format("Expedition.18", $"Усиливает атаки на {damage} хода."), GearKind.Power, 28, 2),
+            new GearItem("armor", DataBook.Text("Expedition.19", "Броня"), DataBook.Text("Expedition.20", "Даёт синие сердца до конца этажа."), GearKind.Armor, 24, 3),
             new GearItem("slot", DataBook.Text("Expedition.21", "Новый слот"), DataBook.Text("Expedition.22", "Бери на один предмет больше. Навсегда."), GearKind.Slot, 0)
         };
     }

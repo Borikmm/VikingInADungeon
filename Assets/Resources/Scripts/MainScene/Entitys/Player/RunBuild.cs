@@ -70,6 +70,8 @@ public sealed class RunBuild
     public int Fury { get; private set; }
     public int AimedShots { get; private set; }
     private bool _afterStep;
+    internal bool AfterStep => _afterStep;
+    internal int OpeningShots { get; private set; }
     public int StrikeRunes { get; private set; }
     public int ShieldRunes { get; private set; }
     public bool IsAiming => AimedShots > 0;
@@ -85,6 +87,7 @@ public sealed class RunBuild
     public int Reflection => Path == HeroPath.Guardian ? (IsBossFloor ? CounterBoss : Counter) + AttackRank * ReturnBonus : 0;
 
     public RunSkills Skills { get; private set; } = new();
+    internal int Incoming { get; private set; }
     internal int BeforeCrowd { get; private set; }
     internal int Prevented { get; private set; }
     internal bool BrokeWard { get; private set; }
@@ -260,6 +263,7 @@ public sealed class RunBuild
         Guard = Path == HeroPath.Berserker ? SupportRank * GuardBonus : 0;
         Fury = 0;
         AimedShots = Path == HeroPath.Sniper ? AttackRank * AimCharges : 0;
+        OpeningShots = AimedShots;
         FreeSteps = Path is HeroPath.Thrower or HeroPath.Scout ? SupportRank : 0;
         _afterStep = false;
         Steps = 0;
@@ -353,6 +357,7 @@ public sealed class RunBuild
         if (IsAiming)
         {
             AimedShots--;
+            OpeningShots = Math.Max(0, OpeningShots - 1);
             SkillUsed?.Invoke("SniperAim");
         }
         if (Path == HeroPath.Sniper)
@@ -393,19 +398,29 @@ public sealed class RunBuild
 
     public int TakeHit(int damage) => ResolveHit(damage, false);
 
-    internal int ResolveHit(int damage, bool surrounded)
+    internal int ResolveHit(int damage, bool surrounded) => ApplyDefense(damage, surrounded, true);
+
+    internal int ResolveHazard(int damage, bool surrounded) => ApplyDefense(damage, surrounded, false);
+
+    private int ApplyDefense(int damage, bool surrounded, bool enemyHit)
     {
         BeforeCrowd = -1;
         Prevented = 0;
         BrokeWard = false;
+        Incoming = Math.Max(0, damage);
         if (damage <= 0 || ProtectedTurns > 0)
         {
             return 0;
         }
         if (Path == HeroPath.Berserker)
         {
-            damage = Math.Max(0, damage * DataBook.Int("berserker.penalty", 2) - Guard);
-            Guard = 0;
+            Incoming = damage * DataBook.Int("berserker.penalty", 2);
+            damage = Incoming;
+            if (enemyHit)
+            {
+                damage = Math.Max(0, damage - Guard);
+                Guard = 0;
+            }
             if (surrounded && damage > 0 && Skills.Spend(Feat.Crowd))
             {
                 BeforeCrowd = damage;

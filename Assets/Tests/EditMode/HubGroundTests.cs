@@ -26,7 +26,7 @@ namespace Viking.Tests
             var ground = Activator.CreateInstance(Ground, Internal, null, new object[] { rescued }, null);
             object Call(string method, params object[] args) =>
                 Ground.GetMethod(method, Internal).Invoke(ground, args);
-            var counts = new int[7];
+            var counts = new int[8];
             var paths = new List<Cell>();
             for (int x = 0; x < 13; x++)
             {
@@ -45,7 +45,7 @@ namespace Viking.Tests
                 }
             }
 
-            CollectionAssert.AreEqual(new[] { 7, 7, 3, 3, mask & 1, (mask >> 1) & 1, (mask >> 2) & 1 }, counts);
+            CollectionAssert.AreEqual(new[] { 7, 7, 3, 3, 3, mask & 1, (mask >> 1) & 1, (mask >> 2) & 1 }, counts);
             foreach (var target in paths)
             {
                 Cell traveler = (6, 2);

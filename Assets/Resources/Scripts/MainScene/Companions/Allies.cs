@@ -42,7 +42,7 @@ public sealed class Allies : MonoBehaviour
         {
             _current.Close();
         }
-        if (!Campaign.Unlocked || !map || map.Model.Player.IsTutor)
+        if ((!Campaign.Unlocked && !Campaign.BossReward) || !map || map.Model.Player.IsTutor)
         {
             return;
         }
@@ -88,7 +88,8 @@ public sealed class Allies : MonoBehaviour
 
     internal static void RollRare(Map map, Enemy enemy)
     {
-        if (_current && _current._map == map && _current._floor >= DataBook.Int("rare.first", 21) &&
+        if (_current && _current._map == map && (Campaign.BossReward || _current._forceRare) &&
+            _current._floor >= DataBook.Int("rare.first", 21) &&
             _current._rare.Count < DataBook.Int("rare.max", 2) &&
             (_current._forceRare || Random.Range(0, 100) < DataBook.Int("rare.chance", 7)))
         {

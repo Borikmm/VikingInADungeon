@@ -16,9 +16,33 @@ public class AchievementUIItem : MonoBehaviour
     [SerializeField] private GameObject overlay;
 
     private Image _fill;
+    private AchievementData _task;
+    private float _amount;
+
+    internal void Bind(RectTransform page)
+    {
+        // This item is reused across tabs and profiles. A ScrollRect drag cancels the button click.
+        var tap = Place(Create(transform, "InspectTask"));
+        var image = Art(tap, null, true);
+        image.color = Color.clear;
+        var button = tap.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        button.onClick.AddListener(() => TaskDetails.Open(page, _task, _amount));
+        var clue = Place(Create(tap, "DetailHint"), .727f, .708f, .9f, .85f);
+        Art(clue, SagaArt.Frame(3)).preserveAspect = true;
+        var mark = Label(Place(Create(clue, "Hint")), "?", 34, Gold);
+        mark.font = SagaHud.Readable;
+        mark.fontStyle = FontStyles.Bold;
+        tap.gameObject.AddComponent<TaskHover>().Target = clue;
+    }
 
     public void Setup(AchievementData achievement, float currentProgress)
     {
+        _task = achievement;
+        _amount = currentProgress;
+        descriptionText.text = achievement.description;
+        icon.sprite = Emblem(achievement.id);
         if (!_fill)
         {
             ConfigureCard(achievement);
@@ -95,7 +119,8 @@ public class AchievementUIItem : MonoBehaviour
         "FieldHorn" => FieldArt.Horn,
         "FieldForge" => FieldArt.Forge,
         "Stage20" or "Finall" => BossEmblem(),
-        "Kill10Range" => SagaArt.Actor(1),
+        "Kill10Range" => SagaArt.Item(4),
+        "HubGold" => SagaArt.Insignia(1),
         "Kill25Archers" => BootStrap.GameInfoManager.HasEncountered(EnemyType.archer) ? SagaArt.Actor(3) : SagaArt.Item(4),
         "Kill50Range" => SagaArt.Item(4),
         "ArcherKnife" => SagaArt.ArcherAction(1),

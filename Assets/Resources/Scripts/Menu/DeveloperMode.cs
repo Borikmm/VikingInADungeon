@@ -69,7 +69,12 @@ internal static class DeveloperMode
             return;
         }
         AchievementsManager.Instance.CompleteForTest(code => id == null || code == id);
-        if (id == null || id is "Finall" or "ArcherPlayerClass")
+        if (id == null || id == "Finall")
+        {
+            Journey.HighestBoss = Mathf.Max(Journey.HighestBoss, 20);
+            Expedition.Save();
+        }
+        if (id == null || id == "HubGold")
         {
             Campaign.Unlock();
         }
@@ -171,6 +176,7 @@ internal static class DeveloperMode
         // Прямой вход за арену подразумевает, что прошлый босс уже встречался.
         if (floor > 20)
         {
+            Journey.HighestBoss = Mathf.Max(Journey.HighestBoss, floor > 50 ? 50 : 20);
             profile.RecordEncounter(EnemyType.Boss);
         }
         if (floor > 50)

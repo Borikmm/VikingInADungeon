@@ -33,7 +33,7 @@ namespace Viking.Tests
             yield return Ready();
             Assert.AreEqual(2, Enemies.Count);
             Call(Hero, "ChoosePath", System.Enum.Parse(GameType("HeroPath"), "Berserker"));
-            Assert.AreEqual(8, Read(Hero, "XP"));
+            Assert.AreEqual(6, Read(Hero, "XP"));
             for (int i = 0; i < 2; i++)
             {
                 var enemy = (Component)Enemies[i];
@@ -42,7 +42,7 @@ namespace Viking.Tests
             }
             Damage(Hero, 2);
             yield return new WaitForSeconds(0.4f);
-            Assert.AreEqual(4, Read(Hero, "XP"));
+            Assert.AreEqual(2, Read(Hero, "XP"));
             Click("Meele attack");
             Assert.AreEqual("Trainees1", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
             Assert.AreEqual("TraineesPortraits1", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);
@@ -50,7 +50,7 @@ namespace Viking.Tests
             Tap(Cell(Enemies[0]));
             yield return Ready();
             Assert.IsEmpty(Enemies);
-            Assert.AreEqual(6, Read(Hero, "XP"));
+            Assert.AreEqual(4, Read(Hero, "XP"));
             Assert.AreEqual(true, Call(Find("AchievementsManager"), "CheckAchievement", "DoubleStrike"));
         }
 
@@ -111,7 +111,7 @@ namespace Viking.Tests
             Click("Canvas/Buttons/Start");
             yield return Loaded("SampleScene");
             yield return Ready();
-            Assert.AreEqual(5, Read(Hero, "XP"));
+            Assert.AreEqual(3, Read(Hero, "XP"));
             Assert.IsTrue(CanPress("RangeAttack"));
         }
 
@@ -269,7 +269,7 @@ namespace Viking.Tests
             Assert.IsTrue(theme.isPlaying);
             Assert.AreEqual(1, Read(Find("MSManager"), "_stage"));
             Assert.AreEqual("None", Read(Read(Hero, "Build"), "Path").ToString());
-            Assert.AreEqual(7, Read(Hero, "XP"));
+            Assert.AreEqual(5, Read(Hero, "XP"));
             Assert.IsNotNull(GameObject.Find("RangeAttack"));
             yield return Ready();
             Click("Pause");

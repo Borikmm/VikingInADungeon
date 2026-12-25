@@ -13,6 +13,11 @@ public class PlayerAttackMode : PlayerMode
 
     public override async UniTask ModeAction(MapCell cell)
     {
+        if (_map.Events?.IsBarrel(cell) == true)
+        {
+            await _map.Events.StrikeBarrelAsync(cell);
+            return;
+        }
         if (cell.HasCrate)
         {
             _map.Presenter.ClearPlayerMove();
@@ -74,7 +79,7 @@ public class PlayerAttackMode : PlayerMode
     {
         foreach (var cell in _map.Presenter.GetNeighbors(_thisPlayer.ThisMapSell))
         {
-            if (cell.HasCrate || (cell.EntityInside is Enemy enemy && enemy.IsAlife))
+            if (cell.HasCrate || _map.Events?.CanStrikeBarrel(cell) == true || (cell.EntityInside is Enemy enemy && enemy.IsAlife))
             {
                 _map.Presenter.RecolorToGreenCell(cell);
             }

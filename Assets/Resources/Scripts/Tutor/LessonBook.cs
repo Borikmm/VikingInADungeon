@@ -192,6 +192,19 @@ internal static class LessonBook
         return lessons;
     }
 
+    private static List<Entry> Talents(Player player)
+    {
+        var entries = new List<Entry>();
+        var lessons = new List<TalentLesson>();
+        TalentLesson.Collect(lessons, player, true);
+        foreach (var lesson in lessons)
+        {
+            var card = lesson.Card;
+            entries.Add(new Entry(card.Id, card.Name, card.Icon(), lesson.Show));
+        }
+        return entries;
+    }
+
     private static List<Entry> Discoveries()
     {
         var lessons = new List<Entry>();
@@ -225,8 +238,8 @@ internal static class LessonBook
         var heading = SagaHud.Text(panel, DataBook.Text("LessonBook.33", "Справочник"), 80);
         heading.color = SagaMenu.Gold;
         SagaHud.Place(heading.transform, .5f, .5f, 984, 105, 0, 389);
-        var entries = new[] { Basics(), Heroes(player), Enemies(player), Discoveries() };
-        string[] labels = { DataBook.Text("LessonBook.34", "Уроки"), DataBook.Text("LessonBook.35", "Герои"), DataBook.Text("LessonBook.36", "Враги"), DataBook.Text("LessonBook.37", "Открытия") };
+        var entries = new[] { Basics(), Heroes(player), Enemies(player), Discoveries(), Talents(player) };
+        string[] labels = { DataBook.Text("LessonBook.34", "Уроки"), DataBook.Text("LessonBook.35", "Герои"), DataBook.Text("LessonBook.36", "Враги"), DataBook.Text("LessonBook.37", "Открытия"), TalentLesson.Title };
         var tabs = new Button[entries.Length];
         RectTransform list = null;
         bool reading = false;
@@ -235,8 +248,8 @@ internal static class LessonBook
             int tab = i;
             var button = SagaHud.Button(panel, "LessonsTab" + i, labels[i], 1, () => Select(tab, 0));
             tabs[i] = button;
-            SagaHud.Place(button.transform, .5f, .5f, 344, 107, -531 + 354 * i, 261);
-            Fit(button, 208, 38);
+            SagaHud.Place(button.transform, .5f, .5f, 276, 107, -568 + 284 * i, 261);
+            Fit(button, 192, 36);
         }
         var back = SagaHud.Button(panel, "LessonsBack", DataBook.Text("LessonBook.38", "Назад"), 1, () =>
         {

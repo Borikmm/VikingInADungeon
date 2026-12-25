@@ -192,19 +192,20 @@ public sealed class HubView : MonoBehaviour
         bool seat = id >= HubGround.Seats;
         bool large = id < HubGround.Supplies;
         bool gate = id == HubGround.Gate;
+        bool temple = id == HubGround.Shrine;
         var pos = HubGround.Center(id);
-        float width = seat ? 153 : large ? 289 : 217;
+        float width = seat ? 153 : large || temple ? 289 : 217;
         float height = seat ? 135 : large ? 264 : 136;
         var rect = HubUi.Box(_page, HubGround.Names[id], pos.x, pos.y - (large ? 22 : seat ? 24 : 20), width, height);
         HubUi.Bind(rect, () => Visit(id));
         HubUi.Art(rect, "Shadow", HubArt.Shadow, width / 2, height * .9f, width * 1.15f, height * .49f, false);
-        var sprite = seat ? Fellowship.Portrait(id - HubGround.Seats) :
+        var sprite = temple ? TempleView.Icon : seat ? Fellowship.Portrait(id - HubGround.Seats) :
             HubArt.Stall(id switch { HubGround.Armor => 1, HubGround.Forge => 0, _ => id });
-        float size = seat ? 111 : large ? 304 : 172;
+        float size = seat ? 111 : large ? 304 : temple ? 199 : 172;
         HubUi.Art(rect, "Stall", sprite, width / 2, height * .43f, size, size);
 
-        int tone = id switch { HubGround.Forge => 1, HubGround.Armor => 2, HubGround.Supplies => 3, _ => 0 };
-        float signWidth = seat ? 181 : large ? 276 : 235;
+        int tone = id switch { HubGround.Shrine => 4, HubGround.Forge => 1, HubGround.Armor => 2, HubGround.Supplies => 3, _ => 0 };
+        float signWidth = seat ? 181 : temple ? 344 : large ? 276 : 235;
         float signHeight = seat ? 54 : large ? 67 : 61;
         var sign = HubUi.Plate(rect, "Sign", tone, width / 2, height * .98f, signWidth, signHeight);
         HubUi.Text(sign, "Caption", HubGround.Title(id), seat ? 27 : 33,
@@ -356,6 +357,10 @@ public sealed class HubView : MonoBehaviour
         {
             Close(_depart);
         }
+        else if (id == HubGround.Shrine)
+        {
+            OpenTemple();
+        }
         else if (id >= HubGround.Seats)
         {
             CompanionPanel.Show(transform, id - HubGround.Seats, OpenMap);
@@ -395,6 +400,12 @@ public sealed class HubView : MonoBehaviour
             OpenMap();
         }
         Visit(id, item);
+    }
+
+    private void OpenTemple()
+    {
+        Page(HubGround.Title(HubGround.Shrine), true);
+        TempleView.Draw(_page, OpenTemple);
     }
 
     private void OpenShop(GearItem item)

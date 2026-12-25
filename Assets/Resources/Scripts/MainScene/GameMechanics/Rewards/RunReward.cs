@@ -9,7 +9,8 @@ public enum RewardCategory
     Range,
     Arrows,
     Ally,
-    Talent
+    Talent,
+    Treasure
 }
 
 public sealed class RunReward : BaseReward
@@ -22,6 +23,7 @@ public sealed class RunReward : BaseReward
     public string Duration { get; private set; }
     public string Warning { get; private set; }
     public bool IsPath { get; private set; }
+    public HeroPath? TalentOwner { get; internal set; }
 
     public static RunReward Create(string title, RewardCategory category, Sprite icon, string effect,
         string detail, string duration, System.Action action, string warning = null, Rarity? rarity = null, string id = null)

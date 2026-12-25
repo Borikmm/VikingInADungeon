@@ -14,7 +14,7 @@ public class MenuManager : MonoBehaviour
         DeveloperMode.EndVisit();
         BindProfile();
         SagaMenu.Apply(_classManager);
-        if (!Campaign.Unlocked && AchievementsManager.Instance.CheckAchievement("Finall"))
+        if (!Campaign.BossReward && AchievementsManager.Instance.CheckAchievement("Finall"))
         {
             Campaign.LegacyVictory();
         }
@@ -103,10 +103,13 @@ public class MenuManager : MonoBehaviour
     private static void CommitStart(int floor, HeroPath path = HeroPath.None)
     {
         var journey = BootStrap.GameInfoManager.Pack.Journey;
+        int runes = journey.RunesGathered;
         if (!(floor == 1 ? journey.Start(1) : journey.StartArena(floor, path)))
         {
             return;
         }
+        // Only a confirmed new run ends a paused expedition. Previewing a path is free.
+        BootStrap.GameInfoManager.Pack.SettleRunes(runes);
         Expedition.Save();
         Depart();
     }

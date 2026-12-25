@@ -214,7 +214,8 @@ namespace Viking.Tests
             yield return Until(() => GameObject.Find("BossVictory"), "direct boss victory");
             Assert.AreEqual("Menu", SceneManager.GetActiveScene().name);
             Assert.IsFalse(GameObject.Find("Hub"));
-            Assert.IsTrue((bool)JourneyValue("Unlocked"));
+            Assert.IsFalse((bool)JourneyValue("Unlocked"), "The first boss paid less than the hub threshold");
+            Assert.IsTrue((bool)JourneyValue("BossReward"));
             Assert.AreEqual(21, JourneyValue("NextFloor"));
             Assert.AreEqual(20, Read(ExpeditionState(), "LastBoss"));
             Assert.IsTrue(DeveloperEnabled);

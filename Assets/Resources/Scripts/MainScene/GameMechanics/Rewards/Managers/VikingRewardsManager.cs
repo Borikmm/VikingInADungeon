@@ -12,7 +12,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
 
     protected override void InitHandlers()
     {
-        CreateTalentButtons();
+        // All rewards now use the same row of cards.
     }
 
     private static Rarity? Tier(string id)
@@ -20,8 +20,8 @@ public partial class VikingRewardsManager : BaseRewardsManager
         // Every ID is one row in the workbook. Choosing a path has no rarity.
         int fallback = id switch
         {
-            "heal2" or "ward" => 1,
-            "heal3" or "dash" => 2,
+            "heal2" or "ward" or "gold" => 1,
+            "heal3" or "dash" or "power" => 2,
             "heal4" or "strike" or "fury1" or "guard1" or "riposte1" or
                 "bastion1" or "swing1" or "agility1" or "ambush1" or "quiver1" or "movingShot1" or "haste1" => 3,
             "armor" or "edge" or "heart" or "speed1" or "speed2" or "roger" => 4,
@@ -44,7 +44,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
         _options.Add(RunReward.Create(name, category, icon, effect, text, duration, action, warning, Tier(id), id));
     }
 
-    private void Offer(UpgradeInfo info, System.Action action)
+    private void Offer(UpgradeInfo info, System.Action action, HeroPath? owner = null)
     {
         Offer(info.Id, info.Name, info.Category, info.Icon(), info.Effect, info.Description, info.Duration, () =>
         {
@@ -52,6 +52,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
             var history = BootStrap.GameInfoManager.Pack.Journey;
             Expedition.Save(history.Remember(info.Id));
         }, info.Warning);
+        ((RunReward)_options[_options.Count - 1]).TalentOwner = owner;
     }
 
     private void OfferPaths()
@@ -90,19 +91,6 @@ public partial class VikingRewardsManager : BaseRewardsManager
         };
     }
 
-    private void OfferTalents(RunBuild build)
-    {
-        SetHeading(PathGuide.Title(_player), DataBook.Text("VikingRewardsManager.23", "Таланты действуют до конца забега"));
-        if (build.CanUpgrade(PathTalent.Attack))
-        {
-            Offer(TalentInfo(build.Path, PathTalent.Attack, build.AttackRank + 1), () => build.Upgrade(PathTalent.Attack));
-        }
-        if (build.CanUpgrade(PathTalent.Support))
-        {
-            Offer(TalentInfo(build.Path, PathTalent.Support, build.SupportRank + 1), () => build.Upgrade(PathTalent.Support));
-        }
-    }
-
     internal static UpgradeInfo TalentInfo(HeroPath path, PathTalent talent, int rank)
     {
         if (talent == PathTalent.Attack)
@@ -133,7 +121,8 @@ public partial class VikingRewardsManager : BaseRewardsManager
             return path switch
             {
                 HeroPath.Berserker => Support("guard", DataBook.Text("VikingRewardsManager.41", "Стойкость"), RewardCategory.Protection, () => SagaArt.Symbol(5),
-                    DataBook.Format("VikingRewardsManager.42", $"−{rank * RunBuild.GuardBonus} к урону по тебе"), DataBook.Text("VikingRewardsManager.43", "Первый удар на каждом этаже.")),
+                    DataBook.Text("VikingRewardsManager.42", "Первый удар слабее"),
+                    DataBook.Format("VikingRewardsManager.43", $"На каждом этаже первый удар врага нанесёт тебе на {rank * RunBuild.GuardBonus} урона меньше.")),
                 HeroPath.Guardian => Support("bastion", DataBook.Text("VikingRewardsManager.44", "Оплот"), RewardCategory.Protection, () => GuardianShield.Icon,
                     DataBook.Format("VikingRewardsManager.45", $"Блоков щитом — {RunBuild.ShieldUses}"), rank == 1 ? DataBook.Text("VikingRewardsManager.46", "После последнего удара щит упадёт.") : DataBook.Format("VikingRewardsManager.47", $"Каждый удар слабее на {RunBuild.ShieldBlock}.")),
                 HeroPath.Sniper => Support("quiver", DataBook.Text("VikingRewardsManager.48", "Колчан"), RewardCategory.Arrows, () => SagaArt.Item(6),
@@ -156,81 +145,84 @@ public partial class VikingRewardsManager : BaseRewardsManager
             return _options;
         }
 
-        bool upgrade = RunFloors.IsUpgrade(Floor);
-        var build = _player.Build;
-        bool talentFloor = Floor is 5 or 8 or 12 or 16 || Floor >= 22 && (Floor - 22) % 9 == 0;
-        if (talentFloor && (build.CanUpgrade(PathTalent.Attack) || build.CanUpgrade(PathTalent.Support)))
+        int count = TalentOffers.Count(Campaign.BossReward, Temple.Level);
+        var deck = new TalentOffers();
+        AddUpgrades(deck, _player.Build);
+        AddTalents(deck, _player.Build);
+        deck.Deal(Floor, count);
+        if (_options.Count < count)
         {
-            OfferTalents(build);
+            // At maximum health, armour and talent ranks, only temporary buffs may remain.
+            Offer("gold", DataBook.Text("Temple.Coins", "Сокровища"), RewardCategory.Treasure, HubArt.Coin,
+                DataBook.Format("Temple.Prize", $"+{Floor} золота"),
+                DataBook.Text("Temple.CoinsHint", "Потрать золото в хабе после поражения."),
+                DataBook.Text("VikingRewardsManager.67", "Сразу"), () => Expedition.Collect(Floor));
         }
-        if (upgrade && build.DamageUpgrades < RunBuild.MaxDamageUpgrades)
+        if (_options.Count < count)
         {
-            Offer(EdgeInfo(_player is PlayerArcher), build.UpgradeDamage);
+            // A fully trained hero with full health may be down to three temporary cards and gold.
+            var potion = Expedition.Item("power");
+            Offer(potion.Id, potion.Name, RewardCategory.Damage, HubArt.Icon(potion),
+                DataBook.Format("HubShop.17", $"+{potion.Bonus} к урону"), potion.Description,
+                DataBook.Text("VikingRewardsManager.67", "Сразу"),
+                () => _player.Build.Empower(DataBook.Int("potion.power", 3), potion.Bonus));
         }
-        bool canExpand = build.HealthUpgrades < RunBuild.MaxHealthUpgrades;
-        if (upgrade && canExpand)
-        {
-            OfferHealth(build);
-        }
-        if (_player.XP < _player.MaxHealth)
-        {
-            if (Floor > 20)
-            {
-                OfferHealing("heal4", DataBook.Text("VikingRewardsManager.85", "Сильное лечение"),
-                    DataBook.Int("reward.healDeep", 4)); // Сильное лечение
-            }
-            else if (upgrade)
-            {
-                OfferHealing("heal3", DataBook.Text("VikingRewardsManager.84", "Большое лечение"),
-                    DataBook.Int("reward.healLarge", 3)); // Большое лечение
-            }
-            else
-            {
-                OfferHealing("heal2", DataBook.Text("VikingRewardsManager.64", "Лечение"),
-                    DataBook.Int("reward.heal", 2)); // Лечение
-            }
-        }
-
-        bool speedFloor = Floor is 7 or 9 or 13 or 17 || Floor >= 26 && (Floor - 26) % 9 == 0;
-        if (speedFloor && _player.Model.Speed < SpeedManager.MaxRank)
-        {
-            int rank = _player.Model.Speed + 1;
-            Offer(SpeedInfo(rank), () => _player.AddSpeed(1));
-        }
-        if (_options.Count < 3)
-        {
-            bool armorFloor = Floor < 20 ? Floor % 4 == 3 : Floor % 3 == 2;
-            if (armorFloor && build.WardCapacity < Mathf.Min(build.WardLimit, RunBuild.WardUpgrades))
-            {
-                Offer(ArmorInfo(), build.UpgradeArmor);
-            }
-            else if (build.WardCapacity < build.WardLimit)
-            {
-                Offer("ward", DataBook.Text("VikingRewardsManager.75", "Оберег"), RewardCategory.Protection, SagaArt.Symbol(5), DataBook.Format("VikingRewardsManager.76", $"+{RunBuild.FloorWard} к броне"),
-                    DataBook.Text("VikingRewardsManager.77", "Синих сердец не может быть больше, чем красных."), NextFloor, () => _player.NextBonus = FloorBonus.Block);
-            }
-            else if (_options.Count == 0 && canExpand)
-            {
-                OfferHealth(build);
-            }
-        }
-        if (_options.Count < 3)
-        {
-            Offer("dash", DataBook.Text("VikingRewardsManager.78", "Рывок"), RewardCategory.Agility, SagaArt.Symbol(0), DataBook.Text("VikingRewardsManager.79", "Два шага подряд"),
-                DataBook.Text("VikingRewardsManager.80", "Нажми «Рывок» слева, когда захочешь пройти дважды."), NextFloor, () => _player.NextBonus = FloorBonus.FreeStep);
-        }
-        if (_options.Count < 3)
-        {
-            Offer("strike", DataBook.Text("VikingRewardsManager.81", "Натиск"), RewardCategory.Damage, SagaArt.Symbol(4), DataBook.Format("VikingRewardsManager.82", $"+{RunBuild.StrikeDamage} к первой атаке"),
-                DataBook.Format("VikingRewardsManager.83", $"+{RunBuild.StrikeHeal} сердце за первую победу."), NextFloor, () => _player.NextBonus = FloorBonus.Strike);
-        }
-
-        PrepareTalentPages(build);
         if (Fellowship.RogerActive)
         {
             Offer(RogerInfo(), Fellowship.TrainRoger);
         }
         return _options;
+    }
+
+    private void AddUpgrades(TalentOffers deck, RunBuild build)
+    {
+        void Regular(string id, System.Action offer) => deck.Add(id, Tier(id).Value, false, offer);
+
+        if (build.DamageUpgrades < RunBuild.MaxDamageUpgrades)
+        {
+            Regular("edge", () => Offer(EdgeInfo(_player is PlayerArcher), build.UpgradeDamage));
+        }
+        if (build.HealthUpgrades < RunBuild.MaxHealthUpgrades)
+        {
+            Regular("heart", () => OfferHealth(build));
+        }
+        if (_player.XP < _player.MaxHealth)
+        {
+            if (Floor > 20)
+            {
+                Regular("heal4", () => OfferHealing("heal4", DataBook.Text("VikingRewardsManager.85", "Сильное лечение"),
+                    DataBook.Int("reward.healDeep", 4)));
+            }
+            else if (RunFloors.IsUpgrade(Floor))
+            {
+                Regular("heal3", () => OfferHealing("heal3", DataBook.Text("VikingRewardsManager.84", "Большое лечение"),
+                    DataBook.Int("reward.healLarge", 3)));
+            }
+            else
+            {
+                Regular("heal2", () => OfferHealing("heal2", DataBook.Text("VikingRewardsManager.64", "Лечение"),
+                    DataBook.Int("reward.heal", 2)));
+            }
+        }
+        if (build.WardCapacity < build.WardLimit)
+        {
+            if (build.WardCapacity < RunBuild.WardUpgrades)
+            {
+                Regular("armor", () => Offer(ArmorInfo(), build.UpgradeArmor));
+            }
+            Regular("ward", () => Offer("ward", DataBook.Text("VikingRewardsManager.75", "Оберег"), RewardCategory.Protection,
+                SagaArt.Symbol(5), DataBook.Format("VikingRewardsManager.76", $"+{RunBuild.FloorWard} к броне"),
+                DataBook.Text("VikingRewardsManager.77", "Синих сердец не может быть больше, чем красных."), NextFloor,
+                () => _player.NextBonus = FloorBonus.Block));
+        }
+        Regular("dash", () => Offer("dash", DataBook.Text("VikingRewardsManager.78", "Рывок"), RewardCategory.Agility,
+            SagaArt.Symbol(0), DataBook.Text("VikingRewardsManager.79", "Два шага подряд"),
+            DataBook.Text("VikingRewardsManager.80", "Нажми «Рывок» слева, когда захочешь пройти дважды."), NextFloor,
+            () => _player.NextBonus = FloorBonus.FreeStep));
+        Regular("strike", () => Offer("strike", DataBook.Text("VikingRewardsManager.81", "Натиск"), RewardCategory.Damage,
+            SagaArt.Symbol(4), DataBook.Format("VikingRewardsManager.82", $"+{RunBuild.StrikeDamage} к первой атаке"),
+            DataBook.Format("VikingRewardsManager.83", $"+{RunBuild.StrikeHeal} сердце за первую победу."), NextFloor,
+            () => _player.NextBonus = FloorBonus.Strike));
     }
 
     private static string Ranked(string name, int rank) => name + (rank == 1 ? " I" : " II");
@@ -287,17 +279,12 @@ public partial class VikingRewardsManager : BaseRewardsManager
 
     protected override void ProcessingPlayerRewardChouse(PlayerChouseReward choice)
     {
-        var current = _pageCards.Count > 0 ? _pageCards : _options;
-        if (!gameObject.activeInHierarchy || !current.Contains(choice.Reward))
+        if (!gameObject.activeInHierarchy || !_options.Contains(choice.Reward))
         {
             return;
         }
         BootStrap.MusicManager.PlaySound("Button");
         choice.Reward.Action();
-        if (choice.Reward == _trioCard)
-        {
-            return;
-        }
         ClearOptions();
         gameObject.SetActive(false);
         BootStrap.EventBus.Raise(new NextLevel());
@@ -305,7 +292,6 @@ public partial class VikingRewardsManager : BaseRewardsManager
 
     private void ClearOptions()
     {
-        ClearTalentPages();
         foreach (var reward in _options)
         {
             Destroy(reward);

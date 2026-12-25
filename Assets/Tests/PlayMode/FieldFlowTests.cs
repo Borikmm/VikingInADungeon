@@ -62,9 +62,16 @@ namespace Viking.Tests
             Assert.AreEqual(hp, Read(Hero, "XP"), "Advancing after a push is a full enemy turn");
 
             PutWarrior(enemy, 3);
-            PressVisibleButton("Barrel");
-            Assert.AreEqual(true, Read(field, "Aiming"));
-            Tap(Cell(enemy));
+            var cask = RouteCell(3, 1);
+            Call(field, "PlaceBarrel", cask);
+            Assert.IsFalse(CanPress("Barrel"));
+            Tap(cask);
+            Assert.AreEqual(true, Read(cask, "IsBlocked"));
+            Assert.AreEqual(true, Call(skills, "Ready", barrel));
+            Click("Meele attack");
+            yield return Until(() => GameObject.Find("Hint.Barrel"), "barrel melee prompt");
+            yield return Snapshot("barrel-strike");
+            Tap(cask);
             yield return Ready();
             Assert.AreEqual(false, Call(skills, "Ready", barrel));
             Assert.IsEmpty(Enemies);
@@ -121,7 +128,8 @@ namespace Viking.Tests
             var red = items.Single(item => Read(item, "Kind").ToString() == "Power");
             var blue = items.Single(item => Read(item, "Kind").ToString() == "Shield");
             Assert.IsTrue(CanPress("Push"));
-            Assert.IsTrue(CanPress("Barrel"));
+            Assert.IsFalse(CanPress("Barrel"));
+            Assert.IsNotNull(GameObject.Find("FieldBarrel"));
             var danger = (IList)Read(field, "_danger");
             Assert.That(danger.Count, Is.InRange(1, 6));
             for (int i = 1; i < danger.Count; i++)

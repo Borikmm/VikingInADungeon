@@ -21,6 +21,81 @@ internal static class CombatFloat
         Rise(root, label, -.16f);
     }
 
+    // Show each pool actually spent. A blue heart absorbs damage, it doesn't reduce the hit to zero.
+    internal static void Received(Player hero, int red, int blue, bool guard, bool block, bool rune)
+    {
+        if (!hero.ThisMapSell)
+        {
+            return;
+        }
+        var build = hero.Build;
+        bool crowd = build.BeforeCrowd >= 0;
+        bool cover = build.Prevented > 0;
+        if (!guard && !block && !rune && !crowd && !cover && blue == 0 && red > 0)
+        {
+            Damage(hero, red);
+            return;
+        }
+
+        var root = Root(hero, "ReceivedHit", 0);
+        root.position += Vector3.up * hero.CardHeight();
+        var icons = new System.Collections.Generic.List<(string name, Sprite art)>();
+        if (guard)
+        {
+            icons.Add(("Guard", VikingRewardsManager.TalentInfo(HeroPath.Berserker, PathTalent.Support, build.SupportRank).Icon()));
+        }
+        if (crowd)
+        {
+            icons.Add(("Crowd", Feats.Icon(Feat.Crowd)));
+        }
+        if (block)
+        {
+            icons.Add(("Shield", GuardianShield.Icon));
+        }
+        if (rune)
+        {
+            icons.Add(("Rune", HubArt.Rune(2)));
+        }
+        if (cover)
+        {
+            icons.Add(("Cover", Feats.Icon(Feat.Cover)));
+        }
+        if (build.ProtectedTurns > 0)
+        {
+            icons.Add(("Immunity", HubArt.Icon(Expedition.Item("immunity"))));
+        }
+
+        string value = blue > 0 ? $"<color=#66DFFF>−{blue}</color>" : "";
+        if (red > 0)
+        {
+            value += (blue > 0 ? " " : "") + $"<color=#FF8979>−{red}</color>";
+        }
+        if (value.Length == 0)
+        {
+            value = "0";
+        }
+        if (icons.Count > 0)
+        {
+            value += $" <size=78%><color=#FFE4AD>({build.Incoming})</color></size>";
+        }
+        var label = Label(root, value, 4.5f, Color.white);
+        float textWidth = label.preferredWidth;
+        float symbols = icons.Count * .43f;
+        float width = symbols + textWidth;
+        label.rectTransform.sizeDelta = new Vector2(textWidth + .1f, .55f);
+        label.transform.localPosition = Vector3.right * (symbols / 2);
+        Backing(root, Mathf.Max(1f, width + .42f), .62f);
+
+        for (int i = 0; i < icons.Count; i++)
+        {
+            var icon = new GameObject(icons[i].name).AddComponent<SpriteRenderer>();
+            icon.transform.SetParent(root, false);
+            SagaArt.Fit(icon, icons[i].art, .41f, .41f, 118);
+            icon.transform.localPosition = Vector3.right * ((i + .5f) * .43f - width / 2);
+        }
+        Rise(root, label, -.07f);
+    }
+
     internal static void Card(BaseEntity target, System.Collections.Generic.IList<Feat> effects, string value)
     {
         if (!target || !target.ThisMapSell)
@@ -51,7 +126,7 @@ internal static class CombatFloat
         Rise(root, text, -.09f);
     }
 
-    internal static void Coin(Enemy target, int amount)
+    internal static void Coin(BaseEntity target, int amount)
     {
         if (amount <= 0 || !target || !target.ThisMapSell)
         {

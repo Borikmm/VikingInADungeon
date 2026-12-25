@@ -119,18 +119,20 @@ public static class SagaHud
         {
             menu.gameObject.SetActive(false);
             BootStrap.EventBus.Raise(new CanAction());
-        }).transform, 0.5f, 0.5f, 540, 130, 0, 296);
-        Place(Button(menu.transform, "Achievements", DataBook.Text("SagaHud.03", "Достижения"), 1, game.OnnAchivements).transform,
-            0.5f, 0.5f, 540, 130, 0, 148);
+        }).transform, 0.5f, 0.5f, 540, 122, 0, 406);
+        Place(Button(menu.transform, "Achievements", DataBook.Text("SagaHud.03", "Задачи"), 1, game.OnnAchivements).transform,
+            0.5f, 0.5f, 540, 122, 0, 272);
         Place(Button(menu.transform, "Almanac", DataBook.Text("SagaHud.04", "Альманах"), 1, () =>
         {
             BootStrap.MusicManager.PlaySound("Button");
             EnemyAlmanac.Show(menu.transform);
-        }).transform, .5f, .5f, 540, 130);
+        }).transform, .5f, .5f, 540, 122, 0, 138);
+        Place(Button(menu.transform, "RunSettings", DataBook.Text("SagaMenu.06", "Настройки"), 1,
+            () => SoundSettings.InRun(menu.transform)).transform, .5f, .5f, 540, 122, 0, 4);
         Place(Button(menu.transform, "Restart", DataBook.Text("SagaHud.05", "Начать заново"), 1, game.ReloadLevel).transform,
-            0.5f, 0.5f, 540, 130, 0, -148);
+            0.5f, 0.5f, 540, 122, 0, -130);
         Place(Button(menu.transform, "Leave", DataBook.Text("SagaHud.06", "В главное меню"), 2, game.ExitInMenu).transform,
-            0.5f, 0.5f, 540, 130, 0, -296);
+            0.5f, 0.5f, 540, 122, 0, -264);
 
         if (DeveloperMode.Enabled)
         {
@@ -140,7 +142,7 @@ public static class SagaHud
                 BootStrap.EventBus.Raise(new CanAction());
                 DeveloperMode.ClearFloor(player.Map);
             });
-            Place(clear.transform, .5f, .5f, 540, 130, 0, -444);
+            Place(clear.transform, .5f, .5f, 540, 122, 0, -398);
         }
         var panel = result.transform;
         var shade = panel.Find("Overlay");

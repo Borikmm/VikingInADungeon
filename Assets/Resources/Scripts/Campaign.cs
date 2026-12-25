@@ -6,6 +6,12 @@ using UnityEngine;
 public sealed class CampaignRecord
 {
     public bool Hub;
+    public bool SeparateHubAccess;
+    public int TempleLevel;
+    public int RunesGathered;
+    public int LastRuneCount;
+    public int LastRuneGold;
+    public int StartingGold;
     public bool Bone;
     public int Gems;
     public int Selected = -1;
@@ -54,14 +60,21 @@ public sealed class CampaignRecord
         {
             LastBoss = 0;
         }
-        // Старые сохранения помнят открытую таверну и этаж продолжения, но не список побед.
+        TempleLevel = Mathf.Clamp(TempleLevel, 0, Temple.MaxLevel);
+        RunesGathered = Mathf.Max(0, RunesGathered);
+        StartingGold = Mathf.Max(0, StartingGold);
+        // Before the gold threshold was introduced an open tavern proved a boss victory.
+        // Never infer that victory again after migrating a profile.
         if (!Campaign.IsBoss(HighestBoss))
         {
-            HighestBoss = !Hub ? 0 : Bone || Levels[2] > 0 || Passage?.Floor is >= 51 and <= Campaign.Last ? 50 : 20;
+            HighestBoss = !SeparateHubAccess && Hub
+                ? (Bone || Levels[2] > 0 || Passage?.Floor is >= 51 and <= Campaign.Last ? 50 : 20)
+                : 0;
         }
         HighestBoss = Mathf.Max(HighestBoss, LastBoss);
-        Hub |= HighestBoss >= 20;
-        if (!Hub || Passage == null || Passage.Floor < 20 || Passage.Floor > Campaign.Last ||
+        Hub |= TempleLevel > 0 || !SeparateHubAccess && HighestBoss >= 20;
+        SeparateHubAccess = true;
+        if (Passage == null || Passage.Floor < 20 || Passage.Floor > Campaign.Last ||
             !Enum.IsDefined(typeof(HeroPath), Passage.Path))
         {
             if (LastBoss != Campaign.Last)
@@ -113,6 +126,7 @@ public sealed class CampaignRecord
     internal void ClearRun()
     {
         Passage = null;
+        RunesGathered = 0;
         Roger = RogerPower = RogerUpgrades = 0;
         Array.Clear(Ready, 0, Ready.Length);
         Array.Clear(Meetings, 0, Meetings.Length);
@@ -210,6 +224,7 @@ public static class Campaign
 {
     public const int Last = 100;
     private static CampaignRecord Record => BootStrap.GameInfoManager.Pack.Journey;
+    public static bool BossReward => BootStrap.GameInfoManager != null && Record.HighestBoss >= 20;
     public static bool Unlocked => BootStrap.GameInfoManager != null && Record.Hub;
     public static int NextFloor => Record.Passage?.Floor ?? 1;
     public static int CurrentFloor { get; internal set; } = 1;
@@ -224,6 +239,7 @@ public static class Campaign
     {
         if (!Unlocked)
         {
+            Record.SeparateHubAccess = true;
             Record.Hub = true;
             Expedition.Save();
         }
@@ -231,7 +247,7 @@ public static class Campaign
 
     internal static void LegacyVictory()
     {
-        Record.Hub = true;
+        Record.HighestBoss = Mathf.Max(Record.HighestBoss, 20);
         Record.Restore();
         Expedition.Save();
     }
@@ -248,6 +264,10 @@ public static class Campaign
     {
         PrepareHero();
         CurrentFloor = NextFloor;
+        if (CurrentFloor == 1 || IsBoss(CurrentFloor))
+        {
+            Record.StartingGold = Expedition.Gold;
+        }
         if (CurrentFloor == 1)
         {
             Record.ClearRun();
@@ -268,7 +288,7 @@ public static class Campaign
         {
             return;
         }
-        Record.Hub = true;
+        Record.SeparateHubAccess = true;
         Record.LastBoss = floor;
         Record.HighestBoss = Mathf.Max(Record.HighestBoss, floor);
         if (floor == 50 && !Fellowship.Recruited(2) &&
@@ -279,9 +299,10 @@ public static class Campaign
         // Золото, точка старта и результат боя попадают в одну запись.
         var pack = BootStrap.GameInfoManager.Pack;
         int gold = DungeonBoss.Setting("gold", 65, 165, 350);
-        pack.Gold = (int)Math.Min(int.MaxValue, (long)pack.Gold + Math.Max(0, gold));
+        pack.Credit(gold);
         if (floor == Last)
         {
+            pack.SettleRunes(Record.RunesGathered);
             Record.ClearRun();
             Expedition.Finish(true);
             return;
@@ -290,8 +311,12 @@ public static class Campaign
         Expedition.Save();
     }
 
+    internal static string RuneSummary => DataBook.Format("Temple.Runes",
+        $"Собрано рун — {Record.LastRuneCount}. За них ты получаешь ещё {Record.LastRuneGold} золота.");
+
     internal static void End()
     {
+        BootStrap.GameInfoManager.Pack.SettleRunes(Record.RunesGathered);
         Record.ClearRun();
         Expedition.Save();
     }

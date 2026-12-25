@@ -93,7 +93,7 @@ namespace Viking.Tests
             yield return Snapshot("health-full");
             Damage(Hero, 7);
             yield return new WaitForSeconds(.4f);
-            Assert.AreEqual(5, Read(Hero, "XP"));
+            Assert.AreEqual(3, Read(Hero, "XP"));
             yield return Snapshot("health-hit");
 
             var floor = GameObject.Find("Canvas/Floor");

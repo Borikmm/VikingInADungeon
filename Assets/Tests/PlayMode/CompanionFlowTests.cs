@@ -240,6 +240,8 @@ namespace Viking.Tests
         public IEnumerator PartyRareWarriorThrowsBoneOnceAndAwardsStoneOnlyOnce()
         {
             yield return PartyBoard();
+            var state = ExpeditionState();
+            state.GetType().GetField("HighestBoss").SetValue(state, 20);
             StartPartyFloor(21);
             var book = GameType("DataBook");
             var values = (IDictionary)book.GetField("_data", BindingFlags.Static | BindingFlags.NonPublic)
@@ -266,10 +268,12 @@ namespace Viking.Tests
                 yield return AwaitBoss(Call(warrior, "Action"));
                 Assert.AreNotSame(start, Cell(warrior));
                 Assert.AreEqual(hp - 1, Read(Hero, "XP"));
+                int coins = (int)ExpeditionValue("Gold");
                 int stones = (int)TeamValue("Stones");
                 Damage(warrior, 500);
                 Damage(warrior, 500);
                 Assert.AreEqual(stones + 1, TeamValue("Stones"));
+                Assert.AreEqual(coins + 4, ExpeditionValue("Gold"), "Double gold for one rare warrior");
             }
             finally
             {

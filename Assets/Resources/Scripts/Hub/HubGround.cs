@@ -12,18 +12,19 @@ internal sealed class HubGround
     internal const int Forge = 1;
     internal const int Supplies = 2;
     internal const int Gate = 3;
-    internal const int Seats = 4;
+    internal const int Shrine = 4;
+    internal const int Seats = 5;
     private readonly Dictionary<Hex, int> _blocked = new();
     private readonly FlatHexGrid _grid = new(Width, Height, 0);
 
     private static readonly Hex[] Locations =
     {
-        (11, 3), (1, 3), (2, 0), (10, 0), (4, 5), (6, 5), (8, 5)
+        (11, 3), (1, 3), (2, 0), (10, 0), (6, 0), (4, 5), (6, 5), (8, 5)
     };
 
     internal static readonly string[] Names =
     {
-        "Shop-Skin", "Shop-Axe", "Shop-Potions", "HubDepart", "Friend-0", "Friend-1", "Friend-2"
+        "Shop-Skin", "Shop-Axe", "Shop-Potions", "HubDepart", "VikingTemple", "Friend-0", "Friend-1", "Friend-2"
     };
 
     internal HubGround(System.Func<int, bool> recruited)
@@ -63,6 +64,7 @@ internal sealed class HubGround
         Forge => DataBook.Text("HubView.05", "Кузница"),
         Supplies => DataBook.Text("HubView.07", "Припасы"),
         Gate => DataBook.Text("Voyage16.Gate", "В поход"),
+        Shrine => DataBook.Text("Temple.Name", "Храм викингов"),
         _ => Fellowship.Name(id - Seats)
     };
 

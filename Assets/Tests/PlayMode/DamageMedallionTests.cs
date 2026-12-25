@@ -23,7 +23,17 @@ namespace Viking.Tests
             }
             string Caption(string name) =>
                 (string)Read(disc.transform.Find(name).GetComponent("TextMeshProUGUI"), "text");
-            Assert.AreEqual(action, Caption("DamageAction"));
+            Assert.IsNull(disc.transform.Find("DamageAction"));
+            var symbol = disc.transform.Find("HeldWeapon").GetComponent<Image>();
+            string expected = action switch
+            {
+                "Кулак" => "Fist0",
+                "Нож" => "Symbols6",
+                "Выстрел" => "Objects4",
+                _ => "Arsenal0"
+            };
+            Assert.AreEqual(expected, symbol.sprite.name);
+            Assert.AreEqual(action == "Бросок", disc.transform.Find("ThrowPreview").GetComponent<Image>().enabled);
             Assert.AreEqual(amount > 0 ? amount.ToString() : "—", Caption("DamageValue"));
         }
 

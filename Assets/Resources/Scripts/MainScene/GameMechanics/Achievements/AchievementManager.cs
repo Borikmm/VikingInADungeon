@@ -35,6 +35,8 @@ public class AchievementsManager : MonoBehaviour
     private string savePathRewards;
     private AchivementUI _UIManager;
 
+    private bool _initialized;
+
     private void Awake()
     {
         if (Instance == null)
@@ -49,7 +51,7 @@ public class AchievementsManager : MonoBehaviour
 
 
             _achTypeButtonsManager.Init(this);
-            //UpdateUI(); Тут я не обновляю, потому что это делается строчкой выше
+            _initialized = true;
 
 
         }
@@ -205,6 +207,15 @@ public class AchievementsManager : MonoBehaviour
             return;
         }
         var achievement = item.value;
+        if (achievement.type != AchievementType.Common)
+        {
+            bool archer = BootStrap.GameInfoManager.PlayerClassNow == PlayerClasses.archer;
+            if (achievement.type != (archer ? AchievementType.Archer : AchievementType.Warrior) ||
+                archer && !CheckReward("PlayerArcher"))
+            {
+                return;
+            }
+        }
         if (progress[id] >= achievement.maxProgress)
         {
             return;
@@ -239,7 +250,14 @@ public class AchievementsManager : MonoBehaviour
     public void SyncArcher()
     {
         bool unlocked = Fellowship.Recruited(1);
-        if (rewards["PlayerArcher"] == unlocked && isOpen["ArcherKnife"] == unlocked)
+        // Two counters in early saves also counted Viking kills before rescue.
+        bool repaired = !unlocked && (progress["Kill25Archers"] > 0 || progress["Kill50Range"] > 0);
+        if (repaired)
+        {
+            progress["Kill25Archers"] = 0;
+            progress["Kill50Range"] = 0;
+        }
+        if (!repaired && rewards["PlayerArcher"] == unlocked && isOpen["ArcherKnife"] == unlocked)
         {
             return;
         }
@@ -360,6 +378,21 @@ public class AchievementsManager : MonoBehaviour
 
     public void UpdateUI()
     {
-        _UIManager.RefreshUI(progress);
+        // Awake selects the default tab before BootStrap necessarily owns this profile.
+        // Build cards on demand. Presentation must never update persisted counters.
+        if (!_initialized || !BootStrap.Instance || BootStrap.GameInfoManager?.Pack == null)
+        {
+            return;
+        }
+
+        var hub = achievementsDict["HubGold"].value;
+        hub.maxProgress = Expedition.HubThreshold;
+        hub.description = DataBook.Format("tasks17.saveGold", $"Накопи {Expedition.HubThreshold} монет");
+        var shown = new Dictionary<string, float>(progress)
+        {
+            ["HubGold"] = Campaign.Unlocked ? hub.maxProgress : Mathf.Min(Expedition.Gold, hub.maxProgress),
+            ["Finall"] = Campaign.BossReward ? 1 : progress["Finall"]
+        };
+        _UIManager.RefreshUI(shown);
     }
 }

@@ -94,7 +94,7 @@ internal sealed class DeveloperPanel : MonoBehaviour
             Label(DataBook.Text("DeveloperPanel.06", "Проверяй игру в отдельном профиле"), 960, 597, 1440, 55, SagaMenu.Gold);
             Label(DataBook.Text("DeveloperPanel.07", "Включи его вверху справа. Можно будет выбрать этаж, встретить помощников"),
                 960, 708, 1640, 38, HubUi.Pale);
-            Label(DataBook.Text("DeveloperPanel.08", "и открыть достижения. Твой обычный прогресс сохранится."),
+            Label(DataBook.Text("DeveloperPanel.08", "и открыть задачи. Твой обычный прогресс сохранится."),
                 960, 770, 1600, 38, HubUi.Pale);
             return;
         }
@@ -103,7 +103,7 @@ internal sealed class DeveloperPanel : MonoBehaviour
             960, 180, 1720, 34, HubUi.Mint);
         Tab("DevQuick", DataBook.Text("DeveloperPanel.10", "Быстрый старт"), 365, Section.Quick);
         Tab("DevLate", DataBook.Text("DeveloperPanel.11", "Поздние события"), 960, Section.Late);
-        Tab("DevAchievements", DataBook.Text("DeveloperPanel.12", "Достижения"), 1555, Section.Achievements);
+        Tab("DevAchievements", DataBook.Text("DeveloperPanel.12", "Задачи"), 1555, Section.Achievements);
         switch (_section)
         {
             case Section.Quick:
@@ -372,7 +372,7 @@ internal sealed class DeveloperPanel : MonoBehaviour
             _page++;
             Draw();
         }).interactable = _page + 1 < pages;
-        Control("DevAll", DataBook.Text("DeveloperPanel.37", "Открыть все достижения"), 1498, 970, 690, 102, () =>
+        Control("DevAll", DataBook.Text("DeveloperPanel.37", "Открыть все задачи"), 1498, 970, 690, 102, () =>
         {
             DeveloperMode.Grant();
             Draw();

@@ -1,0 +1,160 @@
+using System.Collections.Generic;
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using static SagaMenu;
+
+internal static class TaskDetails
+{
+    private readonly struct Prize
+    {
+        internal readonly Sprite Icon;
+        internal readonly string Title;
+        internal readonly Rarity Tier;
+
+        internal Prize(Sprite icon, string title, Rarity tier)
+        {
+            Icon = icon;
+            Title = title;
+            Tier = tier;
+        }
+    }
+
+    private static List<Prize> Prizes(AchievementData task)
+    {
+        var result = new List<Prize>();
+        if (task.unlockPages != null)
+        {
+            foreach (var page in task.unlockPages)
+            {
+                var rarity = page.art switch
+                {
+                    UnlockPage.Emblem.Forge or UnlockPage.Emblem.Horn => Rarity.Epic,
+                    UnlockPage.Emblem.Paths or UnlockPage.Emblem.Boss => Rarity.Legendary,
+                    UnlockPage.Emblem.Chandelier or UnlockPage.Emblem.Knife or UnlockPage.Emblem.Axe => Rarity.Rare,
+                    UnlockPage.Emblem.Ice or UnlockPage.Emblem.Abyss or UnlockPage.Emblem.Chasm => Rarity.Unusual,
+                    _ => Rarity.Common
+                };
+                result.Add(new Prize(page.Icon ?? SagaArt.Item(7), page.title, rarity));
+            }
+        }
+        switch (task.id)
+        {
+            case "Stage5":
+            case "Stage10":
+                result.Add(new Prize(SagaArt.Item(8), DataBook.Text("tasks17.heart", "+1 к здоровью Викинга"), Rarity.Rare));
+                break;
+            case "Finall":
+                result.Add(new Prize(SagaArt.Item(7), DataBook.Text("tasks17.choice", "+1 карта на выбор"), Rarity.Legendary));
+                result.Add(new Prize(SagaArt.Actor(5), DataBook.Text("tasks17.arena", "Старт с 20-го этажа"), Rarity.Epic));
+                break;
+            case "HubGold":
+                result.Add(new Prize(HubArt.Stall(0), DataBook.Text("tasks17.hub", "Вход в хаб после гибели"), Rarity.Legendary));
+                break;
+            case "FirstBlood":
+                result.Add(new Prize(SagaArt.Landscape(0), DataBook.Text("tasks17.crates", "Ящики на этажах"), Rarity.Common));
+                break;
+            case "ArcherPlayerClass":
+                result.Add(new Prize(SagaArt.Actor(1), DataBook.Text("SagaMenu.18", "Лучник"), Rarity.Legendary));
+                break;
+        }
+        if (result.Count == 0)
+        {
+            Rarity tier = task.id.EndsWith("Boss") ? Rarity.Legendary :
+                task.id.EndsWith("Kills") || task.id == "Kill100" ? Rarity.Epic :
+                task.id.EndsWith("Talent") || task.maxProgress >= 25 ? Rarity.Rare : Rarity.Common;
+            result.Add(new Prize(SagaArt.Insignia(1), DataBook.Text("tasks17.medal", "Медаль за задачу"), tier));
+        }
+        return result;
+    }
+
+    internal static void Open(Transform page, AchievementData task, float progress)
+    {
+        if (page.Find("TaskDetails"))
+        {
+            return;
+        }
+        BootStrap.MusicManager.PlaySound("Button");
+        var root = Place(Create(page, "TaskDetails"));
+        Art(root, null, true).color = new Color32(1, 10, 15, 243);
+        bool done = progress >= task.maxProgress;
+        var panel = Place(Create(root, "DetailPanel"), .08f, .03f, .92f, .97f);
+        var header = Place(Create(panel, "Header"), .22f, .832f, .78f, .984f);
+        Art(header, SagaArt.Frame(1));
+        string caption = done ? DataBook.Text("tasks17.done", "Задача выполнена") :
+            DataBook.Format("tasks17.progress", $"Задача  ·  {(int)progress} / {(int)task.maxProgress}");
+        Label(Place(Create(header, "Progress"), .1f, .06f, .9f, .94f), caption, 62, Gold);
+        var title = Label(Place(Create(panel, "Condition"), .035f, .684f, .965f, .824f),
+            task.description, 45, Cream);
+        title.font = SagaHud.Readable;
+        title.fontStyle = FontStyles.Bold;
+        title.textWrappingMode = TextWrappingModes.Normal;
+        var rewards = Prizes(task);
+        for (int i = 0; i < rewards.Count; i++)
+        {
+            float x = .5f + (i - (rewards.Count - 1) * .5f) * .282f;
+            Draw(Place(Create(panel, "Prize" + i), x - .128f, .173f, x + .128f, .674f),
+                rewards[i], done, i);
+        }
+        var back = Place(Create(panel, "TaskBack"), .32f, .016f, .68f, .144f);
+        Action(back, DataBook.Text("AchivementUI.02", "Назад"), 0);
+        back.GetComponent<Button>().onClick.AddListener(() =>
+        {
+            root.gameObject.SetActive(false);
+            Object.Destroy(root.gameObject);
+        });
+        panel.localScale = Vector3.one * .86f;
+        panel.DOScale(1, .2f).SetEase(Ease.OutBack).SetUpdate(true).SetLink(root.gameObject);
+    }
+
+    private static void Draw(RectTransform slot, Prize prize, bool done, int index)
+    {
+        Color color = prize.Tier switch
+        {
+            Rarity.Legendary => new Color32(255, 66, 45, 255),
+            Rarity.Epic => new Color32(207, 113, 255, 255),
+            Rarity.Rare => new Color32(93, 196, 255, 255),
+            Rarity.Unusual => new Color32(76, 254, 152, 255),
+            _ => new Color32(255, 218, 90, 255)
+        };
+        bool legendary = prize.Tier == Rarity.Legendary;
+        var halo = Art(Place(Create(slot, "Halo"), -.08f, .12f, 1.08f, 1.08f), RewardArt.Halo);
+        halo.preserveAspect = true;
+        halo.color = color;
+        halo.DOFade(.46f, .79f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo)
+            .SetUpdate(true).SetLink(slot.gameObject, LinkBehaviour.KillOnDisable);
+        for (int j = 0; j < (legendary ? 16 : 7); j++)
+        {
+            float x = .5f + (j % 2 == 0 ? 1 : -1) * (.27f + j % 4 * .04f);
+            var spark = Art(Place(Create(slot, "Spark"), x - .027f, .33f, x + .027f, .39f), RewardArt.Spark);
+            spark.color = color;
+            spark.preserveAspect = true;
+            spark.rectTransform.localScale = Vector3.zero;
+            DOTween.Sequence().SetUpdate(true).SetLink(slot.gameObject, LinkBehaviour.KillOnDisable)
+                .Append(spark.rectTransform.DOScale(legendary ? 1.42f : 1f, .32f))
+                .Append(spark.rectTransform.DOScale(0, .62f))
+                .Insert(0, spark.rectTransform.DOAnchorPosY(230 + 25 * (j % 3), .94f).SetEase(Ease.Linear))
+                .SetDelay(.082f * j).SetLoops(-1);
+        }
+
+        var token = Place(Create(slot, done ? "Known" : "Mystery"), .205f, .36f, .795f, .884f);
+        if (done)
+        {
+            Art(token, prize.Icon).preserveAspect = true;
+        }
+        else
+        {
+            var mark = Label(token, "?", 211, Cream);
+            mark.font = SagaHud.Readable;
+            mark.fontStyle = FontStyles.Bold;
+        }
+        token.DOAnchorPosY(16, .69f + .07f * index).SetEase(Ease.InOutSine)
+            .SetLoops(-1, LoopType.Yoyo).SetUpdate(true).SetLink(slot.gameObject, LinkBehaviour.KillOnDisable);
+        var label = Label(Place(Create(slot, "Rarity"), .005f, .018f, .995f, .307f),
+            done ? prize.Title : RewardArt.Tier(prize.Tier), 39, color);
+        label.font = SagaHud.Readable;
+        label.fontStyle = FontStyles.Bold;
+        label.textWrappingMode = TextWrappingModes.Normal;
+    }
+}

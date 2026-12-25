@@ -449,26 +449,38 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         }
     }
 
-    public override async UniTask<bool> GetDamage(int damage)
+    public override UniTask<bool> GetDamage(int damage) => ReceiveAsync(damage, true);
+
+    internal UniTask<bool> TakeHazardAsync(int damage) => ReceiveAsync(damage, false);
+
+    private async UniTask<bool> ReceiveAsync(int damage, bool enemyHit)
     {
         if (_xp <= 0)
         {
             return true;
         }
         int block = Build.ArmorPoints;
+        int guard = Build.Guard;
+        int ward = Build.Ward;
+        int runes = Build.ShieldRunes;
         var skills = Build.Skills;
         bool charged = skills.Charged;
         bool grit = skills.Grit;
         bool surrounded = skills.Ready(Feat.Crowd) && Map &&
             BattleSkills.Neighbors(this, ThisMapSell).Skip(1).Any();
-        int loss = Build.ResolveHit(damage, surrounded);
-        if (Build.BeforeCrowd >= 0)
+        int loss = enemyHit ? Build.ResolveHit(damage, surrounded) : Build.ResolveHazard(damage, surrounded);
+        int absorbed = ward - Build.Ward;
+        int taken = 0;
+        if (loss > 0)
         {
-            SkillFX.Signal(this, Feat.Crowd, $"−{Mathf.Min(loss, _xp)} ({Build.BeforeCrowd})");
+            _playerXPBar.GetDamage(loss);
+            taken = _xp - _playerXPBar.XP;
+            _xp = _playerXPBar.XP;
         }
-        if (Build.Prevented > 0)
+        if (damage > 0)
         {
-            SkillFX.Signal(this, Feat.Cover, "−" + Build.Prevented);
+            CombatFloat.Received(this, taken, absorbed, guard > Build.Guard, block > Build.ArmorPoints,
+                runes > Build.ShieldRunes);
         }
         if (!charged && skills.Charged)
         {
@@ -478,7 +490,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         {
             SkillFX.Signal(this, Feat.Grit);
         }
-        if (block > 0 && Build.ArmorPoints == 0 && loss < _xp && Build.Path == HeroPath.Guardian)
+        if (block > 0 && Build.ArmorPoints == 0 && _xp > 0 && Build.Path == HeroPath.Guardian)
         {
             _shieldPending = true;
         }
@@ -486,13 +498,6 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
         if (loss == 0)
         {
             return false;
-        }
-        _playerXPBar.GetDamage(loss);
-        int taken = _xp - _playerXPBar.XP;
-        _xp = _playerXPBar.XP;
-        if (taken > 0 && Build.BeforeCrowd < 0)
-        {
-            CombatFloat.Damage(this, taken);
         }
         if (taken > 0 && _xp > 0)
         {
@@ -548,16 +553,15 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
 
     private void SetInitialStats()
     {
-        _xp = _xpPlayer;
+        _xp = this is PlayerArcher
+            ? DataBook.Int("archer.health", _xpPlayer)
+            : DataBook.Int("viking.health", _xpPlayer);
         if (!IsTutor)
         {
-            _xp = this is PlayerArcher
-                ? DataBook.Int("archer.health", 4) // Начальное здоровье Лучника
-                : DataBook.Int("viking.health", 5); // Начальное здоровье Викинга
             _xp += Expedition.ExtraHealth;
             Build.WeaponPower = Expedition.AxePower;
+            ChangeStartXP();
         }
-        ChangeStartXP();
         Build.WardLimit = _xp;
     }
 

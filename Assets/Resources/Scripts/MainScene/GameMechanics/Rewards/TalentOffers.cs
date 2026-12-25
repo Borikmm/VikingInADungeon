@@ -1,44 +1,89 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
+using UnityEngine;
+using Random = UnityEngine.Random;
 
-// Keep the two milestone choices and the two return techniques out of the open catalogue.
-internal static class TalentOffers
+// Roll only the displayed choices. No ScriptableObjects or sprites are created for the rejected cards.
+internal sealed class TalentOffers
 {
-    internal static Feat[] Trio(int floor, RunSkills skills)
+    private readonly List<(int weight, Action offer)> _talents = new();
+    private readonly List<(int weight, Action offer)> _regular = new();
+
+    internal static int Count(bool boss, int temple) => 3 + (boss ? 1 : 0) + (temple > 0 ? 1 : 0);
+
+    internal static int Weight(Rarity rarity, string id)
     {
-        int group = floor switch
+        int weight = rarity switch
         {
-            9 or 13 => 1,
-            17 or 19 => 2,
-            _ => 0
+            Rarity.Common => DataBook.Int("draw.common", 100),
+            Rarity.Unusual => DataBook.Int("draw.unusual", 60),
+            Rarity.Rare => DataBook.Int("draw.rare", 32),
+            Rarity.Epic => DataBook.Int("draw.epic", 7),
+            _ => DataBook.Int("draw.legendary", 1)
         };
-        if (group == 0 || Feats.All.Any(f => Feats.Group(f) == group && skills.Rank(f) > 0))
+        // Temporary shields and permanent armour both used to be guaranteed.
+        return id switch
         {
-            return null;
-        }
-        return Feats.All.Where(f => Feats.Group(f) == group).ToArray();
+            "ward" => Mathf.Max(1, weight * DataBook.Int("draw.ward", 15) / 100),
+            "armor" => Mathf.Max(1, weight * DataBook.Int("draw.armor", 50) / 100),
+            _ => Mathf.Max(1, weight)
+        };
     }
 
-    internal static List<Feat[]> Pages(RunSkills skills, HeroPath path, bool barrel)
+    internal static IEnumerable<Feat> Available(int floor, RunSkills skills, HeroPath path, bool barrel)
     {
-        var choices = Feats.All.Where(f => Feats.Path(f) == path && skills.CanLearn(f)
-            && (barrel || f != Feat.Barrel || skills.Rank(f) > 0)).ToArray();
-        var pages = new List<Feat[]>();
-        var special = choices.Where(f => Feats.Group(f) == 3).ToArray();
-        if (special.Length > 0)
+        foreach (var feat in Feats.All)
         {
-            pages.Add(special);
+            if (Feats.Path(feat) != path || !skills.CanLearn(feat))
+            {
+                continue;
+            }
+            if (skills.Rank(feat) == 0)
+            {
+                int group = Feats.Group(feat);
+                if (group == 1 && floor < 9 || group == 2 && floor < 17 || feat == Feat.Barrel && !barrel)
+                {
+                    continue;
+                }
+            }
+            yield return feat;
         }
-        var available = choices.Where(f => Feats.Group(f) == 0 || skills.Rank(f) > 0)
-            .OrderByDescending(f => skills.Rank(f) > 0).ToArray();
-        int start = 0;
-        while (start < available.Length)
+    }
+
+    internal void Add(string id, Rarity rarity, bool talent, Action offer)
+    {
+        var pool = talent ? _talents : _regular;
+        pool.Add((Weight(rarity, id), offer));
+    }
+
+    internal void Deal(int floor, int count)
+    {
+        int chance = DataBook.Int("draw.talent", 40);
+        for (int i = 0; i < count; i++)
         {
-            // Four choices read better as two pairs than a single orphan at the end.
-            int size = available.Length - start == 4 ? 2 : 3;
-            pages.Add(available.Skip(start).Take(size).ToArray());
-            start += size;
+            bool guaranteed = floor % 5 == 0 && i < 3;
+            bool talent = _talents.Count > 0 && (_regular.Count == 0 || guaranteed || Random.Range(0, 100) < chance);
+            var pool = talent ? _talents : _regular;
+            if (pool.Count == 0)
+            {
+                break;
+            }
+            int total = 0;
+            foreach (var card in pool)
+            {
+                total += card.weight;
+            }
+            int roll = Random.Range(0, total);
+            for (int k = 0; k < pool.Count; k++)
+            {
+                roll -= pool[k].weight;
+                if (roll < 0)
+                {
+                    pool[k].offer();
+                    pool.RemoveAt(k);
+                    break;
+                }
+            }
         }
-        return pages;
     }
 }

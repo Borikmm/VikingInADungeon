@@ -27,6 +27,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     public int BossStage = 20;
     public static bool MapHollow;
     private bool _changingFloor;
+    private bool _checkedLastHeart;
     private bool _ended;
     private RunGuidance _guidance;
     private ExpeditionBar _bag;
@@ -130,6 +131,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     protected void SpawnEnemys(int floor)
     {
         MapHollow = false;
+        _checkedLastHeart = false;
         Allies.Enter(map, floor, Campaign.IsBoss(floor));
         if (Campaign.IsBoss(floor))
         {
@@ -246,6 +248,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
 
+        CheckLastHeart();
         if (_stage == 3 || _stage == 4)
         {
             BeginPathChoiceAsync().Forget();
@@ -289,6 +292,20 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _guidance.ShowRewards(rewardsManager, _stage);
     }
 
+    private void CheckLastHeart()
+    {
+        if (_checkedLastHeart || !MapHollow || !_player || _player.IsTutor)
+        {
+            return;
+        }
+        _checkedLastHeart = true;
+        if (_player.XP == 1)
+        {
+            Expedition.Collect(_stage);
+            CombatFloat.Coin(_player, _stage);
+        }
+    }
+
     private void LateUpdate()
     {
         if (DeveloperMode.Enabled)
@@ -299,6 +316,10 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             Allies.ExitLocked || AchievementsManager.Instance.IsRevealing || MainGameLoopMechanic.IsTutor)
         {
             return;
+        }
+        if (!_player.IsBusy)
+        {
+            CheckLastHeart();
         }
         if (Campaign.IsBoss(_stage))
         {
@@ -313,6 +334,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         await UniTask.Delay(820, cancellationToken: destroyCancellationToken);
         await UniTask.WaitUntil(() => !_player.IsBusy && !AchievementsManager.Instance.IsRevealing,
             cancellationToken: destroyCancellationToken);
+        CheckLastHeart();
         _changingFloor = true;
         Campaign.Return(_player, _stage);
         ExitInMenu();

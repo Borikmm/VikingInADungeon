@@ -158,6 +158,8 @@ namespace Viking.Tests
             yield return null;
             var archer = Find("Archer");
             var assassin = Find("Assassin");
+            // Two arrows and a dagger deal four damage before the final detour.
+            Call(Hero, "PlusMaxXP", 2);
             int health = (int)Read(Hero, "XP");
             var sprite = assassin.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite;
             Assert.AreEqual("Bulwarks6", sprite.name);

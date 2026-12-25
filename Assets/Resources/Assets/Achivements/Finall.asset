@@ -19,5 +19,5 @@ MonoBehaviour:
   icon: {fileID: -4334188514475263772, guid: 549469a462c718c48866125c15be388b, type: 3}
   maxProgress: 1
   nextArchivements: []
-  startArchivement: 0
-  hiddenArchivement: 1
+  startArchivement: 1
+  hiddenArchivement: 0

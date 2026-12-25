@@ -1,26 +1,29 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 // A read-only view of the next hit, before the target's own defenses.
 internal sealed class DamageMedallion
 {
     private readonly TMP_Text _amount;
-    private readonly TMP_Text _action;
+    private readonly Image _weapon;
+    private readonly Image _flight;
+    internal static Sprite Fist => SagaArt.Slice("Fist", 0, new Rect(0, 0, 256, 256), 256, 256);
 
     public DamageMedallion(Transform parent)
     {
         var disc = SagaHud.Image(parent, "DamageMedallion", SagaArt.Plate(5)).transform;
         SagaHud.Place(disc, 0, 1, 309, 119, 171, -284);
-        var sword = SagaHud.Image(disc, "Sword", SagaArt.Symbol(4));
-        sword.preserveAspect = true;
-        SagaHud.Place(sword.transform, .5f, .5f, 85, 84, -102);
-        Caption(disc, DataBook.Text("DamageMedallion.01", "Урон"), 35, -4, 17, 107).color = Color.white;
+        _weapon = SagaHud.Image(disc, "HeldWeapon", null);
+        _weapon.preserveAspect = true;
+        SagaHud.Place(_weapon.transform, .5f, .5f, 90, 90, -93);
+        _flight = SagaHud.Image(disc, "ThrowPreview", SagaArt.Item(6));
+        _flight.preserveAspect = true;
+        SagaHud.Place(_flight.transform, .5f, .5f, 88, 39, -92, -30);
+        Caption(disc, DataBook.Text("DamageMedallion.01", "Урон"), 35, 3, 0, 100).color = Color.white;
         _amount = Caption(disc, "", 55, 87, 0, 72);
         _amount.name = "DamageValue";
         _amount.fontSizeMin = 38;
-        _action = Caption(disc, "", 23, -4, -22, 107);
-        _action.name = "DamageAction";
-        _action.color = SagaMenu.Gold;
     }
 
     private static TMP_Text Caption(Transform parent, string title, float size, float x, float y, float width)
@@ -39,22 +42,25 @@ internal sealed class DamageMedallion
     public void Refresh(Player player, bool knifeUnlocked)
     {
         var build = player.Build;
-        string action;
+        Sprite weapon;
+        bool throwing = player.HasAxe && player.ModeNow is PlayerVikingRangeAttackMode;
+        int tier = Expedition.Axe?.Tier ?? 0;
         int damage;
         bool useKnife = knifeUnlocked && (player.ModeNow is PlayerAttackMode || !build.CanShoot);
         if (player is PlayerArcher && !useKnife)
         {
-            action = DataBook.Text("DamageMedallion.02", "Выстрел");
+            weapon = HubArt.Weapon(tier, true);
             damage = build.ShotDamage;
         }
-        else if (player.HasAxe && player.ModeNow is PlayerVikingRangeAttackMode)
+        else if (throwing)
         {
-            action = DataBook.Text("DamageMedallion.03", "Бросок");
+            weapon = HubArt.Weapon(tier);
             damage = build.PreviewThrow(player.ThrowPower);
         }
         else
         {
-            action = player is PlayerArcher ? DataBook.Text("DamageMedallion.04", "Нож") : player.HasAxe ? DataBook.Text("DamageMedallion.05", "Удар") : DataBook.Text("DamageMedallion.06", "Кулак");
+            weapon = player is PlayerArcher ? SagaArt.Symbol(6) :
+                player.HasAxe ? HubArt.Weapon(tier) : Fist;
             damage = build.PreviewAttack(player.MeleePower, player.HasAxe);
         }
 
@@ -67,7 +73,10 @@ internal sealed class DamageMedallion
         {
             damage += build.Skills.Power(Feat.Grit);
         }
-        _action.text = action;
+        _flight.enabled = throwing;
+        _weapon.sprite = weapon;
+        _weapon.rectTransform.anchoredPosition = throwing ? new Vector2(-85, 11) : new Vector2(-93, 0);
+        _weapon.rectTransform.sizeDelta = Vector2.one * (throwing ? 72 : 90);
         _amount.text = damage > 0 ? damage.ToString() : "—";
         _amount.color = damage == 0 ? Color.gray : new Color32(255, 182, 115, 255);
     }

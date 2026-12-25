@@ -18,6 +18,33 @@ namespace Viking.Tests
         private static object RewardOf(Button button) =>
             Read(button.GetComponent(GameType("RewardCard")), "_reward");
 
+        // Generate deterministic slates through the real weighted draw. No re-roll is available to players.
+        private static Button[] DrawContaining(int floor, params string[] required)
+        {
+            var rng = UnityEngine.Random.state;
+            try
+            {
+                UnityEngine.Random.InitState(517 + floor);
+                for (int i = 0; i < 500; i++)
+                {
+                    OfferTreeCards(floor);
+                    var cards = RewardButtons();
+                    var ids = cards.Select(card => (string)Read(RewardOf(card), "Id")).ToArray();
+                    Assert.AreEqual(ids.Length, ids.Distinct().Count());
+                    if (required.All(ids.Contains))
+                    {
+                        return cards;
+                    }
+                }
+                Assert.Fail($"Не предложены карты {string.Join(", ", required)} за этаж {floor}.");
+                return null;
+            }
+            finally
+            {
+                UnityEngine.Random.state = rng;
+            }
+        }
+
         private static IEnumerator OpenRewardChoice()
         {
             yield return ClearWave();
@@ -32,7 +59,7 @@ namespace Viking.Tests
         {
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
             yield return OpenRewardChoice();
-            var cards = RewardButtons();
+            var cards = DrawContaining(1, "ward", "dash", "strike");
             var offers = cards.Select(RewardOf).ToArray();
             CollectionAssert.AreEquivalent(new[] { "Common", "Unusual", "Rare" },
                 offers.Select(option => Read(option, "Rarity").ToString()));
@@ -116,6 +143,7 @@ namespace Viking.Tests
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
             var panel = (Component)Read(Find("MSManager"), "rewardsManager");
             panel.gameObject.SetActive(true);
+            Call(Hero, "PlusMaxXP", 2);
             foreach (var (floor, id, amount, rarity) in new[]
             {
                 (1, "heal2", 2, "Common"), (6, "heal3", 3, "Unusual"),
@@ -125,8 +153,7 @@ namespace Viking.Tests
                 int lost = (int)Read(Hero, "XP") - 1;
                 Damage(Hero, lost);
                 Assert.AreEqual(1, Read(Hero, "XP"));
-                Call(panel, "SetRewards", floor);
-                var cards = RewardButtons().Select(RewardOf).ToArray();
+                var cards = DrawContaining(floor, id).Select(RewardOf).ToArray();
                 Assert.AreEqual(3, cards.Length);
                 var healing = cards.Single(option => ((string)Read(option, "Id")).StartsWith("heal"));
                 Assert.AreEqual(id, Read(healing, "Id"));
@@ -158,18 +185,28 @@ namespace Viking.Tests
                 var ids = RewardButtons().Select(button => (string)Read(RewardOf(button), "Id")).ToArray();
                 Assert.AreEqual(4, ids.Distinct().Count());
                 Assert.AreEqual("roger", ids[3]);
-                if (floor == 22)
-                {
-                    CollectionAssert.IsSubsetOf(new[] { "riposte1", "bastion1" }, ids);
-                }
-                if (floor == 26)
-                {
-                    CollectionAssert.Contains(ids, "speed1");
-                }
+                Assert.IsFalse(ids.Contains("trio"));
+                Assert.IsFalse(CanPress("OpenPathTalents"));
+                Assert.IsFalse(CanPress("OpenCommonTalents"));
             }
             yield return null;
             Canvas.ForceUpdateCanvases();
             var cards = RewardButtons();
+            CheckHandFits(panel, cards);
+            yield return Snapshot("rewards-roger");
+            Click("InspectBoard");
+            Click("BackToRewards");
+            CollectionAssert.AreEqual(cards, RewardButtons());
+            cards[3].onClick.Invoke();
+            cards[3].onClick.Invoke();
+            yield return Ready();
+            Assert.AreEqual(1, Read(state, "Roger"));
+            Assert.AreEqual(1, Read(state, "RogerPower"));
+            Assert.AreEqual(2, Read(Find("MSManager"), "Floor"));
+        }
+
+        private static void CheckHandFits(Component panel, Button[] cards)
+        {
             var bounds = ((RectTransform)panel.transform).rect;
             float left = bounds.xMin;
             foreach (var card in cards)
@@ -184,16 +221,6 @@ namespace Viking.Tests
                 Assert.Less(end.y, bounds.yMax);
                 left = end.x;
             }
-            yield return Snapshot("rewards-roger");
-            Click("InspectBoard");
-            Click("BackToRewards");
-            CollectionAssert.AreEqual(cards, RewardButtons());
-            cards[3].onClick.Invoke();
-            cards[3].onClick.Invoke();
-            yield return Ready();
-            Assert.AreEqual(1, Read(state, "Roger"));
-            Assert.AreEqual(1, Read(state, "RogerPower"));
-            Assert.AreEqual(2, Read(Find("MSManager"), "Floor"));
         }
 
         [UnityTest]
@@ -201,7 +228,7 @@ namespace Viking.Tests
         {
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
             yield return OpenRewardChoice();
-            RewardButtons().Single(b => (string)Read(RewardOf(b), "Name") == "Рывок").onClick.Invoke();
+            DrawContaining(1, "dash").Single(b => (string)Read(RewardOf(b), "Id") == "dash").onClick.Invoke();
             yield return Ready();
             var build = Read(Hero, "Build");
             Assert.IsFalse((bool)Read(build, "DashReady"));
@@ -222,7 +249,7 @@ namespace Viking.Tests
             panel.gameObject.SetActive(true);
             foreach (int floor in new[] { 6, 8 })
             {
-                Call(panel, "SetRewards", floor);
+                DrawContaining(floor == 6 ? 6 : 10, floor == 6 ? "edge" : "riposte2");
                 string expected = floor == 6 ? "Epic" : "Legendary";
                 var card = RewardButtons().First(b => Read(RewardOf(b), "Rarity").ToString() == expected);
                 Assert.IsTrue(card.transform.Find("Halo").gameObject.activeInHierarchy);

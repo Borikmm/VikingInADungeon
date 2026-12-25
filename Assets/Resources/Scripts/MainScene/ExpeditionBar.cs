@@ -12,7 +12,9 @@ public sealed class ExpeditionBar : MonoBehaviour
     private Transform _canvas;
     private TMP_Text _wallet;
     private TMP_Text _result;
+    private TMP_Text _hubHint;
     private Image _aim;
+    private Image _weapon;
     private int _shownGold = -1;
     private int _startGold;
     private readonly List<Image> _slots = new();
@@ -27,7 +29,7 @@ public sealed class ExpeditionBar : MonoBehaviour
         var bar = plate.gameObject.AddComponent<ExpeditionBar>();
         bar._canvas = canvas;
         bar._hero = hero;
-        bar._startGold = Expedition.Gold;
+        bar._startGold = Mathf.Min(Expedition.Gold, BootStrap.GameInfoManager.Pack.Journey.StartingGold);
         bar._hadGear = Expedition.Skin != null || Expedition.Axe != null || Expedition.Bag.Count > 0;
         plate.transform.SetAsFirstSibling();
         var coin = SagaHud.Image(plate.transform, "Coin", HubArt.Coin);
@@ -36,6 +38,7 @@ public sealed class ExpeditionBar : MonoBehaviour
         bar._wallet = Caption(plate.transform, "", 39, 130, 55, -9, 0);
         bar._wallet.color = SagaMenu.Gold;
         var weapon = SagaHud.Image(plate.transform, "Weapon", HubArt.Weapon(Expedition.Axe?.Tier ?? 0, hero is PlayerArcher));
+        bar._weapon = weapon;
         weapon.preserveAspect = true;
         SagaHud.Place(weapon.transform, .5f, .5f, 66, 66, 98);
         for (int i = 0; i < Expedition.Slots; i++)
@@ -58,7 +61,13 @@ public sealed class ExpeditionBar : MonoBehaviour
         SagaHud.Place(SagaHud.Button(panel, "VisitHub", DataBook.Text("ExpeditionBar.01", "В хаб"), 2, game.VisitHub).transform,
             .5f, .5f, 542, 110, 0, -137);
         panel.Find("VisitHub").gameObject.SetActive(Campaign.Unlocked);
-        bar._result = Caption(panel, "", 32, 735, 85, 0, -44);
+        bar._result = Caption(panel, "", 31, 856, 97, 0, -35);
+        if (!Campaign.Unlocked)
+        {
+            bar._hubHint = Caption(panel, "", 30, 733, 74, 0, -137);
+            bar._hubHint.name = "HubUnlock";
+            bar._hubHint.color = HubUi.Frost;
+        }
         bar._result.name = "LootSummary";
         bar._result.color = SagaMenu.Gold;
         return bar;
@@ -78,6 +87,10 @@ public sealed class ExpeditionBar : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (_hero is PlayerViking && _hero && _weapon)
+        {
+            _weapon.color = _hero.HasAxe ? Color.white : new Color(1f, 1f, 1f, .22f);
+        }
         if (_shownGold != Expedition.Gold)
         {
             _shownGold = Expedition.Gold;
@@ -89,6 +102,17 @@ public sealed class ExpeditionBar : MonoBehaviour
     internal void Finish(bool insured, bool won)
     {
         string summary = DataBook.Format("ExpeditionBar.02", $"Золото за вылазку   +{Expedition.Gold - _startGold}");
+        _result.transform.parent.Find("VisitHub").gameObject.SetActive(!won && Campaign.Unlocked);
+        if (_hubHint)
+        {
+            _hubHint.gameObject.SetActive(!won && !Campaign.Unlocked);
+            _hubHint.text = DataBook.Format("Temple.Unlock",
+                $"До открытия хаба осталось собрать {Mathf.Max(0, Expedition.HubThreshold - Expedition.Gold)} золота.");
+        }
+        if (BootStrap.GameInfoManager.Pack.Journey.LastRuneCount > 0)
+        {
+            summary += "\n" + Campaign.RuneSummary;
+        }
         if (_hadGear)
         {
             summary += "\n" + (won ? DataBook.Text("ExpeditionBar.03", "Проверь прочность вещей в рюкзаке.") :

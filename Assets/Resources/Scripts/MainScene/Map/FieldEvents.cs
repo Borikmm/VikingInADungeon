@@ -80,7 +80,7 @@ internal sealed partial class FieldEvents
         bool force = Allies.ForceField;
         bool pair = force || PairedFloor(floor) && progress.CheckReward("Loot");
         bool encounters = force || !forge && !Allies.ExitLocked;
-        if (!forge && !pair && !encounters)
+        if (!forge && !pair && !encounters && !BarrelUnlocked)
         {
             return;
         }
@@ -97,6 +97,7 @@ internal sealed partial class FieldEvents
         {
             field.Populate(layout, floor, ice, lamp, force);
         }
+        field.AddBarrels(layout, floor, force);
     }
 
     private void Populate(FieldLayout layout, int floor, int ice, int lamp, bool force)
@@ -248,6 +249,10 @@ internal sealed partial class FieldEvents
         if (target is AllyUnit helper)
         {
             await helper.TakeHitAsync(damage);
+        }
+        else if (target is Player hero)
+        {
+            await hero.TakeHazardAsync(damage);
         }
         else
         {

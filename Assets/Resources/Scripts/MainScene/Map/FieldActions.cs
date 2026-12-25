@@ -20,7 +20,7 @@ internal sealed partial class FieldEvents
     internal void Aim(Feat feat)
     {
         if (!_player.CanUseItem || _acting || _player.Build.Skills.BonusStep ||
-            feat is not (Feat.Barrel or Feat.Push))
+            feat != Feat.Push)
         {
             return;
         }
@@ -36,7 +36,7 @@ internal sealed partial class FieldEvents
         Selected = feat;
         for (var direction = HexDirection.Up; direction <= HexDirection.RightDown; direction++)
         {
-            MapCell cell = Target(direction, feat);
+            MapCell cell = Target(direction);
             if (cell)
             {
                 _map.Presenter.RecolorToGreenCell(cell);
@@ -57,28 +57,16 @@ internal sealed partial class FieldEvents
         return _map.Model.Grid.Contains(next) ? _map.GetCellWithXY(next.x, next.y) : null;
     }
 
-    private MapCell Target(HexDirection direction, Feat feat)
+    private MapCell Target(HexDirection direction)
     {
-        var cell = _map.GetPlayerCell();
-        int range = feat == Feat.Barrel ? DataBook.Int("field.barrelRange", 3) : 1; // Дальность бочки
-        for (int step = 0; step < range; step++)
+        var cell = Next(_map.GetPlayerCell(), direction);
+        if (!cell || cell.IsBlocked || cell.HasCrate || cell.HasAlly ||
+            cell.EntityInside is not Enemy enemy || !enemy.IsAlife ||
+            enemy is DungeonBoss or ChainHound || !CanPush(Next(cell, direction)))
         {
-            cell = Next(cell, direction);
-            if (!cell || cell.IsBlocked || cell.HasCrate || cell.HasAlly)
-            {
-                return null;
-            }
-            if (cell.EntityInside is Enemy enemy && enemy.IsAlife)
-            {
-                // A failed push must not charge the hero or deal damage through an obstacle.
-                if (feat == Feat.Push && (enemy is DungeonBoss or ChainHound || !CanPush(Next(cell, direction))))
-                {
-                    return null;
-                }
-                return cell;
-            }
+            return null;
         }
-        return null;
+        return cell;
     }
 
     private static bool CanPush(MapCell cell) => cell && !cell.IsBlocked && !cell.HasAlly && !cell.Pickup &&
@@ -97,7 +85,7 @@ internal sealed partial class FieldEvents
             {
                 for (var direction = HexDirection.Up; direction <= HexDirection.RightDown; direction++)
                 {
-                    if (cell == Target(direction, feat) && _player.Build.Skills.Spend(feat))
+                    if (cell == Target(direction) && _player.Build.Skills.Spend(feat))
                     {
                         AttackAsync(cell, feat, direction).Forget();
                         return true;
@@ -106,6 +94,10 @@ internal sealed partial class FieldEvents
             }
             CancelAim(_map);
             _player.RedrawMayBeMove();
+            return true;
+        }
+        if (InspectBarrel(cell))
+        {
             return true;
         }
         if (cell != _forge && cell != _chain)
@@ -162,48 +154,31 @@ internal sealed partial class FieldEvents
         var skills = _player.Build.Skills;
         var enemy = (Enemy)cell.EntityInside;
         int damage = skills.Power(feat);
-        if (feat == Feat.Barrel)
+        if (damage < 0)
         {
-            var barrel = FieldArt.Place(_map.GetPlayerCell(), FieldArt.Barrel, .7f, 90);
-            barrel.transform.DORotate(new Vector3(0, 0, -330), .3f, RotateMode.FastBeyond360)
-                .SetLink(barrel.gameObject);
-            await barrel.transform.DOMove(cell.transform.position, .3f).SetEase(Ease.Linear)
-                .SetLink(barrel.gameObject).AsyncWaitForCompletion();
-            if (!barrel)
+            damage = Mathf.Max(1, _player.XP / 2);
+        }
+        int distance = skills.Rank(feat) >= 3 ? 2 : 1;
+        for (int i = 0; i < distance; i++)
+        {
+            var next = Next(cell, direction);
+            if (!CanPush(next))
+            {
+                break;
+            }
+            // Forced movement can push an enemy onto intact ice. Voluntary movement cannot.
+            _map.Presenter.ReserveMove(cell, next, enemy.gameObject);
+            await enemy.MovePlayerAsync(next);
+            if (!enemy || !next)
             {
                 return;
             }
-            PickupEffect.Scatter(cell, barrel);
-            Object.Destroy(barrel.gameObject);
+            _map.Presenter.FinishMove(next, enemy.gameObject);
+            cell = next;
         }
-        else
+        if (enemy is Brute brute)
         {
-            if (damage < 0)
-            {
-                damage = Mathf.Max(1, _player.XP / 2);
-            }
-            int distance = skills.Rank(feat) >= 3 ? 2 : 1;
-            for (int i = 0; i < distance; i++)
-            {
-                var next = Next(cell, direction);
-                if (!CanPush(next))
-                {
-                    break;
-                }
-                // Forced movement can push an enemy onto intact ice. Voluntary movement cannot.
-                _map.Presenter.ReserveMove(cell, next, enemy.gameObject);
-                await enemy.MovePlayerAsync(next);
-                if (!enemy || !next)
-                {
-                    return;
-                }
-                _map.Presenter.FinishMove(next, enemy.gameObject);
-                cell = next;
-            }
-            if (enemy is Brute brute)
-            {
-                brute.CancelIfOutOfReach(_map.Model.PlayerPosition);
-            }
+            brute.CancelIfOutOfReach(_map.Model.PlayerPosition);
         }
 
         BootStrap.MusicManager.PlaySound("Break");
@@ -220,6 +195,8 @@ internal sealed partial class FieldEvents
         }
         FinishAction();
     }
+
+    internal Enemy LampTarget { get; private set; }
 
     private async UniTask CutAsync()
     {
@@ -248,7 +225,15 @@ internal sealed partial class FieldEvents
                 return;
             }
             Restore(cell);
-            await ImpactAsync(cell, FieldArt.Chandelier, damage);
+            LampTarget = cell.EntityInside as Enemy;
+            try
+            {
+                await ImpactAsync(cell, FieldArt.Chandelier, damage);
+            }
+            finally
+            {
+                LampTarget = null;
+            }
         }
         FinishAction();
     }

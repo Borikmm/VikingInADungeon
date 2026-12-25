@@ -133,7 +133,8 @@ namespace Viking.Tests
             for (int floor = 2; floor <= 20; floor++)
             {
                 Assert.IsFalse(Earned("Stage20"));
-                Assert.AreEqual(false, Call(progress, "CheckAccessAchievement", "Finall"));
+                Assert.AreEqual(true, Call(progress, "CheckAccessAchievement", "Finall"));
+                Assert.IsFalse(Earned("Finall"));
                 advance.Invoke(bus, new[] { Activator.CreateInstance(next) });
                 yield return Ready();
                 Assert.AreEqual(floor, Read(manager, "_stage"));
@@ -165,6 +166,8 @@ namespace Viking.Tests
             var damage = boss.GetType().GetMethod("GetDamage", new[] { typeof(int) });
             IEnumerator Hit(int amount) => AwaitBoss(damage.Invoke(boss, new object[] { amount }));
 
+            // The test skips all reward screens. Give the hero the extra heart needed to survive three hits.
+            Call(Hero, "PlusMaxXP", 1);
             var spawn = Cell(boss);
             yield return EnterPhase(boss, "StandartStage");
             yield return AwaitBoss(Call(boss, "Action"));
@@ -192,6 +195,8 @@ namespace Viking.Tests
             yield return DodgeAtBoardEdge(boss);
             Assert.IsFalse(Earned("Finall"));
 
+            Assert.AreEqual(1, Read(Hero, "XP"));
+            int beforeVictory = (int)ExpeditionValue("Gold");
             yield return Hit(13);
             Assert.IsEmpty(Enemies);
             Assert.IsFalse(bar);
@@ -206,6 +211,7 @@ namespace Viking.Tests
             yield return Snapshot("first-boss-victory");
             Assert.IsFalse(GameObject.Find("Hub"));
             int gold = (int)ExpeditionValue("Gold");
+            Assert.AreEqual(beforeVictory + 65 + 20, gold, "Boss bounty and one last heart");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             Assert.AreEqual(gold, ExpeditionValue("Gold"));
@@ -214,7 +220,10 @@ namespace Viking.Tests
             yield return Ready();
             Assert.AreEqual(21, JourneyValue("CurrentFloor"));
             Damage(Hero, 999);
-            yield return Until(() => CanPress("VisitHub"), "unlocked hub after defeat");
+            yield return Until(() => CanPress("Canvas/GameOverPanel/Button"), "defeat after the first boss");
+            Assert.IsTrue((bool)JourneyValue("BossReward"));
+            Assert.IsFalse(CanPress("VisitHub"), "Boss victory alone cannot open the hub");
+            Assert.IsTrue(GameObject.Find("HubUnlock"));
             Click("Canvas/GameOverPanel/Button");
             yield return Loaded("Menu");
             Assert.IsFalse(GameObject.Find("Hub"));

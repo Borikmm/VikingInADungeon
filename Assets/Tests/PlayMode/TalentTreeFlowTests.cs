@@ -74,7 +74,7 @@ namespace Viking.Tests
             RewardButtons().Single(card => (string)Read(RewardOf(card), "Id") == id);
 
         [UnityTest]
-        public IEnumerator TalentTrioRetainsRogerHealingAndPreviewUntilOneAbilityIsChosen()
+        public IEnumerator SingleRowKeepsRogerAndPreviewUntilOneAbilityIsChosen()
         {
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
             var state = ExpeditionState();
@@ -83,24 +83,20 @@ namespace Viking.Tests
             GameType("Fellowship").GetMethod("Select").Invoke(null, new object[] { 2 });
             yield return OpenRewardChoice();
             Damage(Hero, 1);
-            OfferTreeCards(9);
-            var offers = RewardButtons().Select(RewardOf).ToArray();
-            CollectionAssert.AreEqual(new[] { "heal2", "speed1", "trio", "roger" },
-                offers.Select(option => (string)Read(option, "Id")));
-            TreeCard("trio").onClick.Invoke();
-            CollectionAssert.AreEqual(new[] { "feat.Pierce", "feat.Breath", "feat.Gather", "roger" },
-                RewardButtons().Select(b => (string)Read(RewardOf(b), "Id")));
-            yield return Snapshot("talent-trio");
-            yield return null;
+            var offers = DrawContaining(9, "feat.Pierce", "heal2").Select(RewardOf).ToArray();
+            Assert.AreEqual(4, offers.Length);
+            Assert.AreEqual("roger", Read(offers[3], "Id"));
+            Assert.IsFalse(CanPress("MoreTalents"));
+            Assert.IsFalse(CanPress("OpenCommonTalents"));
+            Assert.AreEqual("CommonTalent0", TreeCard("feat.Pierce").transform
+                .Find("TalentSeal/TalentOwner").GetComponent<Image>().sprite.name);
+            yield return Snapshot("talent-row");
             PressVisibleButton("InspectBoard");
-            Assert.IsNull(GameObject.Find("BackToOffers"));
             yield return null;
             PressVisibleButton("BackToRewards");
             yield return null;
-            PressVisibleButton("BackToOffers");
             CollectionAssert.AreEqual(offers, RewardButtons().Select(RewardOf));
             Assert.IsEmpty(KnownTalents);
-            TreeCard("trio").onClick.Invoke();
             var pick = TreeCard("feat.Pierce");
             pick.onClick.Invoke();
             pick.onClick.Invoke();
@@ -111,19 +107,12 @@ namespace Viking.Tests
             Assert.AreEqual(1, Call(skills, "Rank", pierce));
 
             yield return OpenRewardChoice();
-            OfferTreeCards(13);
-            Assert.IsFalse(RewardButtons().Any(b => (string)Read(RewardOf(b), "Id") == "trio"));
-            yield return null;
-            PressVisibleButton("OpenCommonTalents");
-            var first = RewardButtons().Select(b => (string)Read(RewardOf(b), "Id")).ToArray();
-            Assert.AreEqual("feat.Pierce", first[0]);
-            yield return null;
-            PressVisibleButton("MoreTalents");
-            CollectionAssert.DoesNotContain(RewardButtons().Select(b => Read(RewardOf(b), "Id")), "feat.Pierce");
-            yield return null;
-            PressVisibleButton("BackToOffers");
-            yield return null;
-            PressVisibleButton("OpenCommonTalents");
+            var second = DrawContaining(13, "feat.Pierce");
+            foreach (var card in second)
+            {
+                string id = (string)Read(RewardOf(card), "Id");
+                Assert.IsFalse(id is "feat.Gather" or "feat.Breath" or "trio");
+            }
             TreeCard("feat.Pierce").onClick.Invoke();
             yield return Ready();
             Assert.AreEqual(2, Call(skills, "Rank", pierce));
@@ -175,9 +164,15 @@ namespace Viking.Tests
             yield return Ready();
             yield return OpenRewardChoice();
             yield return null;
-            PressVisibleButton("OpenPathTalents");
-            var ids = RewardButtons().Select(b => (string)Read(RewardOf(b), "Id")).ToArray();
-            CollectionAssert.AreEquivalent(new[] { "feat.Rest", "feat.Chips", "feat.Bounce" }, ids);
+            var options = DrawContaining(5, "feat.Chips");
+            Assert.AreEqual(3, options.Length);
+            foreach (var option in options)
+            {
+                string id = (string)Read(RewardOf(option), "Id");
+                Assert.IsFalse(id is "feat.ReturnHit" or "feat.Hook" or "feat.Pin" or "feat.Gather" or "feat.Breath");
+                Assert.IsTrue(option.transform.Find("TalentSeal").gameObject.activeSelf);
+            }
+            Assert.AreEqual("Thrower", Read(RewardOf(TreeCard("feat.Chips")), "TalentOwner").ToString());
             yield return Snapshot("thrower-talents");
         }
 
@@ -250,7 +245,7 @@ namespace Viking.Tests
             CollectionAssert.AreEquivalent(new[] { "guardian" }, KnownTalents);
 
             yield return OpenRewardChoice();
-            OfferTreeCards(5);
+            DrawContaining(5, "bastion1");
             var card = TreeCard("bastion1");
             string effect = (string)Read(RewardOf(card), "Effect");
             string title = (string)Read(RewardOf(card), "Name");
@@ -302,7 +297,7 @@ namespace Viking.Tests
             TreeCard("scout").onClick.Invoke();
             yield return Ready();
             yield return OpenRewardChoice();
-            OfferTreeCards(7);
+            DrawContaining(7, "speed1");
             TreeCard("speed1").onClick.Invoke();
             yield return Ready();
             CollectionAssert.AreEquivalent(new[] { "scout", "speed1" }, KnownTalents);

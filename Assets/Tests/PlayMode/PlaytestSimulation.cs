@@ -44,7 +44,7 @@ namespace Viking.Tests
                 Call(Find("TutorManager"), "SkipTutor");
                 yield return Loaded("SampleScene");
                 yield return Ready();
-                Assert.AreEqual(7, Read(Hero, "XP"));
+                Assert.AreEqual(5, Read(Hero, "XP"));
                 yield return PlayCampaign("Berserker", 20, seed);
                 yield break;
             }
@@ -486,7 +486,9 @@ namespace Viking.Tests
                     _ => (string)Read(option, "Name")
                 };
             });
-            Assert.AreEqual(floor == 4 && IsArcherPath(path) ? 2 : 3, cards.Count);
+            int slots = 3 + ((bool)JourneyValue("BossReward") ? 1 : 0) +
+                ((int)Read(ExpeditionState(), "TempleLevel") > 0 ? 1 : 0);
+            Assert.AreEqual(floor == 4 ? (IsArcherPath(path) ? 2 : 3) : slots, cards.Count);
             string pathTitle = path switch
             {
                 "Guardian" => "Страж",
@@ -506,7 +508,7 @@ namespace Viking.Tests
             {
                 priorities = new[] { pathTitle, "Доспех", "Заточка", "Двойной ход", "Закалка", "Лечение", "Оберег" };
             }
-            if (floor is 5 or 8 or 12 or 16)
+            if (floor % 5 == 0)
             {
                 var upgrades = new[] { "Оплот", "Стойкость", "Размах", "Засада", "На бегу",
                     "Отпор", "Ярость", "Ловкость", "Колчан", "Прыть" };
@@ -533,7 +535,13 @@ namespace Viking.Tests
                 button.onClick.Invoke();
                 return;
             }
-            Assert.Fail($"Unexpected rewards on floor {floor}");
+            // The hand can consist entirely of shared or path talents. Pick a legal card in this hand.
+            Assert.AreNotEqual(4, floor, "A path must always be available on its selection screen");
+            Button fallback = cards.Values.FirstOrDefault(b => (string)Read(RewardOf(b), "Id") == "strike") ??
+                cards.Values.FirstOrDefault(b => Read(RewardOf(b), "TalentOwner")?.ToString() == path) ??
+                cards.Values.First();
+            Assert.IsTrue(fallback.IsInteractable());
+            fallback.onClick.Invoke();
         }
     }
 }
