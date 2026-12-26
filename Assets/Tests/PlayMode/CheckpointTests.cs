@@ -43,6 +43,8 @@ namespace Viking.Tests
             Call(fresh, "Init");
             GameType("BootStrap").GetField("GameInfoManager").SetValue(null, fresh);
             Assert.IsTrue((bool)Read(ExpeditionState(), "InProgress"));
+            // A full browser restart has no prefab cache from the previous scene.
+            ((IDictionary)GameType("EntitysHolder").GetField("BaseEntities").GetValue(null)).Clear();
             Click("Canvas/Buttons/Start");
             if (CanPress("ResumeRun")) Click("ResumeRun");
             yield return Loaded("SampleScene");

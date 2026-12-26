@@ -9,7 +9,8 @@ public class EntitysHolder : MonoBehaviour
     public static Dictionary<string, BaseEntityAsset> BaseEntities = new();
 
 
-    private void Start()
+    // A resumed cleared floor needs the stair prefab in MSManager.Start.
+    private void Awake()
     {
         if (BaseEntities.Count > 0) return;
         foreach (var entity in _baseEntitiesList)
@@ -19,4 +20,3 @@ public class EntitysHolder : MonoBehaviour
         }
     }
 }
-
