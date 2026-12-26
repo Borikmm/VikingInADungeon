@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хаб и справочник · Викинг в подземелье</title>
+<style>
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: #070f12;
+  color: #fff1d2;
+  font: 600 15px/1.3 "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+header, nav { display: flex; justify-content: center; align-items: center; gap: 6px }
+header { background: #101f24; border-bottom: 1px solid #264047; padding: 10px 8px; gap: 24px }
+button {
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: #daebe8;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  min-height: 38px;
+  padding: 7px 13px;
+  white-space: nowrap;
+}
+button:hover { background: #203c42 }
+button:focus-visible { outline: 3px solid #7ae9ff; outline-offset: 1px }
+button[aria-pressed=true] { color: #201914; background: #ffd273 }
+b { font-size: .88em; color: #f3ba5f; margin-right: .4em }
+button[aria-pressed=true] b { color: #654624 }
+#mode { border-color: #427079; min-width: 144px }
+#mode[aria-pressed=true] { color: #a4fff3; background: #113b40 }
+main { min-height: 0; flex: 1; display: grid; place-items: center; container-type: size }
+figure { margin: 0; position: relative; width: min(100cqw, 177.77778cqh, 1600px); aspect-ratio: 16/9 }
+img { width: 100%; display: block }
+#spot, #spot:hover { position: absolute; background: transparent; padding: 0; min-height: 0; border-radius: 12% }
+#spot:hover { outline: 2px solid #fff3c1; outline-offset: 1px }
+.hub { left: 78.25%; top: 1.8%; width: 5%; height: 8.9% }
+.guide { left: 40.55%; top: 82.3%; width: 18.9%; height: 8.6% }
+@media (max-width: 990px) {
+  header { gap: 8px }
+  nav { gap: 1px }
+  button { padding: 6px; font-size: 13px }
+  #mode { min-width: 107px }
+}
+@media (max-width: 750px) {
+  nav span { display: none }
+  nav button { min-width: 34px }
+  b { font-size: 15px; margin: 0 }
+}
+@media (orientation: portrait) {
+  body { justify-content: center }
+  main { flex: none; height: 56.25vw }
+  header { flex-wrap: wrap }
+}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Оформление">
+    <button data-file="01-forge" aria-label="1 Кузница" aria-pressed="true"><b>1</b><span>Кузница</span></button>
+    <button data-file="02-banners" aria-label="2 Знамёна"><b>2</b><span>Знамёна</span></button>
+    <button data-file="03-skald" aria-label="3 Сага"><b>3</b><span>Сага</span></button>
+    <button data-file="04-frost" aria-label="4 Северный лёд"><b>4</b><span>Северный лёд</span></button>
+    <button data-file="05-hall" aria-label="5 Таверна"><b>5</b><span>Таверна</span></button>
+  </nav>
+  <button id="mode" aria-label="Справочник" aria-pressed="false">Справочник</button>
+</header>
+<main>
+  <figure>
+    <img id="scene" width="1600" style="height:auto" src="01-forge.png" alt="Хаб · Кузница">
+    <button id="spot" class="hub" aria-label="Открыть справочник"></button>
+  </figure>
+</main>
+<script>
+const themes = [...document.querySelectorAll("nav button")];
+const scene = document.querySelector("#scene");
+const spot = document.querySelector("#spot");
+const mode = document.querySelector("#mode");
+let active = 0;
+let reading = false;
+
+function show(index, guide) {
+  active = (index + themes.length) % themes.length;
+  reading = guide;
+  themes.forEach((button, i) => button.setAttribute("aria-pressed", i === active));
+  const current = themes[active];
+  const title = current.querySelector("span").textContent;
+  scene.src = (guide ? "Guide/" : "") + current.dataset.file + ".png";
+  scene.alt = (guide ? "Справочник" : "Хаб") + " · " + title;
+  document.title = scene.alt;
+  spot.className = guide ? "guide" : "hub";
+  spot.setAttribute("aria-label", guide ? "Назад в хаб" : "Открыть справочник");
+  mode.textContent = guide ? "Назад в хаб" : "Справочник";
+  mode.setAttribute("aria-label", mode.textContent);
+  mode.setAttribute("aria-pressed", guide);
+}
+
+themes.forEach((button, i) => button.addEventListener("click", () => show(i, reading)));
+for (const button of [mode, spot]) button.addEventListener("click", () => show(active, !reading));
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.metaKey || event.ctrlKey) return;
+  if (/^[1-5]$/.test(event.key)) show(Number(event.key) - 1, reading);
+  else if (event.key === "ArrowRight") show(active + 1, reading);
+  else if (event.key === "ArrowLeft") show(active - 1, reading);
+  else if (event.key === "Escape") show(active, false);
+  else if (event.key === "?") show(active, !reading);
+});
+show(0, false);
+</script>
+</body>
+</html>
