@@ -260,6 +260,7 @@ public class Map : MonoBehaviour
             _presenter.SetEntityOnCell(cell.X, cell.Y, pickup.gameObject);
             pickup.Init(cell, _model.Player, entry.Value);
         }
+        DungeonDecor.Place(this, floor);
     }
 
     public Player SpawnPlayer(int x, int y, PlayerClasses typePlayer)

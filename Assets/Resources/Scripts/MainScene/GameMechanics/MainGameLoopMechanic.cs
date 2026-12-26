@@ -44,6 +44,21 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
     /// </summary>
     public async void NewIter()
     {
+        Resolving = true;
+        try
+        {
+            await ResolveTurn();
+        }
+        finally
+        {
+            Resolving = false;
+        }
+    }
+
+    internal bool Resolving { get; private set; }
+
+    private async UniTask ResolveTurn()
+    {
         BootStrap.EventBus.Raise(new CanNotAction());
         bool inCombat = !MSManager.MapHollow;
         // Запускаем все действия одновременно и ждём их завершения
@@ -83,12 +98,13 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
             }
         }
 
-        if (IsTutor || !_player || _player.XP <= 0) return;
+        if (IsTutor || !_player) return;
 
         if (inCombat)
         {
             _player.Build.EndTurn();
         }
+        if (_player.XP <= 0) return;
         _player.RedrawMayBeMove();
         _player.RefreshStatus();
 
@@ -111,4 +127,3 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
         }
     }
 }
-

@@ -11,7 +11,7 @@ internal sealed class DoubleTurnBadge
     {
         _plate = SagaHud.Image(canvas, "DoubleTurn", SagaArt.Plate(4));
         _plate.pixelsPerUnitMultiplier = 1.35f;
-        SagaHud.Place(_plate.transform, 0.5f, 1, 185, 98, -274, -54);
+        SagaHud.Place(_plate.transform, 0.5f, 1, 185, 98, -270.5f, -58);
         _plate.transform.SetAsFirstSibling();
         _label = SagaHud.Text(_plate.transform, string.Empty, 33);
         _label.font = SagaHud.Readable;

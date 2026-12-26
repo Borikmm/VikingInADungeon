@@ -37,13 +37,50 @@ namespace Viking.Tests
         }
 
         [Test]
+        public void ConstructionIsPermanentAndOldHeroKeepsExistingGifts()
+        {
+            object pack = Activator.CreateInstance(Game("ExpeditionPack"));
+            bool Build(int id) => (bool)Game("HubConstruction").GetMethod("TryBuild", Static)
+                .Invoke(null, new object[] { pack, id });
+            Call(pack, "Credit", 499);
+            Assert.IsFalse(Build(0));
+            pack = JsonUtility.FromJson(@"{""Gold"":499,""Stock"":[""axe1""],""Axe"":""axe1"",
+                ""Journey"":{""TempleLevel"":2,""SeparateHubAccess"":true}}", Game("ExpeditionPack"));
+            Call(pack, "Restore");
+            Assert.AreEqual(0, Read(pack, "Buildings"));
+            Assert.AreEqual(2, Read(Read(pack, "Journey"), "TempleLevel"));
+            Assert.AreEqual(true, Read(Read(pack, "Journey"), "Hub"));
+            Assert.AreEqual("axe1", Read(pack, "Axe"));
+            Call(pack, "Credit", 1);
+            Assert.IsFalse(Build(3));
+            Assert.IsFalse(Build(-1));
+            foreach (int id in new[] { 0, 1, 2 })
+            {
+                Assert.IsTrue(Build(id));
+                Assert.IsFalse(Build(id));
+            }
+            Assert.AreEqual(50, Read(pack, "Gold"));
+            Assert.IsFalse(Build(4));
+            Call(pack, "Credit", 250);
+            Assert.IsTrue(Build(4));
+            pack = JsonUtility.FromJson(JsonUtility.ToJson(pack), Game("ExpeditionPack"));
+            Call(pack, "Restore");
+            Assert.AreEqual(15, Read(pack, "Buildings"));
+            Assert.AreEqual(0, Read(pack, "Gold"));
+            Assert.AreEqual(2, Read(Read(pack, "Journey"), "TempleLevel"));
+        }
+
+        [Test]
         public void TempleRequiresBothPricesAndOnlyAllowsTheNextLevel()
         {
             object pack = Activator.CreateInstance(Game("ExpeditionPack"));
             object state = Read(pack, "Journey");
             bool Raise(int level) => (bool)Game("Temple").GetMethod("TryRaise", Static)
                 .Invoke(null, new object[] { pack, level });
-            Call(pack, "Credit", 500);
+            Call(pack, "Credit", 800);
+            Assert.IsFalse(Raise(1));
+            Assert.IsTrue((bool)Game("HubConstruction").GetMethod("TryBuild", Static)
+                .Invoke(null, new object[] { pack, 4 }));
             Assert.IsFalse(Raise(2));
             Assert.IsTrue(Raise(1));
             Assert.AreEqual(0, Read(pack, "Gold"));

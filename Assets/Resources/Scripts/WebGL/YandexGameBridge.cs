@@ -7,8 +7,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.Scripting;
 #endif
 
-public sealed class YandexGameBridge : MonoBehaviour
+public sealed partial class YandexGameBridge : MonoBehaviour
 {
+#if UNITY_EDITOR
+    internal static Action<Action<bool>> TestVideo;
+#endif
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] private static extern int VikingBind(string receiver);
     [DllImport("__Internal")] private static extern void VikingMenuReady();
@@ -91,6 +94,8 @@ public sealed class YandexGameBridge : MonoBehaviour
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
             return !_isPaused && _onAdClosed == null && VikingCanOfferHeal() != 0;
+#elif UNITY_EDITOR
+            return TestVideo != null;
 #else
             return false;
 #endif
@@ -109,6 +114,12 @@ public sealed class YandexGameBridge : MonoBehaviour
         {
             _onAdClosed = onClosed;
             VikingOfferHeal();
+            return;
+        }
+#elif UNITY_EDITOR
+        if (TestVideo != null)
+        {
+            TestVideo(onClosed);
             return;
         }
 #endif

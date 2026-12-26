@@ -11,22 +11,24 @@ public static class HubArt
         new(55, 14, 424, 457), new(553, 14, 388, 465), new(1052, 14, 394, 465)
     };
 
-    private static readonly Rect[] Jarl =
-    {
-        new(5, 522, 481, 498), new(540, 522, 426, 499), new(1022, 522, 487, 502),
-        new(22, 14, 464, 501), new(517, 14, 437, 496), new(1018, 14, 447, 496)
-    };
-
-    private static readonly string[] Masterworks = { "Frost", "Dragon", "Asgard" };
+    private static readonly string[] Masterworks = { "Hird", "Jarls", "Frost", "Dragon", "Asgard" };
     private static readonly Rect[,] Outfits =
     {
         {
-            new(14, 522, 471, 498), new(527, 522, 442, 502), new(1012, 522, 498, 502),
-            new(33, 14, 452, 498), new(517, 14, 441, 498), new(1029, 14, 440, 498)
+            new(76, 512, 392, 467), new(565, 511, 394, 502), new(1031, 511, 445, 477),
+            new(75, 14, 403, 458), new(553, 14, 387, 464), new(1054, 14, 391, 464)
         },
         {
-            new(21, 522, 465, 502), new(533, 522, 434, 502), new(1007, 522, 502, 502),
-            new(20, 14, 466, 498), new(503, 14, 456, 498), new(1017, 14, 455, 498)
+            new(8, 522, 477, 491), new(534, 522, 434, 498), new(1022, 522, 487, 490),
+            new(35, 13, 450, 471), new(507, 13, 431, 495), new(1019, 13, 431, 495)
+        },
+        {
+            new(29, 522, 456, 489), new(515, 522, 451, 499), new(1018, 522, 490, 488),
+            new(31, 14, 454, 479), new(517, 14, 413, 494), new(1031, 14, 411, 494)
+        },
+        {
+            new(49, 523, 421, 492), new(527, 523, 438, 498), new(1003, 523, 478, 492),
+            new(47, 13, 428, 495), new(520, 13, 416, 494), new(1038, 13, 412, 494)
         },
         {
             new(7, 522, 456, 502), new(503, 522, 464, 502), new(1028, 522, 481, 502),
@@ -59,8 +61,7 @@ public static class HubArt
         return tier switch
         {
             0 => Clip("Trainees", i, Trainee[i], 1536, 1024),
-            2 => Clip("Jarls", i, Jarl[i], 1536, 1024),
-            >= 3 => Clip(Masterworks[tier - 3], i, Outfits[tier - 3, i], 1536, 1024),
+            >= 1 => Clip(Masterworks[tier - 1], i, Outfits[tier - 1, i], 1536, 1024),
             _ => archer ? SagaArt.Actor(1) : SagaArt.Viking(path)
         };
     }
@@ -71,8 +72,9 @@ public static class HubArt
         return tier switch
         {
             0 => Clip("TraineesPortraits", i, new Rect(24 + i % 3 * 512, i < 3 ? 530 : 18, 462, 473), 1536, 1024),
-            2 => Clip("JarlsPortraits", i, new Rect(18 + i % 3 * 512, i < 3 ? 541 : 28, 471, 480), 1536, 1024),
-            >= 3 => Clip(Masterworks[tier - 3] + "Portraits", i,
+            >= 1 and <= 4 => Clip(Masterworks[tier - 1] + "Portraits", i,
+                new Rect(i % 3, i < 3 ? 1 : 0, 1, 1), 3, 2),
+            5 => Clip("AsgardPortraits", i,
                 new Rect(3 + i % 3 * 512, i < 3 ? 522 : 10, 506, 502), 1536, 1024),
             _ => archer ? SagaArt.Portrait(1) : SagaArt.VikingPortrait(path)
         };
@@ -83,7 +85,7 @@ public static class HubArt
     {
         if (archer)
         {
-            return tier switch { 0 => .485f, >= 2 => .515f, _ => .54f };
+            return tier switch { 0 => .485f, 1 or 5 => .515f, 2 => .56f, _ => .54f };
         }
         return (tier, path) switch
         {
@@ -91,6 +93,14 @@ public static class HubArt
             (0, HeroPath.Guardian) => .53f,
             (0, HeroPath.Thrower) => .48f,
             (0, _) => .445f,
+            (1, HeroPath.Guardian) => .54f,
+            (1, _) => .45f,
+            (2, HeroPath.Guardian) => .536f,
+            (4, HeroPath.Guardian) => .61f,
+            (4, _) => .56f,
+            (2 or 3, HeroPath.Berserker) => .55f,
+            (3, HeroPath.Guardian) => .59f,
+            (2 or 3, _) => .58f,
             (>= 2, HeroPath.Berserker) => .54f,
             (>= 2, HeroPath.Guardian) => .59f,
             (>= 2, _) => .60f,
@@ -103,10 +113,6 @@ public static class HubArt
 
     public static Vector3 AxeOffset(HeroPath path, int tier)
     {
-        if (tier == 1)
-        {
-            return SagaArt.AxeOffset(path);
-        }
         // Calibrated to the empty hand at the right edge, with the grip below the axe head.
         return (tier, path) switch
         {
@@ -114,7 +120,14 @@ public static class HubArt
             (0, HeroPath.Guardian) => new Vector3(.55f, .285f),
             (0, HeroPath.Thrower) => new Vector3(.56f, .32f),
             (0, _) => new Vector3(.57f, .305f),
-            (>= 2, HeroPath.Berserker) => new Vector3(.47f, .34f),
+            (1, HeroPath.Berserker or HeroPath.Guardian) => new Vector3(.43f, .27f),
+            (1, HeroPath.Thrower) => new Vector3(.48f, .32f),
+            (1, _) => new Vector3(.47f, .30f),
+            (2, HeroPath.Guardian) => new Vector3(.47f, .34f),
+            (2 or 3, HeroPath.Thrower) => new Vector3(.40f, .38f),
+            (2 or 3, _) => new Vector3(.41f, .34f),
+            (4, _) => new Vector3(.38f, .34f),
+            (5, HeroPath.Berserker) => new Vector3(.47f, .34f),
             _ => new Vector3(.48f, .34f)
         };
     }
@@ -123,6 +136,11 @@ public static class HubArt
     {
         if (!archer)
         {
+            if (tier is >= 1 and <= 4)
+            {
+                var cell = new Rect((tier - 1) % 2, tier <= 2 ? 1 : 0, 1, 1);
+                return Clip("ForgeAxes", tier, cell, 2, 2);
+            }
             return Clip("Arsenal", tier, Axes[tier], 1536, 1024);
         }
         return tier switch
@@ -194,7 +212,8 @@ public static class HubArt
         var scale = new Vector2((float)texture.width / width, (float)texture.height / height);
         var rect = new Rect(area.position * scale, area.size * scale);
         var sprite = Sprite.Create(texture, rect, Vector2.one * .5f, 100, 0, SpriteMeshType.FullRect);
-        sprite.name = sheet + index;
+        // The game and UI use the same weapon names across both axe atlases.
+        sprite.name = (sheet == "ForgeAxes" ? "Arsenal" : sheet) + index;
         Cache[(sheet, index)] = sprite;
         return sprite;
     }

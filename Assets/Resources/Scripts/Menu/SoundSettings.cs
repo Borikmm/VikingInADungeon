@@ -18,9 +18,9 @@ internal static class SoundSettings
         BootStrap.MusicManager.PlaySound("Button");
         var page = Place(Create(menu, "SoundSettings"));
         Art(page, SagaArt.Background(false), true);
-        Label(Place(Create(page, "Heading"), .2f, .68f, .8f, .87f),
+        Label(Place(Create(page, "Heading"), .2f, .73f, .8f, .92f),
             DataBook.Text("SagaMenu.06", "Настройки"), 94, Gold);
-        Install(page, .45f);
+        Install(page, .54f);
         var back = Place(Create(page, "SoundBack"), .35f, .20f, .65f, .34f);
         Action(back, DataBook.Text("SagaMenu.23", "Назад"), 1);
         back.GetComponent<Button>().onClick.AddListener(() => Object.Destroy(page.gameObject));
@@ -34,9 +34,25 @@ internal static class SoundSettings
         state.font = SagaHud.Readable;
         state.fontSizeMax = 48;
         state.fontStyle = FontStyles.Bold;
+        var decor = Place(Create(page, "Decor"), .281f, bottom - .143f, .719f, bottom - .012f);
+        var caption = Action(decor, "", 0, false);
+        caption.font = SagaHud.Readable;
+        // The menu page starts inactive. Give TMP a base size before its first Awake
+        // so LoadDefaultSettings keeps these bounds and the single-line layout.
+        caption.fontSize = 35;
+        caption.fontSizeMin = 28;
+        caption.fontSizeMax = 35;
+        caption.textWrappingMode = TextWrappingModes.NoWrap;
+        caption.fontStyle = FontStyles.Bold;
         var down = Adjust("Quieter", "−", 0);
         var up = Adjust("Louder", "+", .85f);
         int percent = Mathf.RoundToInt(Mathf.Clamp01(PlayerPrefs.GetFloat("SoundVolume", 1f)) * 100);
+        decor.GetComponent<Button>().onClick.AddListener(() =>
+        {
+            DungeonDecor.Visible = !DungeonDecor.Visible;
+            BootStrap.MusicManager.PlaySound("Button");
+            Refresh();
+        });
         Refresh();
         toggle.GetComponent<Button>().onClick.AddListener(() =>
             Change(percent > 0 ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(LastVolume, 100), 1, 100)));
@@ -69,6 +85,10 @@ internal static class SoundSettings
 
         void Refresh()
         {
+            caption.text = DungeonDecor.Visible
+                ? DataBook.Text("Decor.On", "Декор подземелья · вкл")
+                : DataBook.Text("Decor.Off", "Декор подземелья · выкл");
+            decor.GetComponent<Image>().sprite = SagaArt.Frame(DungeonDecor.Visible ? 0 : 1);
             state.text = percent == 0 ? DataBook.Text("SagaMenu.13", "Звук выключен") :
                 DataBook.Format("sound17.level", $"Звук · {percent}%");
             toggle.GetComponent<Image>().sprite = SagaArt.Frame(percent == 0 ? 1 : 0);

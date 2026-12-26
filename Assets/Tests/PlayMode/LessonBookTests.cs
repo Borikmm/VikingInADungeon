@@ -117,7 +117,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator HubKeepsTheLastPageWhenReturningFromAReplay()
+        public IEnumerator HubKeepsTheScrollPositionWhenReturningFromAReplay()
         {
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
@@ -142,8 +142,20 @@ namespace Viking.Tests
             Assert.IsNull(GameObject.Find("HubLessons"));
             Click("HubHelp");
             Assert.IsNotNull(GameObject.Find("Replay-Arrival"));
-            Click("LessonsNext");
-            Assert.IsNull(GameObject.Find("Replay-Arrival"));
+            Canvas.ForceUpdateCanvases();
+            var scroll = GameObject.Find("LessonsList").GetComponent<ScrollRect>();
+            Assert.IsFalse(scroll.horizontal);
+            Assert.IsNotNull(scroll.verticalScrollbar);
+            Assert.IsNull(GameObject.Find("LessonsNext"));
+            Assert.IsNull(GameObject.Find("LessonsPrevious"));
+            Assert.Greater(scroll.content.rect.height, scroll.viewport.rect.height);
+            scroll.verticalNormalizedPosition = 0;
+            yield return null;
+            Assert.IsFalse(scroll.viewport.rect.Contains(scroll.viewport.InverseTransformPoint(
+                GameObject.Find("Replay-Arrival").transform.position)));
+            Assert.IsTrue(scroll.viewport.rect.Contains(scroll.viewport.InverseTransformPoint(
+                GameObject.Find("Replay-ShopLesson").transform.position)));
+            yield return Snapshot("lessons-scroll");
             Click("Replay-ShopLesson");
             yield return Until(() => CanPress("GuideContinue"), "reopen shopping");
             yield return Snapshot("lessons-shop");
@@ -160,14 +172,18 @@ namespace Viking.Tests
             Assert.IsNull(GameObject.Find("LessonOK"));
             Click("GuideContinue");
             Click("LessonOK");
-            yield return Until(() => CanPress("Replay-ShopLesson"), "return to last page");
-            Click("LessonsPrevious");
+            yield return Until(() => CanPress("Replay-ShopLesson"), "return to the same entry");
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(0, scroll.verticalNormalizedPosition, .01f);
+            scroll.verticalNormalizedPosition = 1;
+            yield return null;
             Click("Replay-Prologue");
             yield return Until(() => CanPress("LessonOK"), "reopen first line");
             Assert.IsNull(GameObject.Find("GuideNext"), "unseen lines stay hidden");
             Click("LessonOK");
             yield return Until(() => CanPress("LessonsTab1"), "switch to classes");
             Click("LessonsTab1");
+            Assert.IsNull(GameObject.Find("LessonsScrollbar"), "the seven hero lessons fit in four rows");
             foreach (string id in heroes)
             {
                 Click("Replay-" + id);

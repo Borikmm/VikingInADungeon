@@ -45,6 +45,15 @@ namespace Viking.Tests
             }
         }
 
+        private static string RenderedRewardText(Button button)
+        {
+            Canvas.ForceUpdateCanvases();
+            var label = Read(button.GetComponent(GameType("RewardCard")), "_description");
+            string text = (string)Read(label, "text");
+            Assert.AreEqual(false, Read(label, "isTextOverflowing"), text);
+            return text;
+        }
+
         private static IEnumerator OpenRewardChoice()
         {
             yield return ClearWave();
@@ -59,10 +68,29 @@ namespace Viking.Tests
         {
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
             yield return OpenRewardChoice();
+            var split = DrawContaining(1, "feat.Split").Single(b => (string)Read(RewardOf(b), "Id") == "feat.Split");
+            yield return null;
+            StringAssert.Contains("\nМаксимум", RenderedRewardText(split));
+            yield return Snapshot("rewards-split");
+
             var cards = DrawContaining(1, "ward", "dash", "strike");
             var offers = cards.Select(RewardOf).ToArray();
             Assert.IsTrue(offers.All(option => Read(option, "Rarity").ToString() == "Common"));
-            Assert.IsTrue(cards.All(card => !card.transform.Find("TalentLabel").gameObject.activeSelf));
+            yield return null;
+            foreach (var card in cards)
+            {
+                Assert.IsTrue(card.transform.Find("TalentLabel").gameObject.activeInHierarchy);
+                Assert.IsFalse(card.transform.Find("TalentSeal").gameObject.activeSelf);
+                Assert.AreEqual("Разовые", TalentLabel(card.transform, "TalentLabel/Caption"));
+                string text = RenderedRewardText(card);
+                if ((string)Read(RewardOf(card), "Id") == "strike")
+                {
+                    StringAssert.Contains("Первое убийство врага", text);
+                    StringAssert.Contains("ед. здоровья</nobr>", text);
+                    StringAssert.Contains("<color=", text);
+                }
+            }
+            yield return Snapshot("rewards-one-floor");
             Assert.AreEqual(3, cards.Select(button => button.transform.Find("TypeBand")
                 .GetComponent<Image>().color).Distinct().Count());
 

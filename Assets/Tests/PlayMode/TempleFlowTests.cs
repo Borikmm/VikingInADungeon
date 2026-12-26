@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -58,6 +59,8 @@ namespace Viking.Tests
             Click("SkipTour");
             Click("ConfirmSkip");
             Click("HubDepart");
+            yield return Until(() => CanPress("ConfirmDepart"), "arrive at the gate");
+            Click("ConfirmDepart");
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual(500, ExpeditionValue("Gold"));
@@ -68,6 +71,7 @@ namespace Viking.Tests
         public IEnumerator RestartFromAPassageKeepsGearAndClearsTheCheckpoint()
         {
             yield return LoadAtHall(21);
+            PrepareBuiltHub();
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 900 });
             var expedition = GameType("Expedition");
             foreach (var id in new[] { "axe1", "insurance" })
@@ -137,20 +141,43 @@ namespace Viking.Tests
             File.WriteAllText(Path.Combine(_profile, "gameInfo.json"), @"{""guide.HubTour"":true}");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 9300 });
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 9600 });
             GameType("Fellowship").GetMethod("AddStones").Invoke(null, new object[] { 25 });
             OpenMarketAfterDeath();
             yield return null;
             string SpriteName(string path) => GameObject.Find(path).GetComponent<Image>().sprite.name;
-            Assert.AreEqual("TempleStages0", SpriteName("VikingTemple/Stall"));
+            Assert.AreEqual("Construction3", SpriteName("VikingTemple/Stall"));
             PressVisibleButton("VikingTemple");
-            yield return Until(() => CanPress("RaiseTemple"), "reach the temple");
+            yield return Until(() => CanPress("Construct"), "reach the temple");
+            PressVisibleButton("Construct");
+            Assert.AreEqual("TempleStages0", SpriteName("Counter/Temple"));
+            Assert.AreEqual(9300, ExpeditionValue("Gold"));
+            yield return null;
+            PressVisibleButton("Gift-2");
+            Assert.IsFalse(GameObject.Find("RaiseTemple"));
+            Click("Dismiss");
+            yield return null;
+            var row = GameObject.Find("Gift-1");
+            var hover = row.transform.Find("FocusFrame").GetComponent<Image>();
+            var pointer = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(row, pointer, ExecuteEvents.pointerEnterHandler);
+            Assert.IsTrue(hover.enabled);
+            yield return Snapshot("temple-hover");
+            ExecuteEvents.Execute(row, pointer, ExecuteEvents.pointerExitHandler);
+            Assert.IsFalse(hover.enabled);
+            PressVisibleButton("Gift-1");
+            DragOutOfHubDialog("RaiseTemple", "ConfirmGift");
+            Assert.AreEqual(9300, ExpeditionValue("Gold"));
+            Click("CancelGift");
             for (int level = 1; level <= 5; level++)
             {
                 if (level == 5)
                 {
                     Time.timeScale = 1;
                 }
+                yield return null;
+                PressVisibleButton("Gift-" + level);
+                yield return null;
                 PressVisibleButton("RaiseTemple");
                 Assert.IsTrue(GameObject.Find("TempleUpgrade"));
                 Assert.AreEqual("TempleStages" + (level - 1), SpriteName("VikingTemple/Stall"));
@@ -231,7 +258,7 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             Assert.AreEqual(false, JourneyValue("Unlocked"));
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1500 });
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1800 });
             Assert.AreEqual(true, JourneyValue("Unlocked"));
             Assert.AreEqual(false, JourneyValue("BossReward"));
             yield return null;
@@ -239,14 +266,25 @@ namespace Viking.Tests
             yield return null;
             PressVisibleButton("VikingTemple");
             Assert.IsFalse(CanPress("RaiseTemple"));
-            yield return Until(() => CanPress("RaiseTemple"), "automatic approach to the temple");
+            yield return Until(() => CanPress("Construct"), "automatic approach to the temple");
+            PressVisibleButton("Construct");
+            yield return null;
             yield return Snapshot("temple");
+            PressVisibleButton("Gift-1");
+            yield return null;
             PressVisibleButton("RaiseTemple");
             yield return Until(() => CanPress("ShopBack"), "return from the refreshed square");
             Assert.AreEqual(1, Read(ExpeditionState(), "TempleLevel"));
             Assert.AreEqual(1000, ExpeditionValue("Gold"));
-            Assert.IsFalse(GameObject.Find("RaiseTemple").GetComponent<Button>().interactable);
-            GameObject.Find("RaiseTemple").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual("Construction4", GameObject.Find("Gift-2/PriceFrame").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("Construction5", GameObject.Find("Gift-2/GemFrame").GetComponent<Image>().sprite.name);
+            PressVisibleButton("Gift-2");
+            Assert.IsFalse(GameObject.Find("RaiseTemple"));
+            Assert.IsTrue(GameObject.Find("Alert"));
+            yield return new WaitForSeconds(.25f);
+            yield return Snapshot("temple-shortage");
+            DragOutOfHubDialog("Dismiss", "Alert");
+            Click("Dismiss");
             Assert.IsFalse(GameObject.Find("TempleUpgrade"));
             Assert.AreEqual(1, Read(ExpeditionState(), "TempleLevel"));
             Click("ShopBack");

@@ -44,6 +44,9 @@ public struct RunIncome
     public int Lamp;
     public int Heart;
     public int Other;
+    public int Gems;
+    public int TotalGold(int runes) => (int)Math.Min(int.MaxValue,
+        (long)Enemies + Rare + Lamp + Heart + Other + runes);
 }
 
 [Serializable]
@@ -51,6 +54,10 @@ public sealed class ExpeditionPack
 {
     public CampaignRecord Journey = new();
     public int Gold;
+    public int Buildings;
+    public string HubName;
+    public bool Beer;
+    public List<string> PurchaseReceipts = new();
     public int Slots = 1;
     public string Skin;
     public string Axe;
@@ -72,6 +79,8 @@ public sealed class ExpeditionPack
         }
         Journey.StartingGold = -1;
         Journey.Hub |= Gold >= Expedition.HubThreshold;
+        PurchaseReceipts ??= new List<string>();
+        Buildings &= 15;
         Slots = Math.Clamp(Slots, 1, 3);
         Stock ??= new List<string>();
         Stock.RemoveAll(id => Expedition.Item(id) == null);
@@ -304,8 +313,8 @@ public static class Expedition
         int radius = DataBook.Int("bomb.radius", 1);
         return new[]
         {
-            new GearItem("skin1", DataBook.Text("Expedition.01", "Дружинник"), DataBook.Text("Expedition.02", "Кольчуга и плащ дружины."), GearKind.Skin, 66, 1, 1, 3),
-            new GearItem("skin2", DataBook.Text("Expedition.03", "Ярл севера"), DataBook.Text("Expedition.04", "Золотые доспехи ярла."), GearKind.Skin, 204, 3, 2, 5),
+            new GearItem("skin1", DataBook.Text("Expedition.01", "Дружинник"), DataBook.Text("Expedition.02", "Кожаный доспех дружинника."), GearKind.Skin, 66, 1, 1, 3),
+            new GearItem("skin2", DataBook.Text("Expedition.03", "Ярл севера"), DataBook.Text("Expedition.04", "Стальные латы и плащ ярла."), GearKind.Skin, 204, 3, 2, 5),
             new GearItem("skin3", DataBook.Text("Expedition.23", "Ледяной волк"), DataBook.Text("Expedition.24", "Стальные пластины из ледяных шахт."), GearKind.Skin, 468, 5, 3, 6),
             new GearItem("skin4", DataBook.Text("Expedition.25", "Дракон"), DataBook.Text("Expedition.26", "Чешуя дракона поверх кольчуги."), GearKind.Skin, 864, 7, 4, 7),
             new GearItem("skin5", DataBook.Text("Expedition.27", "Асгард"), DataBook.Text("Expedition.28", "Доспехи хранителя звёздных врат."), GearKind.Skin, 1440, 10, 5, 8),

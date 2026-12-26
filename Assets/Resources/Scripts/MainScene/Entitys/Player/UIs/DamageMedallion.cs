@@ -16,13 +16,15 @@ internal sealed class DamageMedallion
     {
         var disc = SagaHud.Image(parent, "DamageMedallion", SagaArt.Plate(5)).transform;
         SagaHud.Place(disc, 0, 1, 309, 119, 171, -284);
+        var socket = SagaHud.Image(disc, "WeaponRing", TreeArt.Ring(true, false));
+        SagaHud.Place(socket.transform, .5f, .5f, 90, 90, -90);
         _weapon = SagaHud.Image(disc, "HeldWeapon", null);
         _weapon.preserveAspect = true;
-        SagaHud.Place(_weapon.transform, .5f, .5f, 90, 90, -93);
+        SagaHud.Place(_weapon.transform, .5f, .5f, 68, 68, -90);
         _flight = SagaHud.Image(disc, "ThrowPreview", SagaArt.Item(6));
         _flight.preserveAspect = true;
-        SagaHud.Place(_flight.transform, .5f, .5f, 88, 39, -92, -30);
-        Caption(disc, DataBook.Text("DamageMedallion.01", "Урон"), 35, 3, 0, 100).color = Color.white;
+        SagaHud.Place(_flight.transform, .5f, .5f, 62, 28, -90, -22);
+        Caption(disc, DataBook.Text("DamageMedallion.01", "Атака"), 34, 12, 0, 107).color = Color.white;
         _amount = Caption(disc, "", 55, 87, 0, 72);
         _amount.name = "DamageValue";
         _amount.fontSizeMin = 38;
@@ -71,8 +73,8 @@ internal sealed class DamageMedallion
         int damage = hit.Total;
         _flight.enabled = throwing;
         _weapon.sprite = weapon;
-        _weapon.rectTransform.anchoredPosition = throwing ? new Vector2(-85, 11) : new Vector2(-93, 0);
-        _weapon.rectTransform.sizeDelta = Vector2.one * (throwing ? 72 : 90);
+        _weapon.rectTransform.anchoredPosition = throwing ? new Vector2(-86, 8) : new Vector2(-90, 0);
+        _weapon.rectTransform.sizeDelta = Vector2.one * (throwing ? 54 : 67);
         _amount.text = damage > 0 ? damage.ToString() : "—";
         _amount.color = damage == 0 ? Color.gray : new Color32(255, 182, 115, 255);
         _hint.Display(hit);
@@ -182,9 +184,7 @@ internal sealed class DamageHint : MonoBehaviour, IPointerEnterHandler, IPointer
         }
         float height = y + 32;
         SagaHud.Place(_sheet, 0, 1, Width, height, 343 + Width / 2, -188 - height / 2);
-        var edge = SagaHud.Image(_sheet, "EdgeLine", null);
-        edge.color = SagaMenu.Gold;
-        SagaHud.Place(edge.transform, 0, .5f, 5, height);
+        SagaHud.GoldBorder(_sheet);
 
         void Row(string id, string name, int amount, bool bonus = true)
         {

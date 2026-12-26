@@ -143,6 +143,24 @@ namespace Viking.Tests
             var plate = (RectTransform)GameObject.Find("TalentBar").transform;
             var badges = plate.GetComponentsInChildren<Button>();
             Assert.AreEqual(20, badges.Length);
+            Vector2 Position(int id) => ((RectTransform)badges[id - 1].transform).anchoredPosition;
+            Assert.Greater(Position(2).x, Position(1).x);
+            Assert.AreEqual(Position(1).y, Position(2).y);
+            Assert.AreEqual(Position(1).x, Position(3).x);
+            Assert.AreEqual(Position(2).x, Position(4).x);
+            Assert.Less(Position(3).y, Position(1).y);
+            Assert.AreEqual(Position(3).y, Position(4).y);
+            Assert.AreEqual(Position(1).y, Position(5).y);
+            Assert.AreEqual(Position(3).y, Position(6).y);
+            Assert.AreEqual(Position(5).x, Position(6).x);
+            Assert.Less(Position(7).y, Position(6).y);
+            Assert.AreEqual(Position(7).y, Position(9).y);
+            Assert.AreEqual(Position(1).y, Position(10).y);
+            Assert.AreEqual(Position(3).y, Position(11).y);
+            Assert.AreEqual(Position(7).y, Position(12).y);
+            Assert.Greater(Position(10).x, Position(9).x);
+            Assert.AreEqual(Position(10).x, Position(12).x);
+            Assert.Less(Position(13).y, Position(12).y);
             foreach (var button in badges)
             {
                 var rect = (RectTransform)button.transform;
@@ -162,9 +180,16 @@ namespace Viking.Tests
             yield return Until(() => CanPress("LessonOK"), "thrower talent replay");
             yield return ReturnToBook("LessonOK");
             Assert.IsNotNull(GameObject.Find("Replay-agility1"));
-            Click("LessonsNext");
+            Canvas.ForceUpdateCanvases();
+            var book = GameObject.Find("LessonsList").GetComponent<ScrollRect>();
+            Assert.Greater(book.content.childCount, 8);
+            Assert.IsNotNull(book.verticalScrollbar);
+            book.verticalNormalizedPosition = 0;
             yield return null;
-            Assert.IsNotNull(GameObject.Find("LessonsPrevious"));
+            Assert.AreEqual(0, book.verticalNormalizedPosition, .01f);
+            Assert.IsTrue(book.viewport.rect.Contains(book.viewport.InverseTransformPoint(
+                book.content.GetChild(book.content.childCount - 1).position)));
+            Assert.IsNull(GameObject.Find("LessonsPrevious"));
             yield return Snapshot("talent-book");
             Click("LessonsBack");
             yield return Ready();

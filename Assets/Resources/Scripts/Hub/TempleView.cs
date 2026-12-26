@@ -1,6 +1,7 @@
 using System;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 internal static class TempleView
@@ -57,90 +58,118 @@ internal static class TempleView
     internal static void Draw(RectTransform page, Action refresh)
     {
         int current = Temple.Level;
-        var shade = HubUi.Art(page, "Wall", null, 960, 604, 1812, 849);
-        shade.color = new Color32(3, 26, 28, 230);
-        HubUi.Text(page, "Permanent", DataBook.Text("Temple.Permanent",
-            "Улучшай храм. Его дары остаются с тобой навсегда."), 39, 970, 239, 1690, 76, SagaMenu.Cream);
-
-        HubUi.Art(page, "Temple", Icon, 395, 521, 534, 444);
+        HubUi.Plate(page, "Wall", 7, 960, 597, 1812, 884);
+        HubUi.Plate(page, "Sanctuary", 6, 384, 596, 565, 780);
+        HubUi.Text(page, "Level", DataBook.Format("Temple.Level", $"Уровень {current} из 5"),
+            53, 384, 304, 495, 82, SagaMenu.Gold, true);
+        HubUi.Art(page, "Shadow", HubArt.Shadow, 384, 708, 451, 88, false);
+        HubUi.Art(page, "Temple", Icon, 384, 533, 460, 412);
         for (int i = 1; i <= Temple.MaxLevel; i++)
         {
-            var star = HubUi.Art(page, "Star-" + i, HubArt.Star, 395 + (i - 3) * 70, 772, 55, 55);
+            var star = HubUi.Art(page, "Star-" + i, HubArt.Star, 384 + (i - 3) * 70, 777, 54, 54);
             if (i > current)
             {
-                star.color = new Color32(118, 126, 128, 194);
+                star.color = new Color32(143, 148, 166, 166);
             }
+            Row(page, i, current, refresh);
         }
-        HubUi.Text(page, "Level", DataBook.Format("Temple.Level", $"Уровень {current} из 5"),
-            44, 395, 843, 520, 80, SagaMenu.Gold);
-        for (int i = 1; i <= Temple.MaxLevel; i++)
-        {
-            Row(page, i, current);
-        }
-        if (current == Temple.MaxLevel)
-        {
-            HubUi.Text(page, "Complete", DataBook.Text("Temple.Top", "Храм достиг пятого уровня"),
-                45, 1220, 935, 1170, 88, HubUi.Mint);
-            return;
-        }
-
-        int next = current + 1;
-        bool shortGold = Expedition.Gold < Temple.Gold(next);
-        bool shortGems = Fellowship.Stones < Temple.Gems(next);
-        bool ready = !shortGold && !shortGems;
-        string label = ready ? DataBook.Format("Temple.Next", $"Улучшить до уровня {next}")
-            : shortGold && shortGems ? DataBook.Text("Temple.Need", "Собери ещё золото и камни")
-            : shortGold ? DataBook.Text("Temple.Gold", "Не хватает золота")
-            : DataBook.Text("Temple.Stones", "Не хватает камней");
-        var buy = HubUi.Action(page, "RaiseTemple", ready ? 0 : 4, label, 1241, 936, 820, 116, () =>
-        {
-            if (Expedition.Save(Temple.TryRaise(BootStrap.GameInfoManager.Pack, next)))
-            {
-                refresh();
-            }
-        });
-        buy.interactable = ready;
-        if (ready)
-        {
-            HubUi.Glint(buy.transform, 89, 39);
-        }
+        bool complete = current == Temple.MaxLevel;
+        string message = complete ? DataBook.Text("Temple.Top", "Храм достиг пятого уровня")
+            : DataBook.Text("Temple.Permanent", "Дары храма остаются с тобой навсегда.");
+        HubUi.Text(page, complete ? "Complete" : "Permanent", message, 34, 384, 875, 463, 110,
+            complete ? HubUi.Mint : SagaMenu.Cream, wrap: true);
     }
 
-    private static void Row(Transform page, int level, int current)
+    private static void Row(RectTransform page, int level, int current, Action refresh)
     {
         bool next = level == current + 1;
         bool owned = level <= current;
-        var row = HubUi.Art(page, "Gift-" + level, null, 1241, 351 + (level - 1) * 112, 1150, 104);
-        row.color = next ? new Color32(16, 104, 87, 255) : new Color32(10, 52, 53, 241);
-        var number = HubUi.Plate(row.transform, "Badge", owned ? 0 : 6, 62, 52, 86, 86);
-        HubUi.Text(number, "Level", level.ToString(), 38, 43, 43, 62, 52, SagaMenu.Gold);
-        HubUi.Text(row.transform, "Bonus", Gift(level), 31, 496, 52, 752, 94,
+        var row = HubUi.Plate(page, "Gift-" + level, next ? 2 : 6, 1241, 278 + (level - 1) * 159, 1094, 144);
+        var number = HubUi.Plate(row, "Badge", owned ? 0 : next ? 7 : 4, 82, 72, 81, 81);
+        HubUi.Text(number, "Level", level.ToString(), 38, 40, 40, 60, 53, SagaMenu.Gold);
+        HubUi.Text(row, "Bonus", Gift(level), 32, 438, 72, 589, 96,
             owned ? HubUi.Mint : HubUi.Pale, wrap: true).alignment = TMPro.TextAlignmentOptions.MidlineLeft;
+        HubUi.Bind(row, () => Choose(page, level, refresh));
+        row.gameObject.AddComponent<TempleHover>();
         if (owned)
         {
-            HubUi.Text(row.transform, "Earned", DataBook.Text("Temple.Bought", "Получено"),
-                33, 1003, 52, 261, 70, HubUi.Mint);
+            HubUi.Text(row, "Earned", DataBook.Text("Temple.Bought", "Получено"),
+                33, 897, 72, 265, 70, HubUi.Mint);
+            return;
+        }
+
+        int gems = Temple.Gems(level);
+        HubUi.Price(row, gems > 0 ? 819 : 897, 72, Temple.Gold(level));
+        if (gems > 0)
+        {
+            HubUi.Price(row, 976, 72, gems, true);
+        }
+    }
+
+    private static void Choose(RectTransform page, int level, Action refresh)
+    {
+        if (level != Temple.Level + 1)
+        {
+            HubUi.Alert(page, level <= Temple.Level ? DataBook.Text("Temple.GiftOwned", "Этот дар уже действует.")
+                : DataBook.Format("Temple.Previous", $"Сначала нужно улучшить храм до уровня {level - 1}."));
             return;
         }
         int gold = Temple.Gold(level);
-        HubUi.Art(row.transform, "Coin", HubArt.Coin, 916, 52, 47, 47);
-        HubUi.Text(row.transform, "Price", gold.ToString(), 30, 983, 52, 85, 66,
-            next && gold > Expedition.Gold ? HubUi.Ember : SagaMenu.Gold);
         int gems = Temple.Gems(level);
+        bool shortGold = Expedition.Gold < gold;
+        bool shortGems = Fellowship.Stones < gems;
+        if (shortGold || shortGems)
+        {
+            HubUi.Alert(page, shortGold && shortGems ? DataBook.Text("Temple.Need", "Не хватает золота и камней")
+                : shortGold ? DataBook.Text("Temple.Gold", "Не хватает золота")
+                : DataBook.Text("Temple.Stones", "Не хватает камней"));
+            return;
+        }
+
+        var dialog = HubUi.Dialog(page, "ConfirmGift");
+        HubUi.Text(dialog, "Question", DataBook.Format("Temple.Confirm", $"Улучшить храм до уровня {level}?"),
+            48, 485, 132, 816, 130, SagaMenu.Cream, wrap: true);
+        HubUi.Price(dialog, gems > 0 ? 385 : 485, 239, gold, width: 168);
         if (gems > 0)
         {
-            HubUi.Art(row.transform, "Gem", Allies.Gem, 1054, 52, 48, 48);
-            HubUi.Text(row.transform, "Stones", gems.ToString(), 30, 1104, 52, 54, 65,
-                next && gems > Fellowship.Stones ? HubUi.Ember : HubUi.Frost);
+            HubUi.Price(dialog, 585, 239, gems, true, 168);
         }
+        HubUi.Action(dialog, "RaiseTemple", 0, DataBook.Text("Temple.Upgrade", "Улучшить"),
+            286, 369, 366, 115, () =>
+            {
+                if (Expedition.Save(Temple.TryRaise(BootStrap.GameInfoManager.Pack, level)))
+                {
+                    refresh();
+                }
+                else
+                {
+                    HubUi.Dismiss(dialog);
+                }
+            });
+        HubUi.Action(dialog, "CancelGift", 7, DataBook.Text("Temple.Cancel", "Отмена"),
+            684, 369, 366, 115, () => HubUi.Dismiss(dialog));
     }
 
     private static string Gift(int level) => level switch
     {
-        1 => DataBook.Text("Temple.Reward1", "После зачистки этажа выбирай награду из ещё одной карты."),
-        2 => DataBook.Text("Temple.Reward2", "Начинай каждую вылазку с дополнительным красным сердцем."),
-        3 => DataBook.Text("Temple.Reward3", "Твой лук и топор наносят на 1 урона больше."),
-        4 => DataBook.Text("Temple.Reward4", "В конце вылазки получай вдвое больше золота за каждую найденную руну."),
+        1 => DataBook.Text("Temple.Reward1", "После зачистки этажа на выбор даётся ещё одна карта награды."),
+        2 => DataBook.Text("Temple.Reward2", "В начале каждой вылазки герой получает ещё одно красное сердце."),
+        3 => DataBook.Text("Temple.Reward3", "Атака лука и топора увеличивается на 1."),
+        4 => DataBook.Text("Temple.Reward4", "В конце вылазки каждая руна приносит вдвое больше золота."),
         _ => DataBook.Text("Temple.Reward5", "Когда редкий враг роняет камни, ты получаешь ещё один.")
     };
+}
+
+internal sealed class TempleHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+{
+    private SagaFocus _frame;
+
+    private void Awake()
+    {
+        _frame = SagaFocus.Create(transform);
+        _frame.enabled = false;
+    }
+
+    public void OnPointerEnter(PointerEventData eventData) => _frame.enabled = true;
+    public void OnPointerExit(PointerEventData eventData) => _frame.enabled = false;
 }

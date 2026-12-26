@@ -11,10 +11,11 @@
     let platformPaused = false;
     let lostFocus = false;
     let adPending = false;
+    let checkingOut = false;
     let paused = document.hidden;
 
     function updatePause() {
-        const next = document.hidden || platformPaused || lostFocus || adPending;
+        const next = document.hidden || platformPaused || lostFocus || adPending || checkingOut;
         canvas.style.pointerEvents = next ? "none" : "auto";
         if (next !== paused) {
             paused = next;
@@ -28,6 +29,7 @@
         if (sdk && gameReady && !readyReported) {
             readyReported = true;
             sdk.features.LoadingAPI.ready();
+            recover();
         }
     }
 
@@ -83,6 +85,94 @@
         }
     }
 
+    let shop;
+    let known = new Set();
+    const grants = new Map();
+
+    function payments() {
+        if (!sdk) return Promise.reject();
+        if (!shop) {
+            shop = Promise.resolve().then(() => sdk.payments || sdk.getPayments({ signed: false }))
+                .catch(error => { shop = null; throw error; });
+        }
+        return shop;
+    }
+
+    function valid(id) {
+        return typeof id === "string" && /^(gold|gems)_[1-9][0-9]{0,8}$/.test(id);
+    }
+
+    async function catalog() {
+        let products = [];
+        try {
+            const api = await payments();
+            const rows = await api.getCatalog();
+            products = rows.filter(p => valid(p.id) && typeof p.price === "string" && p.price.trim())
+                .map(p => ({ id: p.id, price: p.price }));
+            known = new Set(products.map(p => p.id));
+        } catch {
+            known.clear();
+        }
+        send("OnWebCatalog", JSON.stringify({ products }));
+    }
+
+    // The local save contains both the new balance and the receipt. Consume only
+    // after Unity confirms that this exact transaction reached IndexedDB.
+    function grant(api, { productID, purchaseToken }) {
+        if (!valid(productID) || !purchaseToken || typeof purchaseToken !== "string") return Promise.resolve(false);
+        if (!grants.has(purchaseToken)) {
+            let resolve;
+            const result = new Promise(finish => { resolve = finish; });
+            grants.set(purchaseToken, { api, productID, result, resolve });
+            send("OnWebGrant", JSON.stringify({ id: productID, token: purchaseToken }));
+            return result;
+        }
+        return grants.get(purchaseToken).result;
+    }
+
+    async function saved(token, success, gold, gems) {
+        const grant = grants.get(token);
+        if (!grant || grant.answered) return;
+        grant.answered = true;
+        if (success) {
+            try {
+                const player = await sdk.getPlayer();
+                await player.setData({ vikingPurchase: { productID: grant.productID, gold, gems } }, true);
+                await grant.api.consumePurchase(token);
+            }
+            catch { /* still pending, next launch will retry without a second credit */ }
+        }
+        grants.delete(token);
+        grant.resolve(success);
+    }
+
+    async function recover() {
+        if (!send || !sdk || !(sdk.payments || sdk.getPayments)) return;
+        try {
+            const api = await payments();
+            for (const receipt of await api.getPurchases()) await grant(api, receipt);
+        } catch { /* offline, leave purchases pending */ }
+    }
+
+    async function purchase(id) {
+        if (checkingOut) return;
+        if (paused || !known.has(id)) {
+            send("OnWebPurchase", false);
+            return;
+        }
+        checkingOut = true;
+        updatePause();
+        let delivered = false;
+        try {
+            const api = await payments();
+            const receipt = await api.purchase({ id });
+            if (receipt.productID === id) delivered = await grant(api, receipt);
+        } catch { /* cancelled or offline */ }
+        checkingOut = false;
+        updatePause();
+        send("OnWebPurchase", delivered);
+    }
+
     window.VikingPlatform = {
         bind(callback) {
             send = callback;
@@ -90,7 +180,10 @@
         },
         menuReady,
         canOfferHeal,
-        offerHeal
+        offerHeal,
+        catalog,
+        purchase,
+        saved
     };
 
     window.addEventListener("blur", () => { lostFocus = true; updatePause(); });

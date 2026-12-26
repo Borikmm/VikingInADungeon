@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 
 namespace VikingInADungeon.Tests
@@ -22,7 +23,7 @@ namespace VikingInADungeon.Tests
         public void SteelSkinSeparatesArmorPerPickupFromUsesOnEachFloor(int rank, string armor, string frequency)
         {
             var card = Description("Skin", rank);
-            StringAssert.Contains(armor, Label(card, "Description"));
+            CheckEmphasis(Label(card, "Description"), armor);
             Assert.AreEqual(frequency, Label(card, "Duration"));
         }
 
@@ -38,7 +39,38 @@ namespace VikingInADungeon.Tests
             string text = Label(card, "Description");
             StringAssert.Contains("каждом этаже", text);
             StringAssert.Contains("первый удар", text);
-            StringAssert.Contains($"{amount} урона меньше", text);
+            CheckEmphasis(text, $"{amount} урона");
+            StringAssert.Contains($"{amount} урона меньше", Plain(text));
+        }
+
+        [TestCase(1)]
+        [TestCase(4)]
+        public void SplitSeparatesTheDamageLimitFromTheTrigger(int rank)
+        {
+            var feat = Enum.Parse(Game("Feat"), "Split");
+            int cap = (int)Game("Feats").GetMethod("Power").Invoke(null, new object[] { feat, rank });
+            string text = Label(Description("Split", rank), "Description");
+            StringAssert.Contains("убивает врага", text);
+            StringAssert.Contains("прямо за ним", text);
+            StringAssert.Contains($"\nМаксимум — {cap} урона", Plain(text));
+            CheckEmphasis(text, $"{cap} урона");
+        }
+
+        [TestCase(1, "1 клетку")]
+        [TestCase(3, "1–2 клетки")]
+        [TestCase(4, "1–2 клетки")]
+        public void PushIncludesTheUnitInTheRange(int rank, string expected)
+        {
+            CheckEmphasis(Label(Description("Push", rank), "Description"), expected);
+        }
+
+        private static string Plain(string text) => Regex.Replace(text, "<[^>]*>", "");
+
+        private static void CheckEmphasis(string text, string expected)
+        {
+            StringAssert.Contains("<color=", text);
+            StringAssert.Contains("<b>", text);
+            StringAssert.Contains("<nobr>" + expected + "</nobr>", text);
         }
     }
 }

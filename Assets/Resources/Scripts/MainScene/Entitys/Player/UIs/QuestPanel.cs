@@ -35,7 +35,7 @@ public sealed class QuestPanel : MonoBehaviour
         _progress.ProgressChanged += OnProgressChanged;
         _panel = SagaHud.Image(transform, "Goals", SagaArt.TaskPanel);
         var tab = SagaHud.Image(_panel.transform, "TaskHeader", SagaArt.Plate(0));
-        SagaHud.Place(tab.transform, .5f, 1, 299, 89, 0, -57);
+        SagaHud.Place(tab.transform, .5f, 1, 299, 82, 0, -58);
         var title = SagaHud.Text(tab.transform, DataBook.Text("QuestPanel.01", "Квесты") + "  ›", 38);
         title.color = SagaMenu.Cream;
         title.font = SagaHud.Readable;
@@ -172,7 +172,7 @@ public sealed class QuestPanel : MonoBehaviour
             _path = build.Path;
             var goals = _progress.GetRecommended(_player, _floor);
             _panel.gameObject.SetActive(_floor >= 2 && goals.Count > 0);
-            SagaHud.Place(_panel.transform, 1, .5f, 335, 120 + goals.Count * 204, -187);
+            SagaHud.Place(_panel.transform, 1, .5f, 335, 140 + goals.Count * 217, -187);
             for (int i = 0; i < _rows.Length; i++)
             {
                 _rows[i].Show(i < goals.Count ? goals[i] : default, _floor);
@@ -207,9 +207,13 @@ public sealed class QuestPanel : MonoBehaviour
         Skill(_push, Feat.Push, DataBook.Text("Field.Push", "Толкнуть"));
         Set(_dash, build.Bonus == FloorBonus.FreeStep ? (build.DashReady ? DataBook.Text("QuestPanel.02", "Иди ×2") : DataBook.Text("QuestPanel.03", "Рывок")) : null);
         _dash.color = build.DashReady ? new Color32(94, 255, 195, 255) : SagaMenu.Cream;
-        Set(_armor, build.Path == HeroPath.Guardian
-            ? (build.ArmorPoints == 0 ? DataBook.Text("QuestPanel.04", "Подбери") : string.Empty)
-            : null);
+        bool guardian = build.Path == HeroPath.Guardian;
+        _armor.transform.parent.gameObject.SetActive(guardian);
+        if (guardian)
+        {
+            _charges ??= new GuardianCharges(_armor);
+            _charges.Display(build.MaxArmor, build.ArmorPoints, 86);
+        }
         Set(_ammo, _player is PlayerArcher ? $"{build.Arrows}/{RunBuild.Capacity}" : null);
         Set(_power, build.StrikeRunes > 0 ? DataBook.Format("QuestPanel.06", $"Сила ×{build.StrikeRunes}") : null);
         Set(_shield, build.ShieldRunes > 0 ? DataBook.Format("QuestPanel.07", $"Щит ×{build.ShieldRunes}") : null);
@@ -220,14 +224,15 @@ public sealed class QuestPanel : MonoBehaviour
             _stance.transform.parent.GetChild(0).GetComponent<Image>().sprite = build.IsAiming ? SagaArt.Item(4) : SagaArt.Action(0);
         }
         Set(_stance, stance);
-        Set(_strike, build.Bonus == FloorBonus.Strike ? DataBook.Format("QuestPanel.13", $"Урон +{RunBuild.StrikeDamage}") : null);
+        Set(_strike, build.Bonus == FloorBonus.Strike ? DataBook.Format("QuestPanel.13", $"Атака +{RunBuild.StrikeDamage}") : null);
         Set(_protected, build.ProtectedTurns > 0 ? DataBook.Format("QuestPanel.14", $"Неуязв. ×{build.ProtectedTurns}") : null);
         Set(_empowered, build.EmpoweredTurns > 0 ? DataBook.Format("QuestPanel.15", $"+{build.ExtraDamage} ×{build.EmpoweredTurns} х.") : null);
 
-        // Stay between the damage dial and the three inventory slots on either hero.
-        float statusSpace = Mathf.Clamp(Mathf.Max(index * 47, Mathf.Min(index * 82, 195)), 0, 290);
-        float reserved = _talents.Refresh(444 - statusSpace);
-        float stride = Mathf.Min(106, (444 - reserved) / Mathf.Max(index, 1));
+        float top = guardian ? 446 : 350;
+        float available = 798 - top;
+        float statusSpace = Mathf.Min(available * .58f, index * 75);
+        float reserved = _talents.Refresh(available - statusSpace, top);
+        float stride = Mathf.Min(106, (available - reserved) / Mathf.Max(index, 1));
         // The corners and gold bevel occupy a fixed inset. Keep a gap around the
         // rune or potion even when a shelf of talents shortens every row.
         float size = Mathf.Min(72, stride * .68f);
@@ -237,16 +242,11 @@ public sealed class QuestPanel : MonoBehaviour
         for (int i = 0; i < index; i++)
         {
             var badge = _visible[i].transform.parent;
-            SagaHud.Place(badge, 0, 1, 309, stride, 171, -348 - reserved - (i + .5f) * stride);
+            SagaHud.Place(badge, 0, 1, 309, stride - 4, 171, -top - reserved - (i + .5f) * stride);
             badge.GetComponent<Image>().pixelsPerUnitMultiplier = Mathf.Max(1, 86 / stride);
             SagaHud.Place(badge.GetChild(0), .5f, .5f, size, size, -innerHalfWidth + size / 2);
             _visible[i].fontSizeMin = Mathf.Min(_visible[i] == _push ? 22 : 27, stride * .52f);
             SagaHud.Place(_visible[i].transform, .5f, .5f, labelWidth, stride - 6, (size + gap) / 2);
-        }
-        if (build.Path == HeroPath.Guardian)
-        {
-            _charges ??= new GuardianCharges(_armor);
-            _charges.Display(build.MaxArmor, build.ArmorPoints, stride);
         }
     }
 
@@ -265,7 +265,7 @@ public sealed class QuestPanel : MonoBehaviour
         public GoalRow(Transform parent, int index)
         {
             _root = SagaHud.Image(parent, "Task" + (index + 1), SagaArt.TaskBanner(index)).rectTransform;
-            SagaHud.Place(_root, .5f, 1, 310, 216, 0, -194 - index * 208);
+            SagaHud.Place(_root, .5f, 1, 310, 207, 0, -226 - index * 217);
             _icon = SagaHud.Image(_root, "Emblem", null);
             _icon.preserveAspect = true;
             SagaHud.Place(_icon.transform, .5f, .5f, 95, 92, -85, 48);

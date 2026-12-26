@@ -104,7 +104,7 @@ namespace VikingInADungeon.Tests
 
         [TestCase("warrior", 1, 1, 2, 1, 2, 2)]
         [TestCase("tank", 2, 1, 4, 1, 6, 2)]
-        [TestCase("brute", 3, 1, 4, 1, 4, 2)]
+        [TestCase("brute", 3, 2, 4, 2, 4, 3)]
         [TestCase("killer", 1, 2, 2, 2, 2, 3)]
         [TestCase("archer", 1, 1, 2, 1, 3, 1)]
         [TestCase("mag", 1, 1, 2, 1, 3, 1)]
@@ -159,7 +159,7 @@ namespace VikingInADungeon.Tests
                     Assert.That(seen, Does.Contain(("warrior", 3)));
                 }
                 int minimum = floor < 6 ? 0 : floor < 8 ? 1 : 2;
-                int maximum = floor < 13 ? minimum : 3;
+                int maximum = (floor < 13 ? minimum : 3) + brutes;
                 Assert.That(heavyHits, Is.InRange(minimum, maximum), $"Floor {floor}");
             }
             Assert.That(seen.Count, Is.EqualTo(18), "All six enemy types should appear at all three ranks");

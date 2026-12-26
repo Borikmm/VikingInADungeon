@@ -82,6 +82,56 @@ internal static class HubUi
         return Bind(rect, click);
     }
 
+    internal static Sprite Symbol(int index) =>
+        SagaArt.Slice("Construction", 6 + index, new Rect(288 + index * 64, 0, 64, 64), 768, 256);
+
+    internal static void Price(Transform parent, float x, float y, int amount, bool gems = false, float width = 144)
+    {
+        bool enough = amount <= (gems ? Fellowship.Stones : Expedition.Gold);
+        int index = enough ? 0 : 1;
+        var frame = SagaArt.Slice("Construction", 4 + index, new Rect(index * 144, 0, 144, 64), 768, 256);
+        float s = width / 144;
+        Art(parent, gems ? "GemFrame" : "PriceFrame", frame, x, y, width, 64 * s);
+        Art(parent, gems ? "Gem" : "Coin", gems ? Allies.Gem : HubArt.Coin,
+            x - 40 * s, y, 40 * s, 40 * s);
+        Text(parent, gems ? "Stones" : "Price", amount.ToString(), 34 * s,
+            x + 21 * s, y, 74 * s, 45 * s, enough ? new Color32(106, 255, 161, 255) : new Color32(255, 127, 123, 255));
+    }
+
+    internal static void Cross(Transform parent, string name, float x, float y, UnityAction click)
+    {
+        var rect = Plate(parent, name, 5, x, y, 100, 100);
+        Art(rect, "Cross", Symbol(2), 50, 50, 54, 54);
+        Bind(rect, click);
+    }
+
+    internal static RectTransform Dialog(Transform page, string name)
+    {
+        var shade = Art(page, name, null, 960, 540, 1920, 1080);
+        shade.raycastTarget = true;
+        shade.color = new Color32(8, 11, 24, 207);
+        var dialog = Plate(shade.transform, "Panel", 6, 960, 540, 970, 500);
+        var fade = shade.gameObject.AddComponent<CanvasGroup>();
+        fade.DOFade(1, .2f).From(0).SetLink(shade.gameObject);
+        dialog.DOScale(1, .22f).From(.91f).SetEase(Ease.OutCubic).SetLink(shade.gameObject);
+        return dialog;
+    }
+
+    internal static void Dismiss(RectTransform dialog)
+    {
+        var shade = dialog.parent.gameObject;
+        shade.SetActive(false);
+        Object.Destroy(shade);
+    }
+
+    internal static void Alert(Transform page, string message)
+    {
+        var dialog = Dialog(page, "Alert");
+        Text(dialog, "Message", message, 48, 485, 172, 805, 182, SagaMenu.Cream, wrap: true);
+        Action(dialog, "Dismiss", 4, DataBook.Text("HubTour.01", "Понятно"), 485, 362, 380, 111,
+            () => Dismiss(dialog));
+    }
+
     internal static void Glint(Transform parent, float x, float y)
     {
         var sparkle = Art(parent, "Spark", HubArt.Star, x, y, 34, 34).rectTransform;

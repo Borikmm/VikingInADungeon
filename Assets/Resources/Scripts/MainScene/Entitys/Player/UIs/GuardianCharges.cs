@@ -3,12 +3,11 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 internal sealed class GuardianCharges
 {
     private readonly TMP_Text _pickup;
-    private readonly Image _fallen;
-    private readonly Image[] _knots = new Image[2];
     private readonly List<(Image socket, Image shield)> _slots = new();
     private int _ready = -1;
 
@@ -16,12 +15,12 @@ internal sealed class GuardianCharges
     {
         _pickup = pickup;
         Transform row = pickup.transform.parent;
-        _fallen = row.GetChild(0).GetComponent<Image>();
-        for (int i = 0; i < _knots.Length; i++)
-        {
-            _knots[i] = SagaHud.Image(row, "Knot", SagaArt.Insignia(0));
-            SagaHud.Place(_knots[i].transform, .5f, .5f, 35, 35, i == 0 ? -117 : 117);
-        }
+        row.GetChild(0).gameObject.SetActive(false);
+        row.GetComponent<Image>().raycastTarget = true;
+        row.gameObject.AddComponent<ShieldHint>();
+        pickup.text = DataBook.Text("QuestPanel.04", "Щит");
+        SagaHud.Place(row, 0, 1, 309, 86, 171, -394);
+        SagaHud.Place(pickup.transform, .5f, .5f, 98, 65, -81);
     }
 
     public void Display(int capacity, int ready, float height)
@@ -35,18 +34,13 @@ internal sealed class GuardianCharges
             _slots.Add((socket, shield));
         }
 
-        float pitch = Mathf.Min(110, 202f / Mathf.Max(capacity, 1));
+        float pitch = Mathf.Min(110, 160f / Mathf.Max(capacity, 1));
         float size = Mathf.Min(height * .78f, pitch - 3);
-        foreach (var knot in _knots)
-        {
-            knot.enabled = ready > 0;
-        }
         for (int i = 0; i < _slots.Count; i++)
         {
             var (socket, shield) = _slots[i];
             socket.gameObject.SetActive(i < capacity);
-            socket.enabled = ready > 0;
-            float offset = (i - (capacity - 1) * .5f) * pitch;
+            float offset = 48 + (i - (capacity - 1) * .5f) * pitch;
             SagaHud.Place(socket.transform, .5f, .5f, size, size, offset);
 
             // Layout may refresh during a hit. Only animate a change of charge.
@@ -56,11 +50,7 @@ internal sealed class GuardianCharges
                 Animate(shield, i < ready);
             }
         }
-        if (_ready != ready)
-        {
-            _fallen.enabled = _pickup.enabled = ready == 0;
-            _ready = ready;
-        }
+        _ready = ready;
     }
 
     private static void Animate(Image shield, bool restored)
@@ -86,5 +76,32 @@ internal sealed class GuardianCharges
             .Join(rect.DOScale(.48f, .22f))
             .Join(shield.DOFade(0, .22f).SetEase(Ease.InQuad))
             .OnComplete(() => shield.gameObject.SetActive(false));
+    }
+}
+
+internal sealed class ShieldHint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+{
+    private Image _note;
+    public void OnPointerEnter(PointerEventData data)
+    {
+        if (_note) return;
+        var canvas = GetComponent<Image>().canvas;
+        _note = SagaHud.Image(canvas.transform, "ShieldHint", null);
+        _note.color = new Color32(4, 22, 26, 250);
+        SagaHud.Place(_note.transform, 0, 1, 408, 88, 548, -394);
+        SagaHud.GoldBorder(_note.rectTransform);
+        var label = SagaHud.Text(_note.transform, DataBook.Text("Shield.Hint", "Блокирует один удар."), 32);
+        LessonCard.Readable(label, 32);
+        SagaHud.Place(label.transform, .5f, .5f, 386, 64);
+    }
+
+    public void OnPointerExit(PointerEventData data) => OnDisable();
+
+    private void OnDisable()
+    {
+        if (!_note) return;
+        _note.gameObject.SetActive(false);
+        Destroy(_note.gameObject);
+        _note = null;
     }
 }

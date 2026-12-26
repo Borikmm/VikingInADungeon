@@ -38,6 +38,7 @@ function start(hostname = "game.example", search = "") {
         document, window, location: { hostname, search }, URLSearchParams, console,
         mergeInto: Object.assign,
         LibraryManager: { library },
+        FS: { syncfs: (populate, done) => { assert.equal(populate, false); done(sdk.diskError); } },
         UTF8ToString: value => value,
         SendMessage(object, method, result) {
             assert.equal(object, "BootStrap");
@@ -159,4 +160,94 @@ test("closing early, a callback error, a throw or a rejected call do not award",
         ]);
         assert.equal(run.library.VikingCanOfferHeal(), 1);
     }
+});
+
+const flush = () => new Promise(resolve => setImmediate(resolve));
+async function shopSession(pending = []) {
+    const run = start();
+    const consumed = [];
+    const writes = [];
+    run.sdk.getPlayer = async () => ({
+        async setData(data, flush) {
+            assert.equal(flush, true);
+            if (run.sdk.cloudError) throw run.sdk.cloudError;
+            writes.push(JSON.parse(JSON.stringify(data)));
+        }
+    });
+    run.sdk.payments = {
+        async getCatalog() {
+            return [
+                { id: "gold_500", price: "39 YAN" },
+                { id: "gems_35", price: "199 YAN" },
+                { id: "gems_0", price: "1 YAN" },
+                { id: "gold_5coins", price: "1 YAN" },
+                { id: "axe_9", price: "9 YAN" },
+                { id: "gold_9999999999", price: "9 YAN" }
+            ];
+        },
+        async purchase({ id }) { return { productID: id, purchaseToken: "receipt" }; },
+        async getPurchases() { return pending; },
+        async consumePurchase(token) { consumed.push(token); }
+    };
+    run.library.VikingBind("BootStrap");
+    await run.sdkAsset.onload();
+    run.library.VikingMenuReady();
+    run.library.VikingCatalog();
+    await flush();
+    return { ...run, writes, consumed };
+}
+
+test("checkout lists only currency packs and waits for durable credit before consumption", async () => {
+    const { library, calls, writes, consumed } = await shopSession();
+    assert.deepEqual(JSON.parse(calls.shift()[1]).products,
+        [{ id: "gold_500", price: "39 YAN" }, { id: "gems_35", price: "199 YAN" }]);
+    library.VikingPurchase("gems_35");
+    library.VikingPurchase("gems_35");
+    await flush();
+    assert.equal(library.VikingCanOfferHeal(), 0);
+    assert.deepEqual(calls, [["OnWebPause", "1"], ["OnWebGrant", JSON.stringify({ id: "gems_35", token: "receipt" })]]);
+    assert.deepEqual(consumed, []);
+    library.VikingSaved("receipt", 1, 21, 44);
+    library.VikingSaved("receipt", 1, 21, 44);
+    await flush();
+    assert.deepEqual(writes, [{ vikingPurchase: { productID: "gems_35", gold: 21, gems: 44 } }]);
+    assert.deepEqual(consumed, ["receipt"]);
+    assert.deepEqual(calls.slice(-2), [["OnWebPause", "0"], ["OnWebPurchase", "1"]]);
+});
+
+test("cancelled or unlisted purchases grant nothing and resume input", async () => {
+    const { sdk, library, calls, consumed } = await shopSession();
+    sdk.payments.purchase = async () => { throw new Error("cancelled"); };
+    library.VikingPurchase("gold_123");
+    library.VikingPurchase("gold_500");
+    await flush();
+    assert.equal(calls.some(([name]) => name === "OnWebGrant"), false);
+    assert.equal(calls.filter(([name, ok]) => name === "OnWebPurchase" && ok === "0").length, 2);
+    assert.deepEqual(consumed, []);
+    assert.equal(library.VikingCanOfferHeal(), 1);
+});
+
+test("unprocessed purchases replay on load and storage errors leave them pending", async () => {
+    const pending = ["ignored", "failed", "restored"].map((purchaseToken, i) =>
+        ({ productID: i === 0 ? "bundle" : "gold_500", purchaseToken }));
+    const { sdk, library, calls, consumed } = await shopSession(pending);
+    sdk.diskError = new Error("offline");
+    library.VikingSaved("failed", 1);
+    await flush();
+    assert.deepEqual(consumed, []);
+    sdk.diskError = null;
+    library.VikingSaved("restored", 1);
+    await flush();
+    assert.deepEqual(consumed, ["restored"]);
+    assert.deepEqual(calls.filter(([name]) => name === "OnWebGrant").map(x => JSON.parse(x[1]).token),
+        ["failed", "restored"]);
+});
+
+test("a failed SDK write does not consume an order that is already in local storage", async () => {
+    const { sdk, library, consumed, writes } = await shopSession([{ productID: "gold_500", purchaseToken: "offline" }]);
+    sdk.cloudError = new Error("offline");
+    library.VikingSaved("offline", 1, 510, 5);
+    await flush();
+    assert.deepEqual(writes, []);
+    assert.deepEqual(consumed, []);
 });

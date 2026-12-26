@@ -175,30 +175,54 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
         _ended = true;
+        BootStrap.EventBus.Raise(new CanNotAction());
+        map.Presenter.ClearPlayerMove();
+        if (_player.XP <= 0 && !BootStrap.GameInfoManager.Pack.Journey.Revived && YandexGameBridge.CanOfferHeal)
+        {
+            WaitForLastAttack().Forget();
+            return;
+        }
+        Settle();
+    }
+
+    private async UniTask WaitForLastAttack()
+    {
+        await UniTask.WaitUntil(() => !loop.Resolving && !_player.IsBusy,
+            cancellationToken: destroyCancellationToken);
+        _bag.OfferRevival(() =>
+        {
+            BootStrap.GameInfoManager.Pack.Journey.Revived = true;
+            Expedition.Save();
+            _ended = false;
+            _player.Revive();
+        }, Settle);
+    }
+
+    private void Settle()
+    {
+        bool revived = BootStrap.GameInfoManager.Pack.Journey.Revived;
         var income = Campaign.End();
         bool won = _player.XP > 0;
         bool insured = Expedition.Finish(won);
         _bag.gameObject.SetActive(false);
-        BootStrap.EventBus.Raise(new CanNotAction());
-        map.Presenter.ClearPlayerMove();
         if (_player.XP <= 0)
         {
             BootStrap.MusicManager.BeginDefeat();
             HeroFall.Play(_player).OnComplete(() =>
             {
                 BootStrap.MusicManager.PlaySound("DefeatSong", oneSound: true);
-                ShowResult(insured, won, income);
+                ShowResult(insured, won, income, revived);
             });
             return;
         }
-        ShowResult(insured, won, income);
+        ShowResult(insured, won, income, revived);
     }
 
-    private void ShowResult(bool insured, bool won, RunIncome income)
+    private void ShowResult(bool insured, bool won, RunIncome income, bool revived)
     {
         _gameOverPanel.transform.SetAsLastSibling();
         _gameOverPanel.SetActive(true);
-        _bag.Finish(insured, won, income);
+        _bag.Finish(insured, won, income, revived);
         var group = _gameOverPanel.GetComponent<CanvasGroup>();
         group.DOFade(1, 0.25f).SetLink(_gameOverPanel);
     }

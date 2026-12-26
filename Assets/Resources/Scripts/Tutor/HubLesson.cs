@@ -5,9 +5,9 @@ public static class HubLesson
 {
     internal static LessonSlide[] Slides() => new[]
     {
-        new LessonSlide(DataBook.Text("HubLesson.01", "Хаб"), DataBook.Text("HubLesson.17", "Нажми на лавку. Герой сам подойдёт к ней."),
-            DataBook.Text("HubLesson.03", "В хаб ведёт и кнопка «Начать заново»."),
-            DataBook.Text("HubLesson.18", "У арки выбери этаж для новой вылазки."), DrawMarket),
+        new LessonSlide(DataBook.Text("HubLesson.01", "Хаб"), DataBook.Text("HubLesson.17", "На участках можно построить лавки и храм."),
+            DataBook.Text("HubLesson.03", "Пиво из бочки даёт два синих сердца на поход."),
+            DataBook.Text("HubLesson.18", "У пещеры можно начать поход."), DrawMarket),
         new LessonSlide(DataBook.Text("HubLesson.05", "Снаряжение"), DataBook.Text("HubLesson.06", "Оружие усиливает атаки, одежда даёт сердца."),
             DataBook.Text("HubLesson.07", "За победу на 100-м этаже −1 к прочности."),
             DataBook.Text("HubLesson.08", "При поражении потеряешь всё, что взял."), card => LessonCard.Icon(card, HubArt.Weapon(2)), true),
@@ -24,7 +24,7 @@ public static class HubLesson
         var board = LessonCard.Example(card);
         for (int i = 0; i < 3; i++)
         {
-            GuideIllustration.Picture(board, "Shop" + i, HubArt.Stall(i), new Vector2((i - 1) * 248, 0), 237);
+            GuideIllustration.Picture(board, "Shop" + i, HubConstruction.Scaffold(i), new Vector2((i - 1) * 248, 0), 237);
         }
         var pointer = LessonCursor.Draw(board);
         GuideIllustration.Loop(board, 2.45f, time =>

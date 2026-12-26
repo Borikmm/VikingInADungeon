@@ -39,8 +39,8 @@ public static class SagaMenu
         Place(panel);
         var page = Place(panel.Find("BG"));
         Art(page, SagaArt.Background(false), true);
-        Label(Place(Create(page, "Heading"), .2f, .71f, .8f, .9f), DataBook.Text("SagaMenu.06", "Настройки"), 104, Gold);
-        SoundSettings.Install(page, .50f);
+        Label(Place(Create(page, "Heading"), .2f, .81f, .8f, .98f), DataBook.Text("SagaMenu.06", "Настройки"), 104, Gold);
+        SoundSettings.Install(page, .64f);
         Action(Place(page.Find("ResetProgress"), .307f, .328f, .693f, .483f), DataBook.Text("SagaMenu.07", "Сбросить прогресс"), 2);
         BackButton(page);
         if (DeveloperMode.Available)

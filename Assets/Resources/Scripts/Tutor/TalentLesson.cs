@@ -187,7 +187,7 @@ internal readonly struct TalentLesson
         tip.fontSizeMax = 34;
         SagaHud.Place(tip.transform, .5f, .5f, 930, 54, 0, -232);
 
-        TalentScene.Draw(board, _path, _feat, _talent, Rank, Example());
+        TalentScene.Draw(board, _path, _feat, _talent, Rank, TalentText.Emphasize(Example()));
     }
 
     private string Example()
@@ -203,16 +203,16 @@ internal readonly struct TalentLesson
                 Feat.Gather => DataBook.Text("Trial.Gather", "Шаг рядом с руной\nРуна уже у тебя"),
                 Feat.Finish => DataBook.Format("Trial.Finish", $"Враг уже ранен\nУрон оружием +{power}"),
                 Feat.Cover => DataBook.Format("Trial.Cover", $"Броня разбита\nСледующий удар врага слабее на {power}"),
-                Feat.Retreat => DataBook.Text("Trial.Retreat", "Подбор руны\nЕщё один шаг"),
+                Feat.Retreat => DataBook.Text("Trial.Retreat", "Ты подобрал руну\nДо хода врагов есть ещё шаг"),
                 Feat.Intercept => DataBook.Format("Trial.Intercept", $"Враг подошёл\nУ врага −{power} здоровья"),
-                Feat.Split => DataBook.Format("Trial.Split", $"Удар на {power + 1} по цели с 1 здоровьем\nЗа ней враг получит {power} урона"),
+                Feat.Split => DataBook.Format("Trial.Split", $"Удар на {power + 1} по врагу с 1 сердцем\nВраг за ним получит {power} урона"),
                 Feat.Stock => DataBook.Format("Trial.Stock", $"Ящик разбит\nБроня +{power}"),
                 Feat.Charge => DataBook.Format("Trial.Charge", $"Потрачена броня\nУрон оружием +{power}"),
-                Feat.Roll => power > 1 ? DataBook.Text("Trial.Roll2", "Двое врагов в ряд\nПрыжок за спину обоим") :
-                    DataBook.Text("Trial.Roll", "Один враг рядом\nПрыжок за его спину"),
+                Feat.Roll => power > 1 ? DataBook.Text("Trial.Roll2", "Два врага в ряд\nТы прыгаешь за спину обоим") :
+                    DataBook.Text("Trial.Roll", "Враг рядом\nТы прыгаешь ему за спину"),
                 Feat.Wall => DataBook.Format("Trial.Wall", $"За врагом скала\nУрон оружием +{power}"),
-                Feat.Chase => DataBook.Text("Trial.Chase", "Победа оружием\nЕщё один шаг"),
-                Feat.Disarm => DataBook.Text("Trial.Disarm", "Шаг к лучнику\nВыстрел сорван"),
+                Feat.Chase => DataBook.Text("Trial.Chase", "Ты убил врага оружием\nДо хода врагов есть ещё шаг"),
+                Feat.Disarm => DataBook.Text("Trial.Disarm", "Ты подошёл к лучнику\nОн пропустит выстрел"),
                 Feat.Thorns => DataBook.Format("Trial.Thorns", $"Щит отбил удар\nВрагу вблизи −{power} здоровья"),
                 Feat.Dent => DataBook.Format("Trial.Dent", $"Щит отбил удар\nУрон по обидчику +{power}"),
                 Feat.Skin => DataBook.Format("Trial.Skin", $"Щит снова в руке\nБроня +{power}"),
@@ -220,7 +220,7 @@ internal readonly struct TalentLesson
                 Feat.Crowd => DataBook.Format("Trial.Crowd", $"Два врага рядом\nВместо {incoming} получишь {Math.Max(0, incoming - power)} урона"),
                 Feat.Grit => DataBook.Format("Trial.Grit", $"Потеряно здоровье\nУрон взмахом +{power}"),
                 Feat.Press => DataBook.Format("Trial.Press", $"Один из двух побеждён\nВторому ещё {power} урона"),
-                Feat.Overflow => DataBook.Format("Trial.Overflow", $"Лечение сверх запаса\nБроня +{power}"),
+                Feat.Overflow => DataBook.Format("Trial.Overflow", $"Двое убиты, все сердца целы\nБроня +{power}"),
                 Feat.Pin => power > 1 ? DataBook.Text("Trial.Pin2", "Враг пережил бросок\nОн и его сосед не шагнут") :
                     DataBook.Text("Trial.Pin", "Враг пережил бросок\nОн не шагнёт в ответ"),
                 Feat.Rest => DataBook.Format("Trial.Rest", $"Ожидание вдали от врагов\nБроня +{power}"),
@@ -229,7 +229,7 @@ internal readonly struct TalentLesson
                 Feat.Push => power < 0 ? DataBook.Text("Trial.PushMax", "У тебя 7 здоровья\nТолчок нанесёт 3 урона") :
                     DataBook.Format("Trial.Push", $"Толчок врага\nНа { (Rank >= 3 ? 2 : 1) } кл. Урон {power}"),
                 Feat.Barrel => DataBook.Format("Trial.Barrel", $"Удар по бочке\nВраг на пути получит {power} урона"),
-                Feat.ReturnHit => DataBook.Format("Trial.ReturnHit", $"Топор летит назад\nБлижайшему к герою −{power} здоровья"),
+                Feat.ReturnHit => DataBook.Format("Trial.ReturnHit", $"Топор летит назад\nБлижайший враг получит {power} урона"),
                 Feat.Hook => DataBook.Text("Trial.Hook", "Руна рядом с топором\nТопор принесёт руну"),
                 _ => throw new ArgumentOutOfRangeException()
             };

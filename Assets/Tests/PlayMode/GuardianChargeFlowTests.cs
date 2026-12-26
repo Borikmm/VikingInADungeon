@@ -25,8 +25,10 @@ namespace Viking.Tests
             bool Settled(int count) => Charges().Length == count && Charges().All(i => i.transform.localScale == Vector3.one);
 
             yield return Until(() => Settled(1), "initial single shield");
-            Assert.IsFalse(hint.enabled);
-            Assert.AreEqual(string.Empty, Read(hint, "text"));
+            Assert.IsTrue(hint.enabled);
+            var initial = ((RectTransform)row).anchoredPosition;
+            var size = ((RectTransform)row).sizeDelta;
+            Assert.AreEqual("Щит", Read(hint, "text"));
             yield return Snapshot("shields-base");
 
             var build = Read(Hero, "Build");
@@ -35,7 +37,14 @@ namespace Viking.Tests
             Call(build, "TryStoreRune", Enum.Parse(GameType("FloorObject"), "Shield"));
             Call(Hero, "RefreshStatus");
             yield return Until(() => Settled(2), "two shields after Bastion");
-            Assert.IsFalse(row.GetComponentsInChildren<Graphic>().Any(g => g.raycastTarget));
+            Assert.AreEqual(initial, ((RectTransform)row).anchoredPosition);
+            Assert.AreEqual(size, ((RectTransform)row).sizeDelta);
+            Assert.AreSame(row.GetComponent<Image>(), row.GetComponentsInChildren<Graphic>().Single(g => g.raycastTarget));
+            Call(row.GetComponent("ShieldHint"), "OnPointerEnter", (object)null);
+            Assert.IsNotNull(GameObject.Find("ShieldHint"));
+            yield return Snapshot("shields-hint");
+            Call(row.GetComponent("ShieldHint"), "OnPointerExit", (object)null);
+            Assert.IsNull(GameObject.Find("ShieldHint"));
             var shields = Charges();
             Assert.Greater(shields[1].transform.position.x, shields[0].transform.position.x);
             Assert.IsTrue(row.parent.Find("Shield").gameObject.activeInHierarchy);
@@ -52,7 +61,7 @@ namespace Viking.Tests
             yield return Until(() => Settled(1), "right shield gone");
             Assert.AreSame(shields[0], Charges().Single());
             Assert.IsFalse(Find("GuardianShield"));
-            Assert.IsFalse(hint.enabled);
+            Assert.IsTrue(hint.enabled);
             yield return Snapshot("shields-one");
 
             Damage(Hero, 1);
@@ -60,10 +69,12 @@ namespace Viking.Tests
             var dropped = Find("GuardianShield").GetComponentInChildren<SpriteRenderer>();
             yield return Until(() => Settled(0) && dropped.sortingOrder == 8, "pickup on the board");
             Assert.IsTrue(hint.enabled);
-            Assert.AreEqual("Подбери", Read(hint, "text"));
+            Assert.AreEqual("Щит", Read(hint, "text"));
+            var scale = dropped.transform.localScale;
+            yield return Until(() => dropped.transform.localScale != scale, "shield pulse");
             var tint = hint.canvasRenderer.GetColor() * hint.color;
-            Assert.Greater(tint.a, .95f, "The pickup hint must be opaque after the last block");
-            Assert.Greater(tint.grayscale, .8f, "Keep the pickup hint bright on the dark panel");
+            Assert.Greater(tint.a, .95f, "The shield label must be opaque after the last block");
+            Assert.Greater(tint.grayscale, .8f, "Keep the shield label bright on the dark panel");
             Assert.AreEqual(1, Read(build, "ShieldRunes"));
             yield return Snapshot("shields-empty");
 
@@ -75,7 +86,7 @@ namespace Viking.Tests
             }
             Assert.AreSame(landing, Cell(Hero));
             yield return Until(() => Settled(2), "both shields restored");
-            Assert.IsFalse(hint.enabled);
+            Assert.IsTrue(hint.enabled);
             Assert.AreEqual(2, Read(build, "ArmorPoints"));
             yield return Snapshot("shields-recovered");
         }

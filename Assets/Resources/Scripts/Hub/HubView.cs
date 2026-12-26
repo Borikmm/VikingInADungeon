@@ -83,7 +83,7 @@ public sealed class HubView : MonoBehaviour
         next?.Invoke();
     }
 
-    private void Page(string heading, bool shop)
+    private void Page(string heading, bool shop, Action refresh)
     {
         _steps?.Kill();
         _steps = null;
@@ -98,28 +98,31 @@ public sealed class HubView : MonoBehaviour
         {
             HubUi.Art(_page, "Shade", null, 960, 540, Width, Height).color = new Color32(14, 6, 2, 141);
         }
-        var wallet = HubUi.Plate(_page, "Wallet", 7, 293, 77, 520, 121);
-        HubUi.Art(wallet, "Coin", HubArt.Coin, 79, 60, 75, 75);
-        HubUi.Text(wallet, "Gold", Expedition.Gold.ToString(), 48, 203, 60, 169, 76, SagaMenu.Gold);
-        HubUi.Art(wallet, "Gem", Allies.Gem, 331, 60, 72, 72);
-        HubUi.Text(wallet, "Stones", Fellowship.Stones.ToString(), 45, 416, 60, 96, 76, HubUi.Frost);
+        var wallet = HubUi.Plate(_page, "Wallet", 7, 308, 77, 578, 121);
+        HubUi.Art(wallet, "Coin", HubArt.Coin, 61, 60, 62, 62);
+        HubUi.Text(wallet, "Gold", Expedition.Gold.ToString(), 44, 149, 60, 114, 76, SagaMenu.Gold);
+        HubUi.Action(wallet, "AddGold", 0, "+", 245, 60, 74, 74,
+            () => HubMarket.Open(_page, false, refresh));
+        HubUi.Art(wallet, "Gem", Allies.Gem, 332, 60, 62, 62);
+        HubUi.Text(wallet, "Stones", Fellowship.Stones.ToString(), 44, 413, 60, 100, 76, HubUi.Frost);
+        HubUi.Action(wallet, "AddGems", 0, "+", 509, 60, 74, 74,
+            () => HubMarket.Open(_page, true, refresh));
         if (Fellowship.HasBone)
         {
-            var bone = HubUi.Plate(_page, "BossBone", 6, 601, 77, 96, 96);
+            var bone = HubUi.Plate(_page, "BossBone", 6, 1372, 77, 96, 96);
             HubUi.Art(bone, "Bone", HubArt.BossBone, 48, 48, 73, 72);
             HubUi.Glint(bone, 68, 23);
         }
 
-        HubUi.Art(_page, "Banner", SagaArt.Trim(shop ? 1 : 0), 960, 75, 651, 134, false);
-        HubUi.Text(_page, "Heading", heading, 69, 960, 75, 426, 90, SagaMenu.Cream, true);
-        HubUi.Action(_page, "HubHelp", 6, "?", 1470, 77, 108, 108, () => HubLesson.Replay(transform));
+        HubBanner.Draw(_page, heading, shop, refresh);
+        HubUi.Action(_page, "HubHelp", 6, "?", shop ? 1658 : 1490, 77, 108, 108, () => HubLesson.Replay(transform));
         if (shop)
         {
-            HubUi.Action(_page, "ShopBack", 4, DataBook.Text("HubView.01", "В хаб"), 1700, 77, 309, 111, OpenMap);
+            HubUi.Cross(_page, "ShopBack", 1792, 77, OpenMap);
         }
         else
         {
-            HubUi.Action(_page, "HubBack", 4, DataBook.Text("HubView.02", "В меню"), 1700, 77, 309, 111, () => Close(_back));
+            HubUi.Action(_page, "HubBack", 4, DataBook.Text("HubView.02", "В меню"), 1723, 77, 309, 111, () => Close(_back));
         }
     }
 
@@ -131,7 +134,7 @@ public sealed class HubView : MonoBehaviour
 
     private void OpenMap()
     {
-        Page(DataBook.Text("HubView.03", "Хаб"), false);
+        Page(HubBanner.Name, false, OpenMap);
         for (int x = 0; x < HubGround.Width; x++)
         {
             for (int y = 0; y < HubGround.Height; y++)
@@ -150,10 +153,17 @@ public sealed class HubView : MonoBehaviour
         MarkSteps();
         if (_tour == null)
         {
+            Barrel(0);
+            Barrel(HubGround.Width - 1);
             HubShop.Inventory(_page, null, Inspect, OpenMap);
             _notice = HubUi.Plate(_page, "Notice", 4, 960, 169, 980, 71);
             HubUi.Text(_notice, "Risk", DataBook.Text("HubView.09",
                 "Без страховки при поражении потеряешь всё, что взял с собой."), 28, 490, 35, 854, 48, SagaMenu.Cream);
+            if (BootStrap.GameInfoManager.Pack.Beer)
+            {
+                _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
+                    DataBook.Text("HubBeer.Active", "В следующем походе у героя будет два синих сердца.");
+            }
             _actor.SetAsLastSibling();
         }
         else
@@ -199,9 +209,10 @@ public sealed class HubView : MonoBehaviour
         var rect = HubUi.Box(_page, HubGround.Names[id], pos.x, pos.y - (large ? 22 : seat ? 24 : 20), width, height);
         HubUi.Bind(rect, () => Visit(id));
         HubUi.Art(rect, "Shadow", HubArt.Shadow, width / 2, height * .9f, width * 1.15f, height * .49f, false);
-        var sprite = temple ? TempleView.Icon : seat ? Fellowship.Portrait(id - HubGround.Seats) :
+        bool plot = !seat && !gate && !HubConstruction.Built(BootStrap.GameInfoManager.Pack, id);
+        var sprite = plot ? HubConstruction.Scaffold(id) : temple ? TempleView.Icon : seat ? Fellowship.Portrait(id - HubGround.Seats) :
             HubArt.Stall(id switch { HubGround.Armor => 1, HubGround.Forge => 0, _ => id });
-        float size = seat ? 111 : large ? 304 : temple ? 199 : 172;
+        float size = seat ? 111 : large ? plot ? 259 : 304 : plot ? 157 : temple ? 199 : 172;
         HubUi.Art(rect, "Stall", sprite, width / 2, height * .43f, size, size);
 
         int tone = id switch { HubGround.Shrine => 4, HubGround.Forge => 1, HubGround.Armor => 2, HubGround.Supplies => 3, _ => 0 };
@@ -325,6 +336,12 @@ public sealed class HubView : MonoBehaviour
             return;
         }
         var message = _notice.GetComponentInChildren<TMPro.TMP_Text>();
+        message.color = SagaMenu.Cream;
+        if (_position.y == HubGround.Height - 1 && (_position.x == 0 || _position.x == HubGround.Width - 1))
+        {
+            message.text = DataBook.Text("HubBeer.Near", "Пиво из бочки даёт два синих сердца на следующую вылазку.");
+            return;
+        }
         message.text = DataBook.Text("HubView.10", "Нажми на здание. Герой сам подойдёт к нему.");
         for (int id = 0; id < HubGround.Names.Length; id++)
         {
@@ -334,6 +351,48 @@ public sealed class HubView : MonoBehaviour
                 break;
             }
         }
+    }
+
+    private void Barrel(int x)
+    {
+        bool left = x == 0;
+        var tap = HubUi.Box(_page, left ? "BarrelLeft" : "BarrelRight", left ? 141 : 1779, 210, 192, 128);
+        var mug = HubUi.Art(tap, "Mug", HubUi.Symbol(0), left ? 48 : 144, 71, 74, 74);
+        if (!BootStrap.GameInfoManager.Pack.Beer)
+        {
+            HubUi.Glint(mug.transform, 56, 9);
+        }
+        HubUi.Bind(tap, () =>
+        {
+            var target = (x, HubGround.Height - 1);
+            if (_position == target)
+            {
+                Drink();
+            }
+            else
+            {
+                Walk(target, Drink);
+            }
+        });
+    }
+
+    private void Drink()
+    {
+        var pack = BootStrap.GameInfoManager.Pack;
+        if (pack.Beer)
+        {
+            _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
+                DataBook.Text("HubBeer.Full", "Герой уже выпил пиво. Второй кружки до похода не будет.");
+            return;
+        }
+        pack.Beer = true;
+        Expedition.Save();
+        BootStrap.MusicManager.PlaySound("Pickup");
+        OpenMap();
+        var message = _notice.GetComponentInChildren<TMPro.TMP_Text>();
+        message.text = DataBook.Text("HubBeer.Drink", "Вы выпили пиво! +2 синих сердца на следующую вылазку.");
+        message.color = HubUi.Frost;
+        _notice.DOScale(1, .34f).From(.85f).SetEase(Ease.OutBack).SetLink(_notice.gameObject);
     }
 
     private void Visit(int id, GearItem preferred = null)
@@ -361,7 +420,20 @@ public sealed class HubView : MonoBehaviour
 
         if (id == HubGround.Gate)
         {
-            Close(_depart);
+            Arrived();
+            var dialog = HubUi.Dialog(_page, "DepartPrompt");
+            HubUi.Text(dialog, "Question", DataBook.Text("HubGate.Question", "Вы готовы начать поход?"),
+                53, 485, 169, 813, 132, SagaMenu.Cream, wrap: true);
+            HubUi.Action(dialog, "ConfirmDepart", 0, DataBook.Text("HubTour.18", "Да"),
+                295, 341, 336, 125, () => Close(_depart));
+            HubUi.Action(dialog, "CancelDepart", 7, DataBook.Text("HubGate.No", "Нет"),
+                675, 341, 336, 125, () => HubUi.Dismiss(dialog));
+        }
+        else if (_tour == null && id < HubGround.Seats && !HubConstruction.Built(BootStrap.GameInfoManager.Pack, id))
+        {
+            void Return() => Visit(id, preferred);
+            Page(HubGround.Title(id), true, Return);
+            HubConstruction.Draw(_page, id, Return);
         }
         else if (id == HubGround.Shrine)
         {
@@ -410,7 +482,7 @@ public sealed class HubView : MonoBehaviour
 
     private void OpenTemple()
     {
-        Page(HubGround.Title(HubGround.Shrine), true);
+        Page(HubGround.Title(HubGround.Shrine), true, OpenTemple);
         TempleView.Draw(_page, () =>
         {
             OpenMap();
@@ -421,7 +493,7 @@ public sealed class HubView : MonoBehaviour
     private void OpenShop(GearItem item)
     {
         _tour?.Next();
-        Page(HubShop.Title(item), true);
+        Page(HubShop.Title(item), true, () => OpenShop(item));
         HubShop.Draw(_page, item, OpenShop, _tour);
         if (_tour == null)
         {

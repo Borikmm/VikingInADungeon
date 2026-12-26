@@ -35,6 +35,36 @@
         button(overlay, "Закрыть досрочно", () => resolve(false));
     }
 
+    const pending = new Map();
+    const payments = {
+        async getCatalog() {
+            return [
+                { id: "gold_200", price: "20 YAN" },
+                { id: "gold_500", price: "40 YAN" },
+                { id: "gems_10", price: "50 YAN" },
+                { id: "gems_25", price: "100 YAN" }
+            ];
+        },
+        async getPurchases() { return Array.from(pending.values()); },
+        async consumePurchase(token) { pending.delete(token); },
+        purchase({ id }) {
+            return new Promise((resolve, reject) => {
+                const overlay = document.createElement("div");
+                overlay.style.cssText = "position:fixed;inset:0;display:grid;place-content:center;gap:12px;background:#021611ea;color:white;font:22px sans-serif;text-align:center;z-index:10";
+                overlay.textContent = "Проверка покупки без оплаты · " + id;
+                document.body.appendChild(overlay);
+                button(overlay, "Зачислить", () => {
+                    overlay.remove();
+                    const purchaseToken = "test-" + Date.now();
+                    const receipt = { productID: id, purchaseToken };
+                    pending.set(purchaseToken, receipt);
+                    resolve(receipt);
+                });
+                button(overlay, "Отмена", () => { overlay.remove(); reject(new Error("cancelled")); });
+            });
+        }
+    };
+
     window.YaGames = {
         init: async () => ({
             environment: { i18n: { lang: "ru" } },
@@ -47,6 +77,8 @@
                     }
                 }
             },
+            payments,
+            getPlayer: async () => ({ setData: async () => {} }),
             adv: { showRewardedVideo }
         })
     };

@@ -6,7 +6,7 @@ mergeInto(LibraryManager.library, {
             return 0;
         }
         return platform["bind"](function (eventName, value) {
-            SendMessage(receiver, eventName, value ? "1" : "0");
+            SendMessage(receiver, eventName, typeof value === "string" ? value : value ? "1" : "0");
         }) ? 1 : 0;
     },
 
@@ -20,6 +20,27 @@ mergeInto(LibraryManager.library, {
     VikingCanOfferHeal: function () {
         var platform = window["VikingPlatform"];
         return platform && platform["canOfferHeal"]() ? 1 : 0;
+    },
+
+    VikingCatalog: function () {
+        window["VikingPlatform"]["catalog"]();
+    },
+
+    VikingPurchase: function (id) {
+        window["VikingPlatform"]["purchase"](UTF8ToString(id));
+    },
+
+    VikingSaved: function (token, success, gold, gems) {
+        var key = UTF8ToString(token);
+        var done = function (error) {
+            window["VikingPlatform"]["saved"](key, !error, gold, gems);
+        };
+        if (!success) {
+            done(true);
+            return;
+        }
+        try { FS.syncfs(false, done); }
+        catch (error) { done(error); }
     },
 
     VikingOfferHeal: function () {

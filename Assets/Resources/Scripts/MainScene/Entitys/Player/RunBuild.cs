@@ -47,6 +47,13 @@ public sealed class RunBuild
     public int WardLimit { get; set; } = 5;
     public int WardCapacity { get; private set; }
     public int Ward { get; private set; }
+    public int BeerWard { get; private set; }
+
+    internal void Drink()
+    {
+        Ward += 2 - BeerWard;
+        BeerWard = 2;
+    }
     public int ProtectedTurns { get; private set; }
     public int EmpoweredTurns { get; private set; }
     public int ExtraDamage { get; private set; }
@@ -114,6 +121,7 @@ public sealed class RunBuild
         SupportRank = Math.Clamp(run.Support, 0, MaxRank(Path, PathTalent.Support));
         DamageUpgrades = Math.Clamp(run.Damage, 0, MaxDamageUpgrades);
         HealthUpgrades = Math.Clamp(run.Health, 0, MaxHealthUpgrades);
+        BeerWard = Math.Clamp(run.BeerWard, 0, 2);
         WardCapacity = Math.Clamp(run.Armor, 0, Math.Min(WardLimit + HealthUpgrades, WardUpgrades));
         StrikeRunes = Math.Clamp(run.PowerRunes, 0, RuneCapacity);
         ShieldRunes = Math.Clamp(run.ShieldRunes, 0, RuneCapacity);
@@ -121,7 +129,7 @@ public sealed class RunBuild
 
     public void AddArmor(int amount)
     {
-        Ward = Math.Min(WardLimit, Ward + Math.Max(0, amount));
+        Ward = Math.Min(WardLimit + BeerWard, Ward + Math.Max(0, amount));
     }
 
     public void UpgradeArmor()
@@ -254,7 +262,7 @@ public sealed class RunBuild
     {
         Skills.OnFloor();
         Bonus = bonus;
-        Ward = Math.Min(WardLimit, WardCapacity);
+        Ward = Math.Min(WardLimit, WardCapacity) + BeerWard;
         if (bonus == FloorBonus.Block)
         {
             AddArmor(FloorWard);
@@ -443,6 +451,7 @@ public sealed class RunBuild
         int absorbed = Math.Min(Ward, damage);
         damage -= absorbed;
         Ward -= absorbed;
+        BeerWard = Math.Min(BeerWard, Ward);
         BrokeWard = absorbed > 0 && Ward == 0;
         if (absorbed > 0 && !Skills.Charged)
         {

@@ -16,6 +16,22 @@ namespace Viking.Tests
         private static object ExpeditionValue(string key) =>
             GameType("Expedition").GetProperty(key).GetValue(null);
 
+        private static object HubPack => Read(GameType("BootStrap").GetField("GameInfoManager").GetValue(null), "Pack");
+
+        private static void PrepareBuiltHub() => HubPack.GetType().GetField("Buildings").SetValue(HubPack, 15);
+
+        private static void DragOutOfHubDialog(string button, string background)
+        {
+            var shade = GameObject.Find(background);
+            var submit = GameObject.Find(button).GetComponent<Button>();
+            var pointer = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(submit.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.ExecuteHierarchy(shade, pointer, ExecuteEvents.pointerUpHandler);
+            submit.OnPointerUp(pointer);
+            ExecuteEvents.ExecuteHierarchy(shade, pointer, ExecuteEvents.pointerClickHandler);
+            Assert.IsTrue(shade.activeInHierarchy, "Dragging out must not act on the dialog");
+        }
+
         private static IEnumerator WalkInHub(int x, int y)
         {
             string target = $"Tile-{x}-{y}";
@@ -37,6 +53,103 @@ namespace Viking.Tests
                 case "Depart": yield return WalkInHub(8, 1); break;
             }
             Click(id == "Depart" ? "HubDepart" : "Shop-" + id);
+            if (id == "Depart")
+            {
+                Click("ConfirmDepart");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator HubPlotsRenameAndBeerPersistUntilDeparture()
+        {
+            Directory.CreateDirectory(_profile);
+            File.WriteAllText(Path.Combine(_profile, "gameInfo.json"),
+                @"{""newGame"":false,""guide.SkipBasics"":true,""guide.HubTour"":true}");
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 500 });
+            OpenMarketAfterDeath();
+            yield return null;
+            Assert.AreEqual(0, Read(HubPack, "Buildings"));
+            Assert.IsTrue(GameObject.Find("Square/Banner").GetComponent<Image>().preserveAspect);
+            Assert.IsTrue(CanPress("AddGems") && CanPress("AddGold"));
+            yield return Snapshot("hub-plots");
+            PressVisibleButton("Square/Banner");
+            yield return null;
+            DragOutOfHubDialog("CancelName", "Rename");
+            var input = GameObject.Find("HubName").GetComponent("TMP_InputField");
+            void TypeName(string value) => input.GetType().GetProperty("text").SetValue(input, value);
+            TypeName(" ");
+            Assert.IsFalse(CanPress("SaveName"));
+            TypeName(new string('Ш', 22));
+            Assert.IsFalse(CanPress("SaveName"));
+            TypeName("  Фьорд  ");
+            Assert.IsTrue(CanPress("SaveName"));
+            yield return Snapshot("hub-rename");
+            PressVisibleButton("SaveName");
+            Assert.AreEqual("Фьорд", TreeText("Square/Heading"));
+            yield return null;
+            PressVisibleButton("Inventory-Axe");
+            yield return Until(() => CanPress("Construct"), "construction through the inventory");
+            Assert.IsNull(GameObject.Find("Buy-axe1"));
+            Assert.AreEqual("150", TreeText("Construct/Price"));
+            Assert.AreEqual("Construction4", GameObject.Find("Construct/PriceFrame").GetComponent<Image>().sprite.name);
+            Assert.IsTrue(GameObject.Find("ShopBack/Cross"));
+            yield return Snapshot("hub-build");
+            PressVisibleButton("Construct");
+            Assert.AreEqual(350, ExpeditionValue("Gold"));
+            Assert.AreEqual(2, Read(HubPack, "Buildings"));
+            Assert.IsTrue(CanPress("Buy-axe1"));
+            Click("ShopBack");
+            yield return ApproachShop("Potions");
+            Click("Construct");
+            Click("ShopBack");
+            Assert.AreEqual(200, ExpeditionValue("Gold"));
+            Click("VikingTemple");
+            yield return Until(() => CanPress("Construct"), "reach the temple plot");
+            Assert.AreEqual("300", TreeText("Construct/Price"));
+            Assert.AreEqual("Construction5", GameObject.Find("Construct/PriceFrame").GetComponent<Image>().sprite.name);
+            Click("Construct");
+            Assert.AreEqual(200, ExpeditionValue("Gold"));
+            Assert.AreEqual(6, Read(HubPack, "Buildings"));
+            Click("Dismiss");
+            Click("ShopBack");
+            yield return null;
+            PressVisibleButton("BarrelLeft");
+            yield return Until(() => (bool)Read(HubPack, "Beer"), "beer at left barrel");
+            Assert.IsTrue(TreeText("Notice/Risk").Contains("+2"));
+            yield return Snapshot("hub-beer");
+            PressVisibleButton("BarrelRight");
+            yield return Until(() => !GameObject.Find("Walking"), "beer at right barrel");
+            Assert.IsTrue(TreeText("Notice/Risk").Contains("уже"));
+            PressVisibleButton("HubDepart");
+            yield return Until(() => CanPress("CancelDepart"), "arrival does not start the run");
+            DragOutOfHubDialog("ConfirmDepart", "DepartPrompt");
+            yield return new WaitForSeconds(.25f);
+            yield return Snapshot("hub-depart");
+            PressVisibleButton("CancelDepart");
+            Assert.IsTrue(CanPress("HubBack"));
+            var loaded = System.Activator.CreateInstance(GameType("GameInfoManager"));
+            Call(loaded, "Init");
+            var pack = Read(loaded, "Pack");
+            Assert.AreEqual("Фьорд", Read(pack, "HubName"));
+            Assert.AreEqual(6, Read(pack, "Buildings"));
+            Assert.AreEqual(true, Read(pack, "Beer"));
+            Click("HubDepart");
+            Click("ConfirmDepart");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Assert.AreEqual(false, Read(HubPack, "Beer"));
+            var build = Read(Hero, "Build");
+            Assert.AreEqual(2, Read(build, "BeerWard"));
+            Damage(Hero, 1);
+            Assert.AreEqual(1, Read(build, "BeerWard"));
+            void Descend() => Call(build, "Descend", false, System.Enum.Parse(GameType("FloorBonus"), "None"));
+            Descend();
+            Assert.AreEqual(1, Read(build, "Ward"));
+            Damage(Hero, 1);
+            Descend();
+            Assert.AreEqual(0, Read(build, "Ward"));
         }
 
         [UnityTest]
@@ -98,6 +211,7 @@ namespace Viking.Tests
             yield return Snapshot("hub-gate-tour");
             Click("TourOK");
             Assert.IsNull(GameObject.Find("Tour"));
+            Assert.AreEqual(0, Read(HubPack, "Buildings"));
             Assert.IsNotNull(GameObject.Find("Locked-1/Price"));
             Assert.IsNotNull(GameObject.Find("Locked-2/Price"));
             Assert.IsTrue(GameObject.Find("HubDepart").GetComponent<Button>().enabled);
@@ -116,6 +230,7 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             Rescue(0);
+            PrepareBuiltHub();
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 20000 });
             yield return null;
             OpenMarketAfterDeath();
@@ -175,6 +290,7 @@ namespace Viking.Tests
             yield return Loaded("Menu");
             UnlockHub();
             yield return null;
+            PrepareBuiltHub();
             OpenMarketAfterDeath();
             foreach (var shop in new[] { "Axe", "Potions", "Skin", "Slot" })
             {
@@ -185,6 +301,7 @@ namespace Viking.Tests
                 var buy = card.GetComponentsInChildren<Button>().Single(b => b.name.StartsWith("Buy-"));
                 Assert.IsFalse(buy.interactable);
                 var button = (RectTransform)buy.transform;
+                Assert.AreEqual("Construction5", button.Find("PriceFrame").GetComponent<Image>().sprite.name);
                 Assert.Greater(hint.anchoredPosition.y + hint.rect.yMin, -card.rect.height * .89f);
                 Assert.Less(hint.anchoredPosition.y + hint.rect.yMax, button.anchoredPosition.y + button.rect.yMin);
                 Click("ShopBack");
@@ -202,6 +319,7 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 650 });
+            PrepareBuiltHub();
             UnlockHub();
             yield return null;
             OpenMarketAfterDeath();
@@ -274,6 +392,7 @@ namespace Viking.Tests
             var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
             var field = profile.GetType().GetField("PlayerClassNow");
             field.SetValue(profile, System.Enum.Parse(field.FieldType, "archer"));
+            PrepareBuiltHub();
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1000 });
             UnlockHub();
             yield return null;
@@ -316,6 +435,7 @@ namespace Viking.Tests
             File.WriteAllText(Path.Combine(_profile, "achievements.json"), @"{""FirstBlood"":1}");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
+            PrepareBuiltHub();
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1000 });
             UnlockHub();
             yield return null;
@@ -378,6 +498,8 @@ namespace Viking.Tests
             Click("ShopBack");
             yield return null;
             PressVisibleButton("HubDepart");
+            yield return Until(() => CanPress("ConfirmDepart"), "ready to start the expedition");
+            PressVisibleButton("ConfirmDepart");
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual("Jarls0", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);

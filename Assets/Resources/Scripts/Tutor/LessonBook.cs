@@ -246,7 +246,7 @@ internal static class LessonBook
         for (int i = 0; i < entries.Length; i++)
         {
             int tab = i;
-            var button = SagaHud.Button(panel, "LessonsTab" + i, labels[i], 1, () => Select(tab, 0));
+            var button = SagaHud.Button(panel, "LessonsTab" + i, labels[i], 1, () => Select(tab));
             tabs[i] = button;
             SagaHud.Place(button.transform, .5f, .5f, 276, 107, -568 + 284 * i, 261);
             Fit(button, 192, 36);
@@ -262,9 +262,9 @@ internal static class LessonBook
             close();
         });
         SagaHud.Place(back.transform, .5f, .5f, 409, 111, 0, -368);
-        Select(0, 0);
+        Select(0);
 
-        void Select(int tab, int offset)
+        void Select(int tab)
         {
             if (reading)
             {
@@ -280,7 +280,12 @@ internal static class LessonBook
             {
                 tabs[i].image.sprite = SagaArt.Plate(tab == i ? 0 : 7);
             }
-            list = SagaMenu.Place(SagaMenu.Create(panel, "LessonsList"));
+            var backdrop = SagaHud.Image(panel, "LessonsList", null);
+            backdrop.color = Color.clear;
+            backdrop.raycastTarget = true;
+            list = backdrop.rectTransform;
+            SagaHud.Place(list, .5f, .5f, 1440, 488, 0, -51);
+            list.gameObject.AddComponent<RectMask2D>();
             var rows = entries[tab];
             if (rows.Count == 0)
             {
@@ -289,29 +294,15 @@ internal static class LessonBook
                 SagaHud.Place(info.transform, .5f, .5f, 1280, 132, 0, -40);
                 return;
             }
-            const int count = 8;
-            for (int i = 0; i < count && i + offset < rows.Count; i++)
+            var content = ScrollContent(list, rows.Count);
+            for (int i = 0; i < rows.Count; i++)
             {
-                var row = rows[offset + i];
-                var button = SagaHud.Button(list, "Replay-" + row.Id, row.Title, 0, () => Replay(row));
+                var row = rows[i];
+                var button = SagaHud.Button(content, "Replay-" + row.Id, row.Title, 0, () => Replay(row));
                 button.image.sprite = SagaArt.Plate(4);
-                SagaHud.Place(button.transform, .5f, .5f, 688, 114, i % 2 == 0 ? -355 : 355, 135 - 122 * (i / 2));
+                SagaHud.Place(button.transform, .5f, 1, 688, 114, i % 2 == 0 ? -355 : 355, -61 - 122 * (i / 2));
                 Fit(button, 480, 39, 49);
-                GuideIllustration.Picture(button.transform, "Symbol", row.Picture, new Vector2(-249, 0), 95);
-            }
-            if (offset > 0)
-            {
-                More("LessonsPrevious", DataBook.Text("LessonBook.40", "Раньше"), -465, -count);
-            }
-            if (offset + count < rows.Count)
-            {
-                More("LessonsNext", DataBook.Text("LessonBook.41", "Дальше"), 465, count);
-            }
-            void More(string id, string text, float x, int delta)
-            {
-                var button = SagaHud.Button(list, id, text, 0, () => Select(tab, offset + delta));
-                SagaHud.Place(button.transform, .5f, .5f, 351, 102, x, -368);
-                Fit(button, 213, 37);
+                GuideIllustration.Picture(button.transform, "Symbol", row.Picture, new Vector2(-249, 0), 84);
             }
         }
 
@@ -322,6 +313,7 @@ internal static class LessonBook
                 return;
             }
             reading = true;
+            list.GetComponent<ScrollRect>().StopMovement();
             BootStrap.MusicManager.PlaySound("Button");
             panel.gameObject.SetActive(false);
             var stage = SagaMenu.Place(SagaMenu.Create(page, "Review-" + lesson.Id));
@@ -333,6 +325,38 @@ internal static class LessonBook
                 reading = false;
             });
         }
+    }
+
+    private static RectTransform ScrollContent(RectTransform viewport, int count)
+    {
+        float height = Mathf.Max(viewport.rect.height, ((count + 1) / 2) * 122);
+        var content = SagaMenu.Create(viewport, "LessonsContent");
+        SagaHud.Place(content, .5f, 1, 1400, height);
+        content.pivot = new Vector2(.5f, 1);
+        var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = viewport;
+        scroll.content = content;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 100;
+        if (height <= viewport.rect.height)
+        {
+            return content;
+        }
+
+        var track = SagaHud.Image(viewport, "LessonsScrollbar", null);
+        SagaHud.Place(track.transform, 1, .5f, 13, viewport.rect.height - 8, -8);
+        track.raycastTarget = true;
+        track.color = new Color32(38, 68, 61, 255);
+        var handle = SagaHud.Image(track.transform, "Handle", null);
+        handle.color = SagaMenu.Gold;
+        handle.raycastTarget = true;
+        var scrollbar = track.gameObject.AddComponent<Scrollbar>();
+        scrollbar.direction = Scrollbar.Direction.BottomToTop;
+        scrollbar.handleRect = SagaMenu.Place(handle.transform);
+        scrollbar.targetGraphic = handle;
+        scroll.verticalScrollbar = scrollbar;
+        return content;
     }
 
     private static void Fit(Button button, int width, float size, int x = 0)

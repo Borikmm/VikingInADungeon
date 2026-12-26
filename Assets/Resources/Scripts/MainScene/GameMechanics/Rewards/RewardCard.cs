@@ -20,6 +20,7 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     private TMP_Text _footer;
     private TMP_Text _take;
     private Image _talent;
+    private TMP_Text _kind;
     private TMP_Text _tier;
     private Image _ribbon;
     private Image _seal;
@@ -70,7 +71,7 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _category.characterSpacing = 3;
         _effect = Caption(transform, "Effect");
         _description.font = SagaHud.Readable;
-        _description.fontStyle = FontStyles.Bold;
+        _description.richText = true;
         _description.color = Color.white;
         _footer = Caption(transform, "Duration");
         Layout(_footer, 396, 44, -196, 31);
@@ -83,11 +84,10 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _focus.Banner = true;
         _focus.enabled = false;
         _talent = SagaHud.Image(transform, "TalentLabel", SagaArt.Plate(4));
-        SagaHud.Place(_talent.transform, .5f, .5f, 208, 52, 0, -316);
-        var label = Caption(_talent.transform, "Caption");
-        Layout(label, 161, 42, 0, 34);
-        label.color = SagaMenu.Gold;
-        label.text = DataBook.Text("RewardCard.Talent", "Талант");
+        SagaHud.Place(_talent.transform, .5f, .5f, 240, 52, 0, -316);
+        _kind = Caption(_talent.transform, "Caption");
+        Layout(_kind, 161, 42, 0, 34);
+        _kind.color = SagaMenu.Gold;
         _seal.transform.SetAsLastSibling();
     }
 
@@ -125,8 +125,12 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
         var card = reward as RunReward;
         bool talent = card?.TalentOwner != null;
+        bool singleFloor = card?.Id is "ward" or "dash" or "strike";
         _seal.gameObject.SetActive(talent);
-        _talent.gameObject.SetActive(talent);
+        _talent.gameObject.SetActive(talent || singleFloor);
+        _kind.text = singleFloor ? DataBook.Text("RewardCard.Once", "Разовые")
+            : DataBook.Text("RewardCard.Talent", "Талант");
+        _description.fontStyle = talent || singleFloor ? FontStyles.Normal : FontStyles.Bold;
         if (card?.TalentOwner is HeroPath owner)
         {
             _owner.sprite = owner == HeroPath.None
@@ -185,6 +189,10 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         bool longEffect = skill || card?.Category == RewardCategory.Range;
         Layout(_effect, 390, longEffect ? 65 : 64, longEffect ? -11 : -7, longEffect ? 35 : 42, longEffect);
         Layout(_description, 396, longEffect ? 124 : 141, longEffect ? -111 : -104, 35, true);
+        if (talent)
+        {
+            _description.fontSizeMin = 22;
+        }
         _footer.text = card?.Warning ?? card?.Duration ?? "";
         _footer.color = card?.Warning != null
             ? new Color32(255, 145, 135, 255)

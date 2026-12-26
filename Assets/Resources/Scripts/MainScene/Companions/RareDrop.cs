@@ -27,7 +27,7 @@ internal static class RareDrop
             return;
         }
         int amount = DataBook.Int("rare.stones", 1) + (Temple.Level >= 5 ? 1 : 0);
-        Fellowship.AddStones(amount);
+        Fellowship.CreditStones(amount, true);
         sign.sortingOrder = 124;
         var count = new GameObject("Gems", typeof(RectTransform)).AddComponent<TextMeshPro>();
         count.transform.SetParent(sign.transform, true);

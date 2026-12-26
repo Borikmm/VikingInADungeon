@@ -71,9 +71,13 @@ public static class Fellowship
         }
     }
 
-    public static void AddStones(int amount)
+    public static void AddStones(int amount) => CreditStones(amount, false);
+
+    internal static void CreditStones(int amount, bool loot)
     {
+        int before = Stones;
         Team.Gems = (int)Math.Min(int.MaxValue, (long)Stones + Math.Max(0, amount));
+        if (loot) Team.Income.Gems += Stones - before;
         Expedition.Save();
     }
 

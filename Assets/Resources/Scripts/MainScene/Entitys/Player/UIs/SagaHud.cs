@@ -19,6 +19,18 @@ public static class SagaHud
         rect.localScale = Vector3.one;
     }
 
+    internal static void GoldBorder(RectTransform panel)
+    {
+        foreach (float side in new[] { 0f, 1f })
+        {
+            var horizontal = Image(panel, "GoldRail", null);
+            var vertical = Image(panel, "GoldRail", null);
+            horizontal.color = vertical.color = new Color32(255, 202, 71, 255);
+            Place(horizontal.transform, .5f, side, panel.rect.width, 4, 0, side == 0 ? 2 : -2);
+            Place(vertical.transform, side, .5f, 4, panel.rect.height, side == 0 ? 2 : -2);
+        }
+    }
+
     public static Image Image(Transform parent, string name, Sprite sprite)
     {
         var image = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
@@ -77,10 +89,10 @@ public static class SagaHud
         var canvas = GameObject.Find("Canvas").transform;
         var stage = canvas.Find("Statistic/Stage");
         var plate = Image(canvas, "Floor", SagaArt.Plate(4));
-        Place(plate.transform, 0.5f, 1, 354, 114, 0, -58);
+        Place(plate.transform, 0.5f, 1, 318, 114, 0, -58);
         plate.transform.SetAsFirstSibling();
         stage.SetParent(plate.transform, false);
-        Place(stage, 0.5f, 0.5f, 312, 86);
+        Place(stage, 0.5f, 0.5f, 290, 86);
         var label = stage.GetComponent<TMP_Text>();
         label.font = Font;
         label.fontSize = 56;
@@ -173,9 +185,9 @@ public static class SagaHud
             }
             if (text.name == "Score")
             {
-                text.fontSize = 67;
+                text.fontSize = 51;
                 text.color = SagaMenu.Gold;
-                Place(text.transform, .5f, .5f, 540, 80, 0, 249);
+                Place(text.transform, .5f, .5f, 540, 62, 0, 209);
             }
             else if (text.text.Contains("счет"))
             {
@@ -185,12 +197,15 @@ public static class SagaHud
             else
             {
                 text.text = DataBook.Text("SagaHud.09", "Вылазка окончена");
-                text.fontSize = 65;
-                Place(text.transform, .5f, .5f, 665, 102, 0, 333);
+                text.fontSize = 59;
+                Place(text.transform, .5f, .5f, 780, 78, 0, 274);
             }
         }
+        var skull = Image(panel, "DefeatSkull", SagaArt.Slice("DefeatSkull", 0,
+            new Rect(0, 0, 256, 256), 256, 256));
+        Place(skull.transform, .5f, .5f, 115, 115, 0, 359);
         Button(panel, "Return", DataBook.Text("SagaHud.10", "В меню"), 1, game.ExitInMenu);
-        Button(panel, "VisitHub", DataBook.Text("ExpeditionBar.01", "В хаб"), 2, game.VisitHub);
+        Button(panel, "VisitHub", DataBook.Text("ExpeditionBar.01", "В хаб"), 0, game.VisitHub);
     }
 
     public static Image Health(XPBar health, Player player)
@@ -198,7 +213,7 @@ public static class SagaHud
         var canvas = health.transform.parent;
         bool compact = player.IsTutor;
         var plate = Image(canvas, "Health", SagaArt.Plate(4));
-        float width = compact ? 427 : 530;
+        float width = compact ? 427 : 510;
         Place(plate.transform, 0, 1, width, 144, 68 + width * .5f, -75);
         if (compact)
         {
@@ -217,7 +232,7 @@ public static class SagaHud
             count = Text(plate.transform, "", 60);
             count.font = Readable;
             count.fontStyle = FontStyles.Bold;
-            Place(count.transform, 0, .5f, 105, 84, 443);
+            Place(count.transform, 0, .5f, 100, 84, 438);
             count.alignment = TextAlignmentOptions.Midline;
             count.enableAutoSizing = true;
             count.fontSizeMin = 36;

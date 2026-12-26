@@ -26,9 +26,9 @@ public static class CompanionPanel
             .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(face.gameObject);
         HubUi.Glint(page, 525, 335);
         var level = HubUi.Text(page, "Level", "", 43, 349, 780, 424, 72, SagaMenu.Gold);
-        var panel = HubUi.Art(page, "StatsFrame", null, 1060, 463, 865, 557, false);
+        var panel = HubUi.Art(page, "StatsFrame", null, 1060, 455, 820, 539, false);
         panel.color = new Color32(190, 132, 60, 255);
-        var inset = HubUi.Art(page, "StatsPaper", null, 1060, 463, 858, 550, false);
+        var inset = HubUi.Art(page, "StatsPaper", null, 1060, 455, 813, 532, false);
         inset.color = new Color32(5, 37, 38, 255);
         foreach (float y in new[] { 451f, 648f })
         {
@@ -50,16 +50,16 @@ public static class CompanionPanel
         };
         HubUi.Text(page, "Skill", hint, 36, 1060, 388, 793, 111, Turquoise, wrap: true);
         var stats = HubUi.Text(page, "Stats", "", 39, 1060, 551, 805, 186, Color.white, wrap: true);
-        HubUi.Art(page, "Gold", HubArt.Coin, 840, 689, 62, 62);
-        var wallet = HubUi.Text(page, "Wallet", "", 41, 950, 688, 161, 67, SagaMenu.Gold);
-        HubUi.Art(page, "Gem", Allies.Gem, 1130, 688, 68, 68);
-        var gems = HubUi.Text(page, "Gems", "", 41, 1240, 688, 161, 67, Turquoise);
-        HubUi.Action(page, "LeaveCompanion", 2, DataBook.Text("CompanionPanel.07", "Назад"),
-            349, 909, 474, 111, () =>
-            {
-                UnityEngine.Object.Destroy(shade.gameObject);
-                refresh?.Invoke();
-            });
+        HubUi.Art(page, "Gold", HubArt.Coin, 840, 685, 58, 58);
+        var wallet = HubUi.Text(page, "Wallet", "", 41, 950, 685, 161, 65, SagaMenu.Gold);
+        HubUi.Art(page, "Gem", Allies.Gem, 1130, 685, 62, 62);
+        var gems = HubUi.Text(page, "Gems", "", 41, 1240, 685, 161, 65, Turquoise);
+        HubUi.Cross(page, "LeaveCompanion", 1422, 98, () =>
+        {
+            UnityEngine.Object.Destroy(shade.gameObject);
+            refresh?.Invoke();
+        });
+        RectTransform costs = null;
         UnityEngine.UI.Button take = null, buy = null;
         take = HubUi.Action(page, "TakeCompanion", 0, "", 1060, 909, 760, 111, () =>
         {
@@ -87,7 +87,7 @@ public static class CompanionPanel
             string power = Number(Fellowship.Power(id), Fellowship.AttackAt(id, 1));
             string block = Number(Fellowship.Defense(id), Fellowship.BlockAt(id, 1));
             string turns = Number(Fellowship.Cooldown(id), Fellowship.DelayAt(id, 1));
-            stats.text = DataBook.Format("CompanionPanel.09", $"Здоровье  {hearts}      Урон  {power}") +
+            stats.text = DataBook.Format("CompanionPanel.09", $"Здоровье  {hearts}      Атака  {power}") +
                 (id == 0 ? DataBook.Format("CompanionPanel.10", $"\nБроня  {block}") : "") +
                 DataBook.Format("CompanionPanel.11", $"\nЭтажей между призывами  {turns}");
             wallet.text = Expedition.Gold.ToString();
@@ -98,10 +98,25 @@ public static class CompanionPanel
             int price = Fellowship.Cost(id);
             int stones = Fellowship.Gems(id);
             buy.interactable = more && price <= Expedition.Gold && stones <= Fellowship.Stones;
-            var caption = buy.GetComponentInChildren<TMP_Text>();
-            caption.color = more && !buy.interactable ? new Color32(255, 171, 130, 255) : SagaMenu.Cream;
-            caption.text = more ? DataBook.Format("CompanionPanel.14", $"Повысить  ·  Золото {price}  ·  Камни {stones}")
+            var caption = buy.transform.Find("Caption").GetComponent<TMP_Text>();
+            caption.text = more ? DataBook.Text("CompanionPanel.Raise", "Повысить")
                 : DataBook.Text("CompanionPanel.15", "Высший уровень");
+            caption.rectTransform.anchoredPosition = new Vector2(more ? 200 : 380, -54);
+            caption.rectTransform.sizeDelta = new Vector2(more ? 310 : 620, 77);
+            if (costs)
+            {
+                costs.gameObject.SetActive(false);
+                UnityEngine.Object.Destroy(costs.gameObject);
+            }
+            if (more)
+            {
+                costs = HubUi.Box(buy.transform, "Costs", 540, 54, 340, 70);
+                HubUi.Price(costs, stones > 0 ? 85 : 170, 35, price);
+                if (stones > 0)
+                {
+                    HubUi.Price(costs, 252, 35, stones, true);
+                }
+            }
         }
     }
 }

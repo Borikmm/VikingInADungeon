@@ -34,7 +34,7 @@ internal sealed class TalentBar
     }
 
     // Keep the entire shelf in the space above the backpack, including when many buffs coexist.
-    internal float Refresh(float maxHeight)
+    internal float Refresh(float maxHeight, float top)
     {
         TalentLesson.Collect(_entries, _hero, false);
         int count = _entries.Count;
@@ -45,19 +45,11 @@ internal sealed class TalentBar
         }
         const float header = 46;
         float usable = maxHeight - header - 9;
-        float pitch = 0;
-        int columns = 1;
-        for (int n = 1; n <= count; n++)
-        {
-            float candidate = Mathf.Min(92, 293f / n, usable / Mathf.CeilToInt((float)count / n));
-            if (candidate > pitch)
-            {
-                columns = n;
-                pitch = candidate;
-            }
-        }
-        float height = header + Mathf.CeilToInt((float)count / columns) * pitch + 4;
-        SagaHud.Place(_plate, 0, 1, 302, height, 171, -350 - height / 2);
+        int columns = Mathf.CeilToInt(Mathf.Sqrt(count));
+        int rows = Mathf.CeilToInt((float)count / columns);
+        float pitch = Mathf.Min(92, 258f / columns, usable / rows);
+        float height = header + rows * pitch + 4;
+        SagaHud.Place(_plate, 0, 1, 302, height, 171, -top - height / 2);
         _heading.text = count == 1 ? _entries[0].Card.Name : TalentLesson.Title;
         for (int i = 0; i < Mathf.Max(_buttons.Count, count); i++)
         {
@@ -69,9 +61,12 @@ internal sealed class TalentBar
             badge.gameObject.SetActive(i < count);
             if (i < count)
             {
-                int row = i / columns;
-                int width = Mathf.Min(columns, count - row * columns);
-                float x = pitch * (i % columns - (width - 1) * .5f);
+                // Extend the current square down the new column, then across the bottom row.
+                int side = Mathf.FloorToInt(Mathf.Sqrt(i));
+                int pos = i - side * side;
+                int row = Mathf.Min(pos, side);
+                int column = pos < side ? side : pos - side;
+                float x = pitch * (column - (columns - 1) * .5f);
                 SagaHud.Place(badge.transform, .5f, 1, pitch - 2, pitch - 2, x, -header - pitch * (row + .5f));
                 badge.Display(_entries[i], pitch);
             }
@@ -152,9 +147,7 @@ internal sealed class TalentBadge : MonoBehaviour, IPointerEnterHandler, IPointe
         _note.color = new Color32(4, 22, 26, 250);
         float y = canvas.transform.InverseTransformPoint(transform.position).y;
         SagaHud.Place(_note.transform, 0, .5f, 596, 244, 640, y);
-        var stripe = SagaHud.Image(_note.transform, "Edge", null);
-        stripe.color = SagaMenu.Gold;
-        SagaHud.Place(stripe.transform, 0, .5f, 5, 244);
+        SagaHud.GoldBorder(_note.rectTransform);
         Write("Name", _lesson.Card.Name, 33, 82, 57, SagaMenu.Gold);
         Write("Details", _lesson.Details, 29, 0, 114, Color.white);
         Write("Status", _lesson.Status, 26, -83, 52, new Color32(127, 243, 217, 255));

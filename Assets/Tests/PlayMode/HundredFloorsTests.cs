@@ -99,6 +99,7 @@ namespace Viking.Tests
         public IEnumerator HeroRetainsBuildInHallAndLosesItAfterDefeat()
         {
             yield return LoadAtHall(21);
+            PrepareBuiltHub();
             Rescue(0);
             GameType("Fellowship").GetMethod("Select").Invoke(null, new object[] { 0 });
             var heroState = ExpeditionState();

@@ -631,6 +631,16 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
     }
 
 
+    internal void Revive()
+    {
+        FullHeal();
+        _isAlife = true;
+        Map.Skip = false;
+        RedrawMayBeMove();
+        RefreshStatus();
+        BootStrap.EventBus.Raise(new CanAction());
+    }
+
     public void FullHeal()
     {
         _playerXPBar.Heal(MaxHealth);

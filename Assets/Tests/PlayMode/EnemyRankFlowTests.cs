@@ -272,6 +272,8 @@ namespace Viking.Tests
                 new[] { Enum.Parse(types[0], "brute"), 3, 2 });
             yield return null;
             var brute = Find("Brute");
+            Call(Hero, "PlusMaxXP", 4);
+            Call(Hero, "FullHeal");
             var warning = brute.transform.Find("Double strike").GetComponent<SpriteRenderer>();
             int health = (int)Read(Hero, "XP");
             var restingPosition = brute.transform.Find("Saga").localPosition;
@@ -305,7 +307,7 @@ namespace Viking.Tests
             Assert.AreEqual(true, Read(brute, "IsCharging"), "The brute has to charge again");
             Assert.AreEqual(health, Read(Hero, "XP"));
             yield return AwaitBoss(Call(brute, "Action"));
-            Assert.AreEqual(health - 2, Read(Hero, "XP"), "Strike deals double the listed damage");
+            Assert.AreEqual(health - 4, Read(Hero, "XP"), "Strike deals double the listed damage");
             Assert.IsFalse(warning.enabled);
             yield return AwaitBoss(Call(brute, "Action"));
             Assert.IsTrue(warning.enabled);

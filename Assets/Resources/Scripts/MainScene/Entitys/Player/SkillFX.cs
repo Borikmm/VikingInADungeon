@@ -291,9 +291,7 @@ internal sealed class SkillFX : MonoBehaviour
         _note = SagaHud.Image(_board, "TalentInfo", null);
         _note.color = new Color32(9, 23, 24, 248);
         PlaceNote();
-        var edge = SagaHud.Image(_note.transform, "Gold", null);
-        edge.color = new Color32(245, 184, 70, 255);
-        SagaHud.Place(edge.transform, .5f, 1, 478, 4);
+        SagaHud.GoldBorder(_note.rectTransform);
         Label(_note, card.Name, 390, 40, 62, 29);
         Label(_note, card.Description, 440, 82, 2, 24);
         int left = skills.Remaining(marker.Feat);

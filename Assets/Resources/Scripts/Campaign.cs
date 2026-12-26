@@ -13,6 +13,7 @@ public sealed class CampaignRecord
     public int LastRuneGold;
     public int StartingGold = -1; // A legacy balance can be zero. -1 means there is no snapshot.
     public RunIncome Income;
+    public bool Revived;
     public bool Bone;
     public int Gems;
     public int Selected = -1;
@@ -128,6 +129,7 @@ public sealed class CampaignRecord
         Passage = null;
         StartingGold = -1;
         Income = default;
+        Revived = false;
         RunesGathered = 0;
         Roger = RogerPower = RogerUpgrades = 0;
         Array.Clear(Ready, 0, Ready.Length);
@@ -147,6 +149,7 @@ public sealed class Descent
     public int Health;
     public int Damage;
     public int Armor;
+    public int BeerWard;
     public int Speed;
     public int PowerRunes;
     public int ShieldRunes;
@@ -166,6 +169,7 @@ public sealed class Descent
         Health = build.HealthUpgrades;
         Damage = build.DamageUpgrades;
         Armor = build.WardCapacity;
+        BeerWard = build.BeerWard;
         Speed = hero.Model.Speed;
         PowerRunes = build.StrikeRunes;
         ShieldRunes = build.ShieldRunes;
@@ -277,6 +281,13 @@ public static class Campaign
         if (CurrentFloor > 1)
         {
             Record.Passage?.Apply(hero);
+        }
+        var pack = BootStrap.GameInfoManager.Pack;
+        if (pack.Beer)
+        {
+            pack.Beer = false;
+            hero.Build.Drink();
+            Expedition.Save();
         }
     }
 

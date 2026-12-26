@@ -15,7 +15,8 @@ internal static class Temple
 
     internal static bool TryRaise(ExpeditionPack pack, int level)
     {
-        if (!pack.Journey.Hub || level < 1 || level > MaxLevel || pack.Journey.TempleLevel != level - 1)
+        if (!pack.Journey.Hub || !HubConstruction.Built(pack, HubGround.Shrine)
+            || level < 1 || level > MaxLevel || pack.Journey.TempleLevel != level - 1)
         {
             return false;
         }

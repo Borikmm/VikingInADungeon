@@ -12,12 +12,12 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
     private static readonly Dictionary<int, (Sprite disc, Sprite bare, Sprite hand, Sprite mail)> Layers = new();
 
     // The class guide always demonstrates the original blue armor.
-    public static Sprite Icon => Parts(1).disc;
+    public static Sprite Icon => Parts(-1).disc;
     internal static (Sprite bare, Sprite hand, Sprite mail) Illustration
     {
         get
         {
-            var set = Parts(1);
+            var set = Parts(-1);
             return (set.bare, set.hand, set.mail);
         }
     }
@@ -111,7 +111,13 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
             view.transform.position = Vector3.Lerp(start, end, t) + Vector3.up * (3.4f * t * (1f - t));
             view.transform.rotation = Quaternion.Euler(0f, 0f, 360f * t);
         }).SetEase(Ease.Linear).SetLink(gameObject, LinkBehaviour.KillOnDisable)
-            .OnComplete(() => view.sortingOrder = 8);
+            .OnComplete(() =>
+            {
+                view.sortingOrder = 8;
+                view.transform.DOScale(view.transform.localScale * 1.14f, .62f)
+                    .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo)
+                    .SetLink(gameObject, LinkBehaviour.KillOnDisable);
+            });
     }
 
     public void Interact()
@@ -153,12 +159,14 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
         {
             0 => (new Vector2(440, 478), new Rect(5, 55, 199, 236),
                 new Rect(207, 48, 132, 235), new Rect(315, 167, 123, 108)),
-            2 => (new Vector2(487, 502), new Rect(10, 59, 219, 239),
-                new Rect(233, 38, 135, 231), new Rect(365, 195, 119, 106)),
-            3 => (new Vector2(498, 502), new Rect(10, 56, 254, 241),
-                new Rect(264, 38, 110, 231), new Rect(375, 195, 119, 106)),
-            4 => (new Vector2(502, 502), new Rect(6, 57, 245, 240),
-                new Rect(255, 38, 123, 231), new Rect(380, 195, 119, 106)),
+            1 => (new Vector2(445, 477), new Rect(5, 53, 206, 232),
+                new Rect(214, 39, 130, 214), new Rect(320, 165, 121, 106)),
+            2 => (new Vector2(487, 490), new Rect(6, 56, 230, 238),
+                new Rect(239, 35, 128, 226), new Rect(365, 195, 119, 106)),
+            3 => (new Vector2(490, 488), new Rect(6, 54, 242, 239),
+                new Rect(251, 37, 116, 227), new Rect(368, 195, 119, 106)),
+            4 => (new Vector2(478, 492), new Rect(6, 47, 246, 250),
+                new Rect(255, 35, 109, 228), new Rect(355, 195, 119, 106)),
             5 => (new Vector2(481, 502), new Rect(8, 68, 242, 240),
                 new Rect(251, 38, 114, 231), new Rect(359, 195, 119, 106)),
             _ => (new Vector2(483, 489), new Rect(7, 51, 239, 251),

@@ -20,8 +20,11 @@ internal static class BowSkin
         var grip = armor switch
         {
             0 => new Vector2(scout ? .91f : .918f, .48f),
-            >= 2 => new Vector2(scout ? .895f : .89f, .50f),
-            _ => new Vector2(.91f, .45f)
+            1 => new Vector2(.91f, .5f),
+            2 => new Vector2(.89f, .53f),
+            3 => new Vector2(.91f, .53f),
+            4 => new Vector2(.88f, .53f),
+            _ => new Vector2(scout ? .895f : .89f, .50f)
         };
         if (!Bodies.TryGetValue(original, out var body) || !body)
         {
@@ -59,9 +62,9 @@ internal static class BowSkin
         var body = Sprite.Create(original.texture, rect, Vector2.one * .5f, original.pixelsPerUnit,
             0, SpriteMeshType.FullRect);
         body.name = original.name;
-        float boot = armor switch { 0 => .846f, 1 => .851f, _ => .84f };
-        float hip = armor >= 2 ? .798f : .825f;
-        float head = armor >= 2 ? .64f : .732f;
+        float boot = armor switch { 0 => .846f, 1 => .867f, 2 => .876f, 3 => .894f, _ => .84f };
+        float hip = armor switch { 0 or 1 => .825f, 2 => .82f, 3 => .835f, _ => .798f };
+        float head = armor switch { 1 => .759f, 2 => .745f, 3 => .768f, 4 => .705f, 5 => .64f, _ => .732f };
         var vertices = new Vector2[]
         {
             new(0, 0), new(boot, 0), new(boot, .026f), new(hip, .134f), new(hip, grip.y - .064f),
