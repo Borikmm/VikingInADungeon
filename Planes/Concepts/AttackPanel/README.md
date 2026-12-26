@@ -2,6 +2,42 @@
 
 [План выпуска](../../Roadmap.md) · [Боевой интерфейс](../../tech%20documentation/combat.md) · [Панель в игре](../../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/DamageMedallion.cs)
 
+## Примерка на экране боя
+
+[Открыть PSD с композициями слоёв](Battle/AttackPanel.psd) · [Кадр из Edge](Battle/00-original.png) · [Сравнение крупным планом](Battle/Comparison.png)
+
+В локальной WebGL-сборке через «Настройки» → «Разработчик» → «Тестовый профиль» запущен четвёртый этаж за Викинга без усилений. В момент снимка у героя топор и атака 1. В Photoshop на месте прежней панели восстановлен участок [фона подземелья](../../../Assets/Resources/Saga/Dungeon.png). Каждая новая панель помещена на собственный слой, центр в координатах (171, 284). В меню «Окно» → «Композиции слоёв» можно переключать весь кадр. Показатель, оружие и рамка внутри варианта остаются единым рисунком.
+
+![Верхний левый угол кадра в исходной игре и на пяти макетах](Battle/Comparison.png)
+
+| Полный экран 1920 × 1080 | Как выделено текущее снаряжение |
+| --- | --- |
+| [01 · Медальон](Battle/01-seal.png) | Круг с замкнутым ободом перекликается с портретом героя. |
+| [02 · Знамя](Battle/02-banner.png) | Топор на красной ткани выглядит скорее эмблемой. |
+| [03 · Кузница](Battle/03-forge-slot.png) | [Обновлённый рисунок](03-forge-slot.png) отделяет предмет бордовой ячейкой, а число золотым полем. |
+| [04 · Кость](Battle/04-bone.png) | У круглой подложки нет жёсткой границы ячейки. |
+| [05 · Драккар](Battle/05-drakkar-slot.png) | [Обновлённый рисунок](05-drakkar-slot.png) переносит топор в такое же гнездо слева. Зелёное поле перекликается с названием класса. |
+
+Для сравнения сохранены [03а](Battle/03-forge.png) и [05а](Battle/05-drakkar.png) без отдельной ячейки. Исходный зелёный вариант отклонён. В новых вариантах 03 и 05 один и тот же визуальный признак обозначает место экипированного оружия.
+
+Проверено переключение восьми композиций в Photoshop. Во всех семи экспортированных макетах пиксели вне прямоугольника 310 × 117 с началом в (16, 226) совпадают с исходным кадром. Это статические макеты, сборка не менялась.
+
+### Запросы для двух обновлённых панелей
+
+Встроенный ImageGen получил исходный рисунок соответствующей панели. К общему запросу добавлялось одно из двух уточнений.
+
+```text
+Edit this individual hand-inked fantasy HUD panel sprite on true transparent background. Match its very wide compact 2.65:1 aspect ratio, fully in frame with slim clear margin around it. Preserve the illustrated style, high-contrast large clean typography, colors, bright steel double headed hand axe and gold trim. Same front view, same horizontal framing and proportions. The critical change: EQUIPPED WEAPON SLOT. Make a separate, unmistakable, large self-contained recessed square inventory slot with clipped corners occupying the full left third of the silhouette. Use a dark oxblood red leather square backing, a chunky bright gold beveled complete outline around all four sides of this square, with inner shadow. The bright silver double axe leaning 25 degrees clockwise must be entirely contained INSIDE that socket with breathing room all around. Equipment icon clearly separate from the rest of the plaque, looks removable like a currently equipped item. One and only one weapon, one label, one value. Exact Cyrillic word "Атака" and numeric "1", separated with space. No other glyph, no badge, no check mark, no text outside, no watermark, no background.
+
+03
+Keep the right yellow wedge with a large black 1 and the black-blue center with white Атака. Delete the two orange streaks, replace the entire left part with the new cut-corner equipment square. The panel must read: framed axe, Атака, 1. Leave a comfortable gap each side of the word.
+
+05
+Rearrange the green longship. Axe inside the new gold-rimmed oxblood equipment slot at LEFT, creamy white "Атака" in center, then large gold "1" on right on deep forest green. Keep small sculpted gold dragon head as the extreme right end of the frame. Minimal carving. Top priority is the large separate equipment slot. No axe at right.
+```
+
+## Первая серия до примерки
+
 Пять эскизов для выбора оформления. У всех одинаковое состояние героя с топором и силой удара 1. В Unity остаётся прежняя панель. В PNG оружие, подпись и значение нарисованы вместе.
 
 ![Сравнение пяти панелей в двух размерах](Comparison.png)
