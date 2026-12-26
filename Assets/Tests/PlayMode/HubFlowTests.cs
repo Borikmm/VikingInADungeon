@@ -85,6 +85,11 @@ namespace Viking.Tests
             Assert.IsFalse(CanPress("SaveName"));
             TypeName("  Фьорд  ");
             Assert.IsTrue(CanPress("SaveName"));
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var nameRect = (RectTransform)input.transform.Find("Viewport/Text");
+            Assert.That(nameRect.anchoredPosition.x, Is.EqualTo(0).Within(.1f),
+                "A fitting name must remain entirely in view while the caret is active");
             yield return Snapshot("hub-rename");
             PressVisibleButton("SaveName");
             Assert.AreEqual("Фьорд", TreeText("Square/Heading"));

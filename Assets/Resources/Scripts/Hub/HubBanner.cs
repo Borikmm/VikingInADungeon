@@ -44,6 +44,8 @@ internal static class HubBanner
         var area = HubUi.Box(field, "Viewport", 304, 57, 518, 82);
         area.gameObject.AddComponent<RectMask2D>();
         var label = HubUi.Text(area, "Text", "", LetterSize, 259, 41, 518, 82, SagaMenu.Cream, true);
+        // TMP_InputField scrolls the caret relative to an anchored position of zero.
+        SagaMenu.Place(label.transform);
         label.richText = false;
         label.parseCtrlCharacters = false;
         label.enableAutoSizing = false;
