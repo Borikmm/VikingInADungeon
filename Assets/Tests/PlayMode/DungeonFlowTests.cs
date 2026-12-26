@@ -353,15 +353,8 @@ namespace Viking.Tests
             Click("Canvas/Buttons/Start");
             yield return Loaded("SampleScene");
             yield return Ready();
-            yield return DescendWithoutCards();
-            yield return DescendWithoutCards();
-            yield return DescendWithoutCards();
-            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
-            bus = GameType("BootStrap").GetField("EventBus").GetValue(null);
-            bus.GetType().GetMethod("Raise").MakeGenericMethod(next)
-                .Invoke(bus, new[] { Activator.CreateInstance(next) });
-            yield return Until(() => (int)Read(Find("MSManager"), "Floor") == 5 &&
-                !(bool)Read(Find("MSManager"), "_changingFloor"), "Guardian replay");
+            Assert.AreEqual(5, Read(Find("MSManager"), "Floor"));
+            Assert.AreEqual("Guardian", Read(Read(Hero, "Build"), "Path").ToString());
             yield return ReadDiscoveries();
             yield return ReadEncounters();
             Assert.IsNull(GameObject.Find("Guide-Guardian"));
@@ -385,14 +378,14 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             var sources = Find("MusicManager").GetComponents<AudioSource>().Where(s => s.clip).ToArray();
-            Assert.AreEqual(22, sources.Length);
+            Assert.AreEqual(23, sources.Length);
             var music = sources.Single(s => s.loop);
             Assert.AreEqual("Runelight", music.clip.name);
             Assert.Greater(music.clip.length, 59f);
             Assert.IsTrue(music.isPlaying);
             CollectionAssert.IsSubsetOf(new[] { "Step", "Bones", "Crumble", "Arrow", "LockClick", "LockAppear",
                 "Unlock", "Button", "Hurt", "Heal", "Magic", "Rattle", "Break", "Pickup", "AxeCast",
-                "HeroFall", "DefeatSong", "ShieldDrop", "AxeFound" },
+                "HeroFall", "DefeatSong", "ShieldDrop", "AxeFound", "BuildHammer" },
                 sources.Select(s => s.clip.name).ToArray());
             Click("Canvas/Buttons/Start");
             yield return Loaded("TutorScene");
@@ -603,8 +596,15 @@ namespace Viking.Tests
             Rescue(1);
             Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
             yield return ReadDiscoveries("Бездна", "Новый враг");
-            Call(Find("MSManager"), "ExitInMenu");
+            // Class selection is for a new run. Returning to the menu alone resumes the Viking.
+            var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
+            Call(profile, "MarkRead", "HubTour");
+            Call(profile, "MarkRead", "ShopLesson");
+            Call(Find("MSManager"), "ReloadLevel");
             yield return Loaded("Menu");
+            yield return Until(() => CanPress("HubBack"), "restart in the unlocked hub");
+            Click("HubBack");
+            yield return null;
             Click("Canvas/Buttons/Start");
             yield return Snapshot("select");
             Click("Canvas/SelectPlayerPanel/BG/Buttons/Right");

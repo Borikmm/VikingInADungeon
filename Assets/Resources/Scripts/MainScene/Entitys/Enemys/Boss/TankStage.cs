@@ -46,6 +46,12 @@ public class TankStage : StageBoss
         );
     }
 
+    internal void CaptureDefense(EnemySnapshot saved)
+    {
+        saved.Armor = _armorRemain;
+        saved.SkipDefense = _skipMove;
+    }
+
     private void ResetArmor()
     {
         // Удаляем старые щиты
@@ -56,7 +62,7 @@ public class TankStage : StageBoss
         spawnedObjects.Clear();
         angles.Clear();
 
-        _armorRemain = DungeonBoss.Setting("armor", _armor, 4, 3);
+        _armorRemain = _enemy.SavedState?.Armor ?? DungeonBoss.Setting("armor", _armor, 4, 3);
 
         for (int i = 0; i < _armorRemain; i++)
         {
@@ -99,7 +105,7 @@ public class TankStage : StageBoss
 
     protected override void WhatDoWhenEnterToStage()
     {
-        _skipMove = false;
+        _skipMove = _enemy.SavedState?.SkipDefense ?? false;
         ResetArmor();
         _enemy.ChangeColor(new Color(0.45f, 0.65f, 0.85f));
     }

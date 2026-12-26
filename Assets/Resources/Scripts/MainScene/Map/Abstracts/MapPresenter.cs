@@ -97,6 +97,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
     internal void ReserveMove(MapCell from, MapCell to, GameObject what)
     {
         _map.Events?.Leaving(from);
+        _map.Events?.Entered(to);
         to.SetObjectOnCellBaforeAnim(what);
         to.ContainsObjects.Add(what);
         from.RemoveObjectInside(what);
@@ -188,7 +189,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
             return;
         }
 
-        if (!SeeEnemysMove && (!cell.IsBlocked || _map.Events?.CanStrikeBarrel(cell) == true) && GreenCells.Contains(cell))
+        if (!SeeEnemysMove && (!cell.IsBlocked || _map.Events?.CanStrikeFixture(cell) == true) && GreenCells.Contains(cell))
         {
             _canAction = false;
             _mapModel.Player.CanAction = false;
@@ -209,7 +210,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
 
     public void RecolorToGreenCell(MapCell cell)
     {
-        if (cell == null || (cell.IsBlocked && _map.Events?.CanStrikeBarrel(cell) != true) || GreenCells.Contains(cell))
+        if (cell == null || (cell.IsBlocked && _map.Events?.CanStrikeFixture(cell) != true) || GreenCells.Contains(cell))
         {
             return;
         }
@@ -218,7 +219,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
         var tint = SeeEnemysMove ? new Color(1f, 0.53f, 0.1f) : _cellMoveColor;
         bool targetCrate = cell.HasCrate && _mapModel.Player.ModeNow is PlayerAttackMode or PlayerVikingRangeAttackMode;
         bool danger = cell.ColorNow == Color.red || cell.ColorNow == ChainHound.SplashTint;
-        cell.SetTint(danger ? cell.ColorNow : tint, targetCrate || _map.Events?.IsBarrel(cell) == true, danger && !SeeEnemysMove);
+        cell.SetTint(danger ? cell.ColorNow : tint, targetCrate || cell.Fixture, danger && !SeeEnemysMove);
         GreenCells.Add(cell);
     }
 

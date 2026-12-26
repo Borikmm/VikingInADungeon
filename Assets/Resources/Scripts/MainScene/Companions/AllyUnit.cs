@@ -35,6 +35,19 @@ internal sealed class AllyUnit : BaseEntity
         return unit;
     }
 
+    internal void Resume(int health, int armour)
+    {
+        if (!_isAlife) return;
+        _xp = health;
+        _armour = armour;
+        UpdateStatus();
+        if (_xp <= 0)
+        {
+            _isAlife = false;
+            Stun();
+        }
+    }
+
     protected override void Start()
     {
         // Initialized when placed, including when summoned during an active turn.

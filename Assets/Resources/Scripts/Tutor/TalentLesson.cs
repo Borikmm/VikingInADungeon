@@ -225,7 +225,7 @@ internal readonly struct TalentLesson
                     DataBook.Text("Trial.Pin", "Враг пережил бросок\nОн не шагнёт в ответ"),
                 Feat.Rest => DataBook.Format("Trial.Rest", $"Ожидание вдали от врагов\nБроня +{power}"),
                 Feat.Chips => DataBook.Format("Trial.Chips", $"Бросок в ящик\nДо двух врагов рядом получат по {power} урона"),
-                Feat.Bounce => DataBook.Format("Trial.Bounce", $"Бросок в цель\nЗа ней враг получит {power} урона"),
+                Feat.Bounce => DataBook.Format("Trial.Bounce", $"Попадание топором при броске\nСлучайный сосед цели получит {power} урона"),
                 Feat.Push => power < 0 ? DataBook.Text("Trial.PushMax", "У тебя 7 здоровья\nТолчок нанесёт 3 урона") :
                     DataBook.Format("Trial.Push", $"Толчок врага\nНа { (Rank >= 3 ? 2 : 1) } кл. Урон {power}"),
                 Feat.Barrel => DataBook.Format("Trial.Barrel", $"Удар по бочке\nВраг на пути получит {power} урона"),

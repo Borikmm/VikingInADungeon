@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 internal static class HubShop
@@ -16,7 +17,7 @@ internal static class HubShop
         _ => DataBook.Text("HubShop.04", "Припасы")
     };
 
-    internal static void Draw(RectTransform page, GearItem selected, Action<GearItem> open, HubTour tour)
+    internal static void Draw(RectTransform page, GearItem selected, Action<GearItem> open, HubTour tour, Action close)
     {
         var items = Expedition.Catalog.Where(item => selected.IsGear || selected.Kind == GearKind.Slot
             ? item.Kind == selected.Kind : !item.IsGear && item.Kind != GearKind.Slot).ToList();
@@ -43,12 +44,13 @@ internal static class HubShop
                 471, 661, 590, 72, SagaMenu.Cream);
         }
         var card = HubUi.Plate(page, "Details", 4, 1253, 485, 922, 690);
-        HubUi.Text(card, "Name", selected.Name, 62, 461, 98, 788, 86, SagaMenu.Gold, true);
+        HubUi.Cross(card, "ShopBack", 837, 85, () => close());
+        HubUi.Text(card, "Name", selected.Name, 62, 422, 98, 687, 86, SagaMenu.Gold, true);
         DetailImage(card, selected);
         HubUi.Text(card, "Effect", Effect(selected), 42, 615, 193, 475, 76, HubUi.Mint, false, true);
         HubUi.Text(card, "Description", selected.Description, 35, 615, 303, 455, 122,
             HubUi.Pale, false, true);
-        HubUi.Text(card, "Life", State(selected), 32, 615, 414, 464, 77,
+        HubUi.Text(card, "Life", State(selected), 32, 615, 414, 464, 90,
             SagaMenu.Gold, false, true);
         Controls(card, selected, open, tour);
     }
@@ -166,7 +168,7 @@ internal static class HubShop
         if (item.IsGear)
         {
             int life = Expedition.Owned(item) == 0 ? item.Life : Expedition.Durability(item);
-            return DataBook.Format("HubShop.24", $"Прочность  {life}/{item.Life}\n−1 за финал");
+            return DataBook.Format("HubShop.24", $"Прочность  {life}/{item.Life}\n−1 за победу или при срабатывании страховки");
         }
         if (item.Kind == GearKind.Slot)
         {
@@ -238,35 +240,37 @@ internal static class HubShop
 
     internal static void Inventory(Transform parent, GearItem selected, Action<GearItem> open, Action map)
     {
-        Gear(parent, 303, Expedition.Skin, GearKind.Skin, open);
-        Gear(parent, 767, Expedition.Axe, GearKind.Axe, open);
-        var slots = HubUi.Plate(parent, "Bag", 4, 1267, 946, 531, 218);
+        Gear(parent, 287, Expedition.Skin, GearKind.Skin, open);
+        Gear(parent, 826, Expedition.Axe, GearKind.Axe, open);
+        var slots = HubBanners.Panel(parent, "Bag", BannerArt.Bag, 1333, 959);
         var contents = Expedition.Bag;
-        string title = contents.Count == 0 ? DataBook.Text("HubShop.35", "Рюкзак") : DataBook.Text("HubShop.36", "Нажми, чтобы убрать");
-        HubUi.Text(slots, "Slots", title, 30, 265, 50, 414, 46, SagaMenu.Cream);
+        HubBanners.Text(slots, "Slots", DataBook.Text("HubShop.35", "Рюкзак"),
+            30, 234, 28, 204, 43, HubBanners.Ink);
         for (int i = 0; i < 3; i++)
         {
             int index = i;
-            float x = 117 + index * 149;
+            float x = 98 + index * 136;
             if (index >= Expedition.Slots)
             {
-                var locked = HubUi.Box(slots, "Locked-" + index, x, 131, 145, 117);
-                HubUi.Art(locked, "Lock", SagaArt.Insignia(2), 28, 29, 49, 49);
-                HubUi.Text(locked, "Slot", DataBook.Format("HubShop.47", $"Слот {index + 1}"),
-                    25, 96, 29, 89, 46, HubUi.Pale);
-                HubUi.Price(locked, 72, 83, Expedition.ExpansionPrice(index + 1), width: 134);
+                var locked = HubBanners.Panel(slots, "Locked-" + index, BannerArt.Socket, x, 124, .88f);
+                HubUi.Art(locked, "Lock", SagaArt.Insignia(2), 34, 43, 35, 35);
+                HubBanners.Text(locked, "Slot", DataBook.Format("HubShop.47", $"Слот {index + 1}"),
+                    21, 82, 43, 63, 35, HubBanners.Cream).fontSizeMin = 16;
+                HubUi.Price(locked, 65, 87, Expedition.ExpansionPrice(index + 1), width: 106);
                 HubUi.Bind(locked, () => open(Expedition.Item("slot")));
                 continue;
             }
             if (index >= contents.Count)
             {
-                var empty = HubUi.Art(slots, "Empty-" + index, HubArt.EmptySlot, x, 132, 103, 103);
-                HubUi.Bind(empty.rectTransform, () => open(Expedition.Item("insurance")));
+                var empty = HubBanners.Panel(slots, "Empty-" + index, BannerArt.Empty, x, 124, .8f);
+                HubUi.Bind(empty, () => open(Expedition.Item("insurance")));
                 continue;
             }
             var item = contents[index];
-            var slot = HubUi.Art(slots, "Unpack-" + index, HubArt.Icon(item), x, 132, 108, 108);
-            HubUi.Bind(slot.rectTransform, () =>
+            var slot = HubBanners.Panel(slots, "Unpack-" + index, BannerArt.Socket, x, 124, .8f);
+            HubUi.Art(slot, "Item", HubArt.Icon(item), 59, 60, 92, 92);
+            slot.gameObject.AddComponent<UnpackHint>();
+            HubUi.Bind(slot, () =>
             {
                 if (!Expedition.Unpack(index))
                 {
@@ -282,31 +286,75 @@ internal static class HubShop
                 }
             });
         }
-        var bag = HubUi.Plate(parent, "Shop-Slot", 6, 1696, 946, 312, 218);
+        var bag = HubBanners.Panel(parent, "Shop-Slot", BannerArt.Slots, 1734, 959);
         HubUi.Bind(bag, () => open(Expedition.Item("slot")));
-        HubUi.Art(bag, "Bag", HubArt.Bag, 83, 91, 107, 104);
-        HubUi.Text(bag, "Count", $"{Expedition.Slots}/3", 43, 205, 91, 115, 64, HubUi.Pale);
-        HubUi.Text(bag, "Upgrade", Expedition.Slots == 3 ? DataBook.Text("HubShop.37", "Все слоты") : DataBook.Text("HubShop.38", "Расширить"), 33,
-            156, 162, 245, 53, SagaMenu.Gold);
+        HubBanners.Panel(bag, "Bag", BannerArt.Pack, 94, 122, .82f);
+        HubBanners.Text(bag, "Count", $"{Expedition.Slots}/3", 59, 232, 123, 132, 84, HubBanners.Gold);
+        HubBanners.Text(bag, "Upgrade", Expedition.Slots == 3 ? DataBook.Text("HubShop.37", "Все слоты")
+            : DataBook.Text("HubShop.38", "Расширить"), 30, 164, 28, 200, 43, HubBanners.Ink);
     }
 
     private static void Gear(Transform parent, float x, GearItem item, GearKind kind, Action<GearItem> open)
     {
         bool skin = kind == GearKind.Skin;
-        var plate = HubUi.Plate(parent, "Inventory-" + kind, skin ? 2 : 1, x, 946, 456, 218);
+        var plate = HubBanners.Panel(parent, "Inventory-" + kind, skin ? BannerArt.Skin : BannerArt.Weapon, x, 959);
         HubUi.Bind(plate, () => open(item ?? Expedition.Catalog.First(candidate => candidate.Kind == kind)));
         Sprite icon = skin ? HubArt.Portrait(HeroPath.None, IsArcher, item?.Tier ?? 0)
             : HubArt.Weapon(item?.Tier ?? 0, IsArcher);
-        var symbol = HubUi.Art(plate, "Item", icon, 105, 109, 146, 146);
+        var symbol = HubUi.Art(plate, "Item", icon, 101, 107, 144, 144);
         if (!skin)
         {
             symbol.rectTransform.localRotation = Quaternion.Euler(0, 0, IsArcher ? -23 : 29);
         }
         string name = item?.Name ?? (skin ? DataBook.Text("HubShop.39", "Походная одежда") : IsArcher ? DataBook.Text("HubShop.40", "Простой лук") : DataBook.Text("HubShop.41", "Простой топор"));
-        HubUi.Text(plate, "Category", skin ? DataBook.Text("HubShop.42", "Облик") : DataBook.Text("HubShop.43", "Оружие"), 28,
-            299, 49, 220, 44, SagaMenu.Gold);
-        HubUi.Text(plate, "Name", name, 33, 299, 105, 220, 66, HubUi.Pale, false, true);
-        string state = item == null ? DataBook.Text("HubShop.48", "Начальное") : DataBook.Format("HubShop.45", $"Прочность  {Expedition.Durability(item)}/{item.Life}");
-        HubUi.Text(plate, "Life", state, 28, 299, 164, 220, 44, HubUi.Mint);
+        HubBanners.Text(plate, "Category", skin ? DataBook.Text("HubShop.42", "Облик")
+            : DataBook.Text("HubShop.43", "Оружие"), 30, 346, 28, 200, 43, HubBanners.Ink);
+        HubBanners.Text(plate, "Name", name, 39, 346, item == null ? 99 : 85, 274, 57, HubBanners.Cream);
+        if (item == null)
+        {
+            HubBanners.Text(plate, "Life", DataBook.Text("HubShop.48", "Начальное"),
+                25, 346, 148, 295, 44, HubBanners.Gold);
+            return;
+        }
+
+        int life = Expedition.Durability(item);
+        HubBanners.Text(plate, "Life", DataBook.Text("HubShop.Durability", "Прочность"),
+            24, 308, 129, 158, 39, HubBanners.Cream);
+        HubBanners.Text(plate, "LifeCount", $"{life}/{item.Life}", 31, 436, 129, 92, 44, HubBanners.Gold);
+        float spacing = Mathf.Min(37, 286f / Mathf.Max(1, item.Life));
+        for (int i = 0; i < item.Life; i++)
+        {
+            float center = 346 + (i - (item.Life - 1) * .5f) * spacing;
+            var diamond = HubBanners.Panel(plate, "Durability-" + i, BannerArt.Diamond,
+                center, 166, spacing / 64f);
+            if (i >= life)
+            {
+                diamond.GetComponent<Image>().color = new Color32(68, 72, 94, 186);
+            }
+        }
+    }
+}
+
+internal sealed class UnpackHint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+{
+    private RectTransform _hint;
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (!_hint)
+        {
+            _hint = HubUi.Plate(transform.parent, "UnpackHint", 4, 234, -47, 489, 80);
+            HubBanners.Text(_hint, "Action", DataBook.Text("HubShop.36", "Нажми, чтобы убрать на склад"),
+                28, 245, 40, 412, 51, HubBanners.Cream);
+        }
+        _hint.gameObject.SetActive(true);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (_hint)
+        {
+            _hint.gameObject.SetActive(false);
+        }
     }
 }

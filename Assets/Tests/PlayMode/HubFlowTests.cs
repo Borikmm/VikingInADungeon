@@ -73,6 +73,13 @@ namespace Viking.Tests
             Assert.AreEqual(0, Read(HubPack, "Buildings"));
             Assert.IsTrue(GameObject.Find("Square/Banner").GetComponent<Image>().preserveAspect);
             Assert.IsTrue(CanPress("AddGems") && CanPress("AddGold"));
+            Assert.AreEqual("Banners", GameObject.Find("HubHelp").GetComponent<Image>().sprite.texture.name);
+            Assert.AreEqual("1/3", TreeText("Shop-Slot/Count"));
+            PressVisibleButton("Wallet/Gem");
+            yield return null;
+            Assert.IsTrue(TreeText("Alert/Panel/Message").Contains("редких врагов"));
+            DragOutOfHubDialog("Dismiss", "Alert");
+            PressVisibleButton("Dismiss");
             yield return Snapshot("hub-plots");
             PressVisibleButton("Square/Banner");
             yield return null;
@@ -99,13 +106,17 @@ namespace Viking.Tests
             Assert.IsNull(GameObject.Find("Buy-axe1"));
             Assert.AreEqual("150", TreeText("Construct/Price"));
             Assert.AreEqual("Construction4", GameObject.Find("Construct/PriceFrame").GetComponent<Image>().sprite.name);
-            Assert.IsTrue(GameObject.Find("ShopBack/Cross"));
+            Assert.IsTrue(GameObject.Find("Construction/ShopBack/Cross"));
             yield return Snapshot("hub-build");
             PressVisibleButton("Construct");
             Assert.AreEqual(350, ExpeditionValue("Gold"));
             Assert.AreEqual(2, Read(HubPack, "Buildings"));
             Assert.IsTrue(CanPress("Buy-axe1"));
-            Click("ShopBack");
+            Assert.IsTrue(GameObject.Find("Details/ShopBack/Cross"));
+            var sounds = (IDictionary)Read(Find("MusicManager"), "_lastFrames");
+            Assert.IsTrue(sounds.Contains("BuildHammer"));
+            yield return null;
+            PressVisibleButton("ShopBack");
             yield return ApproachShop("Potions");
             Click("Construct");
             Click("ShopBack");
@@ -114,7 +125,9 @@ namespace Viking.Tests
             yield return Until(() => CanPress("Construct"), "reach the temple plot");
             Assert.AreEqual("300", TreeText("Construct/Price"));
             Assert.AreEqual("Construction5", GameObject.Find("Construct/PriceFrame").GetComponent<Image>().sprite.name);
+            var previousHammer = sounds["BuildHammer"];
             Click("Construct");
+            Assert.AreEqual(previousHammer, sounds["BuildHammer"], "A failed purchase must not play construction audio");
             Assert.AreEqual(200, ExpeditionValue("Gold"));
             Assert.AreEqual(6, Read(HubPack, "Buildings"));
             Click("Dismiss");
@@ -267,6 +280,10 @@ namespace Viking.Tests
                 Assert.AreEqual("Arsenal" + tier, icon.sprite.name);
             }
             Click("ShopBack");
+            Assert.AreEqual("8/8", TreeText("Inventory-Skin/LifeCount"));
+            Assert.AreEqual("8/8", TreeText("Inventory-Axe/LifeCount"));
+            Assert.IsTrue(GameObject.Find("Inventory-Axe/Durability-7"));
+            Assert.IsFalse(GameObject.Find("Inventory-Axe/Durability-8"));
             yield return Snapshot("hub-masterworks");
             yield return ApproachShop("Depart");
             yield return Loaded("SampleScene");
@@ -340,6 +357,13 @@ namespace Viking.Tests
             Click("Item-insurance");
             Click("Buy-insurance");
             Click("ShopBack");
+            Assert.AreEqual("Рюкзак", TreeText("Bag/Slots"));
+            var policy = GameObject.Find("Unpack-0");
+            var hover = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(policy, hover, ExecuteEvents.pointerEnterHandler);
+            Assert.IsTrue(TreeText("UnpackHint/Action").Contains("убрать"));
+            ExecuteEvents.Execute(policy, hover, ExecuteEvents.pointerExitHandler);
+            Assert.IsNull(GameObject.Find("UnpackHint"));
             yield return Snapshot("hub-prepared");
             int remaining = (int)ExpeditionValue("Gold");
             Click("HubBack");
@@ -383,6 +407,13 @@ namespace Viking.Tests
             Assert.NotNull(ExpeditionValue("Skin"));
             Assert.NotNull(ExpeditionValue("Axe"));
             Assert.GreaterOrEqual((int)ExpeditionValue("Gold"), remaining);
+            Assert.AreEqual("2/3", TreeText("Inventory-Skin/LifeCount"));
+            Assert.AreEqual("2/3", TreeText("Inventory-Axe/LifeCount"));
+            Assert.AreEqual(0, ((IList)ExpeditionValue("Bag")).Count);
+            var active = GameObject.Find("Inventory-Axe/Durability-1").GetComponent<Image>();
+            var spent = GameObject.Find("Inventory-Axe/Durability-2").GetComponent<Image>();
+            Assert.Greater(active.color.a, spent.color.a);
+            yield return Snapshot("hub-insured-wear");
         }
 
         [UnityTest]

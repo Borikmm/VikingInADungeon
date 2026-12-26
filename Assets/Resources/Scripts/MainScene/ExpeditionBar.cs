@@ -16,6 +16,7 @@ public sealed class ExpeditionBar : MonoBehaviour
     private int _shownGold = -1;
     private readonly List<Image> _slots = new();
     private bool _throwing;
+    internal bool Throwing => _throwing;
     private bool _hadGear;
 
     internal static ExpeditionBar Create(Player hero, GameObject result)
@@ -34,12 +35,13 @@ public sealed class ExpeditionBar : MonoBehaviour
         SagaHud.Place(coin.transform, .5f, .5f, 64, 64, -88);
         bar._wallet = Caption(plate.transform, "", 42, 166, 60, 36, 0);
         bar._wallet.color = SagaMenu.Gold;
+        BattleHint.Wallet(plate);
         for (int i = 0; i < Expedition.Slots; i++)
         {
             int index = i;
             var slot = SagaHud.Image(plate.transform, "Supply" + i, null);
             slot.preserveAspect = true;
-            slot.raycastTarget = true;
+            BattleHint.Attach(slot);
             var button = slot.gameObject.AddComponent<Button>();
             button.targetGraphic = slot;
             button.onClick.AddListener(() => bar.Select(index));
@@ -125,17 +127,50 @@ public sealed class ExpeditionBar : MonoBehaviour
     internal void Finish(bool insured, bool won, RunIncome income, bool revived)
     {
         _panel.Find("DefeatSkull").gameObject.SetActive(!won);
+        var stage = _panel.GetComponentsInChildren<TMP_Text>(true).First(t => t.name == "Score");
+        int best = BootStrap.GameInfoManager.Pack.Journey.BestFloor;
+        stage.text = DataBook.Format("Loot.Stage", $"Этаж {Campaign.CurrentFloor}    •    Рекорд {best}");
+        stage.fontSize = 42;
+        SagaHud.Place(stage.transform, .5f, .5f, 900, 56, 0, won ? 145 : 208);
+        if (won) ShowVictory();
         if (_hadGear)
         {
             string status = won ? DataBook.Text("ExpeditionBar.03", "Проверь прочность вещей в рюкзаке.") :
-                insured ? DataBook.Text("ExpeditionBar.04", "Страховка спасла вещи!") :
+                insured ? DataBook.Text("ExpeditionBar.04", "Страховка сработала. У снаряжения −1 прочности.") :
                 DataBook.Text("ExpeditionBar.05", "Снаряжение и припасы потеряны.");
             var gear = Caption(_panel, status, 29, 900, 42, 0, -103);
             gear.name = "GearOutcome";
             gear.color = insured || won ? HubUi.Mint : HubUi.Ember;
         }
         LayoutActions(won);
-        CountIncome(income, !won && revived && YandexGameBridge.CanOfferHeal);
+        CountIncome(income, !won && revived && YandexGameBridge.CanOfferHeal, won);
+    }
+
+    private void ShowVictory()
+    {
+        var title = _panel.Find("ResultTitle").GetComponent<TMP_Text>();
+        title.text = DataBook.Text("ScoreManager.02", "Победа!");
+        title.color = HubUi.Mint;
+        SagaHud.Place(title.transform, .5f, .5f, 850, 72, 0, 204);
+        var hero = SagaHud.Image(_panel, "VictoryViking", SagaArt.Slice("VictoryViking", 0,
+            new Rect(0, 0, 512, 512), 512, 512));
+        hero.preserveAspect = true;
+        SagaHud.Place(hero.transform, .5f, .5f, 204, 204, 0, 340);
+        hero.transform.DOScale(1, .48f).From(.4f).SetEase(Ease.OutBack).SetLink(hero.gameObject);
+
+        for (int i = 0; i < 14; i++)
+        {
+            var spark = SagaHud.Image(_panel, "Spark", null);
+            spark.color = i % 2 == 0 ? HubUi.Mint : SagaMenu.Gold;
+            var direction = Quaternion.Euler(0, 0, i * 360f / 14) * Vector3.up;
+            var origin = new Vector2(0, 340);
+            SagaHud.Place(spark.transform, .5f, .5f, 6, 25, 0, 340);
+            spark.transform.SetSiblingIndex(hero.transform.GetSiblingIndex());
+            spark.transform.up = direction;
+            DOTween.Sequence().SetLink(spark.gameObject)
+                .Append(spark.rectTransform.DOAnchorPos(origin + new Vector2(direction.x * 224, direction.y * 102), .65f))
+                .Join(spark.DOFade(0, .65f)).SetDelay(.08f * (i % 3));
+        }
     }
 
     private void LayoutActions(bool won)
@@ -169,7 +204,7 @@ public sealed class ExpeditionBar : MonoBehaviour
         SagaHud.Place(label.transform, .5f, .5f, 218, 76);
     }
 
-    private void CountIncome(RunIncome income, bool offer)
+    private void CountIncome(RunIncome income, bool offer, bool won)
     {
         var record = BootStrap.GameInfoManager.Pack.Journey;
         var rows = new (string title, int amount)[]
@@ -179,11 +214,13 @@ public sealed class ExpeditionBar : MonoBehaviour
             (DataBook.Text("Loot.Lamp", "Убийства люстрой"), income.Lamp),
             (DataBook.Text("Loot.Heart", "Зачистка с одним сердцем"), income.Heart),
             (DataBook.Format("Loot.Runes", $"Собрано рун — {record.LastRuneCount}"), record.LastRuneGold),
+            (DataBook.Text("Loot.Record", "За новые рекорды"), income.Record),
             (DataBook.Text("Loot.Other", "Прочее золото"), income.Other)
         };
         int count = rows.Count(row => row.amount > 0);
-        float spacing = Mathf.Min(50, 206f / Mathf.Max(count - 1, 1));
-        float y = 41 + (count - 1) * spacing * .5f;
+        float spacing = Mathf.Min(48, (won ? 158f : 202f) / Mathf.Max(count - 1, 1));
+        float y = (won ? 14 : 41) + (count - 1) * spacing * .5f;
+        int line = Mathf.Min(38, Mathf.FloorToInt(spacing));
         int gold = income.TotalGold(record.LastRuneGold);
         offer &= gold > 0 || income.Gems > 0;
         var bar = SagaHud.Image(_panel, "TotalGold", SagaArt.Plate(7));
@@ -215,9 +252,9 @@ public sealed class ExpeditionBar : MonoBehaviour
             {
                 continue;
             }
-            var label = Caption(_panel, title, 31, 540, 40, -94, y);
+            var label = Caption(_panel, title, Mathf.Min(31, line - 2), 540, line, -94, y);
             label.alignment = TextAlignmentOptions.MidlineLeft;
-            var value = Caption(_panel, "+0", 31, 185, 40, 271, y);
+            var value = Caption(_panel, "+0", Mathf.Min(31, line - 2), 185, line, 271, y);
             value.name = "IncomeAmount";
             value.alignment = TextAlignmentOptions.MidlineRight;
             value.color = SagaMenu.Gold;
@@ -277,6 +314,7 @@ public sealed class ExpeditionBar : MonoBehaviour
         var bag = Expedition.Bag;
         for (int i = 0; i < _slots.Count; i++)
         {
+            _slots[i].GetComponent<BattleHint>().Supply(i < bag.Count ? bag[i] : null);
             _slots[i].sprite = i < bag.Count ? HubArt.Icon(bag[i]) : HubArt.EmptySlot;
             _slots[i].color = i < bag.Count ? Color.white : new Color(1, 1, 1, .63f);
         }

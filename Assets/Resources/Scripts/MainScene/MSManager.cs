@@ -32,6 +32,10 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     private RunGuidance _guidance;
     private ExpeditionBar _bag;
     private bool _unlocking;
+    private RunCheckpoint _checkpoint;
+    private FloorSnapshot _resume;
+    private Random.State _rewardRoll;
+    private bool _choosing;
 
     protected virtual void Start()
     {
@@ -40,8 +44,19 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         InitManagers();
         GenerateMap();
         _skipButton.SetActive(AchievementsManager.Instance.CheckReward("SkipCycle"));
-        _player = SpawnPlayer();
-        PopulateFloor();
+        _checkpoint = map.gameObject.AddComponent<RunCheckpoint>();
+        _resume = _checkpoint.Open(map);
+        if (_resume == null)
+        {
+            _player = SpawnPlayer();
+            PopulateFloor();
+        }
+        else
+        {
+            _player = _resume.Populate(map);
+            _checkedLastHeart = _resume.HeartChecked;
+            rewardsManager.HealUsed = _resume.HealUsed;
+        }
         Register();
         rewardsManager.Init(_player);
         loop.InitPlayer(_player);
@@ -117,6 +132,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         {
             // A voluntary restart settles the run, but does not consume insurance or equipped gear.
             _ended = true;
+            _checkpoint?.Stop();
             Campaign.End();
             if (Campaign.Unlocked)
             {
@@ -125,7 +141,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
                 return;
             }
         }
-        else if (_player && _player.XP <= 0 && BootStrap.GameInfoManager.Pack.Journey.HighestBoss >= 20)
+        else if (_player && (_player.XP <= 0 || _stage == Campaign.Last) && BootStrap.GameInfoManager.Pack.Journey.HighestBoss >= 20)
         {
             MenuManager.ChooseStart = true;
             ExitInMenu();
@@ -189,18 +205,21 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     {
         await UniTask.WaitUntil(() => !loop.Resolving && !_player.IsBusy,
             cancellationToken: destroyCancellationToken);
+        SaveTurn(true, true);
         _bag.OfferRevival(() =>
         {
             BootStrap.GameInfoManager.Pack.Journey.Revived = true;
             Expedition.Save();
             _ended = false;
             _player.Revive();
+            SaveTurn(true);
         }, Settle);
     }
 
     private void Settle()
     {
         bool revived = BootStrap.GameInfoManager.Pack.Journey.Revived;
+        _checkpoint?.Stop();
         var income = Campaign.End();
         bool won = _player.XP > 0;
         bool insured = Expedition.Finish(won);
@@ -248,6 +267,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
         AchievementsManager.Instance.ClearNotifications();
+        _choosing = false;
         _stage++;
         Campaign.CurrentFloor = _stage;
         scoreManager.PlusStageScore();
@@ -324,10 +344,14 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         }
     }
 
-    private void ShowRewards()
+    private void ShowRewards(FloorSnapshot previous = null)
     {
         rewardsManager.gameObject.SetActive(true);
-        rewardsManager.SetRewards(_stage);
+        _choosing = true;
+        _rewardRoll = Random.state;
+        if (previous != null) rewardsManager.RollRewards(_stage, previous.WoundedAtRoll);
+        else rewardsManager.SetRewards(_stage);
+        RunCheckpoint.DeferSave();
         _guidance.ShowRewards(rewardsManager, _stage);
     }
 
@@ -338,6 +362,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
         _checkedLastHeart = true;
+        Campaign.ClearFloor(_stage);
         if (_player.XP == 1)
         {
             Expedition.LastHeart(_stage);
@@ -345,22 +370,56 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         }
     }
 
+    private void SaveTurn(bool force = false, bool pendingRevival = false)
+    {
+        if (!BootStrap.Instance || !_checkpoint || _changingFloor || _unlocking || _resume != null || !_player ||
+            _player.IsBusy || loop.Resolving || (_bag && _bag.Throwing) || (_ended && !pendingRevival)) return;
+        _checkpoint.Flush(_checkedLastHeart, _choosing, _rewardRoll, rewardsManager, force);
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) SaveTurn(true);
+    }
+
+    private void OnApplicationQuit() => SaveTurn(true);
+
     private void LateUpdate()
     {
+        if (_resume != null)
+        {
+            if (!_player.ReadyForSave || map.Presenter.ReadingStory) return;
+            var saved = _resume;
+            _resume = null;
+            if (saved.Hero.Health <= 0)
+            {
+                OnEvent(new GameOver());
+                return;
+            }
+            Random.state = saved.Roll;
+            if (saved.Choosing)
+            {
+                BootStrap.EventBus.Raise(new CanNotAction());
+                ShowRewards(saved);
+            }
+            else
+            {
+                BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
+                BootStrap.EventBus.Raise(new CanAction());
+                _guidance.EnteredFloor(_stage);
+                _player.RedrawMayBeMove();
+            }
+        }
         if (DeveloperMode.Enabled)
         {
             DeveloperMode.TryWin(map, _player);
         }
-        if (!_guidance || !MapHollow || _ended || _changingFloor || _unlocking || !_player || _player.XP <= 0 ||
-            Allies.ExitLocked || AchievementsManager.Instance.IsRevealing || MainGameLoopMechanic.IsTutor)
-        {
-            return;
-        }
-        if (!_player.IsBusy)
-        {
-            CheckLastHeart();
-        }
-        if (Campaign.IsBoss(_stage))
+        bool cleared = MapHollow && _guidance && !_ended && !_changingFloor && !_unlocking && _player &&
+            !_player.IsBusy && !loop.Resolving && _player.XP > 0 && !Allies.ExitLocked &&
+            !AchievementsManager.Instance.IsRevealing && !MainGameLoopMechanic.IsTutor;
+        if (cleared) CheckLastHeart();
+        SaveTurn();
+        if (cleared && Campaign.IsBoss(_stage))
         {
             _ended = true;
             BossReturnAsync().Forget();
@@ -375,7 +434,15 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             cancellationToken: destroyCancellationToken);
         CheckLastHeart();
         _changingFloor = true;
-        Campaign.Return(_player, _stage);
+        _checkpoint.Stop();
+        var income = Campaign.Return(_player, _stage);
+        if (_stage == Campaign.Last)
+        {
+            _bag.gameObject.SetActive(false);
+            _changingFloor = false;
+            ShowResult(false, true, income, false);
+            return;
+        }
         ExitInMenu();
     }
 
@@ -391,6 +458,14 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     public void ExitInMenu()
     {
+        SaveTurn(true);
+        _checkpoint?.Stop();
+        _changingFloor = true;
+        if (_ended && _stage == Campaign.Last && _player && _player.XP > 0)
+        {
+            BootStrap.GameInfoManager.Pack.Journey.LastBoss = 0;
+            Expedition.Save();
+        }
         DOTween.KillAll();
         BootStrap.LoadScene(0);
     }

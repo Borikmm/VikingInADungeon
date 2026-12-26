@@ -72,6 +72,12 @@ internal sealed partial class FieldEvents
     private static bool CanPush(MapCell cell) => cell && !cell.IsBlocked && !cell.HasAlly && !cell.Pickup &&
         !cell.DroppedShield && (!cell.EntityInside || !cell.EntityInside.IsAlife);
 
+    internal MapCell Chain => _chain;
+
+    internal bool CanStrikeFixture(MapCell cell) =>
+        CanStrikeBarrel(cell) || (cell && cell == _chain && !_player.Build.Skills.BonusStep &&
+            _player.ModeNow is PlayerAttackMode or PlayerVikingRangeAttackMode or PlayeArcherRangeAttackMode);
+
     internal bool Click(MapCell cell)
     {
         if (_acting)
@@ -108,25 +114,26 @@ internal sealed partial class FieldEvents
         {
             return true;
         }
-        if (Allies.Distance(cell, _map.GetPlayerCell()) > 1)
+        if (cell == _chain)
         {
-            PickupEffect.Label(cell, cell == _forge ? FieldArt.Forge : FieldArt.Chain,
-                DataBook.Text("Field.Near", "Подойди ближе"));
-        }
-        else if (cell == _forge)
-        {
-            if (_exchanged)
+            if (CanStrikeFixture(cell) && !_map.Presenter.SeeEnemysMove && _map.Presenter.GreenCells.Contains(cell))
             {
-                PickupEffect.Label(cell, FieldArt.Forge, DataBook.Text("Field.Used", "Обмен завершён"));
+                return false;
             }
-            else
-            {
-                ExchangeAsync().Forget();
-            }
+            PickupEffect.Label(cell, FieldArt.Chain,
+                DataBook.Text("Field.StrikeChain", "Цель для удара, броска или выстрела"), _map);
         }
-        else if (_player.CanUseItem)
+        else if (Allies.Distance(cell, _map.GetPlayerCell()) > 1)
         {
-            CutAsync().Forget();
+            PickupEffect.Label(cell, FieldArt.Forge, DataBook.Text("Field.Near", "Подойди ближе"));
+        }
+        else if (_exchanged)
+        {
+            PickupEffect.Label(cell, FieldArt.Forge, DataBook.Text("Field.Used", "Обмен завершён"));
+        }
+        else
+        {
+            ExchangeAsync().Forget();
         }
         return true;
     }
@@ -198,9 +205,13 @@ internal sealed partial class FieldEvents
 
     internal Enemy LampTarget { get; private set; }
 
-    private async UniTask CutAsync()
+    // Player.ActionFromMode already owns the turn for melee, thrown and ranged hits.
+    internal async UniTask CutAsync()
     {
-        StartAction();
+        if (!_chain || !_lamp || _map.Events != this)
+        {
+            return;
+        }
         Object.Destroy(_chainView.gameObject);
         var target = _danger[0].transform.position;
         _lamp.transform.DOKill();
@@ -208,7 +219,7 @@ internal sealed partial class FieldEvents
         SagaArt.Fit(_lamp, FieldArt.Chandelier, 1.1f, 1.1f, 90);
         await _lamp.transform.DOMove(target, .27f).SetEase(Ease.InQuad)
             .SetLink(_lamp.gameObject).AsyncWaitForCompletion();
-        if (!_lamp)
+        if (!_lamp || !_map || _map.Events != this)
         {
             return;
         }
@@ -235,7 +246,6 @@ internal sealed partial class FieldEvents
                 LampTarget = null;
             }
         }
-        FinishAction();
     }
 
     private async UniTask ExchangeAsync()
@@ -252,6 +262,7 @@ internal sealed partial class FieldEvents
         if (spend.HasValue && _player.Build.ExchangeRune(spend.Value))
         {
             _exchanged = true;
+            RunCheckpoint.DeferSave();
             _player.RefreshStatus();
             BootStrap.MusicManager.PlaySound("Pickup");
             PickupEffect.Label(_forge, HubArt.Rune(spend == FloorObject.Power ? 2 : 1),

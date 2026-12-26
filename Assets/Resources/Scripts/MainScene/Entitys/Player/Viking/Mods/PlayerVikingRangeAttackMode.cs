@@ -27,8 +27,9 @@ public class PlayerVikingRangeAttackMode : PlayerMode
     public override async UniTask ModeAction(MapCell cell)
     {
         var target = cell.EntityInside as Enemy;
+        bool chain = cell == _map.Events?.Chain;
         bool crate = cell.HasCrate;
-        if (!_model.IsHaveWeapon || (!crate && (!target || !target.IsAlife)))
+        if (!_model.IsHaveWeapon || (!chain && !crate && (!target || !target.IsAlife)))
         {
             return;
         }
@@ -43,7 +44,11 @@ public class PlayerVikingRangeAttackMode : PlayerMode
         _model.ResetWeapon();
         cell.SetObjectInside(_axe);
         MSManager.PlayerAxe = _axe.GetComponent<AxeThrow>();
-        if (crate)
+        if (chain)
+        {
+            await _map.Events.CutAsync();
+        }
+        else if (crate)
         {
             // The axe and loot have separate interactions. Waiting recalls only the axe.
             cell.Pickup.BreakCrate();
@@ -76,7 +81,7 @@ public class PlayerVikingRangeAttackMode : PlayerMode
         {
             foreach (var cell in row)
             {
-                if ((cell.HasCrate || (cell.EntityInside is Enemy enemy && enemy.IsAlife)) &&
+                if ((cell.HasCrate || cell == _map.Events?.Chain || (cell.EntityInside is Enemy enemy && enemy.IsAlife)) &&
                     FlatHexGrid.Distance((from.X, from.Y), (cell.X, cell.Y)) <= range)
                 {
                     _map.Presenter.RecolorToGreenCell(cell);

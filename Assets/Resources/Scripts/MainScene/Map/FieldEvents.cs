@@ -113,14 +113,7 @@ internal sealed partial class FieldEvents
         if (force || (floor >= ice && floor != lamp && Open("FieldIce") &&
             (floor == ice || Pick(DataBook.Int("field.iceChance", 15))))) // Шанс появления тонкого льда, %
         {
-            _ice = layout.Take(true);
-            if (_ice)
-            {
-                _ice.AvoidIce = true;
-                _iceView = FieldArt.Place(_ice, FieldArt.Ice, .7f, 1);
-                _iceView.transform.DOScale(_iceView.transform.localScale * .91f, .8f)
-                    .SetLoops(-1, LoopType.Yoyo).SetLink(_iceView.gameObject);
-            }
+            PlaceIce(layout.Take(true, interior: true));
             if (!force)
             {
                 return;
@@ -138,7 +131,7 @@ internal sealed partial class FieldEvents
         if (force || floor >= DataBook.Int("ach.FieldHorn.floor", 5) && Open("FieldHorn") &&
             Pick(DataBook.Int("field.hornChance", 15))) // Шанс появления рога, %
         {
-            PlaceHorn(layout.Take(false));
+            PlaceHorn(layout.Take(false, interior: true));
         }
     }
 
@@ -153,9 +146,11 @@ internal sealed partial class FieldEvents
         }
     }
 
-    private void AddForge(FieldLayout layout)
+    private void AddForge(FieldLayout layout) => PlaceForge(layout.Take(true, true));
+
+    private void PlaceForge(MapCell cell)
     {
-        _forge = layout.Take(true, true);
+        _forge = cell;
         if (_forge)
         {
             FieldArt.Place(_forge, FieldArt.Forge, 1.05f);
@@ -164,7 +159,7 @@ internal sealed partial class FieldEvents
 
     private void AddLamp(FieldLayout layout)
     {
-        _chain = layout.Take(true, true);
+        _chain = layout.Take(true, true, interior: true);
         if (!_chain)
         {
             return;
@@ -175,13 +170,18 @@ internal sealed partial class FieldEvents
             FreeChain();
             return;
         }
+        ShowLamp();
+    }
+
+    private void ShowLamp()
+    {
         foreach (var cell in _danger)
         {
             _map.Presenter.RecolorToAnyColorCell(cell, Color.red);
         }
         _chainView = FieldArt.Place(_chain, FieldArt.Chain, .75f);
         _lamp = FieldArt.Place(_chain, FieldArt.Chandelier, .59f, 4);
-        _lamp.transform.position += new Vector3(.3f, .18f);
+        _lamp.transform.position += new Vector3(.21f, .11f);
         _lamp.transform.DOLocalRotate(new Vector3(0, 0, 9), .5f)
             .SetLoops(-1, LoopType.Yoyo).SetLink(_lamp.gameObject);
     }
@@ -189,8 +189,39 @@ internal sealed partial class FieldEvents
     private void FreeChain()
     {
         _chain.Fixture = false;
-        _map.Model.WisdomCells.Add((_chain.X, _chain.Y));
+        if (_chain.Hollow)
+        {
+            _map.Model.WisdomCells.Add((_chain.X, _chain.Y));
+        }
         _chain = null;
+    }
+
+    private SpriteRenderer _icePulse;
+
+    private void PlaceIce(MapCell cell)
+    {
+        if (!cell)
+        {
+            return;
+        }
+        _ice = cell;
+        cell.AvoidIce = true;
+        _iceView = FieldArt.Place(cell, FieldArt.Ice, .7f, 1);
+        _iceView.transform.DOScale(_iceView.transform.localScale * .91f, .8f)
+            .SetLoops(-1, LoopType.Yoyo).SetLink(_iceView.gameObject);
+    }
+
+    internal void Entered(MapCell cell)
+    {
+        if (cell != _ice || !cell.AvoidIce || _icePulse)
+        {
+            return;
+        }
+        // The hero covers the slab. The entire hex flashes while it bears weight.
+        _icePulse = cell.PulseTile("Ice warning", new Color(1f, 1f, 1f, .54f), .22f, CellMarker.Ice);
+        _iceView.transform.DOKill();
+        _iceView.transform.DOScale(_iceView.transform.localScale * 1.36f, .22f)
+            .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(_iceView.gameObject);
     }
 
     internal void Leaving(MapCell from)
@@ -201,6 +232,13 @@ internal sealed partial class FieldEvents
             return;
         }
         from.AvoidIce = false;
+        if (_icePulse)
+        {
+            Object.Destroy(_icePulse.gameObject);
+        }
+        _iceView.transform.DOKill();
+        _iceView.transform.DOLocalRotate(new Vector3(0, 0, 12), .065f)
+            .SetLoops(-1, LoopType.Yoyo).SetLink(_iceView.gameObject);
         _iceView.color = new Color(1f, .38f, .36f);
         _map.Presenter.RecolorToAnyColorCell(from, Color.red);
     }
@@ -246,7 +284,9 @@ internal sealed partial class FieldEvents
             return;
         }
         field._ice = null;
+        PickupEffect.Scatter(ice, field._iceView);
         Object.Destroy(field._iceView.gameObject);
+        BootStrap.MusicManager.PlaySound("Break");
         Restore(ice);
         int damage = DataBook.Int("field.iceDamage", 2); // Урон от расколовшегося льда
         await ImpactAsync(ice, FieldArt.Ice, damage);

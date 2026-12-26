@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Keep the order append-only. A save holds ranks, never targets or spent charges.
+// Keep the order append-only. Passage holds ranks. Turn checkpoints also remember spent charges.
 public enum Feat
 {
     Pierce, Breath, Gather, Finish, Cover, Retreat,
@@ -23,6 +23,19 @@ public sealed class RunSkills
     [NonSerialized] internal bool BonusStep;
     [NonSerialized] internal bool HasRune;
     [NonSerialized] internal bool Killed;
+
+    internal int[] ChargesUsed
+    {
+        get => _spent;
+        set
+        {
+            _spent = value;
+            if (_spent != null)
+            {
+                Array.Resize(ref _spent, Feats.All.Length);
+            }
+        }
+    }
 
     public RunSkills Copy()
     {

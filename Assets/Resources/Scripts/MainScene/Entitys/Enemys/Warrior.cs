@@ -27,6 +27,12 @@ public class Warrior : Enemy
     {
     }
 
+    private bool CanThrowBone(int distance) => Type == EnemyType.warrior && SpecialReady &&
+        distance > 1 && distance <= DataBook.Int("rare.boneRange", 3);
+
+    internal override bool CanTargetHero(MapCell hero) =>
+        base.CanTargetHero(hero) || CanThrowBone(Allies.Distance(ThisMapSell, hero));
+
     public async override UniTask Action()
     {
         if (_isDeadOnNextIter)
@@ -35,7 +41,7 @@ public class Warrior : Enemy
         }
         var hero = Map.GetPlayerCell();
         int distance = Allies.Distance(ThisMapSell, hero);
-        if (Type == EnemyType.warrior && distance > 1 && distance <= DataBook.Int("rare.boneRange", 3) && UseSpecial())
+        if (CanThrowBone(distance) && UseSpecial())
         {
             await AllyUnit.ProjectileAsync(ThisMapSell, hero, false);
             if (this && hero && hero.EntityInside && hero.EntityInside.IsAlife)

@@ -40,19 +40,44 @@ internal sealed class DungeonDecor : MonoBehaviour
             var cell = choices[random.Next(choices.Count)];
             choices.RemoveAll(other => Allies.Distance(cell, other) < 3);
             int variant = (floor + i * 5) % Variants;
-            var decor = new GameObject("Dungeon detail").AddComponent<DungeonDecor>();
-            decor.transform.SetParent(cell.transform, false);
-            decor._cell = cell;
-            decor._stone = cell.transform.Find("Stone");
-            decor._art = decor.gameObject.AddComponent<SpriteRenderer>();
-            var rect = new Rect(variant % 3 * 128, variant < 3 ? 64 : 0, 128, 64);
-            float width = variant is 1 or 3 ? .76f : .65f;
-            SagaArt.Fit(decor._art, SagaArt.Slice("DungeonDecor", variant, rect, 384, 128), width, width / 2, 1);
-            decor._art.color = new Color(1, 1, 1, .84f);
-            decor._art.flipX = random.Next(2) == 1;
-            decor.transform.position = cell.transform.position + new Vector3(decor._art.flipX ? -.1f : .1f, .055f);
-            decor._art.enabled = _visible;
+            Draw(cell, variant, random.Next(2) == 1);
         }
+    }
+
+    [System.Serializable]
+    internal struct Detail
+    {
+        public int Cell, Variant;
+        public bool Flip;
+    }
+
+    private int _variant;
+    internal Detail Capture() => new() { Cell = _cell.Number, Variant = _variant, Flip = _art.flipX };
+
+    internal static void Resume(Map map, Detail[] details)
+    {
+        _visible = Visible;
+        foreach (var detail in details)
+        {
+            Draw(map.GetCellWithNumber(detail.Cell), detail.Variant, detail.Flip);
+        }
+    }
+
+    private static void Draw(MapCell cell, int variant, bool flip)
+    {
+        var decor = new GameObject("Dungeon detail").AddComponent<DungeonDecor>();
+        decor.transform.SetParent(cell.transform, false);
+        decor._cell = cell;
+        decor._stone = cell.transform.Find("Stone");
+        decor._art = decor.gameObject.AddComponent<SpriteRenderer>();
+        var rect = new Rect(variant % 3 * 128, variant < 3 ? 64 : 0, 128, 64);
+        float width = variant is 1 or 3 ? .76f : .65f;
+        SagaArt.Fit(decor._art, SagaArt.Slice("DungeonDecor", variant, rect, 384, 128), width, width / 2, 1);
+        decor._art.color = new Color(1, 1, 1, .84f);
+        decor._art.flipX = flip;
+        decor.transform.position = cell.transform.position + new Vector3(decor._art.flipX ? -.1f : .1f, .055f);
+        decor._art.enabled = _visible;
+        decor._variant = variant;
     }
 
     private static bool Free(MapCell cell) =>

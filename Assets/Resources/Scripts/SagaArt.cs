@@ -135,6 +135,9 @@ public static class SagaArt
             // These sheets are downsampled during import. Unity can round each axis separately.
             var scale = new Vector2((float)texture.width / sourceWidth, (float)texture.height / sourceHeight);
             area = new Rect(area.position * scale, area.size * scale);
+            // Rounding can put the last edge a fraction of a pixel outside a downsampled sheet.
+            if (area.xMax > texture.width) area.xMax = texture.width;
+            if (area.yMax > texture.height) area.yMax = texture.height;
         }
         var sprite = Sprite.Create(texture, area, Vector2.one * 0.5f, pixelsPerUnit, 0, SpriteMeshType.FullRect, border);
         sprite.name = sheet + index;

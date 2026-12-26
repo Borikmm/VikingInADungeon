@@ -41,14 +41,15 @@ internal sealed class RuneChoice
         SagaHud.Place(label.transform, .5f, .5f, width, size * 1.6f, x, y);
     }
 
-    private void Option(int id, int count, Sprite icon, string caption, bool enabled, bool linked = false)
+    private void Option(int id, int count, bool strike, string caption, bool enabled, bool linked = false)
     {
         int spacing = Mathf.Min(437, 1460 / count);
         var button = SagaHud.Button(_root, "Rune " + id, "", 0, () => _answer = id);
         button.interactable = enabled;
         var rect = button.transform;
         SagaHud.Place(rect, .5f, .5f, spacing - 14, 197, (id - (count + 1) * .5f) * spacing, -35);
-        var symbol = SagaHud.Image(rect, "Rune", icon);
+        BattleHint.Rune(button.image, strike, choice: true);
+        var symbol = SagaHud.Image(rect, "Rune", HubArt.Rune(strike ? 1 : 2));
         symbol.preserveAspect = true;
         SagaHud.Place(symbol.transform, .5f, .5f, 102, 102, 0, 30);
         if (linked)
@@ -81,7 +82,7 @@ internal sealed class RuneChoice
         for (int i = 0; i < items.Count; i++)
         {
             bool strike = items[i].Kind == FloorObject.Power;
-            choice.Option(i + 1, items.Count, HubArt.Rune(strike ? 1 : 2),
+            choice.Option(i + 1, items.Count, strike,
                 strike ? DataBook.Text("Field.Strike", "Удар") : DataBook.Text("Field.Shield", "Щит"),
                 true, items[i].Linked);
         }
@@ -96,9 +97,9 @@ internal sealed class RuneChoice
         int blue = build.ShieldRunes;
         var choice = new RuneChoice(player, DataBook.Text("Field.Forge", "Кузница"),
             DataBook.Format("Field.Exchange", $"Один обмен. В запасе руны удара ×{red}, щита ×{blue}."));
-        choice.Option(1, 2, HubArt.Rune(2), DataBook.Text("Field.ToShield", "2 удара → 1 щит"),
+        choice.Option(1, 2, false, DataBook.Text("Field.ToShield", "2 удара → 1 щит"),
             red >= 2 && blue < RunBuild.RuneCapacity);
-        choice.Option(2, 2, HubArt.Rune(1), DataBook.Text("Field.ToStrike", "2 щита → 1 удар"),
+        choice.Option(2, 2, true, DataBook.Text("Field.ToStrike", "2 щита → 1 удар"),
             blue >= 2 && red < RunBuild.RuneCapacity);
         return (await choice.WaitAsync()) switch
         {

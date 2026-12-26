@@ -21,7 +21,37 @@ public class StagesManager
     {
         InitStages(enemy, axe);
 
-        ChangeStage<StandartStage>();
+        switch (enemy.SavedState?.Phase)
+        {
+            case StagesBoss.Tank:
+                ChangeStage<TankStage>();
+                break;
+            case StagesBoss.Killer:
+                ChangeStage<KillerStage>();
+                break;
+            default:
+                ChangeStage<StandartStage>();
+                break;
+        }
+        if (enemy.SavedState != null)
+        {
+            _skipMove = enemy.SavedState.SkipEntry;
+        }
+    }
+
+    internal void CaptureStage(EnemySnapshot saved)
+    {
+        saved.SkipEntry = _skipMove;
+        if (CurrentStage is TankStage tank)
+        {
+            saved.Phase = StagesBoss.Tank;
+            tank.CaptureDefense(saved);
+        }
+        else if (CurrentStage is KillerStage killer)
+        {
+            saved.Phase = StagesBoss.Killer;
+            killer.CaptureFury(saved);
+        }
     }
 
     public void Dead()

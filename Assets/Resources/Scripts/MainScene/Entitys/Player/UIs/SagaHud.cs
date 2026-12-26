@@ -196,6 +196,7 @@ public static class SagaHud
             }
             else
             {
+                text.name = "ResultTitle";
                 text.text = DataBook.Text("SagaHud.09", "Вылазка окончена");
                 text.fontSize = 59;
                 Place(text.transform, .5f, .5f, 780, 78, 0, 274);

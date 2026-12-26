@@ -32,6 +32,18 @@ public class DungeonBoss : Enemy
     private TMPro.TMP_Text _amount;
     private StagesManager _manager;
 
+    internal void CaptureStage(EnemySnapshot saved)
+    {
+        if (_manager == null)
+        {
+            // A save during initial setup may precede the first Unity Start.
+            saved.Health = MaxHealth;
+            saved.SkipEntry = true;
+            return;
+        }
+        _manager.CaptureStage(saved);
+    }
+
     public override UniTask Action()
     {
         return _manager.Action();
@@ -126,7 +138,7 @@ public class DungeonBoss : Enemy
     protected override void InitEntity()
     {
         _enemyType = EnemyType.Boss;
-        _xp = MaxHealth;
+        _xp = SavedState?.Health ?? MaxHealth;
         var axe = _axe.GetComponentInChildren<SpriteRenderer>(true);
         axe.enabled = true;
         SagaArt.Fit(axe, SagaArt.Item(3), 0.44f, 0.7f, 65);
@@ -148,7 +160,7 @@ public class DungeonBoss : Enemy
             image.raycastTarget = false;
         }
         _xpSlider.interactable = false;
-        _xpSlider.normalizedValue = 1f;
+        _xpSlider.normalizedValue = (float)_xp / MaxHealth;
         _amount = SagaHud.Text(_healthPanel.transform, $"{_xp} / {MaxHealth}", 23);
         _amount.font = SagaHud.Readable;
         _amount.fontStyle = TMPro.FontStyles.Bold;

@@ -64,7 +64,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
         }
         else
         {
-            SetHeading(DataBook.Text("VikingRewardsManager.11", "Выбери свой путь"), DataBook.Format("VikingRewardsManager.12", $"Топор получит +{RunBuild.PathDamage} к урону"));
+            SetHeading(DataBook.Text("VikingRewardsManager.11", "Выбери свой путь"), DataBook.Format("VikingRewardsManager.12", $"Топор получит +{RunBuild.PathDamage} к урону. У Метателя — только при броске."));
         }
         foreach (var path in TalentTree.Paths(archer))
         {
@@ -86,7 +86,8 @@ public partial class VikingRewardsManager : BaseRewardsManager
             HeroPath.Guardian => new UpgradeInfo("guardian", DataBook.Text("VikingRewardsManager.17", "Страж"), RewardCategory.Protection, () => HubArt.Portrait(HeroPath.Guardian, false, Expedition.Skin?.Tier ?? 0), DataBook.Format("VikingRewardsManager.18", $"+{RunBuild.GuardianHealth} сердца"),
                 DataBook.Text("VikingRewardsManager.19", "Может отбить один удар ценой щита.\nПри ранении\nотвечает ударом.")),
             HeroPath.Thrower => new UpgradeInfo("thrower", DataBook.Text("VikingRewardsManager.20", "Метатель"), RewardCategory.Range, () => HubArt.Portrait(HeroPath.Thrower, false, Expedition.Skin?.Tier ?? 0),
-                DataBook.Text("VikingRewardsManager.21", "Может бросать на\nтри клетки вдаль."), DataBook.Text("VikingRewardsManager.22", "При ожидании возвращает топор обратно.")),
+                DataBook.Format("VikingRewardsManager.21", $"+{RunBuild.PathDamage} к урону броска"),
+                DataBook.Text("VikingRewardsManager.22", "Топор летит на три клетки и возвращается в руку при ожидании.")),
             _ => throw new System.ArgumentOutOfRangeException(nameof(path))
         };
     }
@@ -193,7 +194,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
         {
             Regular("heart", () => OfferHealth(build));
         }
-        if (_player.XP < _player.MaxHealth)
+        if (WoundedAtRoll)
         {
             if (Floor > 20)
             {

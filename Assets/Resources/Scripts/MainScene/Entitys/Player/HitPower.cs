@@ -46,7 +46,8 @@ internal readonly struct HitPower
             Weapon = build.WeaponPower;
             Edge = build.DamageUpgrades;
             Path = build.Path;
-            PathBonus = Path == HeroPath.None ? 0 : RunBuild.PathDamage;
+            bool pathApplies = Path != HeroPath.None && (Path != HeroPath.Thrower || kind == HitKind.Throw);
+            PathBonus = pathApplies ? RunBuild.PathDamage : 0;
             Fury = build.Fury;
         }
         if (kind == HitKind.Throw && Path == HeroPath.Thrower)

@@ -11,6 +11,22 @@ namespace Viking.Tests
         private static Type GameType(string name) => Type.GetType(name + ", Assembly-CSharp", true);
         private const BindingFlags Internal = BindingFlags.Static | BindingFlags.NonPublic;
 
+        [TestCase(11, 8)]
+        [TestCase(8, 6)]
+        [TestCase(4, 4)]
+        public void FieldInteriorExcludesEveryEdgeAndTopThreeRows(int width, int height)
+        {
+            var allowed = GameType("FieldLayout").GetMethod("IsInterior", Internal);
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    bool edge = x == 0 || y == 0 || x == width - 1 || height - y <= 3;
+                    Assert.AreEqual(!edge, allowed.Invoke(null, new object[] { x, y, width, height }), $"{x}, {y}");
+                }
+            }
+        }
+
         [Test]
         public void PlatesFollowTheConfiguredInterval()
         {

@@ -25,6 +25,11 @@ public sealed class CampaignRecord
     public List<string> Talents = new();
     public int LastBoss;
     public int HighestBoss;
+    public int BestFloor;
+    public string Checkpoint;
+
+    internal bool InProgress => !string.IsNullOrEmpty(Checkpoint);
+
     public int[] Meetings = new int[4];
     public Descent Passage;
 
@@ -75,7 +80,8 @@ public sealed class CampaignRecord
         HighestBoss = Mathf.Max(HighestBoss, LastBoss);
         Hub |= TempleLevel > 0 || !SeparateHubAccess && HighestBoss >= 20;
         SeparateHubAccess = true;
-        if (Passage == null || Passage.Floor < 20 || Passage.Floor > Campaign.Last ||
+        BestFloor = Mathf.Clamp(BestFloor, 0, Campaign.Last);
+        if (Passage == null || Passage.Floor < (InProgress ? 1 : 20) || Passage.Floor > Campaign.Last ||
             !Enum.IsDefined(typeof(HeroPath), Passage.Path))
         {
             if (LastBoss != Campaign.Last)
@@ -124,9 +130,20 @@ public sealed class CampaignRecord
         return true;
     }
 
+    internal int Cleared(int floor)
+    {
+        if (floor <= BestFloor || floor > Campaign.Last)
+        {
+            return 0;
+        }
+        BestFloor = floor;
+        return floor <= 5 ? 1 << (floor - 1) : 2 * floor;
+    }
+
     internal void ClearRun()
     {
         Passage = null;
+        Checkpoint = null;
         StartingGold = -1;
         Income = default;
         Revived = false;
@@ -205,7 +222,7 @@ public sealed class Descent
         };
     }
 
-    internal void Apply(Player hero)
+    internal void Apply(Player hero, bool continuingTurn = false)
     {
         if (Path != HeroPath.None)
         {
@@ -221,8 +238,11 @@ public sealed class Descent
             hero.AddSpeed(Math.Min(Speed, SpeedManager.MaxRank));
         }
         hero.NextBonus = Bonus;
-        hero.NextStage(Campaign.IsBoss(Floor));
-        hero.FullHeal();
+        if (!continuingTurn)
+        {
+            hero.NextStage(Campaign.IsBoss(Floor));
+            hero.FullHeal();
+        }
     }
 }
 
@@ -230,6 +250,7 @@ public static class Campaign
 {
     public const int Last = 100;
     private static CampaignRecord Record => BootStrap.GameInfoManager.Pack.Journey;
+    internal static bool InProgress => Record.InProgress;
     public static bool BossReward => BootStrap.GameInfoManager != null && Record.HighestBoss >= 20;
     public static bool Unlocked => BootStrap.GameInfoManager != null && Record.Hub;
     public static int NextFloor => Record.Passage?.Floor ?? 1;
@@ -270,7 +291,7 @@ public static class Campaign
     {
         PrepareHero();
         CurrentFloor = NextFloor;
-        if (CurrentFloor == 1)
+        if (CurrentFloor == 1 && !InProgress)
         {
             Record.ClearRun();
         }
@@ -278,6 +299,11 @@ public static class Campaign
 
     internal static void RestoreHero(Player hero)
     {
+        if (InProgress)
+        {
+            hero.Map.GetComponent<RunCheckpoint>().RestoreHero(hero, Record.Passage);
+            return;
+        }
         if (CurrentFloor > 1)
         {
             Record.Passage?.Apply(hero);
@@ -291,12 +317,23 @@ public static class Campaign
         }
     }
 
-    internal static void Return(Player hero, int floor)
+    internal static void ClearFloor(int floor)
+    {
+        int bonus = Record.Cleared(floor);
+        if (bonus > 0)
+        {
+            Record.Income.Record += BootStrap.GameInfoManager.Pack.Credit(bonus);
+            Expedition.Save();
+        }
+    }
+
+    internal static RunIncome Return(Player hero, int floor)
     {
         if (!IsBoss(floor) || Record.LastBoss != 0)
         {
-            return;
+            return default;
         }
+        Record.Checkpoint = null;
         Record.SeparateHubAccess = true;
         Record.LastBoss = floor;
         Record.HighestBoss = Mathf.Max(Record.HighestBoss, floor);
@@ -312,12 +349,14 @@ public static class Campaign
         if (floor == Last)
         {
             pack.SettleRunes(Record.RunesGathered);
+            var result = Record.Income;
             Record.ClearRun();
             Expedition.Finish(true);
-            return;
+            return result;
         }
         Record.Passage = new Descent(hero, floor + 1);
         Expedition.Save();
+        return default;
     }
 
     internal static string RuneSummary => DataBook.Format("Temple.Runes",

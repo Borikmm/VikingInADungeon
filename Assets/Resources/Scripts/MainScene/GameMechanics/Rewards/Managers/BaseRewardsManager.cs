@@ -66,6 +66,9 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         _subtitle = SagaHud.Text(banner.transform, "", 34);
         _subtitle.font = SagaHud.Readable;
         _subtitle.fontStyle = FontStyles.Bold;
+        _subtitle.enableAutoSizing = true;
+        _subtitle.fontSizeMin = 22;
+        _subtitle.fontSizeMax = 34;
         _subtitle.color = Color.white;
         SagaHud.Place(_subtitle.transform, .5f, .5f, 714, 48, 0, -36);
         _adButton = SagaHud.Button(transform, "HealAd", DataBook.Text("BaseRewardsManager.01", "+1 сердце за рекламу"), 0, RequestHeal);
@@ -210,12 +213,13 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     }
 
     private Button _adButton;
-    private bool _healUsed;
+    internal bool HealUsed { get; set; }
+
     private bool _showingAd;
 
     private void RequestHeal()
     {
-        if (Inspecting || _showingAd || _healUsed || _player.XP >= _player.MaxHealth)
+        if (Inspecting || _showingAd || HealUsed || _player.XP >= _player.MaxHealth)
         {
             return;
         }
@@ -231,8 +235,9 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
             _showingAd = false;
             if (earned)
             {
-                _healUsed = true;
+                HealUsed = true;
                 _player.Heal(1);
+                RunCheckpoint.DeferSave();
                 _adButton.gameObject.SetActive(false);
             }
             SetButtons(true);
@@ -260,11 +265,17 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         _subtitle.text = subtitle;
     }
 
-    public void SetRewards(int floor)
+    internal bool WoundedAtRoll { get; private set; }
+
+    public void SetRewards(int floor) => RollRewards(floor, _player.XP < _player.MaxHealth);
+
+    internal void RollRewards(int floor, bool wounded)
     {
+        // Video healing after the draw must not change the deck when this screen is reloaded.
+        WoundedAtRoll = wounded;
         transform.SetAsLastSibling();
         Floor = floor;
-        _adButton.gameObject.SetActive(!_healUsed && _player.XP < _player.MaxHealth && YandexGameBridge.CanOfferHeal);
+        _adButton.gameObject.SetActive(!HealUsed && _player.XP < _player.MaxHealth && YandexGameBridge.CanOfferHeal);
         SetHeading(DataBook.Text("BaseRewardsManager.04", "Выбери одну награду"), DataBook.Format("BaseRewardsManager.05", $"Этаж {floor} пройден"));
         Display(GetRewardsForSet());
     }

@@ -147,6 +147,35 @@ public class GameInfoManager
         ChangeProperty("newGame", true);
     }
 
+    internal bool SavePurchase(string token, bool gems, int amount)
+    {
+        bool Grant(ExpeditionPack target)
+        {
+            if (target.PurchaseReceipts.Contains(token)) return true;
+            int balance = gems ? target.Journey.Gems : target.Gold;
+            if (balance > int.MaxValue - amount) return false;
+            target.PurchaseReceipts.Add(token);
+            if (gems) target.Journey.Gems += amount;
+            else target.Credit(amount);
+            return true;
+        }
+
+        // A pending SDK order can arrive in the middle of an attack. Persist it immediately
+        // against the previous complete turn, without serializing the in-flight action.
+        var durable = Pack;
+        if (RunCheckpoint.DeferSave())
+        {
+            durable = _gamePropertys.TryGetValue("pack", out var value) && value is string json
+                ? JsonUtility.FromJson<ExpeditionPack>(json) : new ExpeditionPack();
+            durable.PurchaseReceipts ??= new List<string>();
+            durable.Journey ??= new CampaignRecord();
+            if (!Grant(durable)) return false;
+        }
+        if (!Grant(Pack)) return false;
+        ChangeProperty("pack", JsonUtility.ToJson(durable));
+        return true;
+    }
+
     public object GetProperty(string key)
     {
         return _gamePropertys[key];
@@ -158,4 +187,3 @@ public class GameInfoManager
         SaveProgress();
     }
 }
-

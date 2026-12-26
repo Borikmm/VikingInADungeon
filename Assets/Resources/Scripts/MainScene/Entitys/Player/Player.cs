@@ -17,7 +17,7 @@ public enum PlayerMods
 /// <summary>
 /// Базовый класс игрока. Содержит инфу общую для всех игроков, а также функционал.
 /// </summary>
-public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEventReceiver<EnemyDead>
+public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEventReceiver<EnemyDead>
 {
     [SerializeField] private int _xpPlayer;
 
@@ -59,6 +59,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
     private bool _healOnKill;
     private bool _shieldPending;
     public bool IsBusy { get; private set; }
+    internal bool ReadyForSave => _modsManager != null && _portrait;
     public bool CanUseItem => CanAction && !IsBusy && !Build.Skills.BonusStep && !IsTutor && _xp > 0 && !MSManager.MapHollow &&
         Map && !Map.Presenter.ReadingStory && !AchievementsManager.Instance.IsRevealing && Time.timeScale > 0;
 
@@ -75,6 +76,7 @@ public abstract class Player : BaseEntity, IEventReceiver<ChangePlayerMode>, IEv
             return;
         }
         Build.ToggleDash();
+        RunCheckpoint.DeferSave();
         if (Build.DashReady)
         {
             BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));

@@ -323,7 +323,7 @@ internal static class BattleSkills
         }
         if (thrown)
         {
-            await Trigger(player, At(behind), Feat.Bounce);
+            await Bounce(player, cell);
         }
         return await hit;
     }
@@ -345,7 +345,23 @@ internal static class BattleSkills
                 await UniTask.WhenAll(targets.Select(target => Damage(target, skills.Power(Feat.Chips), Feat.Chips)));
             }
         }
-        await Trigger(player, At(Behind(player, crate)), Feat.Bounce);
+        await Bounce(player, crate);
+    }
+
+    private static async UniTask Bounce(Player player, MapCell target)
+    {
+        if (!player.Build.Skills.Ready(Feat.Bounce))
+        {
+            return;
+        }
+
+        // Resolve after Split or Chips. An empty ring costs no charge.
+        var neighbors = Neighbors(player, target).Where(enemy => enemy.XP > 0).ToArray();
+        if (neighbors.Length > 0)
+        {
+            int index = neighbors.Length == 1 ? 0 : Random.Range(0, neighbors.Length);
+            await Trigger(player, neighbors[index], Feat.Bounce);
+        }
     }
 
     internal static async UniTask DoubleSwing(Player player, BaseEntity[] targets, bool first, bool second)

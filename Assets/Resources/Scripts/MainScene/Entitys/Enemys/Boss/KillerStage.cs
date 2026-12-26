@@ -255,11 +255,49 @@ public class KillerStage : StageBoss
         await Pursue(playerCell);
     }
 
+    internal void CaptureFury(EnemySnapshot saved)
+    {
+        saved.DashCountdown = _dashCountdown;
+        saved.Warning = _recoloredCells.ConvertAll(cell => cell.Number).ToArray();
+        saved.AxeTarget = _targetCell ? _targetCell.Number : 0;
+        saved.AxeAngle = _axe.transform.eulerAngles.z;
+    }
+
     protected override void WhatDoWhenEnterToStage()
     {
-        _dashCountdown = Random.Range(1, 4);
+        var saved = _enemy.SavedState;
+        _dashCountdown = saved?.DashCountdown ?? Random.Range(1, 4);
         _enemy.ChangeColor(Color.red);
         _axe.SetActive(true);
+        if (saved == null)
+        {
+            return;
+        }
+
+        // A free hero step can separate the warned area from the current hero cell.
+        if (saved.Warning != null && saved.Warning.Length > 0)
+        {
+            _enemy.ChangeColor(Color.cyan);
+            foreach (int number in saved.Warning)
+            {
+                var cell = _enemy.Map.GetCellWithNumber(number);
+                if (cell)
+                {
+                    _recoloredCells.Add(cell);
+                    _enemy.Map.Presenter.RecolorToAnyColorCell(cell, Color.red);
+                }
+            }
+        }
+        if (saved.AxeTarget > 0)
+        {
+            _targetCell = _enemy.Map.GetCellWithNumber(saved.AxeTarget);
+            if (_targetCell)
+            {
+                _axe.transform.SetParent(_targetCell.transform, true);
+                _axe.transform.position = _targetCell.transform.position;
+                _axe.transform.rotation = Quaternion.Euler(0, 0, saved.AxeAngle);
+            }
+        }
     }
 
     public override void WhatDoWhenExitFromStage()

@@ -9,16 +9,18 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
 
     internal bool IsRune => Kind is FloorObject.Power or FloorObject.Shield;
     internal bool Linked => _partner;
+    internal MapCell PartnerCell => _partner ? _partner._cell : null;
     internal bool Available => IsRune && _cell && _cell.Pickup == this &&
         (Kind == FloorObject.Power ? _player.Build.StrikeRunes : _player.Build.ShieldRunes) < RunBuild.RuneCapacity;
 
-    internal void Link(FloorPickup other)
+    internal void Link(FloorPickup other, bool preserveKinds = false)
     {
         _partner = other;
         other._partner = this;
-        bool closer = Allies.Distance(_cell, _player.ThisMapSell) < Allies.Distance(other._cell, _player.ThisMapSell);
-        MarkPlate(closer);
-        other.MarkPlate(!closer);
+        bool shield = preserveKinds ? Kind == FloorObject.Shield :
+            Allies.Distance(_cell, _player.ThisMapSell) < Allies.Distance(other._cell, _player.ThisMapSell);
+        MarkPlate(shield);
+        other.MarkPlate(!shield);
     }
 
     private void MarkPlate(bool shield)
@@ -56,6 +58,8 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
         if (kind == FloorObject.Power || kind == FloorObject.Shield)
         {
             HubArt.Shine(_view);
+            var glow = _cell.PulseTile("Rune glow", new Color(1f, .12f, .10f, .27f), .72f);
+            glow.transform.SetParent(transform, true);
         }
     }
 

@@ -131,7 +131,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator ArcherKeepsDistanceAndAssassinCannotChargeAndHitTogether()
+        public IEnumerator ArcherFiresBeforeMovingAndAssassinCannotChargeAndHitTogether()
         {
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
@@ -191,21 +191,15 @@ namespace Viking.Tests
 
             Place(archer, 4, 2);
             yield return AwaitBoss(Call(archer, "Action"));
-            Assert.AreSame(At(5, 1), Cell(archer), "Sidestep to the diagonal without closing distance");
+            Assert.AreEqual(2, HexDistance(Cell(archer), Cell(Hero)), "Use an equally distant firing lane");
+            Assert.IsTrue((bool)Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)));
             yield return Snapshot("archer-flank");
 
             Place(archer, 4, 1);
             yield return AwaitBoss(Call(archer, "Action"));
-            Assert.AreSame(At(5, 1), Cell(archer), "Back away before firing");
-            Assert.AreEqual(health, Read(Hero, "XP"));
-            Place(Hero, 4, 1);
-            Call(Presenter, "ChangePlayerPos", (4, 1));
-            yield return AwaitBoss(Call(archer, "Action"));
-            Assert.AreSame(At(5, 1), Cell(archer), "The pursuing hero can catch up");
+            Assert.AreSame(At(4, 1), Cell(archer), "Fire immediately even in melee");
             Assert.AreEqual(--health, Read(Hero, "XP"));
 
-            Place(Hero, 3, 0);
-            Call(Presenter, "ChangePlayerPos", (3, 0));
             Place(archer, 8, 4);
             var size = BodyBounds(assassin).size;
             float speed = Time.timeScale;
@@ -238,8 +232,8 @@ namespace Viking.Tests
             Damage(assassin, 1);
             Assert.IsFalse(Enemies.Contains(assassin), "Assassin falls after one point of damage");
 
-            // Block all four non-melee firing cells around the hero at the bottom of the map.
-            foreach (var lane in new[] { At(0, 2), At(1, 1), At(5, 1), At(6, 2) })
+            // Block every non-melee firing cells around the hero at the bottom of the map.
+            foreach (var lane in new[] { At(0, 2), At(1, 1), At(3, 3), At(5, 1), At(6, 2) })
             {
                 Call(lane, "MakeAbyss");
             }

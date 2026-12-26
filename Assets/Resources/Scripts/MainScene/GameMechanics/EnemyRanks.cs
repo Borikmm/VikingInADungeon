@@ -2,11 +2,18 @@ public static class EnemyRanks
 {
     public static (int hp, int damage) Stats(EnemyType type, int rank)
     {
+        var (hp, damage) = BaseStats(type, rank);
+        string key = type + "." + rank;
+        return (DataBook.Int(key + ".hp", hp), DataBook.Int(key + ".damage", damage));
+    }
+
+    internal static (int hp, int damage) BaseStats(EnemyType type, int rank)
+    {
         if (rank < 1 || rank > 3)
         {
             throw new System.ArgumentOutOfRangeException(nameof(rank));
         }
-        (int hp, int damage) = type switch
+        return type switch
         {
             EnemyType.warrior => rank == 1 ? (1, 1) : (2, rank == 2 ? 1 : 2),
             EnemyType.tank => (rank * 2, rank == 3 ? 2 : 1),
@@ -15,8 +22,6 @@ public static class EnemyRanks
             EnemyType.archer or EnemyType.mag => (rank, 1),
             _ => throw new System.ArgumentOutOfRangeException(nameof(type))
         };
-        string key = type + "." + rank;
-        return (DataBook.Int(key + ".hp", hp), DataBook.Int(key + ".damage", damage));
     }
 
     public static int Gold(EnemyType type, int rank)

@@ -46,12 +46,68 @@ namespace Viking.Tests
             Assert.True(Apply<bool>("Finish", false));
             Assert.AreEqual("skin2", Value<string>("Skin"));
             Assert.AreEqual("axe2", Value<string>("Axe"));
+            Assert.AreEqual(2, Apply<int>("Life", Item("skin2")));
+            Assert.AreEqual(2, Apply<int>("Life", Item("axe2")));
+            Assert.AreEqual(2, Apply<int>("Life", Item("skin1")));
             Assert.AreEqual(0, Value<List<string>>("Bag").Count);
             Assert.False(Apply<bool>("Finish", false));
             Assert.IsNull(Value<string>("Skin"));
             Assert.IsNull(Value<string>("Axe"));
             CollectionAssert.AreEquivalent(new[] { "skin1", "bomb" }, Value<List<string>>("Stock"));
             Assert.AreEqual(remaining, Value<int>("Gold"));
+        }
+
+        [Test]
+        public void InsuranceCannotKeepBrokenGearAndBothSetsShareDurability()
+        {
+            var life = new[] { 2, 3, 4, 5, 8 };
+            for (int i = 1; i <= 5; i++)
+            {
+                foreach (var id in new[] { "axe", "skin" })
+                {
+                    var item = Item(id + i);
+                    Assert.AreEqual(life[i - 1], item.GetType().GetField("Life").GetValue(item));
+                }
+            }
+            Buy("skin1");
+            Buy("axe1");
+            Apply<bool>("Finish", true);
+            Buy("insurance");
+            Assert.True(Apply<bool>("Finish", false));
+            Assert.IsNull(Value<string>("Skin"));
+            Assert.IsNull(Value<string>("Axe"));
+        }
+
+        [Test]
+        public void ReducedDurabilityLeavesOneFinalChargeOnWornLegacyGear()
+        {
+            Buy("axe2");
+            Value<List<string>>("Wear").AddRange(new[] { "axe2", "axe2", "axe2", "axe2" });
+            Assert.AreEqual(1, Apply<int>("Life", Item("axe2")));
+            Apply<bool>("Finish", true);
+            Assert.AreEqual(0, Apply<int>("Life", Item("axe2")));
+            Assert.False(Value<List<string>>("Stock").Contains("axe2"));
+        }
+
+        [Test]
+        public void RecordDoesNotPayForSkippedFloorsOrRepeatClears()
+        {
+            var journey = Value<object>("Journey");
+            var method = journey.GetType().GetMethod("Cleared",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            int Clear(int floor) => (int)method.Invoke(journey, new object[] { floor });
+            Assert.AreEqual(7, Clear(1) + Clear(2) + Clear(3));
+            Assert.AreEqual(0, Clear(3));
+            Assert.AreEqual(8, Clear(4));
+            Assert.AreEqual(16, Clear(5));
+            Assert.AreEqual(12, Clear(6));
+            Assert.AreEqual(14, Clear(7));
+            Assert.AreEqual(16, Clear(8));
+            Assert.AreEqual(40, Clear(20));
+            Assert.AreEqual(100, Clear(50));
+            Assert.AreEqual(0, Clear(49));
+            Assert.AreEqual(200, Clear(100));
+            Assert.AreEqual(0, Clear(101));
         }
 
         [Test]

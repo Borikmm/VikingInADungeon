@@ -14,20 +14,21 @@ internal sealed class DamageMedallion
 
     public DamageMedallion(Transform parent)
     {
-        var disc = SagaHud.Image(parent, "DamageMedallion", SagaArt.Plate(5)).transform;
+        // UI-01 «Кузница». The frame and socket are fixed. Weapon, label and value remain independent.
+        var plate = SagaArt.Slice("ForgePanel", 0, new Rect(0, 0, 2042, 770), 2042, 770);
+        var disc = SagaHud.Image(parent, "DamageMedallion", plate).transform;
         SagaHud.Place(disc, 0, 1, 309, 119, 171, -284);
-        var socket = SagaHud.Image(disc, "WeaponRing", TreeArt.Ring(true, false));
-        SagaHud.Place(socket.transform, .5f, .5f, 90, 90, -90);
         _weapon = SagaHud.Image(disc, "HeldWeapon", null);
         _weapon.preserveAspect = true;
-        SagaHud.Place(_weapon.transform, .5f, .5f, 68, 68, -90);
         _flight = SagaHud.Image(disc, "ThrowPreview", SagaArt.Item(6));
         _flight.preserveAspect = true;
-        SagaHud.Place(_flight.transform, .5f, .5f, 62, 28, -90, -22);
-        Caption(disc, DataBook.Text("DamageMedallion.01", "Атака"), 34, 12, 0, 107).color = Color.white;
-        _amount = Caption(disc, "", 55, 87, 0, 72);
+        SagaHud.Place(_flight.transform, .5f, .5f, 45, 14, -87.6f, -23.5f);
+        Caption(disc, DataBook.Text("DamageMedallion.01", "Атака"), 43, 9, 2, 104).color = Color.white;
+        _amount = Caption(disc, "", 83, 103, 2, 55);
         _amount.name = "DamageValue";
-        _amount.fontSizeMin = 38;
+        _amount.fontSizeMin = 23;
+        _amount.color = Color.black;
+        _amount.rectTransform.sizeDelta = new Vector2(55, 86);
         _amount.raycastTarget = true;
         _hint = _amount.gameObject.AddComponent<DamageHint>();
     }
@@ -45,6 +46,10 @@ internal sealed class DamageMedallion
         return label;
     }
 
+    private static Sprite Axe(int tier) => tier == 0
+        ? SagaArt.Slice("ForgeAxe", 0, new Rect(0, 0, 366, 431), 366, 431)
+        : HubArt.Weapon(tier);
+
     public void Refresh(Player player, bool knifeUnlocked)
     {
         var build = player.Build;
@@ -60,23 +65,24 @@ internal sealed class DamageMedallion
         }
         else if (throwing)
         {
-            weapon = HubArt.Weapon(tier);
+            weapon = Axe(tier);
             hit = build.ThrowPreview(player.ThrowPower);
         }
         else
         {
             weapon = player is PlayerArcher ? SagaArt.Symbol(6) :
-                player.HasAxe ? HubArt.Weapon(tier) : Fist;
+                player.HasAxe ? Axe(tier) : Fist;
             hit = build.MeleePreview(player.MeleePower, player.HasAxe);
         }
 
         int damage = hit.Total;
         _flight.enabled = throwing;
         _weapon.sprite = weapon;
-        _weapon.rectTransform.anchoredPosition = throwing ? new Vector2(-86, 8) : new Vector2(-90, 0);
-        _weapon.rectTransform.sizeDelta = Vector2.one * (throwing ? 54 : 67);
+        float size = throwing ? 48 : 66;
+        SagaHud.Place(_weapon.transform, .5f, .5f, size, size, -87.6f, throwing ? 9.6f : 2);
         _amount.text = damage > 0 ? damage.ToString() : "—";
-        _amount.color = damage == 0 ? Color.gray : new Color32(255, 182, 115, 255);
+        _amount.rectTransform.anchoredPosition = new Vector2(damage >= 10 ? 105 : 103, 2);
+        _amount.fontSizeMax = damage >= 10 ? 53 : 83;
         _hint.Display(hit);
     }
 }

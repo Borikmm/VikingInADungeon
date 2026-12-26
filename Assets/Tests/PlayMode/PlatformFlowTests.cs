@@ -50,6 +50,12 @@ namespace Viking.Tests
             Assert.AreEqual(300, ExpeditionValue("Gold"));
             var journey = ExpeditionState();
             Assert.AreEqual(12, Read(journey, "Gems"));
+            var loaded = Activator.CreateInstance(GameType("GameInfoManager"));
+            Call(loaded, "Init");
+            var durable = Read(loaded, "Pack");
+            Assert.AreEqual(300, Read(durable, "Gold"));
+            Assert.AreEqual(12, Read(Read(durable, "Journey"), "Gems"));
+            Assert.AreEqual(2, ((IList)Read(durable, "PurchaseReceipts")).Count);
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 105 });
             GameType("Fellowship").GetMethod("CreditStones", flags).Invoke(null, new object[] { 3, true });
             var hook = bridge.GetField("TestVideo", flags);

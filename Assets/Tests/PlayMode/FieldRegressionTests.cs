@@ -1,0 +1,234 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Reflection;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Viking.Tests
+{
+    public sealed partial class DungeonFlowTests
+    {
+        [UnityTest]
+        public IEnumerator ArcherHitsThroughTwoPitsBothWaysAndPreviewMatches()
+        {
+            yield return OpenRouteBoard();
+            PutWarrior((Component)Enemies[0], 7);
+            var signature = new[] { GameType("EnemyType"), typeof(int), typeof(int) };
+            Map.GetType().GetMethod("SpawnEnemyOnCell", signature).Invoke(Map,
+                new[] { Enum.Parse(signature[0], "archer"), 3, 3 });
+            yield return null;
+            var archer = Find("Archer");
+            Call(Hero, "PlusMaxXP", 6);
+            Call(Hero, "FullHeal");
+            int health = (int)Read(Hero, "XP");
+            foreach (int side in new[] { -1, 1 })
+            {
+                if (side > 0)
+                {
+                    PlaceForField(RouteCell(3, 6));
+                }
+                var first = RouteCell(3, 3 + side);
+                var second = RouteCell(3, 3 + 2 * side);
+                Call(first, "MakeAbyss");
+                Call(second, "MakeAbyss");
+                Tap(Cell(archer));
+                var preview = (IList)Read(Presenter, "GreenCells");
+                CollectionAssert.DoesNotContain(preview, first);
+                CollectionAssert.DoesNotContain(preview, second);
+                CollectionAssert.Contains(preview, Cell(Hero));
+                CollectionAssert.DoesNotContain(preview, RouteCell(3, 7));
+                Assert.IsTrue((bool)Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)));
+                yield return Snapshot(side > 0 ? "archer-up" : "archer-down");
+                Call(Presenter, "ClearPlayerMove");
+                yield return AwaitBoss(FieldCall("RespondAsync", Map, archer));
+                Assert.AreSame(RouteCell(3, 3), Cell(archer));
+                health -= (int)Read(archer, "Damage");
+                Assert.AreEqual(health, Read(Hero, "XP"));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyDeathReleasesTheTileBeforeDebrisSettles()
+        {
+            yield return OpenRouteBoard();
+            var follower = (Component)Enemies[0];
+            PutWarrior(follower, 2);
+            var front = SpawnWarrior(3, 1);
+            yield return null;
+            var cell = Cell(front);
+            Damage(front, 100);
+            Assert.IsNull(Read(cell, "EntityInside"));
+            CollectionAssert.DoesNotContain((IList)Read(cell, "ContainsObjects"), front.gameObject);
+            CollectionAssert.Contains((IList)Read(Model, "WisdomCells"), (3, 1));
+            Assert.AreEqual(true, Read(cell, "Hollow"));
+            Assert.AreEqual(true, Read(cell, "CanEnemyEnter"));
+            yield return AwaitBoss(Call(follower, "Action"));
+            Assert.AreSame(cell, Cell(follower));
+            AssertReserved(follower, 1);
+        }
+
+        [UnityTest]
+        public IEnumerator FieldSnapshotRestoresRareBruteDamageAndPendingSwing()
+        {
+            yield return OpenRouteBoard();
+            PutWarrior((Component)Enemies[0], 7);
+            Call(Hero, "PlusMaxXP", 12);
+            Call(Hero, "FullHeal");
+            var type = GameType("EnemySnapshot");
+            var saved = Activator.CreateInstance(type);
+            void Set(string key, object value) => type.GetField(key).SetValue(saved, value);
+            Set("Cell", Read(RouteCell(3, 1), "Number"));
+            Set("Type", Enum.Parse(GameType("EnemyType"), "brute"));
+            Set("Rank", 2);
+            Set("Rare", true);
+            Set("Health", 2);
+            Set("FullHealth", 7);
+            Set("Damage", 3);
+            Set("Charging", true);
+            Set("Spent", true);
+            Set("Intercepted", true);
+            var roundTrip = JsonUtility.FromJson(JsonUtility.ToJson(saved), type);
+            var brute = (Component)Call(roundTrip, "Spawn", Map, null);
+            yield return null;
+            Assert.IsTrue(brute.transform.Find("Double strike").GetComponent<SpriteRenderer>().enabled);
+            Assert.IsTrue(brute.transform.Find("Rare"));
+            var now = type.GetMethod("Capture", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { brute });
+            foreach (var key in new[] { "Type", "Cell", "Rank", "Rare", "Health", "FullHealth", "Damage",
+                "Charging", "Spent", "Intercepted" })
+            {
+                Assert.AreEqual(Read(saved, key), Read(now, key), key);
+            }
+            int health = (int)Read(Hero, "XP");
+            yield return AwaitBoss(Call(brute, "Action"));
+            Assert.AreEqual(health - 6, Read(Hero, "XP"));
+            Assert.AreEqual(false, Read(brute, "IsCharging"));
+        }
+
+        [UnityTest]
+        public IEnumerator FieldSnapshotRestoresBossAxeAndWarning()
+        {
+            yield return LoadAtHall(50);
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Damage(Enemies[0], 60);
+            yield return new WaitForSeconds(.5f);
+            yield return EnterPhase(Enemies[0], "KillerStage");
+            yield return AwaitBoss(Call(Enemies[0], "Action"));
+            int axeCell = (int)Read(Cell(Hero), "Number");
+            PlaceForField(RouteCell(9, 6));
+            yield return ReopenTurn();
+            var killer = Find("KillerStage");
+            var target = (Component)Read(killer, "_targetCell");
+            Assert.AreEqual(axeCell, Read(target, "Number"));
+            Assert.AreSame(target.transform, ((GameObject)Read(Enemies[0], "_axe")).transform.parent);
+            Call(killer, "RecoverAxe");
+            Call(killer, "DashPrepare", Cell(Hero));
+            int[] Warning() => ((IList)Read(Find("KillerStage"), "_recoloredCells")).Cast<object>()
+                .Select(cell => (int)Read(cell, "Number")).ToArray();
+            int[] warning = Warning();
+            Assert.IsNotEmpty(warning);
+            PlaceForField(RouteCell(1, 1));
+            yield return ReopenTurn();
+            CollectionAssert.AreEqual(warning, Warning());
+            var health = Read(Hero, "XP");
+            yield return AwaitBoss(Call(Enemies[0], "Action"));
+            Assert.IsEmpty(Warning());
+            Assert.AreEqual(health, Read(Hero, "XP"));
+        }
+
+        [UnityTest]
+        public IEnumerator FieldSnapshotRestoresHoundLane()
+        {
+            yield return PartyBoard();
+            yield return Meet(1);
+            var dog = Find("ChainHound");
+            var near = LandscapeCells().First(c => HexDistance(Cell(Hero), c) == 3 && (bool)Read(c, "CanEnemyEnter"));
+            Call(Map, "MoveToCell", Cell(dog), near, dog.gameObject);
+            yield return AwaitBoss(Call(dog, "Action"));
+            Assert.IsTrue((bool)Read(dog, "IsCharging"));
+            int[] Threats() => LandscapeCells().Select(c => (int)Call(dog, "Threat", c)).ToArray();
+            int[] before = Threats();
+            PlaceForField(LandscapeCells().First(c => HexDistance(Cell(Hero), c) == 2 &&
+                (int)Call(dog, "Threat", c) == 0 && (bool)Read(c, "CanHeroEnter")));
+            yield return ReopenTurn();
+            dog = Find("ChainHound");
+            Assert.IsTrue((bool)Read(dog, "IsCharging"));
+            CollectionAssert.AreEqual(before, Threats());
+            var health = Read(Hero, "XP");
+            yield return AwaitBoss(Call(dog, "Action"));
+            Assert.IsFalse((bool)Read(dog, "IsCharging"));
+            Assert.AreEqual(health, Read(Hero, "XP"));
+        }
+
+        [UnityTest]
+        public IEnumerator FieldChainDropsOnMeleeContact() => StrikeChain(false, false);
+
+        [UnityTest]
+        public IEnumerator FieldChainDropsOnAxeThrow() => StrikeChain(true, false);
+
+        [UnityTest]
+        public IEnumerator FieldChainDropsOnBowShot() => StrikeChain(true, true);
+
+        private IEnumerator StrikeChain(bool ranged, bool archer)
+        {
+            yield return LoadDamageHero(archer
+                ? @"{""Kill10Range"":10,""FirstBlood"":1,""ArcherKnife"":5}"
+                : @"{""Stage4"":1,""FirstBlood"":1}", archer);
+            var victim = (Component)Enemies[0];
+            int distance = ranged ? 2 : 1;
+            PutWarrior(victim, distance + 1);
+            victim.GetType().GetField("_xp", Members).SetValue(victim, 10);
+            var chain = RouteCell(3, distance);
+            var danger = Cell(victim);
+            var type = GameType("FieldSnapshot");
+            var saved = Activator.CreateInstance(type);
+            type.GetField("Chain").SetValue(saved, Read(chain, "Number"));
+            type.GetField("Danger").SetValue(saved, new[] { (int)Read(danger, "Number") });
+            type.GetField("HornResponses").SetValue(saved, 2);
+            FieldCall("RestoreFloor", Map, JsonUtility.FromJson(JsonUtility.ToJson(saved), type));
+            var field = Read(Map, "Events");
+            Assert.AreEqual(Color.red, Read(danger, "ColorNow"));
+            Tap(Cell(Hero));
+            Tap(chain);
+            Assert.AreEqual(true, Read(chain, "Fixture"), "Walking cannot cut the chain");
+            var hint = ((Component)chain).transform.Find("Loot label");
+            Assert.IsTrue(hint);
+            var position = hint.position;
+            foreach (var actor in new[] { victim, Hero })
+            {
+                var distanceToHint = actor.transform.position - position;
+                Assert.IsTrue(Mathf.Abs(distanceToHint.x) > 2.4f || Mathf.Abs(distanceToHint.y) > 1.15f,
+                    "The chain hint should leave the hero and the target visible");
+            }
+            var build = Read(Hero, "Build");
+            int arrows = (int)Read(build, "Arrows");
+            Click(ranged ? "RangeAttack" : "Meele attack");
+            CollectionAssert.Contains((IList)Read(Presenter, "GreenCells"), chain);
+            yield return Snapshot(archer ? "chain-arrow" : ranged ? "chain-axe" : "chain-melee");
+            Tap(chain);
+            yield return Ready();
+            Assert.IsNull(Read(field, "_chain"));
+            Assert.AreEqual(false, Read(chain, "Fixture"));
+            Assert.AreEqual(Read(danger, "DefaultColor"), Read(danger, "ColorNow"));
+            Assert.AreEqual(8, Read(victim, "XP"));
+            Assert.AreEqual(1, Read(field, "_hornResponses"), "One hit consumes one response");
+            Assert.AreEqual(archer ? arrows - 1 : arrows, Read(build, "Arrows"));
+            if (ranged && !archer)
+            {
+                Assert.AreEqual(false, Read(Read(Hero, "Model"), "IsHaveWeapon"));
+                Assert.IsTrue(((Component)chain).GetComponentInChildren(GameType("AxeThrow")));
+                CollectionAssert.DoesNotContain((IList)Read(Model, "WisdomCells"), (3, distance));
+            }
+            var consumed = Call(field, "Capture");
+            Assert.AreEqual(0, Read(consumed, "Chain"));
+            CollectionAssert.IsEmpty((IList)Read(consumed, "Danger"));
+            Assert.AreEqual(1, Read(consumed, "HornResponses"));
+        }
+    }
+}
+#endif

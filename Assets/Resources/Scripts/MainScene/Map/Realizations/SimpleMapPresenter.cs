@@ -22,6 +22,16 @@ public class SimpleMapPresenter : MapPresenter, IEventReceiver<EnemyDead>, IEven
     {
         if (_mapModel.EntitysOnMap.Remove(@event.Enemy))
         {
+            // The death animation stays attached to the tile. Gameplay occupancy ends now.
+            var cell = @event.Enemy.ThisMapSell;
+            if (cell)
+            {
+                cell.RemoveObjectInside(@event.Enemy.gameObject);
+                if (cell.Hollow && !cell.IsBlocked && !_mapModel.WisdomCells.Contains((cell.X, cell.Y)))
+                {
+                    _mapModel.WisdomCells.Add((cell.X, cell.Y));
+                }
+            }
             CheckEnemys();
         }
     }

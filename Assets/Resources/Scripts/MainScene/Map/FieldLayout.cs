@@ -41,10 +41,14 @@ internal sealed class FieldLayout
         return neighbors.All(seen.Contains);
     }
 
-    internal MapCell Take(bool blocking, bool fixture = false, MapCell away = null)
+    internal static bool IsInterior(int x, int y, int width, int height) =>
+        x > 0 && x < width - 1 && y > 0 && y < height - 3;
+
+    internal MapCell Take(bool blocking, bool fixture = false, MapCell away = null, bool interior = false)
     {
         // Prefer visible objects within a few steps, without displacing combatants or stairs.
-        var choices = _pool.Where(cell => cell.ColorNow == cell.DefaultColor)
+        var choices = _pool.Where(cell => cell.ColorNow == cell.DefaultColor &&
+            (!interior || IsInterior(cell.X, cell.Y, _map.Model.X, _map.Model.Y)))
             .OrderBy(cell => away && Allies.Distance(cell, away) < 2)
             .ThenBy(cell => away && Allies.Distance(cell, _hero) == Allies.Distance(away, _hero))
             .ThenBy(cell => Mathf.Abs(Allies.Distance(cell, _hero) - 3))

@@ -7,6 +7,7 @@ internal static class PickupEffect
 {
     private static readonly Sprite[] CratePieces = new Sprite[4];
     private static readonly Sprite[] BarrelPieces = new Sprite[4];
+    private static readonly Sprite[] IcePieces = new Sprite[4];
 
     private static Transform Root(MapCell cell, string name)
     {
@@ -26,13 +27,14 @@ internal static class PickupEffect
 
     public static void Scatter(MapCell cell, SpriteRenderer view)
     {
-        var root = Root(cell, "Broken crate");
+        bool ice = view.sprite == FieldArt.Ice;
+        var root = Root(cell, ice ? "Ice shatter" : "Broken crate");
         root.position = view.transform.position;
         var crate = view.sprite;
         var area = crate.rect;
         var half = area.size * 0.5f;
         var size = view.bounds.extents;
-        var pieces = crate == FieldArt.Barrel ? BarrelPieces : CratePieces;
+        var pieces = ice ? IcePieces : crate == FieldArt.Barrel ? BarrelPieces : CratePieces;
         var parts = new Transform[pieces.Length];
         for (int i = 0; i < parts.Length; i++)
         {
@@ -67,23 +69,72 @@ internal static class PickupEffect
             .SetLink(root.gameObject, LinkBehaviour.KillOnDisable).OnKill(() => Clear(root));
     }
 
-    public static void Label(MapCell cell, Sprite icon, string title)
+    private static Vector3 HintPosition(Map map, MapCell origin, float width)
     {
+        var centre = origin.transform.position;
+        var first = map.GetCellWithXY(0, 0).transform.position;
+        var last = map.GetCellWithXY(map.Model.X - 1, map.Model.Y - 1).transform.position;
+        float side = width * .5f + .78f;
+        Vector3 best = centre;
+        float bestScore = float.MaxValue;
+        // Prefer a nearby gap, leaving the chain itself and every adjacent combatant exposed.
+        foreach (float dx in new[] { 0f, side, -side })
+        {
+            foreach (float dy in new[] { 0f, 1.12f, -1.12f, 2.16f, -2.16f })
+            {
+                var point = centre + new Vector3(dx, dy);
+                if (dx == 0 && dy == 0 || point.x < first.x + width * .5f - .5f ||
+                    point.x > last.x - width * .5f + .5f || point.y < first.y || point.y > last.y)
+                {
+                    continue;
+                }
+                float score = dx * dx + dy * dy;
+                foreach (var cell in map.Model.NumberDictMapCells.Values)
+                {
+                    var offset = cell.transform.position - point;
+                    if (cell == origin || Mathf.Abs(offset.x) > width * .5f + .6f || Mathf.Abs(offset.y) > 1.16f)
+                    {
+                        continue;
+                    }
+                    if (cell.EntityInside || cell.HasAlly)
+                    {
+                        score += 100f;
+                    }
+                    else if (cell.Fixture || cell.Pickup || cell.DroppedShield || cell.AvoidIce)
+                    {
+                        score += 15f;
+                    }
+                }
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = point;
+                }
+            }
+        }
+        return best;
+    }
+
+    public static void Label(MapCell cell, Sprite icon, string title, Map avoidActors = null)
+    {
+        bool wide = avoidActors;
+        float width = wide ? 3.7f : 2.67f;
+        float height = wide ? .88f : .64f;
         var root = Root(cell, "Loot label");
-        float y = cell.Y >= 6 ? -0.77f : 1.05f;
-        root.position += Vector3.up * y;
-        Place(root, SagaArt.Frame(1), 2.67f, 0.64f, 90);
-        Place(root, icon, 0.46f, 0.46f, 91).transform.localPosition = Vector3.left * 0.86f;
+        root.position = wide ? HintPosition(avoidActors, cell, width) :
+            cell.transform.position + Vector3.up * (cell.Y >= 6 ? -.77f : 1.05f);
+        Place(root, SagaArt.Frame(1), width, height, 90);
+        Place(root, icon, .46f, .46f, 91).transform.localPosition = Vector3.left * (width * .5f - .48f);
         var text = new GameObject("Bonus", typeof(RectTransform)).AddComponent<TextMeshPro>();
         text.transform.SetParent(root, false);
-        text.rectTransform.sizeDelta = new Vector2(1.63f, 0.46f);
-        text.transform.localPosition = Vector3.right * 0.24f;
+        text.rectTransform.sizeDelta = new Vector2(width - 1.04f, height - .18f);
+        text.transform.localPosition = Vector3.right * .24f;
         text.font = SagaHud.Font;
         text.fontSize = 3.5f;
         text.enableAutoSizing = true;
         text.fontSizeMin = 2.2f;
         text.fontSizeMax = 3.5f;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.textWrappingMode = wide ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
         text.alignment = TextAlignmentOptions.Midline;
         text.color = new Color32(255, 235, 181, 255);
         text.sortingOrder = 92;
@@ -91,9 +142,9 @@ internal static class PickupEffect
         var size = root.localScale;
         root.localScale = Vector3.zero;
         DOTween.Sequence().SetLink(root.gameObject, LinkBehaviour.KillOnDisable)
-            .Append(root.DOScale(size, 0.14f).SetEase(Ease.OutBack))
-            .AppendInterval(0.65f)
-            .Append(root.DOScale(Vector3.zero, 0.14f).SetEase(Ease.InQuad))
+            .Append(root.DOScale(size, .14f).SetEase(wide ? Ease.OutQuad : Ease.OutBack))
+            .AppendInterval(wide ? 1.35f : .65f)
+            .Append(root.DOScale(Vector3.zero, .14f).SetEase(Ease.InQuad))
             .OnKill(() => Clear(root));
     }
 

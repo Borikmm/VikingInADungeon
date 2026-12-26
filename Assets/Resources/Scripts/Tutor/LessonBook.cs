@@ -232,36 +232,40 @@ internal static class LessonBook
 
     internal static void Show(RectTransform page, Player player, Action close)
     {
-        SagaMenu.Art(page, SagaArt.Background(false), true);
-        var panel = SagaHud.Image(page, "Index", SagaArt.Card(true)).rectTransform;
-        SagaHud.Place(panel, .5f, .5f, 1650, 1020);
-        var heading = SagaHud.Text(panel, DataBook.Text("LessonBook.33", "Справочник"), 80);
-        heading.color = SagaMenu.Gold;
-        SagaHud.Place(heading.transform, .5f, .5f, 984, 105, 0, 389);
+        var shade = SagaMenu.Art(page, null, true);
+        shade.color = new Color32(3, 17, 22, 151);
+        var panel = SagaHud.Image(page, "Index", HubBanners.Art(BannerArt.Guide)).rectTransform;
+        SagaHud.Place(panel, .5f, .5f, 1594, 979);
+        HubBanners.Panel(panel, "LeftShield", BannerArt.Shield, 510, 100);
+        var right = HubBanners.Panel(panel, "RightShield", BannerArt.Shield, 1084, 100);
+        right.localScale = new Vector3(-1, 1, 1);
+        HubBanners.Text(panel, "Heading", DataBook.Text("LessonBook.33", "Справочник"),
+            63, 797, 99, 446, 103, HubBanners.Cream);
         var entries = new[] { Basics(), Heroes(player), Enemies(player), Discoveries(), Talents(player) };
         string[] labels = { DataBook.Text("LessonBook.34", "Уроки"), DataBook.Text("LessonBook.35", "Герои"), DataBook.Text("LessonBook.36", "Враги"), DataBook.Text("LessonBook.37", "Открытия"), TalentLesson.Title };
         var tabs = new Button[entries.Length];
+        var captions = new TMP_Text[entries.Length];
         RectTransform list = null;
         bool reading = false;
         for (int i = 0; i < entries.Length; i++)
         {
             int tab = i;
-            var button = SagaHud.Button(panel, "LessonsTab" + i, labels[i], 1, () => Select(tab));
-            tabs[i] = button;
-            SagaHud.Place(button.transform, .5f, .5f, 276, 107, -568 + 284 * i, 261);
-            Fit(button, 192, 36);
+            var button = HubBanners.Panel(panel, "LessonsTab" + i, BannerArt.Tab, 222 + 285.6f * i, 230);
+            captions[i] = HubBanners.Text(button, "Label", labels[i], 35, 138, 45, 237, 65, HubBanners.Cream);
+            tabs[i] = HubUi.Bind(button, () => Select(tab));
         }
-        var back = SagaHud.Button(panel, "LessonsBack", DataBook.Text("LessonBook.38", "Назад"), 1, () =>
+        var back = HubBanners.Panel(panel, "LessonsBack", BannerArt.Back, 797, 884);
+        HubBanners.Text(back, "Label", DataBook.Text("LessonBook.38", "Назад"),
+            41, 214, 52, 213, 78, HubBanners.Cream);
+        HubUi.Bind(back, () =>
         {
             if (reading)
             {
                 return;
             }
             reading = true;
-            BootStrap.MusicManager.PlaySound("Button");
             close();
         });
-        SagaHud.Place(back.transform, .5f, .5f, 409, 111, 0, -368);
         Select(0);
 
         void Select(int tab)
@@ -272,37 +276,37 @@ internal static class LessonBook
             }
             if (list)
             {
-                BootStrap.MusicManager.PlaySound("Button");
                 list.gameObject.SetActive(false);
                 UnityEngine.Object.Destroy(list.gameObject);
             }
             for (int i = 0; i < tabs.Length; i++)
             {
-                tabs[i].image.sprite = SagaArt.Plate(tab == i ? 0 : 7);
+                tabs[i].image.sprite = HubBanners.Art(tab == i ? BannerArt.Selected : BannerArt.Tab);
+                captions[i].color = tab == i ? HubBanners.Ink : HubBanners.Cream;
             }
             var backdrop = SagaHud.Image(panel, "LessonsList", null);
             backdrop.color = Color.clear;
             backdrop.raycastTarget = true;
             list = backdrop.rectTransform;
-            SagaHud.Place(list, .5f, .5f, 1440, 488, 0, -51);
+            SagaHud.Place(list, .5f, .5f, 1440, 508, 0, -60);
             list.gameObject.AddComponent<RectMask2D>();
             var rows = entries[tab];
             if (rows.Count == 0)
             {
-                var info = SagaHud.Text(list, DataBook.Text("LessonBook.39", "Здесь появятся пройденные уроки."), 47);
-                LessonCard.Readable(info, 40);
-                SagaHud.Place(info.transform, .5f, .5f, 1280, 132, 0, -40);
+                HubBanners.Text(list, "Empty", DataBook.Text("LessonBook.39", "Здесь появятся пройденные уроки."),
+                    47, 720, 254, 1280, 132, HubBanners.Cream);
                 return;
             }
             var content = ScrollContent(list, rows.Count);
             for (int i = 0; i < rows.Count; i++)
             {
                 var row = rows[i];
-                var button = SagaHud.Button(content, "Replay-" + row.Id, row.Title, 0, () => Replay(row));
-                button.image.sprite = SagaArt.Plate(4);
-                SagaHud.Place(button.transform, .5f, 1, 688, 114, i % 2 == 0 ? -355 : 355, -61 - 122 * (i / 2));
-                Fit(button, 480, 39, 49);
-                GuideIllustration.Picture(button.transform, "Symbol", row.Picture, new Vector2(-249, 0), 84);
+                var button = HubBanners.Panel(content, "Replay-" + row.Id, BannerArt.Row,
+                    i % 2 == 0 ? 334 : 1042, 63.5f + 127 * (i / 2));
+                HubUi.Bind(button, () => Replay(row));
+                var label = HubBanners.Text(button, "Label", row.Title, 38, 383, 61, 468, 78, HubBanners.Cream);
+                label.alignment = TextAlignmentOptions.MidlineLeft;
+                GuideIllustration.Picture(button, "Symbol", row.Picture, new Vector2(-269, 1), 78);
             }
         }
 
@@ -314,7 +318,6 @@ internal static class LessonBook
             }
             reading = true;
             list.GetComponent<ScrollRect>().StopMovement();
-            BootStrap.MusicManager.PlaySound("Button");
             panel.gameObject.SetActive(false);
             var stage = SagaMenu.Place(SagaMenu.Create(page, "Review-" + lesson.Id));
             lesson.Open(stage, () =>
@@ -329,7 +332,7 @@ internal static class LessonBook
 
     private static RectTransform ScrollContent(RectTransform viewport, int count)
     {
-        float height = Mathf.Max(viewport.rect.height, ((count + 1) / 2) * 122);
+        float height = Mathf.Max(viewport.rect.height, ((count + 1) / 2) * 127);
         var content = SagaMenu.Create(viewport, "LessonsContent");
         SagaHud.Place(content, .5f, 1, 1400, height);
         content.pivot = new Vector2(.5f, 1);
@@ -347,7 +350,7 @@ internal static class LessonBook
         var track = SagaHud.Image(viewport, "LessonsScrollbar", null);
         SagaHud.Place(track.transform, 1, .5f, 13, viewport.rect.height - 8, -8);
         track.raycastTarget = true;
-        track.color = new Color32(38, 68, 61, 255);
+        track.color = new Color32(3, 14, 24, 255);
         var handle = SagaHud.Image(track.transform, "Handle", null);
         handle.color = SagaMenu.Gold;
         handle.raycastTarget = true;
@@ -357,12 +360,5 @@ internal static class LessonBook
         scrollbar.targetGraphic = handle;
         scroll.verticalScrollbar = scrollbar;
         return content;
-    }
-
-    private static void Fit(Button button, int width, float size, int x = 0)
-    {
-        var text = button.GetComponentInChildren<TMP_Text>();
-        LessonCard.Readable(text, size);
-        SagaHud.Place(text.transform, .5f, .5f, width, 78, x);
     }
 }

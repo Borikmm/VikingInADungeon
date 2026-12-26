@@ -13,6 +13,7 @@ internal sealed class TalentScene
     private readonly Image[] _tiles;
     private readonly Vector2 _origin;
     private readonly Vector2 _step;
+    private readonly bool _bounce;
     private readonly int _power;
     private readonly int _rank;
     private Action<float> _animate;
@@ -27,7 +28,7 @@ internal sealed class TalentScene
             Feat.Barrel or Feat.Chips or Feat.Bounce or Feat.Pin or Feat.ReturnHit or Feat.Hook => 4,
             _ => path == HeroPath.Scout || feat == Feat.Chase ? 4 : 3
         };
-        var scene = new TalentScene(board, length, path, rank, power);
+        var scene = new TalentScene(board, length, path, rank, power, feat == Feat.Bounce);
         if (feat.HasValue)
         {
             scene.Skill(feat.Value);
@@ -53,9 +54,10 @@ internal sealed class TalentScene
         }
     }
 
-    private TalentScene(RectTransform board, int length, HeroPath path, int rank, int power)
+    private TalentScene(RectTransform board, int length, HeroPath path, int rank, int power, bool bounce)
     {
         _board = board;
+        _bounce = bounce;
         _power = power;
         _rank = rank;
         _step = length == 4 ? new Vector2(117, -40) : new Vector2(138, -49);
@@ -78,7 +80,16 @@ internal sealed class TalentScene
         }
     }
 
-    private Vector2 Cell(int i) => _origin + _step * i;
+    private Vector2 Cell(int i)
+    {
+        // The extra target stands off the line of the throw, unlike Split.
+        var point = _origin + _step * i;
+        if (_bounce && i == 3)
+        {
+            point.y -= 2 * _step.y;
+        }
+        return point;
+    }
     private Vector2 At(int i) => Cell(i) + Vector2.up * 19;
     private static float Phase(float time, float start, float duration = .48f) =>
         Mathf.SmoothStep(0, 1, (time - start) / duration);

@@ -33,6 +33,14 @@ namespace Viking.Tests
             Assert.IsNotNull(box.GetComponentInChildren(GameType("AxeThrow")));
             CheckDamage("Кулак", 1);
             yield return Snapshot("axe-and-rune");
+            int drop = (int)Read(box, "Number");
+            yield return ReopenTurn(true);
+            build = Read(Hero, "Build");
+            box = (Component)Call(Map, "GetCellWithNumber", drop);
+            Assert.IsNotNull(Read(box, "Pickup"));
+            Assert.IsNotNull(box.GetComponentInChildren(GameType("AxeThrow")));
+            Assert.AreEqual(false, Read(Read(Hero, "Model"), "IsHaveWeapon"));
+            CheckDamage("Кулак", 1);
             Tap(Cell(Hero));
             Tap(box);
             yield return Ready();
@@ -40,7 +48,7 @@ namespace Viking.Tests
             Assert.IsNull(Read(box, "Pickup"));
             Assert.AreEqual(2, (int)Read(build, "StrikeRunes") + (int)Read(build, "ShieldRunes"));
             Assert.AreEqual(true, Read(Read(Hero, "Model"), "IsHaveWeapon"));
-            CheckDamage("Удар", 4);
+            CheckDamage("Удар", 3);
         }
 
         [UnityTest]
@@ -65,6 +73,13 @@ namespace Viking.Tests
             Assert.AreEqual(false, Call(Map, "IsExit", landing));
             yield return new WaitForSeconds(.46f);
             yield return Snapshot("dropped-shield");
+            int shieldCell = (int)Read(landing, "Number");
+            yield return ReopenTurn();
+            sprite = Hero.transform.Find("Saga").GetComponent<SpriteRenderer>();
+            build = Read(Hero, "Build");
+            landing = LandscapeCells().Single(c => Read(c, "DroppedShield") != null);
+            Assert.AreEqual(shieldCell, Read(landing, "Number"));
+            Assert.AreEqual(0, Read(build, "ArmorPoints"));
             Damage(Hero, 1);
             Assert.AreEqual(health - 1, Read(Hero, "XP"));
             for (int i = 0; i < 2 && !ReferenceEquals(Cell(Hero), landing); i++)

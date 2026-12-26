@@ -154,8 +154,14 @@ namespace Viking.Tests
             yield return Until(() => CanPress("Rune 1"), "power to shield");
             Assert.IsFalse(CanPress("Rune 2"));
             yield return Snapshot("field-forge");
+            var button = GameObject.Find("Rune 1");
+            yield return Until(() => button.GetComponent<UnityEngine.UI.Image>().depth >= 0, "forge buttons drawn");
+            var hint = HoverSheet(button, "Rune 1Hint");
+            Assert.AreEqual("Руна щита", TalentLabel(hint, "Label"));
+            yield return Snapshot("field-forge-hint");
             PressVisibleButton("RuneChoice/Cancel");
             yield return Until(() => !GameObject.Find("RuneChoice"), "cancel trade");
+            Assert.IsNull(GameObject.Find("Rune 1Hint"));
             Assert.AreEqual(2, Read(build, "StrikeRunes"));
             Assert.AreEqual(false, Read(field, "_exchanged"));
             Tap(forge);
@@ -178,6 +184,16 @@ namespace Viking.Tests
             var items = LandscapeCells().Select(c => Read(c, "Pickup"))
                 .Where(item => item != null && (bool)Read(item, "Linked")).ToArray();
             Assert.AreEqual(2, items.Length);
+            foreach (var item in items)
+            {
+                Assert.IsTrue(((Component)item).transform.Find("Rune glow"));
+            }
+            foreach (string key in new[] { "_chain", "_horn", "_ice" })
+            {
+                var cell = Read(field, key);
+                Assert.That((int)Read(cell, "X"), Is.InRange(1, (int)Read(Model, "X") - 2), key);
+                Assert.That((int)Read(cell, "Y"), Is.InRange(1, (int)Read(Model, "Y") - 4), key);
+            }
             var red = items.Single(item => Read(item, "Kind").ToString() == "Power");
             var blue = items.Single(item => Read(item, "Kind").ToString() == "Shield");
             Assert.IsTrue(CanPress("Push"));
@@ -191,6 +207,15 @@ namespace Viking.Tests
             }
             Assert.IsTrue(danger.Cast<object>().All(c => (Color)Read(c, "ColorNow") == Color.red));
             yield return Snapshot("field-relics");
+            var runeHint = GameType("BattleHint").GetMethod("ShowGroundRune",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            runeHint.Invoke(null, new[] { red });
+            Canvas.ForceUpdateCanvases();
+            var side = GameObject.Find("GroundRuneHint").GetComponent<RectTransform>();
+            Assert.Less(side.anchoredPosition.x + side.rect.width / 2, 340);
+            Assert.AreEqual("Руна удара", TalentLabel(side, "Label"));
+            Assert.IsFalse(side.GetComponent<UnityEngine.UI.Image>().raycastTarget);
+            yield return Snapshot("field-ground-hint");
 
             var power = Enum.Parse(GameType("FloorObject"), "Power");
             Assert.AreEqual(true, Call(build, "TryStoreRune", power));
@@ -198,6 +223,7 @@ namespace Viking.Tests
             Assert.AreEqual(false, Call(red, "Collect", true), "full power should leave partner available");
             Assert.AreEqual(true, Read(blue, "Available"));
             Assert.AreEqual(true, Call(blue, "Collect", true));
+            Assert.IsNull(GameObject.Find("GroundRuneHint"));
             Assert.AreEqual(false, Call(red, "Collect", true));
             Assert.AreEqual(1, Read(build, "ShieldRunes"));
             Assert.AreEqual(2, Read(build, "StrikeRunes"));
@@ -207,6 +233,8 @@ namespace Viking.Tests
             Assert.AreEqual(false, Read(ice, "CanEnemyEnter"));
             Assert.AreEqual(true, Read(horn, "CanEnemyEnter"));
             PlaceForField(ice);
+            Assert.IsTrue(((Component)ice).transform.Find("Stone/Ice warning"));
+            yield return Snapshot("ice-occupied");
             FieldCall("AfterTurnAsync", Map);
             Assert.AreSame(ice, Read(field, "_ice"));
             Assert.AreEqual(true, Read(ice, "AvoidIce"));
@@ -219,6 +247,7 @@ namespace Viking.Tests
             FieldCall("AfterTurnAsync", Map);
             Assert.AreEqual(1, Read(field, "_hornResponses"));
             Assert.IsNull(Read(field, "_ice"));
+            Assert.IsTrue(((Component)ice).transform.Find("Ice shatter"));
             Assert.AreEqual(Read(ice, "DefaultColor"), Read(ice, "ColorNow"));
         }
     }

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 internal static class HubBanner
 {
     private const float LetterSize = 51;
-    private const float NameWidth = 350;
+    private const float NameWidth = 288;
 
     internal static string Name
     {
@@ -19,17 +19,35 @@ internal static class HubBanner
 
     internal static void Draw(RectTransform page, string heading, bool shop, Action refresh)
     {
-        var banner = HubUi.Art(page, "Banner", SagaArt.Trim(shop ? 1 : 0), 960, 75, 710, 104);
-        var title = HubUi.Text(page, "Heading", heading, shop ? 59 : LetterSize,
-            960, 75, shop ? 403 : NameWidth, 80, SagaMenu.Cream, true);
+        var banner = HubBanners.Panel(page, "Banner", BannerArt.Banner, 960, 66, .8f);
+        bool original = shop || string.IsNullOrWhiteSpace(BootStrap.GameInfoManager.Pack.HubName);
+        var title = HubBanners.Text(page, "Heading", heading, shop ? 48 : LetterSize,
+            original ? 960 : 938, 66, original ? 332 : 288, 80, HubBanners.Cream);
         title.richText = false;
         title.parseCtrlCharacters = false;
         if (shop)
         {
             return;
         }
-        HubUi.Art(page, "Pen", HubUi.Symbol(1), 1152, 75, 35, 35);
-        HubUi.Bind(banner.rectTransform, () => Rename(page, refresh));
+        HubBanners.Panel(page, "Pen", BannerArt.Pen, original ? 1088 : 1112, 66, .6f);
+        HubUi.Bind(banner, () => Rename(page, refresh));
+    }
+
+    internal static void Wallet(RectTransform page, Action refresh)
+    {
+        var wallet = HubUi.Box(page, "Wallet", 280, 68, 560, 136);
+        HubBanners.Panel(wallet, "Coin", BannerArt.Gold, 154, 68);
+        HubBanners.Text(wallet, "Gold", Expedition.Gold.ToString(), 44, 153, 67, 103, 70,
+            new Color32(255, 206, 84, 255)).fontSizeMin = 14;
+        HubUi.Bind(HubBanners.Panel(wallet, "AddGold", BannerArt.Plus, 244, 68, .6f),
+            () => HubMarket.Open(page, false, refresh));
+        var gem = HubBanners.Panel(wallet, "Gem", BannerArt.Gems, 423, 68);
+        HubBanners.Text(wallet, "Stones", Fellowship.Stones.ToString(), 44, 422, 67, 103, 70,
+            new Color32(129, 230, 255, 255)).fontSizeMin = 14;
+        HubUi.Bind(gem, () => HubUi.Alert(page, DataBook.Text("HubView.Gems",
+            "Синие самоцветы иногда выпадают из поверженных редких врагов.")));
+        HubUi.Bind(HubBanners.Panel(wallet, "AddGems", BannerArt.Plus, 512, 68, .6f),
+            () => HubMarket.Open(page, true, refresh));
     }
 
     private static void Rename(RectTransform page, Action refresh)
@@ -43,7 +61,7 @@ internal static class HubBanner
         field.gameObject.SetActive(false);
         var area = HubUi.Box(field, "Viewport", 304, 57, 518, 82);
         area.gameObject.AddComponent<RectMask2D>();
-        var label = HubUi.Text(area, "Text", "", LetterSize, 259, 41, 518, 82, SagaMenu.Cream, true);
+        var label = HubBanners.Text(area, "Text", "", LetterSize, 259, 41, 518, 82, SagaMenu.Cream);
         // TMP_InputField scrolls the caret relative to an anchored position of zero.
         SagaMenu.Place(label.transform);
         label.richText = false;

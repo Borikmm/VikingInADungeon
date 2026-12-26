@@ -60,8 +60,8 @@ public sealed class PathGuide : MonoBehaviour
             },
             HeroPath.Thrower => new[]
             {
-                First(DataBook.Text("PathGuide.22", "Дальний бросок"), DataBook.Text("PathGuide.23", "Целься на расстоянии до трёх клеток."),
-                    DataBook.Text("PathGuide.24", "Топор останется на клетке цели.")),
+                First(DataBook.Text("PathGuide.22", "Дальний бросок"), DataBook.Text("PathGuide.23", "Дальность броска — до трёх клеток."),
+                    DataBook.Format("PathGuide.24", $"Бонус +{RunBuild.PathDamage} к урону действует только при броске.")),
                 Second(DataBook.Text("PathGuide.25", "Возврат топора"), DataBook.Text("PathGuide.26", "Нажми «Ждать», и топор вернётся в руку."),
                     DataBook.Text("PathGuide.27", "За это время враги сделают ход."))
             },

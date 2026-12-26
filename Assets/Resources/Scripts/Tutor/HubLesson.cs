@@ -9,14 +9,14 @@ public static class HubLesson
             DataBook.Text("HubLesson.03", "Пиво из бочки даёт два синих сердца на поход."),
             DataBook.Text("HubLesson.18", "У пещеры можно начать поход."), DrawMarket),
         new LessonSlide(DataBook.Text("HubLesson.05", "Снаряжение"), DataBook.Text("HubLesson.06", "Оружие усиливает атаки, одежда даёт сердца."),
-            DataBook.Text("HubLesson.07", "За победу на 100-м этаже −1 к прочности."),
-            DataBook.Text("HubLesson.08", "При поражении потеряешь всё, что взял."), card => LessonCard.Icon(card, HubArt.Weapon(2)), true),
+            DataBook.Text("HubLesson.07", "Победа на 100-м этаже стоит 1 прочности."),
+            DataBook.Text("HubLesson.08", "Поражение без страховки лишит тебя вещей."), card => LessonCard.Icon(card, HubArt.Weapon(2)), true),
         new LessonSlide(DataBook.Text("HubLesson.09", "Рюкзак"), DataBook.Text("HubLesson.10", "Бери зелья и бомбы с собой."),
             DataBook.Text("HubLesson.11", "В бою нажми на предмет, чтобы его применить."),
             DataBook.Text("HubLesson.12", "Новый слот останется с тобой навсегда."), card => LessonCard.Icon(card, HubArt.Bag)),
         new LessonSlide(DataBook.Text("HubLesson.13", "Страховка"), DataBook.Text("HubLesson.14", "Положи страховку в рюкзак до вылазки."),
-            DataBook.Text("HubLesson.15", "Если проиграешь, она спасёт твои вещи."),
-            DataBook.Text("HubLesson.16", "Страховка сработает один раз."), card => LessonCard.Icon(card, HubArt.Icon(Expedition.Item("insurance"))))
+            DataBook.Text("HubLesson.15", "При поражении припасы сохранятся."),
+            DataBook.Text("HubLesson.16", "У вещей −1 к прочности. При 0 они ломаются."), card => LessonCard.Icon(card, HubArt.Icon(Expedition.Item("insurance"))))
     };
 
     private static void DrawMarket(RectTransform card)

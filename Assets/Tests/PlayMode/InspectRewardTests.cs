@@ -205,6 +205,11 @@ namespace Viking.Tests
             Call(panel, "SetRewards", 4);
             Assert.AreEqual(3, RewardButtons().Length);
             Assert.IsTrue(RewardButtons().All(button => (bool)Read(RewardOf(button), "IsPath")));
+            Canvas.ForceUpdateCanvases();
+            var subtitle = panel.transform.Find("Heading").GetChild(1).GetComponent("TextMeshProUGUI");
+            StringAssert.Contains("только при броске", (string)Read(subtitle, "text"));
+            Assert.IsFalse((bool)Read(subtitle, "isTextOverflowing"));
+            yield return Snapshot("thrower-bonus");
 
             Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
             foreach (int floor in new[] { 22, 23, 24, 26, 99 })

@@ -82,7 +82,7 @@ public class MenuManager : MonoBehaviour
             HallWelcome.Choose(_classManager.transform.parent, Begin, Depart);
             return;
         }
-        if (Campaign.NextFloor == 1)
+        if (!Campaign.InProgress && Campaign.NextFloor == 1)
         {
             Begin(1, HeroPath.None);
             return;
@@ -117,7 +117,7 @@ public class MenuManager : MonoBehaviour
     private static void Depart()
     {
         Campaign.PrepareHero();
-        if (Campaign.NextFloor == 1 && (bool)BootStrap.GameInfoManager.GetProperty("newGame") == true)
+        if (!Campaign.InProgress && Campaign.NextFloor == 1 && (bool)BootStrap.GameInfoManager.GetProperty("newGame") == true)
         {
             BootStrap.LoadScene(2);
         }

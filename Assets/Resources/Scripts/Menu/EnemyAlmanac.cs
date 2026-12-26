@@ -15,7 +15,7 @@ internal static class EnemyAlmanac
             DataBook.Text("EnemyAlmanac.07", "У него много здоровья. Идёт на одну\nклетку и атакует вблизи."),
             DataBook.Text("EnemyAlmanac.08", "Ослабь его издалека, пока он идёт.")),
         (EnemyType.archer, 5, DataBook.Text("EnemyAlmanac.09", "Лучник"), DataBook.Text("EnemyAlmanac.10", "Скелет-лучник"),
-            DataBook.Text("EnemyAlmanac.11", "Стреляет по диагонали на 1–3 клетки\nдаже через ямы. Вблизи отступает."),
+            DataBook.Text("EnemyAlmanac.11", "Стреляет на 1–3 клетки по вертикали\nи диагоналям, даже через ямы."),
             DataBook.Text("EnemyAlmanac.12", "Сойди с линии выстрела.")),
         (EnemyType.killer, 7, DataBook.Text("EnemyAlmanac.13", "Убийца"), DataBook.Text("EnemyAlmanac.14", "Скелет-убийца"),
             DataBook.Text("EnemyAlmanac.15", "За ход проходит до двух клеток.\nБьёт сильно, но лишь вблизи."),

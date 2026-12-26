@@ -19,6 +19,10 @@ namespace Viking.Tests
             var disc = GameObject.Find("DamageMedallion");
             Assert.IsNotNull(disc);
             Assert.IsFalse(disc.GetComponent<Image>().raycastTarget);
+            Assert.AreEqual("ForgePanel0", disc.GetComponent<Image>().sprite.name);
+            Assert.AreEqual(new Vector2(309, 119), ((RectTransform)disc.transform).sizeDelta);
+            Assert.AreEqual(new Vector2(171, -284), ((RectTransform)disc.transform).anchoredPosition);
+            Assert.AreEqual(Color.black, disc.transform.Find("DamageValue").GetComponent<Graphic>().color);
             foreach (var label in disc.GetComponentsInChildren<Graphic>())
             {
                 Assert.AreEqual(label.name == "DamageValue", label.raycastTarget, label.name);
@@ -32,7 +36,7 @@ namespace Viking.Tests
                 "Кулак" => "Fist0",
                 "Нож" => "Symbols6",
                 "Выстрел" => "Objects4",
-                _ => "Arsenal0"
+                _ => "ForgeAxe0"
             };
             Assert.AreEqual(expected, symbol.sprite.name);
             Assert.AreEqual(action == "Бросок", disc.transform.Find("ThrowPreview").GetComponent<Image>().enabled);
@@ -60,10 +64,13 @@ namespace Viking.Tests
             yield return Ready();
         }
 
-        private static Transform InspectDamage(string target = "DamageValue")
+        private static Transform InspectDamage(string target = "DamageValue") =>
+            HoverSheet(GameObject.Find(target), "DamageBreakdown");
+
+        private static Transform HoverSheet(GameObject target, string sheetName)
         {
             Canvas.ForceUpdateCanvases();
-            var area = (RectTransform)GameObject.Find(target).transform;
+            var area = (RectTransform)target.transform;
             var canvas = area.GetComponentInParent<Canvas>().rootCanvas;
             var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             var pointer = new PointerEventData(EventSystem.current)
@@ -72,11 +79,11 @@ namespace Viking.Tests
             };
             var hits = new List<RaycastResult>();
             EventSystem.current.RaycastAll(pointer, hits);
-            Assert.IsNotEmpty(hits);
+            Assert.IsNotEmpty(hits, $"{target.name} at {pointer.position}, depth {target.GetComponent<Graphic>().depth}");
             Assert.AreSame(area.gameObject, hits[0].gameObject);
             ExecuteEvents.Execute(area.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
             Canvas.ForceUpdateCanvases();
-            var sheet = GameObject.Find("DamageBreakdown");
+            var sheet = GameObject.Find(sheetName);
             Assert.IsNotNull(sheet);
             foreach (var graphic in sheet.GetComponentsInChildren<Graphic>())
             {
@@ -90,6 +97,48 @@ namespace Viking.Tests
             ExecuteEvents.Execute(GameObject.Find(target), new PointerEventData(EventSystem.current),
                 ExecuteEvents.pointerExitHandler);
             Assert.IsNull(GameObject.Find("DamageBreakdown"));
+        }
+
+        [UnityTest]
+        public IEnumerator RunHintsExplainRunesWalletAndConsumedSupplies()
+        {
+            yield return LoadDamageHero(@"{""Stage5"":1,""FirstBlood"":1}", false);
+            var build = Read(Hero, "Build");
+            var hud = GameObject.Find("DamageMedallion").transform.parent;
+            foreach (string rune in new[] { "Power", "Shield" })
+            {
+                Call(build, "TryStoreRune", Enum.Parse(GameType("FloorObject"), rune));
+                Call(Hero, "RefreshStatus");
+                var badge = hud.Find(rune).gameObject;
+                Assert.IsTrue(badge.activeInHierarchy && badge.GetComponent<Image>().raycastTarget, rune);
+                // The raycaster skips a newly activated CanvasRenderer until its first draw.
+                yield return Until(() => badge.GetComponent<Image>().depth >= 0, rune + " badge drawn");
+                var panel = HoverSheet(badge, rune + "Hint");
+                var description = panel.GetChild(panel.childCount - 1).GetComponent("TextMeshProUGUI");
+                Assert.IsFalse((bool)Read(description, "isTextOverflowing"));
+                StringAssert.Contains("урона", (string)Read(description, "text"));
+                if (rune == "Shield") yield return Snapshot("shield-rune-hint");
+                ExecuteEvents.Execute(badge, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+                Assert.IsNull(GameObject.Find(rune + "Hint"));
+            }
+
+            var wallet = GameObject.Find("Supplies/Wallet");
+            var stones = HoverSheet(wallet, "WalletHint");
+            Assert.IsNotNull(stones.Find("Gem"));
+            yield return Snapshot("gem-wallet-hint");
+            Assert.AreEqual(Read(Read(HubPack, "Journey"), "Gems").ToString(), TalentLabel(stones, "Label"));
+            ExecuteEvents.Execute(wallet, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+
+            ((IList)Read(HubPack, "Stock")).Add("power");
+            ((IList)Read(HubPack, "Bag")).Add("power");
+            Call(Find("ExpeditionBar"), "UpdateBag");
+            var item = HoverSheet(GameObject.Find("Supply0"), "Supply0Hint");
+            Assert.AreEqual("Сила", TalentLabel(item, "Label"));
+            yield return Snapshot("item-effect-hint");
+            Assert.IsNull(GameObject.Find("WalletHint"));
+            Click("Supply0");
+            Assert.IsNull(GameObject.Find("Supply0Hint"));
+            Assert.IsTrue((int)Read(build, "EmpoweredTurns") > 0);
         }
 
         [UnityTest]
@@ -153,11 +202,13 @@ namespace Viking.Tests
             Call(build, "TryStoreRune", Enum.Parse(GameType("FloorObject"), "Power"));
             Call(build, "Descend", false, Enum.Parse(GameType("FloorBonus"), "Strike"));
             Call(Hero, "RefreshStatus");
-            CheckDamage("Удар", 8);
+            CheckDamage("Удар", 7);
+            Assert.IsNull(InspectDamage().Find("Path"));
+            LeaveDamage();
             Click("RangeAttack");
             CheckDamage("Бросок", 9);
             Click("Meele attack");
-            CheckDamage("Удар", 8);
+            CheckDamage("Удар", 7);
             Click("RangeAttack");
             Assert.AreEqual(1, Read(build, "StrikeRunes"));
             Assert.AreEqual("Strike", Read(build, "Bonus").ToString());
@@ -169,10 +220,10 @@ namespace Viking.Tests
             Assert.AreEqual("None", Read(build, "Bonus").ToString());
             CheckDamage("Кулак", 1);
             yield return DescendWithoutCards();
-            CheckDamage("Удар", 3);
+            CheckDamage("Удар", 2);
             Call(build, "Descend", true, Enum.Parse(GameType("FloorBonus"), "None"));
             Click("Meele attack");
-            CheckDamage("Удар", 7);
+            CheckDamage("Удар", 6);
             Click("RangeAttack");
             CheckDamage("Бросок", 9);
         }

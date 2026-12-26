@@ -15,7 +15,7 @@ public enum PathTalent
     Attack, Support
 }
 
-public sealed class RunBuild
+public sealed partial class RunBuild
 {
     public static int Capacity => DataBook.Int("archer.quiver", 5); // Вместимость колчана
     public static int RuneCapacity => DataBook.Int("rune.capacity", 2); // Максимум рун каждого вида

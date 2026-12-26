@@ -44,9 +44,10 @@ public struct RunIncome
     public int Lamp;
     public int Heart;
     public int Other;
+    public int Record;
     public int Gems;
     public int TotalGold(int runes) => (int)Math.Min(int.MaxValue,
-        (long)Enemies + Rare + Lamp + Heart + Other + runes);
+        (long)Enemies + Rare + Lamp + Heart + Other + Record + runes);
 }
 
 [Serializable]
@@ -138,7 +139,9 @@ public sealed class ExpeditionPack
 
     public int Life(GearItem item)
     {
-        return Stock.Contains(item.Id) ? Math.Max(0, item.Life - Wear.Count(id => id == item.Id)) : 0;
+        // A balance update can lower the cap below the wear recorded by the old version.
+        // Leave the last charge on owned gear. Resolve removes it when that charge is spent.
+        return item.IsGear && Stock.Contains(item.Id) ? Math.Max(1, item.Life - Wear.Count(id => id == item.Id)) : 0;
     }
 
     public bool TryBuy(GearItem item, int cost)
@@ -203,27 +206,24 @@ public sealed class ExpeditionPack
 
     public bool Finish(bool won)
     {
-        if (!won && Take(Bag.IndexOf("insurance"), true))
-        {
-            return true;
-        }
-        if (!won)
+        bool insured = !won && Take(Bag.IndexOf("insurance"), true);
+        if (!won && !insured)
         {
             while (Take(Bag.Count - 1, true)) { }
         }
-        Skin = Resolve(Skin, won);
-        Axe = Resolve(Axe, won);
-        return false;
+        Skin = Resolve(Skin, won || insured);
+        Axe = Resolve(Axe, won || insured);
+        return insured;
     }
 
-    private string Resolve(string id, bool won)
+    private string Resolve(string id, bool keepGear)
     {
         var item = Expedition.Item(id);
         if (item == null)
         {
             return null;
         }
-        if (won && Life(item) > 1)
+        if (keepGear && Life(item) > 1)
         {
             Wear.Add(id);
             return id;
@@ -295,12 +295,15 @@ public static class Expedition
 
     internal static bool Save(bool changed = true)
     {
-        if (changed)
+        if (changed && !RunCheckpoint.DeferSave())
         {
-            BootStrap.GameInfoManager.ChangeProperty("pack", JsonUtility.ToJson(Pack));
+            WritePack();
         }
         return changed;
     }
+
+    internal static void WritePack() =>
+        BootStrap.GameInfoManager.ChangeProperty("pack", JsonUtility.ToJson(Pack));
 
     internal static void Reload()
     {
@@ -313,17 +316,17 @@ public static class Expedition
         int radius = DataBook.Int("bomb.radius", 1);
         return new[]
         {
-            new GearItem("skin1", DataBook.Text("Expedition.01", "Дружинник"), DataBook.Text("Expedition.02", "Кожаный доспех дружинника."), GearKind.Skin, 66, 1, 1, 3),
-            new GearItem("skin2", DataBook.Text("Expedition.03", "Ярл севера"), DataBook.Text("Expedition.04", "Стальные латы и плащ ярла."), GearKind.Skin, 204, 3, 2, 5),
-            new GearItem("skin3", DataBook.Text("Expedition.23", "Ледяной волк"), DataBook.Text("Expedition.24", "Стальные пластины из ледяных шахт."), GearKind.Skin, 468, 5, 3, 6),
-            new GearItem("skin4", DataBook.Text("Expedition.25", "Дракон"), DataBook.Text("Expedition.26", "Чешуя дракона поверх кольчуги."), GearKind.Skin, 864, 7, 4, 7),
+            new GearItem("skin1", DataBook.Text("Expedition.01", "Дружинник"), DataBook.Text("Expedition.02", "Кожаный доспех дружинника."), GearKind.Skin, 66, 1, 1, 2),
+            new GearItem("skin2", DataBook.Text("Expedition.03", "Ярл севера"), DataBook.Text("Expedition.04", "Стальные латы и плащ ярла."), GearKind.Skin, 204, 3, 2, 3),
+            new GearItem("skin3", DataBook.Text("Expedition.23", "Ледяной волк"), DataBook.Text("Expedition.24", "Стальные пластины из ледяных шахт."), GearKind.Skin, 468, 5, 3, 4),
+            new GearItem("skin4", DataBook.Text("Expedition.25", "Дракон"), DataBook.Text("Expedition.26", "Чешуя дракона поверх кольчуги."), GearKind.Skin, 864, 7, 4, 5),
             new GearItem("skin5", DataBook.Text("Expedition.27", "Асгард"), DataBook.Text("Expedition.28", "Доспехи хранителя звёздных врат."), GearKind.Skin, 1440, 10, 5, 8),
-            new GearItem("axe1", archer ? DataBook.Text("Expedition.05", "Ледяной лук") : DataBook.Text("Expedition.06", "Ледоруб"), DataBook.Text("Expedition.07", "Оружие из синей стали."), GearKind.Axe, 120, 1, 1, 3),
-            new GearItem("axe2", archer ? DataBook.Text("Expedition.08", "Лук грома") : DataBook.Text("Expedition.09", "Громобой"), DataBook.Text("Expedition.10", "Оружие с рунами грома."), GearKind.Axe, 342, 2, 2, 5),
-            new GearItem("axe3", DataBook.Text("Expedition.29", "Клык зимы"), DataBook.Text("Expedition.30", "На стали искрится иней."), GearKind.Axe, 564, 3, 3, 6),
-            new GearItem("axe4", DataBook.Text("Expedition.31", "Жар горы"), DataBook.Text("Expedition.32", "Гномы ковали его в сердце вулкана."), GearKind.Axe, 1008, 4, 4, 7),
+            new GearItem("axe1", archer ? DataBook.Text("Expedition.05", "Ледяной лук") : DataBook.Text("Expedition.06", "Ледоруб"), DataBook.Text("Expedition.07", "Оружие из синей стали."), GearKind.Axe, 120, 1, 1, 2),
+            new GearItem("axe2", archer ? DataBook.Text("Expedition.08", "Лук грома") : DataBook.Text("Expedition.09", "Громобой"), DataBook.Text("Expedition.10", "Оружие с рунами грома."), GearKind.Axe, 342, 2, 2, 3),
+            new GearItem("axe3", DataBook.Text("Expedition.29", "Клык зимы"), DataBook.Text("Expedition.30", "На стали искрится иней."), GearKind.Axe, 564, 3, 3, 4),
+            new GearItem("axe4", DataBook.Text("Expedition.31", "Жар горы"), DataBook.Text("Expedition.32", "Гномы ковали его в сердце вулкана."), GearKind.Axe, 1008, 4, 4, 5),
             new GearItem("axe5", DataBook.Text("Expedition.33", "Звездопад"), DataBook.Text("Expedition.34", "Золотые руны сияют даже в темноте."), GearKind.Axe, 1560, 5, 5, 8),
-            new GearItem("insurance", DataBook.Text("Expedition.11", "Страховка"), DataBook.Text("Expedition.12", "Спасёт вещи при поражении. Сработает сама."), GearKind.Insurance, 72),
+            new GearItem("insurance", DataBook.Text("Expedition.11", "Страховка"), DataBook.Text("Expedition.12", "При поражении спасает припасы. Оружие и доспехи теряют по 1 прочности и ломаются при 0."), GearKind.Insurance, 72),
             new GearItem("bomb", DataBook.Text("Expedition.13", "Бомба"), DataBook.Format("Expedition.14", $"Взрывается вокруг врага. Радиус — {radius}."), GearKind.Bomb, 34, 3),
             new GearItem("immunity", DataBook.Text("Expedition.15", "Бессмертие"), DataBook.Text("Expedition.16", "Не получаешь урон."), GearKind.Immunity, 58, 3),
             new GearItem("power", DataBook.Text("Expedition.17", "Сила"), DataBook.Format("Expedition.18", $"Усиливает атаки на {damage} хода."), GearKind.Power, 28, 2),

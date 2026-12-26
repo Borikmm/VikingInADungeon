@@ -18,6 +18,10 @@ public sealed class Brute : Warrior
         _warning.transform.SetParent(transform, false);
         SagaArt.Fit(_warning, EnemyArt.Windup, 0.61f, 0.36f, 69);
         _warning.enabled = false;
+        if (SavedState?.Charging == true)
+        {
+            StartCharging();
+        }
     }
 
     public override async UniTask Action()
@@ -64,6 +68,8 @@ public sealed class Brute : Warrior
             StopCharging();
         }
     }
+
+    internal override bool CanTargetHero(MapCell hero) => IsAdjacent((hero.X, hero.Y));
 
     private bool IsAdjacent((int, int) position) =>
         FlatHexGrid.Distance((ThisMapSell.X, ThisMapSell.Y), position) <= (IsRare ? DataBook.Int("rare.bruteRange", 2) : 1);

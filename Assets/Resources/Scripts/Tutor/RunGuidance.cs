@@ -60,6 +60,7 @@ public sealed class RunGuidance : MonoBehaviour
         LessonCard.Readable(symbol, 68);
         SagaHud.Place(symbol.transform, .5f, .5f, 90, 81);
         RefreshClass();
+        if (Campaign.InProgress && Profile.HasRead("Arrival")) return;
         Begin("Arrival", true);
         LessonBook.Arrival(_page, Close);
     }

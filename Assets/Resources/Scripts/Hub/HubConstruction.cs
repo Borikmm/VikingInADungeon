@@ -62,10 +62,11 @@ internal static class HubConstruction
         _ => DataBook.Text("HubBuild.Temple", "Дары храма усиливают героя навсегда. Каждый новый уровень храма открывает ещё один дар.")
     };
 
-    internal static void Draw(RectTransform page, int id, Action visit)
+    internal static void Draw(RectTransform page, int id, Action visit, Action close)
     {
         int cost = Cost(id);
         var board = HubUi.Plate(page, "Construction", 7, 960, 588, 1480, 765);
+        HubUi.Cross(board, "ShopBack", 1386, 94, () => close());
         HubUi.Art(board, "Shadow", HubArt.Shadow, 340, 548, 452, 86, false);
         HubUi.Art(board, "Plot", Scaffold(id), 340, 347, 482, 482);
         HubUi.Text(board, "Title", DataBook.Text("HubBuild.Title", "Строительство"),
@@ -79,7 +80,7 @@ internal static class HubConstruction
         {
             if (Expedition.Save(TryBuild(BootStrap.GameInfoManager.Pack, id)))
             {
-                BootStrap.MusicManager.PlaySound("Pickup");
+                BootStrap.MusicManager.PlaySound("BuildHammer");
                 visit();
             }
             else

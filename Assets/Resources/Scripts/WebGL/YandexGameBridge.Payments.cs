@@ -59,16 +59,7 @@ public sealed partial class YandexGameBridge
         var item = new Product { id = id };
         bool gems = item.Parse(true, out int amount);
         if (!gems && !item.Parse(false, out amount)) return false;
-        var pack = BootStrap.GameInfoManager.Pack;
-        if (!pack.PurchaseReceipts.Contains(token))
-        {
-            int balance = gems ? pack.Journey.Gems : pack.Gold;
-            if (balance > int.MaxValue - amount) return false;
-            pack.PurchaseReceipts.Add(token);
-            if (gems) pack.Journey.Gems += amount;
-            else pack.Credit(amount);
-        }
-        return Expedition.Save();
+        return BootStrap.GameInfoManager.SavePurchase(token, gems, amount);
     }
 
 #if UNITY_WEBGL && !UNITY_EDITOR

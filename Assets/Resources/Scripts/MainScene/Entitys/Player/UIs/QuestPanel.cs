@@ -74,6 +74,8 @@ public sealed class QuestPanel : MonoBehaviour
         _ammo = Badge("Quiver", SagaArt.Item(6));
         _power = Badge("Power", HubArt.Rune(1));
         _shield = Badge("Shield", HubArt.Rune(2));
+        BattleHint.Rune(_power.transform.parent.GetComponent<Image>(), true);
+        BattleHint.Rune(_shield.transform.parent.GetComponent<Image>(), false);
         _stance = Badge("Stance", SagaArt.Item(5));
         _strike = Badge("OpeningStrike", TalentArt.Get("strike"));
         _protected = Badge("Invulnerable", HubArt.Icon(Expedition.Item("immunity")));

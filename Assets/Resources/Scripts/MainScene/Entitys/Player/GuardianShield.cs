@@ -57,9 +57,10 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
         return cells[Random.Range(0, cells.Count)];
     }
 
-    internal static bool TryDrop(Player owner, SpriteRenderer actor)
+    internal static bool TryDrop(Player owner, SpriteRenderer actor) => Place(owner, actor, Landing(owner));
+
+    internal static bool Place(Player owner, SpriteRenderer actor, MapCell cell)
     {
-        var cell = Landing(owner);
         if (!cell)
         {
             // Completely surrounded. Retry once control returns and a cell is free.

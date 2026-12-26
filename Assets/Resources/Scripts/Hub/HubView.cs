@@ -98,31 +98,23 @@ public sealed class HubView : MonoBehaviour
         {
             HubUi.Art(_page, "Shade", null, 960, 540, Width, Height).color = new Color32(14, 6, 2, 141);
         }
-        var wallet = HubUi.Plate(_page, "Wallet", 7, 308, 77, 578, 121);
-        HubUi.Art(wallet, "Coin", HubArt.Coin, 61, 60, 62, 62);
-        HubUi.Text(wallet, "Gold", Expedition.Gold.ToString(), 44, 149, 60, 114, 76, SagaMenu.Gold);
-        HubUi.Action(wallet, "AddGold", 0, "+", 245, 60, 74, 74,
-            () => HubMarket.Open(_page, false, refresh));
-        HubUi.Art(wallet, "Gem", Allies.Gem, 332, 60, 62, 62);
-        HubUi.Text(wallet, "Stones", Fellowship.Stones.ToString(), 44, 413, 60, 100, 76, HubUi.Frost);
-        HubUi.Action(wallet, "AddGems", 0, "+", 509, 60, 74, 74,
-            () => HubMarket.Open(_page, true, refresh));
+        HubBanner.Wallet(_page, refresh);
         if (Fellowship.HasBone)
         {
-            var bone = HubUi.Plate(_page, "BossBone", 6, 1372, 77, 96, 96);
+            var bone = HubUi.Plate(_page, "BossBone", 6, 1409, 68, 96, 96);
             HubUi.Art(bone, "Bone", HubArt.BossBone, 48, 48, 73, 72);
             HubUi.Glint(bone, 68, 23);
         }
 
         HubBanner.Draw(_page, heading, shop, refresh);
-        HubUi.Action(_page, "HubHelp", 6, "?", shop ? 1658 : 1490, 77, 108, 108, () => HubLesson.Replay(transform));
-        if (shop)
+        HubUi.Bind(HubBanners.Panel(_page, "HubHelp", BannerArt.Help, 1550, 68, .6f),
+            () => HubLesson.Replay(transform));
+        if (!shop)
         {
-            HubUi.Cross(_page, "ShopBack", 1792, 77, OpenMap);
-        }
-        else
-        {
-            HubUi.Action(_page, "HubBack", 4, DataBook.Text("HubView.02", "В меню"), 1723, 77, 309, 111, () => Close(_back));
+            var menu = HubBanners.Panel(_page, "HubBack", BannerArt.Menu, 1752, 68);
+            HubBanners.Text(menu, "Caption", DataBook.Text("HubView.02", "В меню"),
+                37, 158, 48, 180, 66, HubBanners.Cream);
+            HubUi.Bind(menu, () => Close(_back));
         }
     }
 
@@ -156,9 +148,9 @@ public sealed class HubView : MonoBehaviour
             Barrel(0);
             Barrel(HubGround.Width - 1);
             HubShop.Inventory(_page, null, Inspect, OpenMap);
-            _notice = HubUi.Plate(_page, "Notice", 4, 960, 169, 980, 71);
-            HubUi.Text(_notice, "Risk", DataBook.Text("HubView.09",
-                "Без страховки при поражении потеряешь всё, что взял с собой."), 28, 490, 35, 854, 48, SagaMenu.Cream);
+            _notice = HubBanners.Panel(_page, "Notice", BannerArt.Notice, 960, 164);
+            HubBanners.Text(_notice, "Risk", DataBook.Text("HubView.09",
+                "Без страховки при поражении потеряешь всё, что взял с собой."), 28, 470, 33, 827, 48, HubBanners.Cream);
             if (BootStrap.GameInfoManager.Pack.Beer)
             {
                 _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
@@ -215,13 +207,21 @@ public sealed class HubView : MonoBehaviour
         float size = seat ? 111 : large ? plot ? 259 : 304 : plot ? 157 : temple ? 199 : 172;
         HubUi.Art(rect, "Stall", sprite, width / 2, height * .43f, size, size);
 
-        int tone = id switch { HubGround.Shrine => 4, HubGround.Forge => 1, HubGround.Armor => 2, HubGround.Supplies => 3, _ => 0 };
-        float signWidth = seat ? 181 : temple ? 344 : large ? 276 : 235;
-        float signHeight = seat ? 54 : large ? 67 : 61;
-        var sign = HubUi.Plate(rect, "Sign", tone, width / 2, height * .98f, signWidth, signHeight);
-        HubUi.Text(sign, "Caption", HubGround.Title(id), seat ? 27 : 33,
-            signWidth / 2, signHeight / 2, signWidth * .82f, signHeight * .74f, HubUi.Pale);
-        // The bottom of the wooden sign extends beyond the footprint button.
+        var frame = id switch
+        {
+            HubGround.Shrine => BannerArt.Temple,
+            HubGround.Forge => BannerArt.Forge,
+            HubGround.Armor => BannerArt.Armor,
+            HubGround.Supplies => BannerArt.Supplies,
+            HubGround.Gate => BannerArt.Gate,
+            _ => BannerArt.Tab
+        };
+        var sign = HubBanners.Panel(rect, "Sign", frame, width / 2,
+            height * .98f, seat ? .71f : 1);
+        var half = sign.rect.size * .5f;
+        HubBanners.Text(sign, "Caption", HubGround.Title(id), seat ? 27 : 32,
+            half.x, half.y - (seat ? 5 : 2), sign.rect.width - (seat ? 26 : 78), 51, HubBanners.Cream);
+        // The bottom of the sign extends beyond the footprint button.
         sign.GetComponent<Image>().raycastTarget = true;
         var focus = SagaFocus.Create(sign);
         if (seat && Fellowship.Selected == id - HubGround.Seats)
@@ -433,7 +433,7 @@ public sealed class HubView : MonoBehaviour
         {
             void Return() => Visit(id, preferred);
             Page(HubGround.Title(id), true, Return);
-            HubConstruction.Draw(_page, id, Return);
+            HubConstruction.Draw(_page, id, Return, OpenMap);
         }
         else if (id == HubGround.Shrine)
         {
@@ -483,7 +483,7 @@ public sealed class HubView : MonoBehaviour
     private void OpenTemple()
     {
         Page(HubGround.Title(HubGround.Shrine), true, OpenTemple);
-        TempleView.Draw(_page, () =>
+        TempleView.Draw(_page, OpenMap, () =>
         {
             OpenMap();
             TempleView.Celebrate(_page, OpenTemple);
@@ -494,7 +494,7 @@ public sealed class HubView : MonoBehaviour
     {
         _tour?.Next();
         Page(HubShop.Title(item), true, () => OpenShop(item));
-        HubShop.Draw(_page, item, OpenShop, _tour);
+        HubShop.Draw(_page, item, OpenShop, _tour, OpenMap);
         if (_tour == null)
         {
             HubShop.Inventory(_page, item, Inspect, OpenMap);

@@ -167,6 +167,42 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator BounceHitsOneNeighborOffTheFlightLineAndSpendsOnlyOnContact()
+        {
+            yield return OpenRouteBoard();
+            var target = (Component)Enemies[0];
+            PutWarrior(target, 2);
+            target.GetType().GetField("_xp", Members).SetValue(target, 9);
+            var skills = Train("Bounce");
+            var feat = Enum.Parse(GameType("Feat"), "Bounce");
+            Battle("Attack", Hero, target, 1, true, false, false);
+            Assert.AreEqual(2, Call(skills, "Remaining", feat));
+            yield return new WaitForSeconds(.4f);
+
+            var left = SpawnWarrior(2, 2);
+            yield return null;
+            left.GetType().GetField("_xp", Members).SetValue(left, 5);
+            Battle("Attack", Hero, target, 1, true, false, false);
+            Assert.AreEqual(4, Read(left, "XP"));
+            Assert.AreEqual(7, Read(target, "XP"));
+            Assert.AreEqual(1, Call(skills, "Remaining", feat));
+            yield return new WaitForSeconds(.4f);
+
+            PutWarrior(target, 5);
+            var right = SpawnWarrior(4, 2);
+            yield return null;
+            right.GetType().GetField("_xp", Members).SetValue(right, 4);
+            Battle("ThrownCrate", Hero, RouteCell(3, 2));
+            int a = (int)Read(left, "XP");
+            int b = (int)Read(right, "XP");
+            Assert.AreEqual(7, a + b);
+            Assert.AreEqual(4, Mathf.Max(a, b));
+            Assert.AreEqual(7, Read(target, "XP"));
+            Assert.AreEqual(0, Call(skills, "Remaining", feat));
+            yield return new WaitForSeconds(.4f);
+        }
+
+        [UnityTest]
         public IEnumerator ImprovedPinStopsBothMovesWithoutStoppingMelee()
         {
             yield return OpenRouteBoard();

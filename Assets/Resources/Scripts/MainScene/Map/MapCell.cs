@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -50,6 +51,7 @@ public class MapCell : MonoBehaviour
     private SpriteRenderer _renderer;
     private SpriteRenderer _stepMarker;
     private SpriteRenderer _rock;
+    private BattleHint _runeHint;
 
 
     public void Init(Color startColor)
@@ -74,6 +76,25 @@ public class MapCell : MonoBehaviour
         ColorNow = startColor;
     }
 
+    private void OnMouseEnter()
+    {
+        if (Pickup && Pickup.IsRune && Time.timeScale > 0 && !IsPointerOnInterface())
+        {
+            _runeHint = BattleHint.ShowGroundRune(Pickup);
+        }
+    }
+
+    private void OnMouseExit() => HideRune();
+
+    private void HideRune()
+    {
+        if (_runeHint)
+        {
+            _runeHint.Leave();
+            _runeHint = null;
+        }
+    }
+
     private void OnMouseOver()
     {
         bool leftDown = Input.GetMouseButtonDown(0);
@@ -83,6 +104,7 @@ public class MapCell : MonoBehaviour
             return;
         }
 
+        HideRune();
         if (leftDown)
         {
             BootStrap.EventBus.Raise(new OnCellLeftClick(X, Y));
@@ -158,26 +180,16 @@ public class MapCell : MonoBehaviour
 
     public void RemoveObjectInside(GameObject obj)
     {
-        var ind = ContainsObjects.IndexOf(obj);
-
-        if (ind != -1)
+        if (!ContainsObjects.Remove(obj))
         {
-            if (ContainsObjects[ind].GetComponent<BaseEntity>() != null)
-            {
-                EntityInside = null;
-            }
+            return;
         }
-
-
-        ContainsObjects.Remove(obj);
-
-        if (ContainsObjects.Count <= 0)
+        if (EntityInside && EntityInside.gameObject == obj)
         {
-            Hollow = !HasAlly;
+            EntityInside = null;
         }
-
+        Hollow = ContainsObjects.Count == 0 && !HasAlly && !EntityInside;
     }
-
 
     // Превращение клетки в пропасть
     public void MakeAbyss()
@@ -208,6 +220,19 @@ public class MapCell : MonoBehaviour
     }
 
 
+    // A separate stone layer keeps the normal path markers and danger tints intact.
+    internal SpriteRenderer PulseTile(string name, Color tint, float duration, Sprite surface = null)
+    {
+        var glow = new GameObject(name).AddComponent<SpriteRenderer>();
+        glow.transform.SetParent(_renderer.transform, false);
+        var size = _renderer.bounds.size;
+        SagaArt.Fit(glow, surface ? surface : _renderer.sprite, size.x, size.y, _renderer.sortingOrder + 1);
+        glow.color = tint;
+        glow.DOFade(tint.a + .40f, duration).SetEase(Ease.InOutSine)
+            .SetLoops(-1, LoopType.Yoyo).SetLink(glow.gameObject, LinkBehaviour.KillOnDisable);
+        return glow;
+    }
+
     public void SetStartColor()
     {
         SetTint(ColorNow);
@@ -215,7 +240,7 @@ public class MapCell : MonoBehaviour
 
     internal void SetTint(Color color, bool targetCrate = false, bool stepInDanger = false)
     {
-        if (IsBlocked)
+        if (IsRock || IsAbyss)
         {
             return;
         }

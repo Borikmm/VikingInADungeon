@@ -26,6 +26,40 @@ public sealed class ChainHound : Enemy, IShowRangeAttack
         _damage = Impact;
     }
 
+    internal void CaptureGuard(EnemySnapshot saved)
+    {
+        saved.Prisoner = _prisoner.Number;
+        saved.Previous = _previous ? _previous.Number : 0;
+        saved.Lane = _lane.Select(cell => cell.Number).ToArray();
+        saved.Splash = _splash.Select(cell => cell.Number).ToArray();
+        saved.FacingLeft = _spriteRenderer && _spriteRenderer.flipX;
+    }
+
+    private void RestoreGuard(EnemySnapshot saved)
+    {
+        _spriteRenderer.flipX = saved.FacingLeft;
+        _previous = saved.Previous > 0 ? Map.GetCellWithNumber(saved.Previous) : null;
+        if (saved.Lane == null || saved.Lane.Length == 0)
+        {
+            return;
+        }
+        void Mark(int[] indices, List<MapCell> cells, Color color)
+        {
+            foreach (int number in indices)
+            {
+                var cell = Map.GetCellWithNumber(number);
+                if (cell)
+                {
+                    cells.Add(cell);
+                    Map.Presenter.RecolorToAnyColorCell(cell, color);
+                }
+            }
+        }
+        Mark(saved.Lane, _lane, Color.red);
+        Mark(saved.Splash ?? System.Array.Empty<int>(), _splash, SplashTint);
+        ShowWindup();
+    }
+
     protected override void InitEntity()
     {
         _spriteRenderer.sprite = Allies.Portrait(3);
@@ -36,6 +70,10 @@ public sealed class ChainHound : Enemy, IShowRangeAttack
         _warning.transform.localPosition = new Vector3(.28f, .52f);
         SagaArt.Fit(_warning, DeathArt.Spark, .53f, .51f, 72);
         _warning.enabled = false;
+        if (SavedState != null)
+        {
+            RestoreGuard(SavedState);
+        }
     }
 
     public override void Move(MapCell target)
@@ -117,9 +155,14 @@ public sealed class ChainHound : Enemy, IShowRangeAttack
                 Map.Presenter.RecolorToAnyColorCell(edge, SplashTint);
             }
         }
+        ShowWindup();
+        BootStrap.MusicManager.PlaySound("Button");
+    }
+
+    private void ShowWindup()
+    {
         _warning.enabled = true;
         _windup = _warning.DOFade(.22f, .23f).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
-        BootStrap.MusicManager.PlaySound("Button");
     }
 
     internal int Threat(MapCell cell) => _lane.Contains(cell) ? Impact : _splash.Contains(cell) ? Splash : 0;

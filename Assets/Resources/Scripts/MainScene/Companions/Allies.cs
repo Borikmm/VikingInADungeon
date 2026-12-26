@@ -86,6 +86,69 @@ public sealed class Allies : MonoBehaviour
         }
     }
 
+    [System.Serializable]
+    internal struct Member
+    {
+        public int Id, Cell, Health, Armour;
+
+        internal Member(AllyUnit unit)
+        {
+            Id = unit.Id;
+            Cell = unit.ThisMapSell.Number;
+            Health = unit.XP;
+            Armour = unit.Guard;
+        }
+
+        internal AllyUnit Resume(Map map, bool visitor)
+        {
+            if (Cell <= 0) return null;
+            var unit = AllyUnit.Place(map, map.GetCellWithNumber(Cell), Id, visitor);
+            unit.Resume(Health, Armour);
+            return unit;
+        }
+    }
+
+    [System.Serializable]
+    internal struct Party
+    {
+        public bool Active, Used, Smithy, Forced;
+        public int Event;
+        public Member Visitor, Fighter;
+    }
+
+    internal static Party Capture(Map map)
+    {
+        var party = _current;
+        if (!party || party._map != map) return default;
+        return new Party
+        {
+            Active = true,
+            Event = party._eventId,
+            Smithy = Forge,
+            Forced = ForceField,
+            Used = party._used,
+            Visitor = party._rescue ? new Member(party._rescue) : default,
+            Fighter = party._summon && party._summon.IsAlife ? new Member(party._summon) : default
+        };
+    }
+
+    internal static void Resume(Map map, Party saved)
+    {
+        if (_current) _current.Close();
+        Forge = saved.Smithy;
+        ForceField = saved.Forced;
+        if (!saved.Active) return;
+
+        var party = _current = map.gameObject.AddComponent<Allies>();
+        party._map = map;
+        party._floor = Campaign.CurrentFloor;
+        party._eventId = saved.Event;
+        party._used = saved.Used;
+        party._rescue = saved.Visitor.Resume(map, true);
+        party._summon = saved.Fighter.Resume(map, false);
+        party._rare.AddRange(map.entitiesOnMap.OfType<Enemy>().Where(enemy => enemy.IsRare));
+    }
+
     internal static void RollRare(Map map, Enemy enemy)
     {
         if (_current && _current._map == map && (Campaign.BossReward || _current._forceRare) &&
@@ -177,6 +240,7 @@ public sealed class Allies : MonoBehaviour
         _used = true;
         Fellowship.ReadyFloor = _floor + Mathf.Max(1, Fellowship.Cooldown(id));
         _summon = AllyUnit.Place(_map, target, id, false);
+        RunCheckpoint.DeferSave();
         _map.Model.Player.RedrawMayBeMove();
         BootStrap.MusicManager.PlaySound("Pickup");
     }
@@ -202,7 +266,8 @@ public sealed class Allies : MonoBehaviour
     {
         var group = _current;
         if (group && group._map == map && actor is Enemy enemy && enemy is not DungeonBoss &&
-            enemy is not ChainHound && enemy is not Brute { IsCharging: true })
+            enemy is not ChainHound && enemy is not Brute { IsCharging: true } &&
+            !enemy.CanTargetHero(map.GetPlayerCell()))
         {
             if (InReach(enemy, group._rescue))
             {

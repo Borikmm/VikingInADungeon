@@ -280,6 +280,16 @@ namespace Viking.Tests
             yield return Ready();
             PressVisibleButton("OpenTree");
             yield return new WaitForSeconds(.35f);
+            CheckTreeNode("guardian", true, true);
+            CheckTreeNode("bastion1", true, true);
+            PressVisibleButton("TreeClose");
+            yield return Ready();
+            Call(Find("MSManager"), "ReloadLevel");
+            yield return null;
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            PressVisibleButton("OpenTree");
+            yield return new WaitForSeconds(.35f);
             CheckTreeNode("guardian", true, false);
             CheckTreeNode("bastion1", true, false);
             PressVisibleButton("TreeNode-bastion1");

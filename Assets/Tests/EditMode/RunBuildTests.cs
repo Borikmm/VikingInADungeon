@@ -108,16 +108,35 @@ namespace VikingInADungeon.Tests
         [TestCase("killer", 1, 2, 2, 2, 2, 3)]
         [TestCase("archer", 1, 1, 2, 1, 3, 1)]
         [TestCase("mag", 1, 1, 2, 1, 3, 1)]
-        public void AllRanksHaveDistinctCombatStats(string type, int hp1, int hit1, int hp2, int hit2, int hp3, int hit3)
+        public void BaseRanksHaveDistinctCombatStats(string type, int hp1, int hit1, int hp2, int hit2, int hp3, int hit3)
         {
             object enemy = Enum.Parse(EnemyType, type);
-            Assert.That(Stats(enemy, 1), Is.EqualTo((hp1, hit1)));
-            Assert.That(Stats(enemy, 2), Is.EqualTo((hp2, hit2)));
-            Assert.That(Stats(enemy, 3), Is.EqualTo((hp3, hit3)));
+            Assert.That(BaseStats(enemy, 1), Is.EqualTo((hp1, hit1)));
+            Assert.That(BaseStats(enemy, 2), Is.EqualTo((hp2, hit2)));
+            Assert.That(BaseStats(enemy, 3), Is.EqualTo((hp3, hit3)));
         }
 
         [Test]
-        public void OrdinaryWavesIntroduceArmourBeforeHeavyDamageAndLimitHeavyHits()
+        public void LiveStatsFollowTheDesignersWorkbookAtEveryRank()
+        {
+            var lookup = Type.GetType("DataBook, Assembly-CSharp", true).GetMethod("Int");
+            int Read(string key) => (int)lookup.Invoke(null, new object[] { key, -1 });
+            foreach (string type in new[] { "warrior", "tank", "brute", "killer", "archer", "mag" })
+            {
+                object enemy = Enum.Parse(EnemyType, type);
+                for (int rank = 1; rank <= 3; rank++)
+                {
+                    string key = type + "." + rank;
+                    var expected = (Read(key + ".hp"), Read(key + ".damage"));
+                    Assert.Positive(expected.Item1, key);
+                    Assert.Positive(expected.Item2, key);
+                    Assert.AreEqual(expected, Stats(enemy, rank), key);
+                }
+            }
+        }
+
+        [Test]
+        public void BaseWavesIntroduceArmourBeforeHeavyDamageAndLimitHeavyHits()
         {
             var seen = new HashSet<(string, int)>();
             for (int floor = 1; floor <= LastOrdinaryFloor; floor++)
@@ -143,7 +162,7 @@ namespace VikingInADungeon.Tests
                         {
                             Assert.That(rank, Is.EqualTo(1), $"First warrior on floor {floor}");
                         }
-                        if (Stats(enemy, rank).damage >= 2)
+                        if (BaseStats(enemy, rank).damage >= 2)
                         {
                             heavyHits++;
                         }
@@ -163,6 +182,13 @@ namespace VikingInADungeon.Tests
                 Assert.That(heavyHits, Is.InRange(minimum, maximum), $"Floor {floor}");
             }
             Assert.That(seen.Count, Is.EqualTo(18), "All six enemy types should appear at all three ranks");
+        }
+
+        private static (int hp, int damage) BaseStats(object enemy, int rank)
+        {
+            return ((int, int))RanksType.GetMethod("BaseStats",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                .Invoke(null, new[] { enemy, rank });
         }
 
         private static (int hp, int damage) Stats(object enemy, int rank)
@@ -343,7 +369,7 @@ namespace VikingInADungeon.Tests
             Assert.That(Read<int>("Reflection"), Is.Zero);
             Assert.That(Call("Throw", 7), Is.EqualTo(11));
             Assert.That(Call("Attack", 2, false), Is.EqualTo(1));
-            Assert.That(Call("Attack", 5, true), Is.EqualTo(9));
+            Assert.That(Call("Attack", 5, true), Is.EqualTo(8));
         }
 
         [Test]
@@ -418,7 +444,7 @@ namespace VikingInADungeon.Tests
             Assert.AreEqual(4, Read<int>("SupportRank"));
             Assert.AreEqual(2, Read<int>("AttackRank"));
             Descend("FreeStep");
-            Assert.That(Call("PreviewAttack", 1, true), Is.EqualTo(2));
+            Assert.That(Call("PreviewAttack", 1, true), Is.EqualTo(1));
             Assert.That(Call("PreviewThrow", 2), Is.EqualTo(5));
             Assert.That(events, Has.Count.EqualTo(6));
             Assert.That(Call("Throw", 2), Is.EqualTo(5));

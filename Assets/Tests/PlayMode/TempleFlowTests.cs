@@ -119,7 +119,7 @@ namespace Viking.Tests
             Damage(Hero, 999);
             yield return Until(() => CanPress("VisitHub"), "show six income rows");
             Assert.AreEqual(1306, ExpeditionValue("Gold"));
-            Assert.AreEqual("Этаж 25", TreeText("Canvas/GameOverPanel/Score"));
+            Assert.AreEqual("Этаж 25    •    Рекорд 0", TreeText("Canvas/GameOverPanel/Score"));
             yield return Until(() => TreeText("LootSummary").EndsWith("+72"), "all six sources included");
             var lines = GameObject.Find("GameOverPanel").GetComponentsInChildren<Transform>()
                 .Where(line => line.name == "IncomeAmount")
@@ -193,7 +193,8 @@ namespace Viking.Tests
             Assert.AreEqual(0, ExpeditionValue("Gold"));
             Assert.IsFalse(GameObject.Find("RaiseTemple"));
             yield return Snapshot("temple-max");
-            Click("ShopBack");
+            Assert.IsTrue(GameObject.Find("Wall/ShopBack/Cross"));
+            PressVisibleButton("ShopBack");
             Click("HubBack");
             yield return null;
             var loaded = System.Activator.CreateInstance(GameType("GameInfoManager"));

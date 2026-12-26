@@ -45,7 +45,7 @@ namespace Viking.Tests
                 int dx = Math.Abs(targetX - x);
                 int dy = Math.Abs(2 * (targetY - y) + (targetX & 1) - (x & 1));
                 bool expected = enemyType == "Archer"
-                    ? dx == dy && dx is 1 or 2 or 3
+                    ? (dx == dy && dx is 1 or 2 or 3) || (dx == 0 && dy is 2 or 4 or 6)
                     : (dx == 1 && dy == 1) || (dx == 0 && dy is 2 or 4) || (dx == 2 && dy == 0);
                 expected &= !(bool)Read(cell, "IsBlocked");
                 string where = $"{enemyType} ({x}, {y}) → ({targetX}, {targetY})";
@@ -211,7 +211,7 @@ namespace Viking.Tests
             yield return Snapshot("first-boss-victory");
             Assert.IsFalse(GameObject.Find("Hub"));
             int gold = (int)ExpeditionValue("Gold");
-            Assert.AreEqual(beforeVictory + 65 + 20, gold, "Boss bounty and one last heart");
+            Assert.AreEqual(beforeVictory + 65 + 20 + 40, gold, "Boss, last heart and record");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             Assert.AreEqual(gold, ExpeditionValue("Gold"));
@@ -222,8 +222,8 @@ namespace Viking.Tests
             Damage(Hero, 999);
             yield return Until(() => CanPress("Canvas/GameOverPanel/Button"), "defeat after the first boss");
             Assert.IsTrue((bool)JourneyValue("BossReward"));
-            Assert.IsFalse(CanPress("VisitHub"), "Boss victory alone cannot open the hub");
-            Assert.IsTrue(GameObject.Find("HubUnlock"));
+            Assert.AreEqual(gold >= 500, CanPress("VisitHub"), "Hub follows the gold threshold");
+            Assert.AreEqual(gold < 500, GameObject.Find("HubUnlock") != null);
             Click("Canvas/GameOverPanel/Button");
             yield return Loaded("Menu");
             Assert.IsFalse(GameObject.Find("Hub"));

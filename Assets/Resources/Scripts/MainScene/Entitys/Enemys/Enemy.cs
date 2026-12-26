@@ -32,6 +32,31 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     public EnemyType Type => _enemyType;
     public int Rank { get; private set; }
     public int Damage => _damage;
+    internal bool SpecialSpent => _spent;
+    internal EnemySnapshot SavedState { get; private set; }
+
+    internal void RestoreState(EnemySnapshot saved)
+    {
+        // Set stats before Start creates the badge and restores the active combat phase.
+        SavedState = saved;
+        _enemyType = saved.Type;
+        Rank = saved.Rank;
+        _xp = saved.Health;
+        FullHealth = saved.FullHealth;
+        _damage = saved.Damage;
+        IsRare = saved.Rare;
+        _spent = saved.Spent;
+        Rooted = saved.Rooted;
+        Silenced = saved.Silenced;
+        Dented = saved.Dented;
+        Intercepted = saved.Intercepted;
+    }
+
+    protected override void Start()
+    {
+        base.Start();
+        SavedState = null;
+    }
 
     // The guide can read these values as soon as the wave is placed, before Unity calls Start.
     internal void AssignRank(EnemyType type, int rank)
@@ -55,9 +80,13 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         FullHealth = _xp;
     }
 
+    protected bool SpecialReady => IsRare && !_spent;
+
+    internal virtual bool CanTargetHero(MapCell hero) => Allies.Distance(ThisMapSell, hero) == 1;
+
     protected bool UseSpecial()
     {
-        if (_spent || !IsRare)
+        if (!SpecialReady)
         {
             return false;
         }

@@ -48,41 +48,33 @@ public class PlayeArcherRangeAttackMode : PlayerMode
 
     public async override UniTask ModeAction(MapCell cell)
     {
-        if (!cell.Hollow)
+        bool chain = cell == _map.Events?.Chain;
+        var target = cell.EntityInside as Enemy;
+        if ((!chain && (!target || !target.IsAlife)) || !_thisPlayer.Build.TryShoot(out int damage))
         {
-            // Проверяем на клетке был враг
-            var target = cell.EntityInside;
-            if (target is Enemy && _thisPlayer.Build.TryShoot(out int damage))
-            {
-                // Проигрываем анимацию атаки
-
-
-
-
-                await ShoutAnimation(cell.transform);
-
-                Object.Destroy(_arrow);
-
-                bool result = await BattleSkills.Attack(_thisPlayer, (Enemy)target, damage);
-
-                if (result)
-                {
-                    AchievementsManager.Instance.AddProgress("Kill10Range", 1);
-                    AchievementsManager.Instance.AddProgress("Kill50Range", 1);
-                }
-                _map.Presenter.ClearPlayerMove();
-                if (!_thisPlayer.Build.CanShoot)
-                {
-                    BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
-                }
-
-            }
-
+            return;
         }
-
+        _map.Presenter.ClearPlayerMove();
+        await ShoutAnimation(cell.transform);
+        Object.Destroy(_arrow);
+        if (!_thisPlayer || !cell)
+        {
+            return;
+        }
+        if (chain)
+        {
+            await _map.Events.CutAsync();
+        }
+        else if (await BattleSkills.Attack(_thisPlayer, target, damage))
+        {
+            AchievementsManager.Instance.AddProgress("Kill10Range", 1);
+            AchievementsManager.Instance.AddProgress("Kill50Range", 1);
+        }
+        if (_thisPlayer && !_thisPlayer.Build.CanShoot)
+        {
+            BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
+        }
     }
-
-
 
     public override void ModeSeeCells()
     {
@@ -95,6 +87,11 @@ public class PlayeArcherRangeAttackMode : PlayerMode
         if (!_model.IsHaveWeapon)
         {
             return;
+        }
+        var chain = _map.Events?.Chain;
+        if (chain && FlatHexGrid.Distance((from.X, from.Y), (chain.X, chain.Y)) <= range)
+        {
+            _map.Presenter.RecolorToGreenCell(chain);
         }
         foreach (var enemy in _map.entitiesOnMap)
         {

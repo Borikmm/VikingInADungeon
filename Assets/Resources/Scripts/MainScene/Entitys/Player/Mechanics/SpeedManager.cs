@@ -1,6 +1,6 @@
 using System;
 
-public class SpeedManager
+public partial class SpeedManager
 {
     public const int MaxRank = 2;
     public int Speed { get; private set; }

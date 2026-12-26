@@ -55,10 +55,11 @@ internal static class TempleView
             .OnComplete(() => finished());
     }
 
-    internal static void Draw(RectTransform page, Action refresh)
+    internal static void Draw(RectTransform page, Action close, Action refresh)
     {
         int current = Temple.Level;
-        HubUi.Plate(page, "Wall", 7, 960, 597, 1812, 884);
+        var wall = HubUi.Plate(page, "Wall", 7, 960, 597, 1812, 884);
+        HubUi.Cross(wall, "ShopBack", 1732, 80, () => close());
         HubUi.Plate(page, "Sanctuary", 6, 384, 596, 565, 780);
         HubUi.Text(page, "Level", DataBook.Format("Temple.Level", $"Уровень {current} из 5"),
             53, 384, 304, 495, 82, SagaMenu.Gold, true);
@@ -84,25 +85,25 @@ internal static class TempleView
     {
         bool next = level == current + 1;
         bool owned = level <= current;
-        var row = HubUi.Plate(page, "Gift-" + level, next ? 2 : 6, 1241, 278 + (level - 1) * 159, 1094, 144);
+        var row = HubUi.Plate(page, "Gift-" + level, next ? 2 : 6, 1205, 278 + (level - 1) * 159, 1022, 144);
         var number = HubUi.Plate(row, "Badge", owned ? 0 : next ? 7 : 4, 82, 72, 81, 81);
         HubUi.Text(number, "Level", level.ToString(), 38, 40, 40, 60, 53, SagaMenu.Gold);
-        HubUi.Text(row, "Bonus", Gift(level), 32, 438, 72, 589, 96,
+        HubUi.Text(row, "Bonus", Gift(level), 32, 403, 72, 517, 96,
             owned ? HubUi.Mint : HubUi.Pale, wrap: true).alignment = TMPro.TextAlignmentOptions.MidlineLeft;
         HubUi.Bind(row, () => Choose(page, level, refresh));
         row.gameObject.AddComponent<TempleHover>();
         if (owned)
         {
             HubUi.Text(row, "Earned", DataBook.Text("Temple.Bought", "Получено"),
-                33, 897, 72, 265, 70, HubUi.Mint);
+                33, 826, 72, 265, 70, HubUi.Mint);
             return;
         }
 
         int gems = Temple.Gems(level);
-        HubUi.Price(row, gems > 0 ? 819 : 897, 72, Temple.Gold(level));
+        HubUi.Price(row, gems > 0 ? 748 : 826, 72, Temple.Gold(level));
         if (gems > 0)
         {
-            HubUi.Price(row, 976, 72, gems, true);
+            HubUi.Price(row, 905, 72, gems, true);
         }
     }
 

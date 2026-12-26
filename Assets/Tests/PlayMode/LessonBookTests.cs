@@ -140,7 +140,11 @@ namespace Viking.Tests
             yield return null;
             OpenMarketAfterDeath();
             Assert.IsNull(GameObject.Find("HubLessons"));
-            Click("HubHelp");
+            yield return null;
+            PressVisibleButton("HubHelp");
+            var tab = GameObject.Find("LessonsTab0").GetComponent<Button>().image;
+            Assert.AreEqual("Banners", tab.sprite.texture.name);
+            Assert.AreNotSame(tab.sprite, GameObject.Find("LessonsTab1").GetComponent<Button>().image.sprite);
             Assert.IsNotNull(GameObject.Find("Replay-Arrival"));
             Canvas.ForceUpdateCanvases();
             var scroll = GameObject.Find("LessonsList").GetComponent<ScrollRect>();
@@ -156,7 +160,7 @@ namespace Viking.Tests
             Assert.IsTrue(scroll.viewport.rect.Contains(scroll.viewport.InverseTransformPoint(
                 GameObject.Find("Replay-ShopLesson").transform.position)));
             yield return Snapshot("lessons-scroll");
-            Click("Replay-ShopLesson");
+            PressVisibleButton("Replay-ShopLesson");
             yield return Until(() => CanPress("GuideContinue"), "reopen shopping");
             yield return Snapshot("lessons-shop");
             int visits = 0;

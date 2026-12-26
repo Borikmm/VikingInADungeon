@@ -56,6 +56,8 @@ public class Mag : Enemy, IShowRangeAttack
         }
     }
 
+    internal override bool CanTargetHero(MapCell hero) => CanShootPlayer(ThisMapSell, hero);
+
     private bool CanShootPlayer(MapCell thisCell, MapCell playerCell)
     {
         var attackableCells = GetAttackableCells(thisCell.Number);

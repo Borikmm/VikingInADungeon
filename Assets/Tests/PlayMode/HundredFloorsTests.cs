@@ -219,13 +219,26 @@ namespace Viking.Tests
                 yield return Snapshot("boss-" + floor);
                 Damage(lord, 999);
                 yield return ReadDiscoveries();
+                if (floor == 100)
+                {
+                    yield return Until(() => CanPress("Canvas/GameOverPanel/Return"), "Final results");
+                    Assert.IsTrue(GameObject.Find("VictoryViking"));
+                    Assert.IsFalse(GameObject.Find("DefeatSkull"));
+                    Assert.AreEqual("Победа!", TreeText("ResultTitle"));
+                    Assert.AreEqual(100, Read(ExpeditionState(), "BestFloor"));
+                    yield return new WaitForSeconds(1.7f);
+                    yield return Snapshot("victory-100");
+                    Click("Canvas/GameOverPanel/Return");
+                }
                 yield return Loaded("Menu");
-                string action = floor == 50 ? "NewRun" : "FinishCampaign";
-                yield return Until(() => CanPress(action), "Victory without visiting the hub");
-                yield return new WaitForSeconds(.38f);
-                yield return Snapshot("victory-" + floor);
                 Assert.IsFalse(GameObject.Find("Hub"));
-                Click(action);
+                if (floor == 50)
+                {
+                    yield return Until(() => CanPress("NewRun"), "Victory without visiting the hub");
+                    yield return new WaitForSeconds(.38f);
+                    yield return Snapshot("victory-50");
+                    Click("NewRun");
+                }
                 Assert.AreEqual(floor == 50 ? 51 : 1, JourneyValue("NextFloor"));
                 if (floor == 100)
                 {
