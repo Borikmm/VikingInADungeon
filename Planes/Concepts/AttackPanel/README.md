@@ -4,6 +4,10 @@
 
 **Выбор владельца игры — № 3 «Кузница» с отдельной ячейкой оружия.** [Согласованный рисунок](03-forge-slot.png) и [его примерка в бою](Battle/03-forge-slot.png). Слева у экипированного оружия бордовая подложка и замкнутая золотая рамка. Справа число на золотом поле. Вариант 03а без ячейки оставлен только для сравнения. Внедрение в Unity отложено до отдельного запроса.
 
+## Сменное оружие и значение атаки
+
+В [Forge.psd](Forge/Forge.psd) выбранная «Кузница» разделена на основание, ячейку, снаряжение, подпись и значение. [Шесть примеров](Forge/Examples.png) · [Пустая панель](Forge/empty.png) · [Отдельные PNG](Forge/) · [Координаты и порядок сборки](../../Дизайн.md). Снимки боя в исходном PSD сохранены для сравнения.
+
 ## Примерка на экране боя
 
 [Открыть PSD с композициями слоёв](Battle/AttackPanel.psd) · [Кадр из Edge](Battle/00-original.png) · [Сравнение крупным планом](Battle/Comparison.png)
@@ -23,6 +27,35 @@
 Для сравнения сохранены [03а](Battle/03-forge.png) и [05а](Battle/05-drakkar.png) без отдельной ячейки. Исходный зелёный вариант отклонён. В новых вариантах 03 и 05 один и тот же визуальный признак обозначает место экипированного оружия.
 
 Проверено переключение восьми композиций в Photoshop. Во всех семи экспортированных макетах пиксели вне прямоугольника 310 × 117 с началом в (16, 226) совпадают с исходным кадром. Это статические макеты, сборка не менялась.
+
+### Подготовка отдельных элементов «Кузницы»
+
+Встроенный ImageGen восстановил фон за оружием и надписями. Из первого результата выделена [бордовая ячейка](Forge/socket.png). Второй дал [основание](Forge/plate.png) под ней. У всех трёх запросов включена прозрачность.
+
+Из [исходного рисунка](03-forge-slot.png) по маскам выделены [топор](Forge/axe.png), [подпись](Forge/label.png) и [цифра](Forge/value-1.png). Увеличенная версия топора из третьего запроса сохранена [отдельно](Forge/axe-hd.png). В Photoshop собраны восемь композиций слоёв.
+
+<details>
+<summary>Три запроса к ImageGen</summary>
+
+Пустая ячейка и чистые поля. Вход — 03-forge-slot.png.
+
+```text
+Use case: precise-object-edit. Image 1 is the edit target, our approved transparent, wide game HUD sprite. Create the clean EMPTY version of this EXACT panel to put live text and weapons on. Erase ONLY the entire silver axe with handle and its shadow from the burgundy slot, erase all five white Cyrillic letters in the center and the black numeral on the right, and fill underneath them seamlessly. Left socket must be empty, filled with uninterrupted rich dark burgundy leather with the existing fine even grain, slight soft darkening at its INside edges, NO marks or graphics. Preserve the existing raised clipped-square thick gold frame of the slot, the original dark charcoal navy smooth center, the blank flat warm golden yellow number field and diagonal separator with a thin black line. No remaining numbers, letters, silhouettes, symbols, ornaments or highlights in the blank areas. Pixel-accurate straight-on, keep identical alignment, aspect ratio, framing, original long hex shape, black outlines, edge bevels, proportions and colors, full pointed ends uncropped. Preserve transparent background outside its silhouette. A single isolated, empty equipment plate only.
+```
+
+Основание. Вход — результат первого запроса.
+
+```text
+Use case: precise-object-edit. Image 1 is the edit target, our user-owned blank game GUI sprite. Remove ONLY the entire small square socket from the left: remove its red/burgundy interior, the whole raised gold square bevel around it, its clipped corner borders, black rim and cast shadow. Fill the space underneath the removed socket entirely with a seamless continuation of the adjacent smooth unmarked dark navy-charcoal steel, all the way to the existing border of the large hexagon. The result is a single isolated clean EMPTY elongated six-sided plate with one long uninterrupted dark navy field on the left and across the center, and the original empty bright warm golden wedge on the right, with absolutely no letters, digits, markings, slots, symbols, weapons or decorations anywhere. Leave the entire existing long gold hexagonal outline with thin black edge, dark inner trim, the right amber area with the original diagonal black separator, colors, size and layout exactly as in the input. Preserve the same full wide uncropped framing and transparent margin outside, both extreme tips visible, original aspect ratio and original orientation. Do not bend or stretch.
+```
+
+Увеличенная версия топора. Вход — 03-forge-slot.png.
+
+```text
+Use case: background-extraction. Input 1 is the edit target, our approved equipment badge. Extract exclusively the existing tiny silver axe from the left-hand red item slot of this input, as ONE isolated weapon inventory sprite on real transparent alpha. Exact same depicted ornate squat double-headed axe in exactly the same diagonal pose, with the short handle oriented down to the lower left, the double blades at the top crossing the handle, the top cap pointing up and right. Match the silhouette, angular silver highlights, understated cool gray flat graphic shading, black ink outer contour, the proportions with a thick rolled brown leather grip, and the same gold rings, gold cap and end as faithfully as possible. Preserve exact shape, angle and aspect of the source icon. No redesign. Entire original weapon, center in a square canvas so the weapon fills it with modest clear padding. Erase every single other element, no red material, no drop shadow outside weapon, no frame, letters, digits, UI, panels, outlines detached from weapon, background, or other objects.
+```
+
+</details>
 
 ### Запросы для двух обновлённых панелей
 
