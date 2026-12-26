@@ -196,7 +196,7 @@ public class Archer : Enemy, IShowRangeAttack
         _arrow = Instantiate(_arrowPrefub, transform.position, Quaternion.identity).gameObject;
         SagaArt.Fit(_arrow.GetComponent<SpriteRenderer>(), SagaArt.Item(6), 0.62f, 0.19f, 80);
         _arrow.transform.rotation = Quaternion.Euler(_arrow.transform.rotation.eulerAngles.x, _arrow.transform.rotation.eulerAngles.y, Mathf.Atan2(target.position.y - _arrow.transform.position.y, target.position.x - _arrow.transform.position.x) * Mathf.Rad2Deg);
-        await _arrow.transform.DOMove(target.position, _arrowSpeed).AsyncWaitForCompletion();
+        await _arrow.transform.DOMove(target.position, _arrowSpeed).SetEase(Ease.InQuad).AsyncWaitForCompletion();
     }
 
     public List<MapCell> GetDiagonals(int cellId)

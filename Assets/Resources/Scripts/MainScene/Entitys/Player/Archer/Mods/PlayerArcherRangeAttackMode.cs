@@ -43,7 +43,7 @@ public class PlayeArcherRangeAttackMode : PlayerMode
         float duration = distance / _arrowSpeed;
 
         // Выполняем анимацию с вычисленной длительностью
-        await _arrow.transform.DOMove(stopBeforeTarget, duration).AsyncWaitForCompletion();
+        await _arrow.transform.DOMove(stopBeforeTarget, duration).SetEase(Ease.InQuad).AsyncWaitForCompletion();
     }
 
     public async override UniTask ModeAction(MapCell cell)
