@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fff2a1"/>
+<stop offset="25%" stop-color="#ffcb4b"/>
+<stop offset="50%" stop-color="#b46116"/>
+<stop offset="75%" stop-color="#ffc246"/>
+<stop offset="100%" stop-color="#ffe796"/>
+</linearGradient>
+<linearGradient id="blue" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#307ede"/>
+<stop offset="50%" stop-color="#1f54ab"/>
+<stop offset="100%" stop-color="#10296b"/>
+</linearGradient>
+<linearGradient id="violet" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#a24ad0"/>
+<stop offset="50%" stop-color="#722f94"/>
+<stop offset="100%" stop-color="#401560"/>
+</linearGradient>
+<linearGradient id="pine" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#179567"/>
+<stop offset="50%" stop-color="#06624e"/>
+<stop offset="100%" stop-color="#023c33"/>
+</linearGradient>
+<linearGradient id="blood" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fd7246"/>
+<stop offset="50%" stop-color="#d52121"/>
+<stop offset="100%" stop-color="#8d1022"/>
+</linearGradient>
+<linearGradient id="russet" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#ae4a20"/>
+<stop offset="50%" stop-color="#571e0d"/>
+<stop offset="100%" stop-color="#401209"/>
+</linearGradient>
+</defs>
+<g transform="translate(294 455) rotate(0) scale(1 1)" opacity="1">
+<rect x="-123" y="-20" width="246" height="49" rx="14" fill="#361608" stroke="#180f11" stroke-width="4"/>
+<rect x="-123" y="-25" width="246" height="49" rx="14" fill="url(#gold)" stroke="#180f11" stroke-width="4"/>
+<rect x="-119.2" y="-21.2" width="238.4" height="41.4" rx="11.2" fill="url(#blood)" stroke="#180f11" stroke-width="2.4"/>
+<rect x="-116.60000000000001" y="-18.599999999999998" width="233.20000000000002" height="36.199999999999996" rx="9.2" fill="none" stroke="#fff0ad" stroke-width="1.65" opacity=".32"/>
+<g transform="translate(0 0) rotate(0) scale(1 1)" opacity="1">
+<g transform="translate(-103 0) rotate(0) scale(4.4 4.4)" opacity="1">
+<path d="M0 -1L1 0L0 1L-1 0Z" fill="#ffec92" stroke="none" stroke-width="0.22727272727272727" stroke-linejoin="round"/>
+</g>
+<g transform="translate(103 0) rotate(0) scale(4.4 4.4)" opacity="1">
+<path d="M0 -1L1 0L0 1L-1 0Z" fill="#ffec92" stroke="none" stroke-width="0.22727272727272727" stroke-linejoin="round"/>
+</g>
+</g>
+<text x="0" y="10" font-size="26" font-family="Nunito" font-weight="900" fill="#170c0c" text-anchor="middle" letter-spacing="0" opacity=".72">Кузница</text>
+<text x="0" y="8" font-size="26" font-family="Nunito" font-weight="900" fill="#fff7e2" text-anchor="middle" letter-spacing="0">Кузница</text>
+</g>
+<g transform="translate(1301 455) rotate(0) scale(1 1)" opacity="1">
+<rect x="-123" y="-20" width="246" height="49" rx="14" fill="#361608" stroke="#180f11" stroke-width="4"/>
+<rect x="-123" y="-25" width="246" height="49" rx="14" fill="url(#gold)" stroke="#180f11" stroke-width="4"/>
+<rect x="-119.2" y="-21.2" width="238.4" height="41.4" rx="11.2" fill="url(#blue)" stroke="#180f11" stroke-width="2.4"/>
+<rect x="-116.60000000000001" y="-18.599999999999998" width="233.20000000000002" height="36.199999999999996" rx="9.2" fill="none" stroke="#fff0ad" stroke-width="1.65" opacity=".32"/>
+<g transform="translate(0 0) rotate(0) scale(1 1)" opacity="1">
+<g transform="translate(-103 0) rotate(0) scale(4.4 4.4)" opacity="1">
+<path d="M0 -1L1 0L0 1L-1 0Z" fill="#ffec92" stroke="none" stroke-width="0.22727272727272727" stroke-linejoin="round"/>
+</g>
+<g transform="translate(103 0) rotate(0) scale(4.4 4.4)" opacity="1">
+<path d="M0 -1L1 0L0 1L-1 0Z" fill="#ffec92" stroke="none" stroke-width="0.22727272727272727" stroke-linejoin="round"/>
+</g>
+</g>
+<text x="0" y="10" font-size="26" font-family="Nunito" font-weight="900" fill="#170c0c" text-anchor="middle" letter-spacing="0" opacity=".72">Доспехи</text>
+<text x="0" y="8" font-size="26" font-family="Nunito" font-weight="900" fill="#fff7e2" text-anchor="middle" letter-spacing="0">Доспехи</text>
+</g>
+<g transform="translate(395 674) rotate(0) scale(1 1)" opacity="1">
+<rect x="-108.5" y="-20" width="217" height="49" rx="14" fill="#361608" stroke="#180f11" stroke-width="4"/>
+<rect x="-108.5" y="-25" width="217" height="49" rx="14" fill="url(#gold)" stroke="#180f11" stroke-width="4"/>
+<rect x="-104.7" y="-21.2" width="209.4" height="41.4" rx="11.2" fill="url(#violet)" stroke="#180f11" stroke-width="2.4"/>
+<rect x="-102.10000000000001" y="-18.599999999999998" width="204.20000000000002" height="36.199999999999996" rx="9.2" fill="none" stroke="#fff0ad" stroke-width="1.65" opacity=".32"/>
+<g transform="translate(0 0) rotate(0) scale(1 1)" opacity="1">
+<g transform="translate(-88.5 0) rotate(0) scale(4.4 4.4)" opacity="1">
+<path d="M0 -1L1 0L0 1L-1 0Z" fill="#ffec92" stroke="none" stroke-width="0.22727272727272727" stroke-linejoin="round"/>
+</g>
+<g transform="translate(88.5 0) rotate(0) scale(4.4 4.4)" opacity="1">
+<path d="M0 -1L1 0L0 1L-1 0Z" fill="#ffec92" stroke="none" stroke-width="0.22727272727272727" stroke-linejoin="round"/>
+</g>
+</g>
+<text x="0" y="10" font-size="26" font-family="Nunito" font-weight="900" fill="#170c0c" text-anchor="middle" letter-spacing="0" opacity=".72">Припасы</text>
+<text x="0" y="8" font-size="26" font-family="Nunito" font-weight="900" fill="#fff7e2" text-anchor="middle" letter-spacing="0">Припасы</text>
+</g>
+<g transform="translate(798 674) rotate(0) scale(1 1)" opacity="1">
+<rect x="-156" y="-20" width="312" height="49" rx="14" fill="#361608" stroke="#180f11" stroke-width="4"/>
+<rect x="-156" y="-25" width="312" height="49" rx="14" fill="url(#gold)" stroke="#180f11" stroke-width="4"/>
+<rect x="-152.2" y="-21.2" width="304.4" height="41.4" rx="11.2" fill="url(#russet)" stroke="#180f11" stroke-width="2.4"/>
+<rect x="-149.6" y="-18.599999999999998" width="299.2" height="36.199999999999996" rx="9.2" fill="none" stroke="#fff0ad" stroke-width="1.65" opacity=".32"/>
+<g transform="translate(0 0) rotate(0) scale(1 1)" opacity="1">
+<g transform="translate(-136 0) rotate(0) scale(4.4 4.4)" opacity="1">
+<path d="M0 -1L1 0L0 1L-1 0Z" fill="#ffec92" stroke="none" stroke-width="0.22727272727272727" stroke-linejoin="round"/>
+</g>
+<g transform="translate(136 0) rotate(0) scale(4.4 4.4)" opacity="1">
+<path d="M0 -1L1 0L0 1L-1 0Z" fill="#ffec92" stroke="none" stroke-width="0.22727272727272727" stroke-linejoin="round"/>
+</g>
+</g>
+<text x="0" y="10" font-size="26" font-family="Nunito" font-weight="900" fill="#170c0c" text-anchor="middle" letter-spacing="0" opacity=".72">Храм викингов</text>
+<text x="0" y="8" font-size="26" font-family="Nunito" font-weight="900" fill="#fff7e2" text-anchor="middle" letter-spacing="0">Храм викингов</text>
+</g>
+<g transform="translate(1200 674) rotate(0) scale(1 1)" opacity="1">
+<rect x="-108" y="-20" width="216" height="49" rx="14" fill="#361608" stroke="#180f11" stroke-width="4"/>
+<rect x="-108" y="-25" width="216" height="49" rx="14" fill="url(#gold)" stroke="#180f11" stroke-width="4"/>
+<rect x="-104.2" y="-21.2" width="208.4" height="41.4" rx="11.2" fill="url(#pine)" stroke="#180f11" stroke-width="2.4"/>
+<rect x="-101.60000000000001" y="-18.599999999999998" width="203.20000000000002" height="36.199999999999996" rx="9.2" fill="none" stroke="#fff0ad" stroke-width="1.65" opacity=".32"/>
+<g transform="translate(0 0) rotate(0) scale(1 1)" opacity="1">
+<g transform="translate(-88 0) rotate(0) scale(4.4 4.4)" opacity="1">
+<path d="M0 -1L1 0L0 1L-1 0Z" fill="#ffec92" stroke="none" stroke-width="0.22727272727272727" stroke-linejoin="round"/>
+</g>
+<g transform="translate(88 0) rotate(0) scale(4.4 4.4)" opacity="1">
+<path d="M0 -1L1 0L0 1L-1 0Z" fill="#ffec92" stroke="none" stroke-width="0.22727272727272727" stroke-linejoin="round"/>
+</g>
+</g>
+<text x="0" y="10" font-size="26" font-family="Nunito" font-weight="900" fill="#170c0c" text-anchor="middle" letter-spacing="0" opacity=".72">В поход</text>
+<text x="0" y="8" font-size="26" font-family="Nunito" font-weight="900" fill="#fff7e2" text-anchor="middle" letter-spacing="0">В поход</text>
+</g>
+</svg>

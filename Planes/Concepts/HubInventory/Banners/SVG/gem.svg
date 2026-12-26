@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="48" height="56" viewBox="0 0 48 56">
+<defs>
+<linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fff2a1"/>
+<stop offset="25%" stop-color="#ffcb4b"/>
+<stop offset="50%" stop-color="#b46116"/>
+<stop offset="75%" stop-color="#ffc246"/>
+<stop offset="100%" stop-color="#ffe796"/>
+</linearGradient>
+</defs>
+<g transform="translate(24 27) rotate(0) scale(1 1)" opacity="1">
+<path d="M0 -23L19 -11V12L0 24L-19 12V-11Z" fill="#1d3272" stroke="url(#gold)" stroke-width="3" stroke-linejoin="round"/>
+<path d="M0 -21L17 -10L0 1L-17 -10Z" fill="#86edff" stroke="none" stroke-width="1" stroke-linejoin="round"/>
+<path d="M0 1L17 -10V10L0 21Z" fill="#118af8" stroke="none" stroke-width="1" stroke-linejoin="round"/>
+<path d="M0 1L-17 -10V10L0 21Z" fill="#1654c8" stroke="none" stroke-width="1" stroke-linejoin="round"/>
+<path d="M0 -20L10 -6L0 8L-11 -6Z" fill="#1cceff" stroke="none" stroke-width="1" stroke-linejoin="round"/>
+<path d="M0 -20L-10 -6L-14 -9Z" fill="#fff" stroke="none" stroke-width="1" stroke-linejoin="round"/>
+<path d="M0 21L-9 5L0 8L10 5Z" fill="#1e67d4" stroke="none" stroke-width="1" stroke-linejoin="round"/>
+</g>
+</svg>

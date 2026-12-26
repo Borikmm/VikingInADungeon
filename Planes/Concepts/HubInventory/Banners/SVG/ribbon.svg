@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="232" height="56" viewBox="0 0 232 56">
+<defs>
+<linearGradient id="sun" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fffda1"/>
+<stop offset="50%" stop-color="#ffc337"/>
+<stop offset="100%" stop-color="#e88613"/>
+</linearGradient>
+</defs>
+<g transform="translate(116 4) rotate(0) scale(1 1)" opacity="1">
+<path d="M-80.5 3L-110.5 9L-101.5 26L-109.5 46H109.5L101.5 26L110.5 9L80.5 3Z" fill="url(#sun)" stroke="#321813" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M-90.5 38l18 9v-10M90.5 38l-18 9v-10" fill="#45150e" stroke="#180f11" stroke-width="2.1" stroke-linejoin="round"/>
+<rect x="-90.5" y="0" width="181" height="38" rx="4" fill="url(#sun)" stroke="#27120e" stroke-width="3"/>
+<path d="M-88.5 3 L88.5 3" fill="none" stroke="#ffec92" stroke-width="2" stroke-linejoin="round" opacity="0.86"/>
+<path d="M-88.5 35 L88.5 35" fill="none" stroke="#592714" stroke-width="2" stroke-linejoin="round" opacity="0.45"/>
+</g>
+</svg>
