@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Викинг в подземелье · Боевые подсказки</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Боевые подсказки</h1>
+      <nav id="variants" aria-label="Оформление"></nav>
+    </header>
+    <section class="view" aria-label="Бой на пятом этаже">
+      <div id="field">
+        <img id="battle" src="Reference/Battle.png" alt="Берсерк на пятом этаже, атака 17, восемь взятых талантов" draggable="false">
+        <img id="opening" src="Reference/Opening.png" alt="Начало боя на пятом этаже, атака 10" draggable="false" hidden>
+        <div id="overlay"></div>
+        <div id="targets" aria-label="Панель атаки и изученные таланты"></div>
+      </div>
+    </section>
+    <section class="tools" aria-label="Просмотр">
+      <div class="switch">
+        <button id="hit">Урон · 17</button>
+        <button id="start">Урон · 10</button>
+        <select id="skill" aria-label="Взятый талант"></select>
+      </div>
+      <label for="width">Ширина</label>
+      <input id="width" type="range" min="420" max="760" step="2">
+      <output for="width" id="size"></output>
+      <button id="auto">По умолчанию</button>
+      <button id="zoom">Крупно</button>
+    </section>
+    <footer>Наведи на число атаки или на любой значок таланта. На сенсорном экране коснись значка. <span>1–5 меняют стиль, пробел переключает подсказку.</span></footer>
+  </main>
+  <script src="icons.js"></script>
+  <script src="frames.js"></script>
+  <script src="tooltips.js"></script>
+  <script src="gallery.js"></script>
+</body>
+</html>
