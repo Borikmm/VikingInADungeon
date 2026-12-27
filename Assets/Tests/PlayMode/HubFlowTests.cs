@@ -78,6 +78,9 @@ namespace Viking.Tests
             PressVisibleButton("Wallet/Gem");
             yield return null;
             Assert.IsTrue(TreeText("Alert/Panel/Message").Contains("редких врагов"));
+            yield return new WaitForSeconds(.3f);
+            CheckForgeDescription(GameObject.Find("Alert/Panel").transform);
+            yield return Snapshot("hub-gems-info");
             DragOutOfHubDialog("Dismiss", "Alert");
             PressVisibleButton("Dismiss");
             yield return Snapshot("hub-plots");
@@ -271,8 +274,9 @@ namespace Viking.Tests
                 PressVisibleButton("Details/LifeHelp");
                 yield return new WaitForSeconds(.3f);
                 Assert.AreEqual("Прочность", TreeText("WearRules/Panel/Title"));
+                CheckForgeDescription(GameObject.Find("WearRules/Panel").transform);
                 var rules = TreeText("WearRules/Panel/Rules");
-                foreach (string word in new[] { "100-м этаже", "перезапуска", "со страховкой", "без страховки", "ломается" })
+                foreach (string word in new[] { "100-м этаже", "101-й этаж", "перезапуска", "со страховкой", "без страховки", "ломается" })
                 {
                     StringAssert.Contains(word, rules);
                 }
@@ -437,7 +441,10 @@ namespace Viking.Tests
             var policy = GameObject.Find("Unpack-0");
             var hover = new PointerEventData(EventSystem.current);
             ExecuteEvents.Execute(policy, hover, ExecuteEvents.pointerEnterHandler);
-            Assert.IsTrue(TreeText("UnpackHint/Action").Contains("убрать"));
+            CheckForgeDescription(GameObject.Find("UnpackHint").transform);
+            StringAssert.Contains("убрать", TreeText("UnpackHint/Status"));
+            StringAssert.Contains("прочности", TreeText("UnpackHint/Details"));
+            yield return Snapshot("hub-backpack-hint");
             ExecuteEvents.Execute(policy, hover, ExecuteEvents.pointerExitHandler);
             Assert.IsNull(GameObject.Find("UnpackHint"));
             yield return Snapshot("hub-prepared");

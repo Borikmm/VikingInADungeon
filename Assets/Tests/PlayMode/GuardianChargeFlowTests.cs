@@ -40,8 +40,10 @@ namespace Viking.Tests
             Assert.AreEqual(initial, ((RectTransform)row).anchoredPosition);
             Assert.AreEqual(size, ((RectTransform)row).sizeDelta);
             Assert.AreSame(row.GetComponent<Image>(), row.GetComponentsInChildren<Graphic>().Single(g => g.raycastTarget));
-            Call(row.GetComponent("ShieldHint"), "OnPointerEnter", (object)null);
-            Assert.IsNotNull(GameObject.Find("ShieldHint"));
+            var panel = HoverSheet(row.gameObject, "ShieldHint");
+            CheckForgeDescription(panel);
+            Assert.AreEqual("Щит Стража", TalentLabel(panel, "Label"));
+            StringAssert.Contains("2 из 2", TalentLabel(panel, "Status"));
             yield return Snapshot("shields-hint");
             Call(row.GetComponent("ShieldHint"), "OnPointerExit", (object)null);
             Assert.IsNull(GameObject.Find("ShieldHint"));
@@ -77,6 +79,19 @@ namespace Viking.Tests
             Assert.Greater(tint.grayscale, .8f, "Keep the shield label bright on the dark panel");
             Assert.AreEqual(1, Read(build, "ShieldRunes"));
             yield return Snapshot("shields-empty");
+            panel = HoverSheet(row.gameObject, "ShieldHint");
+            Assert.IsNotNull(panel.Find("status_spent"));
+            StringAssert.Contains("0 из 2", TalentLabel(panel, "Status"));
+            yield return Snapshot("shields-empty-hint");
+            Call(row.GetComponent("ShieldHint"), "OnPointerExit", (object)null);
+            GameType("BattleHint").GetMethod("ShowGroundShield",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                .Invoke(null, new[] { Read(landing, "DroppedShield") });
+            panel = GameObject.Find("GroundShieldHint").transform;
+            CheckForgeDescription(panel);
+            Assert.AreEqual("Щит Стража", TalentLabel(panel, "Label"));
+            StringAssert.Contains("щит", TalentLabel(panel, "Details"));
+            yield return Snapshot("shields-ground-hint");
 
             for (int step = 0; step < 2 && !ReferenceEquals(Cell(Hero), landing); step++)
             {
@@ -88,6 +103,7 @@ namespace Viking.Tests
             yield return Until(() => Settled(2), "both shields restored");
             Assert.IsTrue(hint.enabled);
             Assert.AreEqual(2, Read(build, "ArmorPoints"));
+            Assert.IsNull(GameObject.Find("GroundShieldHint"));
             yield return Snapshot("shields-recovered");
         }
     }

@@ -51,7 +51,7 @@ public class MapCell : MonoBehaviour
     private SpriteRenderer _renderer;
     private SpriteRenderer _stepMarker;
     private SpriteRenderer _rock;
-    private BattleHint _runeHint;
+    private BattleHint _pickupHint;
 
 
     public void Init(Color startColor)
@@ -78,20 +78,19 @@ public class MapCell : MonoBehaviour
 
     private void OnMouseEnter()
     {
-        if (Pickup && Pickup.IsRune && Time.timeScale > 0 && !IsPointerOnInterface())
-        {
-            _runeHint = BattleHint.ShowGroundRune(Pickup);
-        }
+        bool rune = Pickup && Pickup.IsRune;
+        if ((!rune && !DroppedShield) || Time.timeScale <= 0 || IsPointerOnInterface()) return;
+        _pickupHint = rune ? BattleHint.ShowGroundRune(Pickup) : BattleHint.ShowGroundShield(DroppedShield);
     }
 
-    private void OnMouseExit() => HideRune();
+    private void OnMouseExit() => HidePickupHint();
 
-    private void HideRune()
+    private void HidePickupHint()
     {
-        if (_runeHint)
+        if (_pickupHint)
         {
-            _runeHint.Leave();
-            _runeHint = null;
+            _pickupHint.Leave();
+            _pickupHint = null;
         }
     }
 
@@ -104,7 +103,7 @@ public class MapCell : MonoBehaviour
             return;
         }
 
-        HideRune();
+        HidePickupHint();
         if (leftDown)
         {
             BootStrap.EventBus.Raise(new OnCellLeftClick(X, Y));

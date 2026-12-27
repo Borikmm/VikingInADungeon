@@ -13,6 +13,7 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
 
     // The class guide always demonstrates the original blue armor.
     public static Sprite Icon => Parts(-1).disc;
+    internal static bool IsIcon(Sprite sprite) => Layers.TryGetValue(-1, out var parts) && parts.disc == sprite;
     internal static (Sprite bare, Sprite hand, Sprite mail) Illustration
     {
         get

@@ -163,6 +163,65 @@ namespace Viking.Tests
             Assert.IsTrue((int)Read(build, "Fury") > 0);
         }
 
+        private static void CheckForgeDescription(Transform panel)
+        {
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(Image.Type.Sliced, panel.Find("Frame/frame_rim").GetComponent<Image>().type);
+            Assert.IsNotNull(panel.Find("Frame/frame_keyline"));
+            Assert.IsNotNull(panel.Find("Frame/Symbol").GetComponent<Image>().sprite);
+            var canvas = (RectTransform)panel.GetComponentInParent<Canvas>().rootCanvas.transform;
+            var corners = new Vector3[4];
+            ((RectTransform)panel).GetWorldCorners(corners);
+            foreach (var corner in corners)
+            {
+                var point = canvas.InverseTransformPoint(corner);
+                Assert.That(point.x, Is.InRange(canvas.rect.xMin - 1, canvas.rect.xMax + 1), panel.name);
+                Assert.That(point.y, Is.InRange(canvas.rect.yMin - 1, canvas.rect.yMax + 1), panel.name);
+            }
+            foreach (var label in panel.GetComponentsInChildren<Graphic>())
+            {
+                if (label.GetType().Name == "TextMeshProUGUI")
+                {
+                    Assert.IsFalse((bool)Read(label, "isTextOverflowing"),
+                        $"{panel.name}/{label.name} {label.rectTransform.rect.size} height {Read(label, "preferredHeight")}");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ForgeHealthShowsSurvivingSourcesAndTracksDamage()
+        {
+            yield return LoadDamageHero(@"{""Stage5"":1,""FirstBlood"":1}", false);
+            var position = Cell(Hero);
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+            var build = Read(Hero, "Build");
+            Call(build, "UpgradeHealth");
+            Call(Hero, "PlusMaxXP", 1);
+            Call(build, "AddArmor", 1);
+            Call(Hero, "RefreshStatus");
+            yield return null;
+            yield return Ready();
+            var target = GameObject.Find("HealthValue");
+            var panel = HoverSheet(target, "HealthBreakdown");
+            CheckForgeDescription(panel);
+            Assert.AreEqual("Здоровье", TalentLabel(panel, "Name"));
+            Assert.AreEqual("Страж", TalentLabel(panel, "Path"));
+            Assert.AreEqual("+1", TalentLabel(panel, "TemperValue"));
+            int initial = (int)Read(Hero, "XP");
+            int max = (int)Read(Hero, "MaxHealth");
+            Assert.AreEqual($"{initial}/{max}", TalentLabel(panel, "TotalValue"));
+            StringAssert.Contains("1", TalentLabel(panel, "Note"));
+            yield return Snapshot("forge-health");
+            Damage(Hero, 3);
+            yield return Until(() => (int)Read(Hero, "XP") < initial &&
+                TreeText("HealthBreakdown/TotalValue") == $"{Read(Hero, "XP")}/{max}", "live health and ward");
+            Assert.IsNull(GameObject.Find("HealthBreakdown/Note"));
+            yield return Snapshot("forge-health-hit");
+            ExecuteEvents.Execute(target, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+            Assert.IsNull(GameObject.Find("HealthBreakdown"));
+            Assert.AreSame(position, Cell(Hero));
+        }
+
         [UnityTest]
         public IEnumerator RunHintsExplainRunesWalletAndConsumedSupplies()
         {
@@ -178,10 +237,11 @@ namespace Viking.Tests
                 // The raycaster skips a newly activated CanvasRenderer until its first draw.
                 yield return Until(() => badge.GetComponent<Image>().depth >= 0, rune + " badge drawn");
                 var panel = HoverSheet(badge, rune + "Hint");
-                var description = panel.GetChild(panel.childCount - 1).GetComponent("TextMeshProUGUI");
-                Assert.IsFalse((bool)Read(description, "isTextOverflowing"));
-                StringAssert.Contains("урона", (string)Read(description, "text"));
-                if (rune == "Shield") yield return Snapshot("shield-rune-hint");
+                CheckForgeDescription(panel);
+                Assert.AreEqual(rune == "Power" ? "Руна удара" : "Руна щита", TalentLabel(panel, "Label"));
+                StringAssert.Contains("урона", TalentLabel(panel, "Details"));
+                StringAssert.Contains("1 из 2", TalentLabel(panel, "Status"));
+                yield return Snapshot(rune == "Shield" ? "shield-rune-hint" : "power-rune-hint");
                 ExecuteEvents.Execute(badge, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
                 Assert.IsNull(GameObject.Find(rune + "Hint"));
             }
@@ -197,12 +257,19 @@ namespace Viking.Tests
             ((IList)Read(HubPack, "Bag")).Add("power");
             Call(Find("ExpeditionBar"), "UpdateBag");
             var item = HoverSheet(GameObject.Find("Supply0"), "Supply0Hint");
+            CheckForgeDescription(item);
             Assert.AreEqual("Сила", TalentLabel(item, "Label"));
             yield return Snapshot("item-effect-hint");
             Assert.IsNull(GameObject.Find("WalletHint"));
             Click("Supply0");
             Assert.IsNull(GameObject.Find("Supply0Hint"));
             Assert.IsTrue((int)Read(build, "EmpoweredTurns") > 0);
+            var empowered = hud.Find("Empowered").gameObject;
+            yield return Until(() => empowered.GetComponent<Image>().depth >= 0, "effect drawn");
+            var effect = HoverSheet(empowered, "EmpoweredHint");
+            CheckForgeDescription(effect);
+            StringAssert.Contains(Read(build, "EmpoweredTurns").ToString(), TalentLabel(effect, "Status"));
+            yield return Snapshot("forge-potion-status");
         }
 
         [UnityTest]

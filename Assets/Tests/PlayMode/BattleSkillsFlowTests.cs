@@ -49,7 +49,12 @@ namespace Viking.Tests
             EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = point }, hits);
             Assert.AreSame(marker, hits[0].gameObject);
             ExecuteEvents.Execute(marker, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
-            Assert.IsNotNull(GameObject.Find("TalentInfo"));
+            ExecuteEvents.Execute(marker, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+            var info = GameObject.Find("TalentInfo").transform;
+            CheckForgeDescription(info);
+            Assert.IsTrue(info.GetComponent<CanvasGroup>().blocksRaycasts);
+            Assert.IsNotNull(info.Find("Close"));
+            StringAssert.Contains("Перекат", TalentLabel(info, "Name"));
             yield return Snapshot("roll-info");
             ExecuteEvents.Execute(marker, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
             Tap(RouteCell(3, 3));

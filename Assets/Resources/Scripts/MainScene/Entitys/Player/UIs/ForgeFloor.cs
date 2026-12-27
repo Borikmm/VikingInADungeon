@@ -17,7 +17,11 @@ internal sealed class ForgeFloor
         ForgeHud.Plate(plate, "frame/steel");
         _word = ForgeHud.Label(plate, "", 132, 62.5f, 120, 60, 36);
         _word.name = "FloorLabel";
-        _number = ForgeHud.Label(plate, "", 132, 62.5f, 100, 70, 48);
+        _number = ForgeHud.Label(plate, "", 132, 62.5f, 136, 70, 48);
+        _number.enableAutoSizing = true;
+        _number.fontSizeMin = 16;
+        _number.fontSizeMax = 48;
+        _number.textWrappingMode = TextWrappingModes.NoWrap;
         _number.name = "FloorNumber";
         _number.color = new Color32(255, 207, 81, 255);
         _word.alignment = _number.alignment = TextAlignmentOptions.Baseline;

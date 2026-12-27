@@ -27,7 +27,6 @@ internal sealed class DamageMedallion
         Caption(disc, DataBook.Text("DamageMedallion.01", "Атака"), 43, 9, 2, 104).color = Color.white;
         _amount = Caption(disc, "", 83, 103, 2, 55);
         _amount.name = "DamageValue";
-        _amount.fontSizeMin = 23;
         _amount.color = Color.black;
         _amount.rectTransform.sizeDelta = new Vector2(55, 86);
         _amount.raycastTarget = true;
@@ -82,7 +81,8 @@ internal sealed class DamageMedallion
         _weapon.sprite = weapon;
         float size = throwing ? 48 : 66;
         SagaHud.Place(_weapon.transform, .5f, .5f, size, size, -87.6f, throwing ? 9.6f : 2);
-        _amount.text = damage > 0 ? damage.ToString() : "—";
+        _amount.text = damage > 0 ? ForgeHud.Compact(damage) : "—";
+        _amount.fontSizeMin = damage >= 10000 ? 15 : 23;
         _amount.rectTransform.anchoredPosition = new Vector2(damage >= 10 ? 105 : 103, 2);
         _amount.fontSizeMax = damage >= 10 ? 53 : 83;
         _hint.Display(hit, weapon);
@@ -201,7 +201,9 @@ internal sealed class DamageHint : MonoBehaviour, IPointerEnterHandler, IPointer
             return;
         }
 
-        var rows = new List<(TMP_Text Label, TMP_Text Number, Sprite Icon, float ValueWidth)>(13);
+        var rows = new List<(string Id, string Name, int Amount, Sprite Icon)>(13);
+        void Row(string id, string name, int amount, Sprite symbol) => rows.Add((id, name, amount, symbol));
+
         Row("Base", DataBook.Text("Damage.Base", "Базовый урон"), _hit.Base, icon);
         Row("Weapon", DataBook.Text("HubShop.43", "Оружие"), _hit.Weapon, _weapon);
         Row("Edge", DataBook.Text("VikingRewardsManager.57", "Заточка"), _hit.Edge, ForgeHint.Art("combat_blade"));
@@ -217,64 +219,7 @@ internal sealed class DamageHint : MonoBehaviour, IPointerEnterHandler, IPointer
         Row("Strike", DataBook.Text("VikingRewardsManager.81", "Натиск"), _hit.Strike, ForgeHint.Art("talents_strike"));
         Row("Potion", DataBook.Text("Damage.Potion", "Зелье силы"), _hit.Potion, ForgeHint.Art("combat_potion"));
 
-        var note = _sheet.Text("Note", DataBook.Text("Damage.Foot", "До защиты врага и бонусов по цели"),
-            22, ForgeHint.Muted, TextAlignmentOptions.Midline);
-        int pitch, height, lines;
-        while (true)
-        {
-            int count = 0;
-            foreach (var row in rows)
-            {
-                count += ForgeHint.Wrap(row.Label, w - 132 - row.ValueWidth, 38);
-            }
-            lines = ForgeHint.Wrap(note, w - 65, 26);
-            int fixedHeight = 214 + 26 * lines;
-            pitch = Mathf.Clamp((760 - fixedHeight) / count, 38, 43);
-            height = fixedHeight + count * pitch;
-            if (height <= 760 || w >= 760) break;
-            w = Mathf.Min(w + 68, 760);
-        }
-
-        _sheet.Frame(w, height, action, icon, true);
-        float y = 106;
-        foreach (var row in rows)
-        {
-            float block = row.Label.textInfo.lineCount * pitch;
-            float center = y + Mathf.Floor(block / 2);
-            ForgeHint.Icon(_sheet.transform, row.Icon, row.Label.name + "Icon", 51, center, 36);
-            ForgeHint.Put(row.Label, 80, center, w - 132 - row.ValueWidth, block);
-            ForgeHint.Put(row.Number, w - 38 - row.ValueWidth, center, row.ValueWidth, 43);
-            float start = Mathf.Ceil(92 + row.Label.renderedWidth);
-            float end = Mathf.Min(w - 98, w - 52 - row.ValueWidth);
-            if (end - start >= 5)
-            {
-                _sheet.Piece("damage_dots", start, center + 3, end - start, 4).type = Image.Type.Tiled;
-            }
-            y += block;
-        }
-
-        y += 9;
-        var total = _sheet.Text("TotalValue", _hit.Total.ToString(), 44, new Color32(23, 14, 10, 255),
-            TextAlignmentOptions.Midline);
-        float extra = Mathf.Max(0, ForgeHint.Width(total) - 78);
-        _sheet.Piece("damage_total", 24, y - 2, w - 48, 65);
-        _sheet.Piece("damage_value", w - 155 - extra, y - 1, 130 + extra, 63);
-        var caption = _sheet.Text("Total", DataBook.Text("Damage.Total", "Итого"), 32, ForgeHint.Gold);
-        caption.enableAutoSizing = true;
-        ForgeHint.Put(caption, 48, y + 31, w - 215 - extra, 58);
-        total.transform.SetAsLastSibling();
-        ForgeHint.Put(total, w - 129 - extra, y + 31, 86 + extra, 62);
-        ForgeHint.Put(note, 32.5f, y + 87 + (lines - 1) * 13, w - 65, lines * 26 + 6);
-
-        void Row(string id, string name, int amount, Sprite symbol)
-        {
-            bool bonus = id != "Base";
-            if (bonus && amount == 0) return;
-            var label = _sheet.Text(id, name, 28, ForgeHint.Ink);
-            string number = bonus && amount > 0 ? "+" + amount : amount.ToString();
-            var value = _sheet.Text(id + "Value", number, 30, bonus ? ForgeHint.Bonus : ForgeHint.Ink,
-                TextAlignmentOptions.MidlineRight);
-            rows.Add((label, value, symbol, ForgeHint.Width(value) + 2));
-        }
+        _sheet.Breakdown(action, icon, rows, DataBook.Text("Damage.Total", "Итого"), _hit.Total.ToString(),
+            DataBook.Text("Damage.Foot", "До защиты врага и бонусов по цели"), true);
     }
 }

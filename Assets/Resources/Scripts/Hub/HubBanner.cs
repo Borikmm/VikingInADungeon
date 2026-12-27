@@ -45,7 +45,8 @@ internal static class HubBanner
         HubBanners.Text(wallet, "Stones", Fellowship.Stones.ToString(), 44, 422, 67, 103, 70,
             new Color32(129, 230, 255, 255)).fontSizeMin = 14;
         HubUi.Bind(gem, () => HubUi.Alert(page, DataBook.Text("HubView.Gems",
-            "Синие самоцветы иногда выпадают из поверженных редких врагов.")));
+            "Синие самоцветы иногда выпадают из поверженных редких врагов."),
+            DataBook.Text("Market.Gems", "Синие самоцветы"), Allies.Gem));
         HubUi.Bind(HubBanners.Panel(wallet, "AddGems", BannerArt.Plus, 512, 68, .6f),
             () => HubMarket.Open(page, true, refresh));
     }

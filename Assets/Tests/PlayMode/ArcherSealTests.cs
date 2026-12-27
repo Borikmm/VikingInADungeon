@@ -19,7 +19,9 @@ namespace Viking.Tests
             yield return Snapshot("archer-locked");
             PressVisibleButton("ArcherLock");
             yield return null;
-            Assert.IsTrue(GameObject.Find("ArcherHint"));
+            CheckForgeDescription(GameObject.Find("ArcherHint").transform);
+            Assert.AreEqual("Лучник", TreeText("ArcherHint/Label"));
+            StringAssert.Contains("пленника", TreeText("ArcherHint/Details"));
             yield return Snapshot("archer-hint");
             PressVisibleButton("ArcherLock");
             Assert.IsNull(GameObject.Find("ArcherHint"));

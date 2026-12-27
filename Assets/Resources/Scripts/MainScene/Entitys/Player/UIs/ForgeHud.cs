@@ -11,6 +11,15 @@ internal static class ForgeHud
     private static readonly Color Cream = new Color32(255, 249, 223, 255);
     private static Material _outline;
 
+    // Tiny counters use a lower bound. Detailed breakdowns always keep exact values.
+    internal static string Compact(int value) => value switch
+    {
+        < 10000 => value.ToString(),
+        < 1000000 => DataBook.Format("BattleHint.Thousands", $"{value / 1000}т"),
+        < 1000000000 => DataBook.Format("BattleHint.Millions", $"{value / 1000000}м"),
+        _ => DataBook.Format("BattleHint.Billions", $"{value / 1000000000}млрд")
+    };
+
     internal static Sprite Get(string id)
     {
         if (!Sprites.TryGetValue(id, out var sprite) || !sprite)

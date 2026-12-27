@@ -125,11 +125,27 @@ internal static class HubUi
         Object.Destroy(shade);
     }
 
-    internal static void Alert(Transform page, string message)
+    internal static RectTransform Info(Transform page, string id, string title, Sprite icon, string bodyId,
+        string text, bool cross = false)
     {
-        var dialog = Dialog(page, "Alert");
-        Text(dialog, "Message", message, 48, 485, 172, 805, 182, SagaMenu.Cream, wrap: true);
-        Action(dialog, "Dismiss", 4, DataBook.Text("HubTour.01", "Понятно"), 485, 362, 380, 111,
+        var dialog = Dialog(page, id);
+        dialog.GetComponent<Image>().enabled = false;
+        var frame = SagaMenu.Place(SagaMenu.Create(dialog, "Frame"));
+        ForgeHint.Decorate(frame, 970, 500, icon, !cross);
+        var heading = HubBanners.Text(dialog, "Title", title, 43, 464, 53, 700, 65, ForgeHint.Ink);
+        heading.alignment = TextAlignmentOptions.MidlineLeft;
+        heading.richText = false;
+        heading.parseCtrlCharacters = false;
+        var description = HubBanners.Text(dialog, bodyId, text, cross ? 34 : 41, 485, 219, 840, 220, ForgeHint.Ink);
+        description.textWrappingMode = TextWrappingModes.Normal;
+        return dialog;
+    }
+
+    internal static void Alert(Transform page, string message, string title = null, Sprite icon = null)
+    {
+        var dialog = Info(page, "Alert", title ?? HubBanner.Name, icon ? icon : HubBanners.Art(BannerArt.Help),
+            "Message", message);
+        Action(dialog, "Dismiss", 4, DataBook.Text("HubTour.01", "Понятно"), 485, 393, 380, 111,
             () => Dismiss(dialog));
     }
 

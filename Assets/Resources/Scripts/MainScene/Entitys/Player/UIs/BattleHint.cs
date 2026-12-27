@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -5,24 +6,21 @@ using UnityEngine.UI;
 
 internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private enum Placement
-    {
-        Status, Wallet, Choice, Ground
-    }
-
-    private const float Left = 343;
-    private string _title;
-    private string _description;
-    private Placement _placement;
-    private bool _hovered;
-    private RectTransform _panel;
-    private ForgeHint _wallet;
+    private ForgeHint.Anchor _anchor = ForgeHint.Anchor.Status;
+    private string _id;
+    private Action<ForgeHint> _draw;
+    private ForgeHint _sheet;
+    private GearItem _item;
+    private bool _wallet;
     private int _shownGems;
+    private bool _hovered;
 
     internal static BattleHint Attach(Image source)
     {
         source.raycastTarget = true;
-        return source.gameObject.AddComponent<BattleHint>();
+        var hint = source.gameObject.AddComponent<BattleHint>();
+        hint._id = source.name + "Hint";
+        return hint;
     }
 
     internal static void Wallet(Image plate)
@@ -32,62 +30,91 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
         area.color = Color.clear;
         area.canvasRenderer.cullTransparentMesh = false;
         SagaHud.Place(area.transform, .5f, .5f, plate.rectTransform.rect.width, plate.rectTransform.rect.height);
-        Attach(area)._placement = Placement.Wallet;
+        var hint = Attach(area);
+        hint._anchor = ForgeHint.Anchor.Sidebar;
+        hint._wallet = true;
     }
 
-    internal static void Rune(Image source, bool power, bool choice = false)
+    internal static void Rune(Image source, bool power, Player player = null)
     {
         var hint = Attach(source);
-        hint._placement = choice ? Placement.Choice : Placement.Status;
-        hint.DescribeRune(power);
+        hint._anchor = player ? ForgeHint.Anchor.Status : ForgeHint.Anchor.Choice;
+        hint._draw = tip => DescribeRune(tip, power, player ? player.Build : null);
     }
 
-    internal static BattleHint ShowGroundRune(FloorPickup source)
+    internal static BattleHint ShowGroundRune(FloorPickup source) =>
+        Ground(source, "GroundRuneHint", tip => DescribeRune(tip, source.Kind == FloorObject.Power, null, source));
+
+    internal static BattleHint ShowGroundShield(GuardianShield source) =>
+        Ground(source, "GroundShieldHint", tip => tip.Describe(ShieldHint.Title, GuardianShield.Icon,
+            DataBook.Text("PathGuide.11", "Шагни на щит, чтобы снова защищаться.")));
+
+    private static BattleHint Ground(Component source, string id, Action<ForgeHint> describe)
     {
         if (!source.TryGetComponent<BattleHint>(out var hint))
         {
             hint = source.gameObject.AddComponent<BattleHint>();
-            hint._placement = Placement.Ground;
-            hint.DescribeRune(source.Kind == FloorObject.Power);
+            hint._id = id;
+            hint._anchor = ForgeHint.Anchor.Ground;
         }
+        hint._draw = describe;
         hint.Show();
         return hint;
     }
 
-    private void DescribeRune(bool power)
+    private static void DescribeRune(ForgeHint tip, bool power, RunBuild build, FloorPickup pickup = null)
     {
-        if (power)
+        string title = power ? DataBook.Text("Damage.Rune", "Руна удара") : DataBook.Text("Rune.Shield", "Руна щита");
+        string details = power
+            ? DataBook.Format("Rune.PowerHint", $"Следующая атака оружием нанесёт на {RunBuild.RuneDamage} урона больше. За атаку тратится одна руна.")
+            : DataBook.Format("Rune.ShieldHint", $"Следующий удар нанесёт на {RunBuild.RuneShield} урона меньше. Если щит Стража отобьёт весь удар, руна сохранится.");
+        string status = null;
+        bool full = pickup && !pickup.Available;
+        if (build != null)
         {
-            Describe(DataBook.Text("Damage.Rune", "Руна удара"),
-                DataBook.Format("Rune.PowerHint", $"Следующая атака оружием нанесёт на {RunBuild.RuneDamage} урона больше. За атаку тратится одна руна."));
+            int amount = power ? build.StrikeRunes : build.ShieldRunes;
+            status = DataBook.Format("BattleHint.Runes", $"В запасе — {amount} из {RunBuild.RuneCapacity}");
         }
-        else
+        else if (full)
         {
-            Describe(DataBook.Text("Rune.Shield", "Руна щита"),
-                DataBook.Format("Rune.ShieldHint", $"Следующий удар нанесёт на {RunBuild.RuneShield} урона меньше. Если щит Стража отобьёт весь удар, руна сохранится."));
+            status = DataBook.Text("FloorPickup.01", "Запас полон");
         }
+        else if (pickup && pickup.Linked)
+        {
+            status = Temple.KeepsTwinRune
+                ? DataBook.Text("Temple.Twin", "Вторая огненная руна останется на поле.")
+                : DataBook.Text("BattleHint.Twin", "Вторая руна погаснет");
+        }
+        tip.Describe(title, HubArt.Rune(power ? 1 : 2), TalentText.Emphasize(details), status, disabled: full);
     }
 
-    private void Describe(string title, string description)
+    internal static void Status(TMP_Text label, Action<ForgeHint, Sprite> draw)
     {
-        _title = title;
-        _description = description;
-        if (_hovered)
-        {
-            Hide();
-            Show();
-        }
+        var plate = label.transform.parent;
+        var icon = plate.Find("Icon").GetComponent<Image>();
+        Attach(plate.GetComponent<Image>())._draw = sheet => draw(sheet, icon.sprite);
+    }
+
+    internal static void Backpack(RectTransform slot, GearItem item)
+    {
+        var hint = Attach(slot.GetComponent<Image>());
+        hint._id = "UnpackHint";
+        hint._anchor = ForgeHint.Anchor.Backpack;
+        hint._draw = tip => tip.Describe(item.Name, HubArt.Icon(item), TalentText.Emphasize(SupplyText(item)),
+            DataBook.Text("HubShop.36", "Нажми, чтобы убрать на склад"), mark: "status_ready");
     }
 
     internal void Supply(GearItem item)
     {
+        if (_item == item) return;
+        _item = item;
         // A consumed item leaves a different item or an empty slot under the pointer.
-        if (item == null)
-        {
-            Describe(null, null);
-            return;
-        }
-        string effect = item.Kind switch
+        Refresh();
+    }
+
+    private static string SupplyText(GearItem item)
+    {
+        return item.Kind switch
         {
             GearKind.Bomb => DataBook.Format("Bag.Bomb", $"Бомба нанесёт {item.Bonus} урона выбранному врагу и всем врагам в радиусе {DataBook.Int("bomb.radius", 1)} кл. Бросок займёт ход."),
             GearKind.Power => DataBook.Format("Bag.Power", $"Оружие наносит на {item.Bonus} урона больше. Число ходов — {DataBook.Int("potion.power", 3)}."),
@@ -96,7 +123,6 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
             GearKind.Insurance => DataBook.Text("Bag.Insurance", "При гибели припасы сохранятся, а надетые вещи потеряют по 1 ед. прочности. При нулевой прочности вещь сломается."),
             _ => item.Description
         };
-        Describe(item.Name, effect);
     }
 
     public void OnPointerEnter(PointerEventData data)
@@ -111,83 +137,49 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
     internal void Leave()
     {
         _hovered = false;
-        Hide();
+        if (_sheet) _sheet.Hide();
     }
 
-    private void Hide()
+    internal void Refresh()
     {
-        if (_wallet)
-        {
-            _wallet.Hide();
-            _wallet = null;
-        }
-        if (_panel)
-        {
-            _panel.gameObject.SetActive(false);
-            Destroy(_panel.gameObject);
-            _panel = null;
-        }
+        if (!_hovered) return;
+        Leave();
+        OnPointerEnter(null);
     }
 
     private void Show()
     {
-        if (_panel || (_placement != Placement.Wallet && string.IsNullOrEmpty(_title)))
-        {
-            return;
-        }
+        if (_sheet || (!_wallet && _item == null && _draw == null)) return;
 
-        if (_placement == Placement.Wallet)
+        _sheet = ForgeHint.Open(transform, _id, _anchor);
+        _sheet.Closed += OnClosed;
+        if (_wallet)
         {
             _shownGems = Fellowship.Stones;
-            _wallet = ForgeHint.Open(transform, "WalletHint");
-            _wallet.Wallet(_shownGems);
-            return;
+            _sheet.Wallet(_shownGems);
         }
-
-        bool ground = _placement == Placement.Ground;
-        var canvas = ground ? (RectTransform)GameObject.Find("Canvas").transform
-            : (RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform;
-        var panel = SagaHud.Image(canvas, ground ? "GroundRuneHint" : name + "Hint", null);
-        _panel = panel.rectTransform;
-        panel.color = new Color32(4, 22, 26, 251);
-        if (ground)
+        else if (_item != null)
         {
-            // Reserve the left status column so that no neighboring hex is hidden.
-            SagaHud.Place(_panel, 0, 1, 309, 299, 171, -615);
-        }
-        else if (_placement == Placement.Choice)
-        {
-            SagaHud.Place(_panel, .5f, 0, 837, 177, 0, 131);
+            _sheet.Describe(_item.Name, HubArt.Icon(_item), TalentText.Emphasize(SupplyText(_item)));
         }
         else
         {
-            const float w = 500;
-            const float h = 218;
-            float center = canvas.InverseTransformPoint(transform.position).y - canvas.rect.yMin;
-            float inset = h * .5f + 18;
-            float y = Mathf.Clamp(center, inset, canvas.rect.height - inset);
-            SagaHud.Place(_panel, 0, 0, w, h, Left + w * .5f, y);
+            _draw(_sheet);
         }
-        SagaHud.GoldBorder(_panel);
-        float width = _panel.rect.width - 40;
-        float height = _panel.rect.height;
-        var title = SagaHud.Text(_panel, _title, 34);
-        LessonCard.Readable(title, 34);
-        title.color = SagaMenu.Gold;
-        SagaHud.Place(title.transform, .5f, .5f, width, 46, 0, height * .5f - 36);
-        var body = SagaHud.Text(_panel, TalentText.Emphasize(_description), 29);
-        LessonCard.Readable(body, 29);
-        body.textWrappingMode = TextWrappingModes.Normal;
-        body.color = Color.white;
-        SagaHud.Place(body.transform, .5f, .5f, width, height - 79, 0, -22);
+    }
+
+    private void OnClosed()
+    {
+        _sheet = null;
+        _hovered = false;
     }
 
     private void LateUpdate()
     {
-        if (_wallet && _wallet.isActiveAndEnabled && _shownGems != Fellowship.Stones)
+        if (_wallet && _sheet && _shownGems != Fellowship.Stones)
         {
             _shownGems = Fellowship.Stones;
-            _wallet.UpdateWallet(_shownGems);
+            _sheet.UpdateWallet(_shownGems);
         }
     }
 }

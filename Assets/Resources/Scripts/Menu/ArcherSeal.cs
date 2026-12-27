@@ -1,5 +1,4 @@
 using DG.Tweening;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -43,7 +42,7 @@ public sealed class ArcherSeal : Graphic
         new[] { (895, 1252, 1260), (941, 1252, 1260) }
     };
 
-    private GameObject _hint;
+    private ForgeHint _hint;
 
     internal static ArcherSeal Create(Transform buttons)
     {
@@ -59,31 +58,37 @@ public sealed class ArcherSeal : Graphic
         fit.aspectRatio = 1;
         SagaMenu.Padlock(icon);
 
-        var hint = SagaMenu.Place(SagaMenu.Create(area, "ArcherHint"), .66f, .016f, .997f, .272f);
-        SagaMenu.Art(hint, SagaArt.Frame(1));
-        var title = SagaMenu.Place(SagaMenu.Create(hint, "Title"), .13f, .61f, .87f, .916f);
-        SagaMenu.Label(title, DataBook.Text("SagaMenu.18", "Лучник"), 54, SagaMenu.Gold);
-        var description = SagaMenu.Place(SagaMenu.Create(hint, "Description"), .148f, .16f, .852f, .606f);
-        int floor = DataBook.Int("rescue.first", 25);
-        var text = SagaMenu.Label(description, DataBook.Format("ArcherSeal.Hint",
-            $"С {floor}-го этажа ищи пленника. Победи цепного пса и освободи Лучника."), 32, SagaMenu.Cream);
-        text.font = SagaHud.Readable;
-        text.fontStyle = FontStyles.Bold;
-        seal._hint = hint.gameObject;
         HubUi.Bind(button, () =>
         {
             icon.DOKill();
             icon.localRotation = Quaternion.identity;
             icon.DOPunchRotation(new Vector3(0, 0, 12), .36f, 6).SetLink(area.gameObject);
-            seal._hint.SetActive(!seal._hint.activeSelf);
+            if (seal._hint)
+            {
+                seal._hint.Hide();
+                return;
+            }
+            int floor = DataBook.Int("rescue.first", 25);
+            seal._hint = ForgeHint.Open(button, "ArcherHint", ForgeHint.Anchor.Lock);
+            seal._hint.transform.SetParent(area, false);
+            seal._hint.Closed += () => seal._hint = null;
+            seal._hint.Describe(DataBook.Text("SagaMenu.18", "Лучник"), SagaArt.Portrait(1),
+                TalentText.Emphasize(DataBook.Format("ArcherSeal.Hint",
+                    $"С {floor}-го этажа ищи пленника. Победи цепного пса и освободи Лучника.")));
         });
         return seal;
     }
 
     internal void Refresh()
     {
-        _hint.SetActive(false);
+        if (_hint) _hint.Hide();
         gameObject.SetActive(!AchievementsManager.Instance.CheckReward("PlayerArcher"));
+    }
+
+    protected override void OnDisable()
+    {
+        if (_hint) _hint.Hide();
+        base.OnDisable();
     }
 
     protected override void OnPopulateMesh(VertexHelper mesh)

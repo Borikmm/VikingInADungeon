@@ -89,8 +89,8 @@ public sealed class QuestPanel : MonoBehaviour
         _ammo = Badge("Quiver", SagaArt.Item(6));
         _power = Badge("Power", HubArt.Rune(1));
         _shield = Badge("Shield", HubArt.Rune(2));
-        BattleHint.Rune(_power.transform.parent.GetComponent<Image>(), true);
-        BattleHint.Rune(_shield.transform.parent.GetComponent<Image>(), false);
+        BattleHint.Rune(_power.transform.parent.GetComponent<Image>(), true, player);
+        BattleHint.Rune(_shield.transform.parent.GetComponent<Image>(), false, player);
         _stance = Badge("Stance", SagaArt.Item(5));
         _strike = Badge("OpeningStrike", TalentArt.Get("strike"));
         _protected = Badge("Invulnerable", HubArt.Icon(Expedition.Item("immunity")));
@@ -104,8 +104,51 @@ public sealed class QuestPanel : MonoBehaviour
         dash.onClick.AddListener(_player.ToggleDash);
         SagaFocus.Create(back.transform);
         _push = ActiveBadge(Feat.Push, FieldArt.Push);
+        BindStatusHints();
         _talents = new TalentBar(transform, _player);
         Refresh();
+    }
+
+    private void BindStatusHints()
+    {
+        BattleHint.Status(_ammo, (tip, icon) =>
+        {
+            var build = _player.Build;
+            int refill = RunBuild.WaitArrows + (build.Path == HeroPath.Sniper ? build.SupportRank : 0);
+            tip.Describe(DataBook.Text("VikingRewardsManager.48", "Колчан"), icon,
+                DataBook.Text("PathGuide.43", "Каждый выстрел тратит стрелу."),
+                DataBook.Format("BattleHint.Arrows", $"В колчане — {build.Arrows} из {RunBuild.Capacity}"),
+                DataBook.Format("VikingRewardsManager.49", $"Стрел за «Ждать» — {refill}"));
+        });
+        BattleHint.Status(_stance, (tip, icon) =>
+        {
+            var build = _player.Build;
+            bool aim = build.IsAiming;
+            tip.Describe(aim ? DataBook.Text("PathGuide.28", "Прицел") : DataBook.Text("PathGuide.35", "Стрелы на ходу"),
+                icon, TalentText.Emphasize(aim
+                    ? DataBook.Format("PathGuide.30", $"Следующий выстрел станет сильнее на {RunBuild.AimDamage}.")
+                    : DataBook.Format("PathGuide.36", $"Каждые {RunBuild.ScoutSteps} шага в бою дают стрелу.")),
+                aim ? DataBook.Format("BattleHint.Shots", $"Усиленных выстрелов — {build.AimedShots}")
+                    : DataBook.Format("BattleHint.Steps", $"Шагов до стрелы — {RunBuild.ScoutSteps - build.Steps}"));
+        });
+        BattleHint.Status(_strike, (tip, icon) => tip.Describe(DataBook.Text("VikingRewardsManager.81", "Натиск"),
+            icon, TalentText.Emphasize(DataBook.Format("VikingRewardsManager.83",
+                $"Первое убийство врага восстановит тебе {RunBuild.StrikeHeal} ед. здоровья.")),
+            effectText: DataBook.Format("VikingRewardsManager.82", $"+{RunBuild.StrikeDamage} к первой атаке")));
+        BattleHint.Status(_protected, (tip, icon) => tip.Describe(Expedition.Item("immunity").Name, icon,
+            DataBook.Text("BattleHint.Safe", "Герой не получает урона."),
+            Turns(_player.Build.ProtectedTurns), mark: "status_cycle"));
+        BattleHint.Status(_empowered, (tip, icon) => tip.Describe(DataBook.Text("Damage.Potion", "Зелье силы"), icon,
+            TalentText.Emphasize(DataBook.Format("BattleHint.Power",
+                $"Оружие наносит на {_player.Build.ExtraDamage} урона больше.")),
+            Turns(_player.Build.EmpoweredTurns), mark: "status_cycle"));
+        BattleHint.Status(_dash, (tip, icon) => tip.Describe(DataBook.Text("VikingRewardsManager.78", "Рывок"), icon,
+            DataBook.Text("VikingRewardsManager.80", "Нажми «Рывок» слева, когда захочешь пройти дважды."),
+            _player.Build.DashReady ? DataBook.Text("Talents.Ready", "Усиление готово") : null,
+            DataBook.Text("VikingRewardsManager.79", "Два шага подряд"), mark: "status_ready"));
+        BattleHint.Status(_push, (tip, icon) => tip.Talent(TalentLesson.ForFeat(_player.Build.Skills, Feat.Push)));
+
+        static string Turns(int count) => DataBook.Format("BattleHint.Turns", $"Осталось ходов — {count}");
     }
 
     private TMP_Text ActiveBadge(Feat feat, Sprite icon)
@@ -229,7 +272,11 @@ public sealed class QuestPanel : MonoBehaviour
             badge.gameObject.SetActive(value != null);
             if (value != null)
             {
-                label.text = value;
+                if (label.text != value)
+                {
+                    label.text = value;
+                    if (badge.TryGetComponent<BattleHint>(out var hint)) hint.Refresh();
+                }
                 _visible[index++] = label;
             }
         }
@@ -255,7 +302,7 @@ public sealed class QuestPanel : MonoBehaviour
         if (guardian)
         {
             _charges ??= new GuardianCharges(_armor);
-            _charges.Display(build.MaxArmor, build.ArmorPoints, 86);
+            _charges.Display(build, 86);
         }
         Set(_ammo, _player is PlayerArcher ? $"{build.Arrows}/{RunBuild.Capacity}" : null);
         Set(_power, build.StrikeRunes > 0 ? DataBook.Format("QuestPanel.06", $"Сила ×{build.StrikeRunes}") : null);

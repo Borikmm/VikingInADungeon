@@ -9,6 +9,7 @@ internal sealed class GuardianCharges
 {
     private readonly TMP_Text _pickup;
     private readonly List<(Image socket, Image shield)> _slots = new();
+    private readonly ShieldHint _hint;
     private int _ready = -1;
 
     public GuardianCharges(TMP_Text pickup)
@@ -17,14 +18,17 @@ internal sealed class GuardianCharges
         Transform row = pickup.transform.parent;
         row.GetChild(0).gameObject.SetActive(false);
         row.GetComponent<Image>().raycastTarget = true;
-        row.gameObject.AddComponent<ShieldHint>();
+        _hint = row.gameObject.AddComponent<ShieldHint>();
         pickup.text = DataBook.Text("QuestPanel.04", "Щит");
         SagaHud.Place(row, 0, 1, 309, 86, 171, -394);
         SagaHud.Place(pickup.transform, .5f, .5f, 98, 65, -81);
     }
 
-    public void Display(int capacity, int ready, float height)
+    public void Display(RunBuild build, float height)
     {
+        int capacity = build.MaxArmor;
+        int ready = build.ArmorPoints;
+        _hint.Refresh(build);
         while (_slots.Count < capacity)
         {
             var socket = SagaHud.Image(_pickup.transform.parent, "Socket" + _slots.Count, TreeArt.Ring(false, false));
@@ -81,27 +85,37 @@ internal sealed class GuardianCharges
 
 internal sealed class ShieldHint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private Image _note;
+    internal static string Title => DataBook.Text("BattleHint.Guardian", "Щит Стража");
+    private (int Ready, int Capacity, int Power) _state;
+    private ForgeHint _note;
+
+    internal void Refresh(RunBuild build)
+    {
+        var state = (build.ArmorPoints, build.MaxArmor, build.BlockPower);
+        if (state == _state) return;
+        _state = state;
+        if (_note)
+        {
+            _note.Hide();
+            OnPointerEnter(null);
+        }
+    }
+
     public void OnPointerEnter(PointerEventData data)
     {
         if (_note) return;
-        var canvas = GetComponent<Image>().canvas;
-        _note = SagaHud.Image(canvas.transform, "ShieldHint", null);
-        _note.color = new Color32(4, 22, 26, 250);
-        SagaHud.Place(_note.transform, 0, 1, 408, 88, 548, -394);
-        SagaHud.GoldBorder(_note.rectTransform);
-        var label = SagaHud.Text(_note.transform, DataBook.Text("Shield.Hint", "Блокирует один удар."), 32);
-        LessonCard.Readable(label, 32);
-        SagaHud.Place(label.transform, .5f, .5f, 386, 64);
+        _note = ForgeHint.Open(transform, "ShieldHint", ForgeHint.Anchor.Status);
+        _note.Closed += () => _note = null;
+        string details = DataBook.Format("BattleHint.Block", $"Каждый блок снижает урон от одного удара на {_state.Power}.") +
+            " " + DataBook.Text("PathGuide.10", "После последнего блока щит падает.");
+        string status = DataBook.Format("BattleHint.Blocks", $"Осталось блоков — {_state.Ready} из {_state.Capacity}");
+        _note.Describe(Title, GuardianShield.Icon, TalentText.Emphasize(details), status, disabled: _state.Ready == 0);
     }
 
     public void OnPointerExit(PointerEventData data) => OnDisable();
 
     private void OnDisable()
     {
-        if (!_note) return;
-        _note.gameObject.SetActive(false);
-        Destroy(_note.gameObject);
-        _note = null;
+        if (_note) _note.Hide();
     }
 }

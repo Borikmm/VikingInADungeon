@@ -19,18 +19,6 @@ public static class SagaHud
         rect.localScale = Vector3.one;
     }
 
-    internal static void GoldBorder(RectTransform panel)
-    {
-        foreach (float side in new[] { 0f, 1f })
-        {
-            var horizontal = Image(panel, "GoldRail", null);
-            var vertical = Image(panel, "GoldRail", null);
-            horizontal.color = vertical.color = new Color32(255, 202, 71, 255);
-            Place(horizontal.transform, .5f, side, panel.rect.width, 4, 0, side == 0 ? 2 : -2);
-            Place(vertical.transform, side, .5f, 4, panel.rect.height, side == 0 ? 2 : -2);
-        }
-    }
-
     public static Image Image(Transform parent, string name, Sprite sprite)
     {
         var image = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
@@ -231,6 +219,7 @@ public static class SagaHud
         health.transform.SetParent(plate.transform, false);
         Place(health.transform, 0, .5f, compact ? 266 : 295, 102, compact ? 223 : 240);
         health.BindHud(count);
+        if (!compact) HealthHint.Bind(plate, player);
         return portrait;
     }
 }

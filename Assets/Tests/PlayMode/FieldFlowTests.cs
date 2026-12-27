@@ -157,6 +157,7 @@ namespace Viking.Tests
             var button = GameObject.Find("Rune 1");
             yield return Until(() => button.GetComponent<UnityEngine.UI.Image>().depth >= 0, "forge buttons drawn");
             var hint = HoverSheet(button, "Rune 1Hint");
+            CheckForgeDescription(hint);
             Assert.AreEqual("Руна щита", TalentLabel(hint, "Label"));
             yield return Snapshot("field-forge-hint");
             PressVisibleButton("RuneChoice/Cancel");
@@ -209,13 +210,19 @@ namespace Viking.Tests
             yield return Snapshot("field-relics");
             var runeHint = GameType("BattleHint").GetMethod("ShowGroundRune",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-            runeHint.Invoke(null, new[] { red });
-            Canvas.ForceUpdateCanvases();
-            var side = GameObject.Find("GroundRuneHint").GetComponent<RectTransform>();
-            Assert.Less(side.anchoredPosition.x + side.rect.width / 2, 340);
-            Assert.AreEqual("Руна удара", TalentLabel(side, "Label"));
-            Assert.IsFalse(side.GetComponent<UnityEngine.UI.Image>().raycastTarget);
-            yield return Snapshot("field-ground-hint");
+            foreach (var rune in new[] { blue, red })
+            {
+                runeHint.Invoke(null, new[] { rune });
+                var side = GameObject.Find("GroundRuneHint").GetComponent<RectTransform>();
+                CheckForgeDescription(side);
+                Assert.Less(side.anchoredPosition.x + side.rect.width, 340);
+                Assert.AreEqual(rune == red ? "Руна удара" : "Руна щита", TalentLabel(side, "Label"));
+                StringAssert.Contains("урона", TalentLabel(side, "Details"));
+                StringAssert.Contains("руна", TalentLabel(side, "Status"));
+                Assert.IsFalse(side.GetComponent<CanvasGroup>().blocksRaycasts);
+                Assert.AreEqual(true, Read(rune, "Available"));
+                yield return Snapshot(rune == red ? "field-ground-hint" : "field-shield-hint");
+            }
 
             var power = Enum.Parse(GameType("FloorObject"), "Power");
             Assert.AreEqual(true, Call(build, "TryStoreRune", power));

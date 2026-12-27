@@ -48,7 +48,7 @@ internal sealed class RuneChoice
         button.interactable = enabled;
         var rect = button.transform;
         SagaHud.Place(rect, .5f, .5f, spacing - 14, 197, (id - (count + 1) * .5f) * spacing, -35);
-        BattleHint.Rune(button.image, strike, choice: true);
+        BattleHint.Rune(button.image, strike);
         var symbol = SagaHud.Image(rect, "Rune", HubArt.Rune(strike ? 1 : 2));
         symbol.preserveAspect = true;
         SagaHud.Place(symbol.transform, .5f, .5f, 102, 102, 0, 30);

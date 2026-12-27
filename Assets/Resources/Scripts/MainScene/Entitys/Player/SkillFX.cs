@@ -10,7 +10,7 @@ internal sealed class SkillFX : MonoBehaviour
     private RectTransform _board;
     private Camera _camera;
     private Vector2 _measured;
-    private Image _note;
+    private ForgeHint _note;
     private Image _step;
     private SkillMarker _looking;
     private SkillMarker _selected;
@@ -244,20 +244,6 @@ internal sealed class SkillFX : MonoBehaviour
                 ((RectTransform)marker.transform).anchoredPosition = Center(marker.Cell) + marker.Offset;
             }
         }
-        PlaceNote();
-    }
-
-    private void PlaceNote()
-    {
-        if (!_note || !_looking)
-        {
-            return;
-        }
-        var point = ((RectTransform)_looking.transform).anchoredPosition;
-        Vector2 half = _board.rect.size * .5f;
-        float x = point.x + (point.x > 0 ? -280 : 280);
-        SagaHud.Place(_note.transform, .5f, .5f, 478, 180,
-            Mathf.Clamp(x, 244 - half.x, half.x - 244), Mathf.Clamp(point.y, 100 - half.y, half.y - 100));
     }
 
     private static void Label(Image board, string message, float width, float height, float y, float size)
@@ -286,33 +272,21 @@ internal sealed class SkillFX : MonoBehaviour
         }
         _looking = marker;
         _selected = pressed ? marker : null;
-        var skills = _player.Build.Skills;
-        var card = Feats.Info(marker.Feat, skills.Rank(marker.Feat));
-        _note = SagaHud.Image(_board, "TalentInfo", null);
-        _note.color = new Color32(9, 23, 24, 248);
-        PlaceNote();
-        SagaHud.GoldBorder(_note.rectTransform);
-        Label(_note, card.Name, 390, 40, 62, 29);
-        Label(_note, card.Description, 440, 82, 2, 24);
-        int left = skills.Remaining(marker.Feat);
-        Label(_note, left == int.MaxValue ? card.Duration : DataBook.Format("SkillFX.02", $"Осталось на этаже ×{left}"),
-            442, 32, -61, 21);
-        if (pressed)
-        {
-            _note.raycastTarget = true;
-            _note.gameObject.AddComponent<Button>().onClick.AddListener(Close);
-            var cross = SagaHud.Text(_note.transform, "×", 39);
-            cross.font = SagaHud.Readable;
-            SagaHud.Place(cross.transform, 1, 1, 48, 48, -25, -25);
-        }
+        _note = ForgeHint.Open(marker.transform, "TalentInfo", ForgeHint.Anchor.Marker);
+        _note.Closed += OnClosed;
+        _note.Talent(TalentLesson.ForFeat(_player.Build.Skills, marker.Feat));
+        if (pressed) _note.Pin();
     }
 
     private void Close()
     {
-        if (_note)
-        {
-            Destroy(_note.gameObject);
-        }
+        if (_note) _note.Hide();
+        OnClosed();
+    }
+
+    private void OnClosed()
+    {
+        _note = null;
         _looking = _selected = null;
     }
 }

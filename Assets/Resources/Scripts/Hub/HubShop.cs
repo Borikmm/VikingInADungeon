@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 internal static class HubShop
@@ -200,13 +199,11 @@ internal static class HubShop
         {
             return;
         }
-        var dialog = HubUi.Dialog(page, "WearRules");
-        HubUi.Text(dialog, "Title", DataBook.Text("HubShop.Durability", "Прочность"),
-            55, 485, 84, 700, 84, SagaMenu.Gold, true);
-        HubUi.Cross(dialog, "CloseWearRules", 882, 85, () => HubUi.Dismiss(dialog));
-        HubUi.Text(dialog, "Rules", DataBook.Text("HubShop.WearRules",
-            "После победы на 100-м этаже, перезапуска вылазки или поражения со страховкой оружие и доспехи теряют по 1 единице прочности. При нуле вещь ломается. При поражении без страховки надетые вещи пропадают сразу."),
-            34, 485, 229, 830, 204, SagaMenu.Cream, wrap: true);
+        var dialog = HubUi.Info(page, "WearRules", DataBook.Text("HubShop.Durability", "Прочность"),
+            ForgeHint.Art("combat_helm"), "Rules", DataBook.Text("HubShop.WearRules",
+                "Оружие и доспехи теряют по 1 ед. прочности после перезапуска, поражения со страховкой или выхода в хаб с победой на 100-м этаже. Переход на 101-й этаж их не изнашивает. При нуле вещь ломается. При поражении без страховки надетые вещи пропадают сразу."), true);
+        HubUi.Cross(dialog, "CloseWearRules", 895, 54, () => HubUi.Dismiss(dialog));
+        dialog.Find("CloseWearRules").localScale = Vector3.one * .72f;
         HubUi.Action(dialog, "AcceptWearRules", 0, DataBook.Text("HubTour.01", "Понятно"),
             485, 393, 356, 99, () => HubUi.Dismiss(dialog));
     }
@@ -302,7 +299,7 @@ internal static class HubShop
             var item = contents[index];
             var slot = HubBanners.Panel(slots, "Unpack-" + index, BannerArt.Socket, x, 124, .8f);
             HubUi.Art(slot, "Item", HubArt.Icon(item), 59, 60, 92, 92);
-            slot.gameObject.AddComponent<UnpackHint>();
+            BattleHint.Backpack(slot, item);
             HubUi.Bind(slot, () =>
             {
                 if (!Expedition.Unpack(index))
@@ -365,30 +362,6 @@ internal static class HubShop
             {
                 diamond.GetComponent<Image>().color = new Color32(68, 72, 94, 186);
             }
-        }
-    }
-}
-
-internal sealed class UnpackHint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
-{
-    private RectTransform _hint;
-
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (!_hint)
-        {
-            _hint = HubUi.Plate(transform.parent, "UnpackHint", 4, 234, -47, 489, 80);
-            HubBanners.Text(_hint, "Action", DataBook.Text("HubShop.36", "Нажми, чтобы убрать на склад"),
-                28, 245, 40, 412, 51, HubBanners.Cream);
-        }
-        _hint.gameObject.SetActive(true);
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if (_hint)
-        {
-            _hint.gameObject.SetActive(false);
         }
     }
 }

@@ -66,6 +66,20 @@ internal readonly struct TalentLesson
     internal string Effect => _feat.HasValue ? null : Card.Effect;
     internal string Details => string.IsNullOrEmpty(Effect) ? Card.Description : Effect.TrimEnd('.') + ". " + Card.Description;
 
+    internal static TalentLesson ForFeat(RunSkills skills, Feat feat)
+    {
+        int rank = skills?.Rank(feat) ?? 0;
+        bool pending = feat switch
+        {
+            Feat.Charge => skills?.Charged == true,
+            Feat.Cover => skills?.Covered == true,
+            Feat.Grit => skills?.Grit == true,
+            _ => false
+        };
+        return new TalentLesson(Feats.Info(feat, rank), Math.Max(rank, 1), Feats.Path(feat), rank > 0,
+            skills?.Remaining(feat) ?? 0, pending, feat);
+    }
+
     internal static void Collect(List<TalentLesson> entries, Player hero, bool includeHistory)
     {
         entries.Clear();
@@ -82,16 +96,7 @@ internal readonly struct TalentLesson
             {
                 continue;
             }
-            var skills = build?.Skills;
-            bool pending = feat switch
-            {
-                Feat.Charge => skills?.Charged == true,
-                Feat.Cover => skills?.Covered == true,
-                Feat.Grit => skills?.Grit == true,
-                _ => false
-            };
-            entries.Add(new TalentLesson(Feats.Info(feat, rank), Math.Max(rank, 1), Feats.Path(feat), rank > 0,
-                skills?.Remaining(feat) ?? 0, pending, feat));
+            entries.Add(ForFeat(build?.Skills, feat));
         }
 
         int speed = hero ? Math.Clamp(hero.Model.Speed, 0, SpeedManager.MaxRank) : 0;
