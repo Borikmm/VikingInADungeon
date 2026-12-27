@@ -7,13 +7,14 @@ public class MenuManager : MonoBehaviour
     private ArcherSeal _archerSeal;
 
     internal static bool ReturnToHub;
-    internal static bool ChooseStart;
+    internal static bool ChooseHeroAfterDefeat;
 
     private void Start()
     {
         DeveloperMode.EndVisit();
         BindProfile();
         SagaMenu.Apply(_classManager);
+        YandexGameBridge.PublishRecord(true);
         if (!Campaign.BossReward && AchievementsManager.Instance.CheckAchievement("Finall"))
         {
             Campaign.LegacyVictory();
@@ -24,13 +25,13 @@ public class MenuManager : MonoBehaviour
         }
         else if (BootStrap.GameInfoManager.Pack.Journey.LastBoss != 0)
         {
-            HallWelcome.Victory(_classManager.transform.parent, Depart, RunGame);
+            HallWelcome.Victory(_classManager.transform.parent, Depart, Begin);
         }
-        else if (ChooseStart)
+        else if (ChooseHeroAfterDefeat)
         {
-            RunGame();
+            _classManager.gameObject.SetActive(true);
         }
-        ChooseStart = false;
+        ChooseHeroAfterDefeat = false;
     }
 
     internal void BindProfile()
@@ -77,44 +78,42 @@ public class MenuManager : MonoBehaviour
 
     public void RunGame()
     {
-        if (BootStrap.GameInfoManager.Pack.Journey.HighestBoss >= 20)
+        if (BootStrap.GameInfoManager.Pack.Journey.Passage == null)
         {
-            HallWelcome.Choose(_classManager.transform.parent, Begin, Depart);
-            return;
+            Begin();
         }
-        if (!Campaign.InProgress && Campaign.NextFloor == 1)
+        else if (Campaign.BossReward)
         {
-            Begin(1, HeroPath.None);
-            return;
+            HallWelcome.Resume(_classManager.transform.parent, Begin, Depart);
         }
-        Depart();
+        else
+        {
+            Depart();
+        }
     }
 
-    private void Begin(int floor, HeroPath path)
+    private void Begin()
     {
-        if (floor == 1 && _classManager.MoreOneClass())
+        if (_classManager.MoreOneClass())
         {
             _classManager.gameObject.SetActive(true);
             return;
         }
-        CommitStart(floor, path);
+        BootStrap.GameInfoManager.PlayerClassNow = PlayerClasses.viking;
+        CommitStart();
     }
 
-    private static void CommitStart(int floor, HeroPath path = HeroPath.None)
+    private static void CommitStart()
     {
-        var journey = BootStrap.GameInfoManager.Pack.Journey;
-        bool replacing = journey.Passage != null;
-        int runes = journey.RunesGathered;
-        if (!(floor == 1 ? journey.Start(1) : journey.StartArena(floor, path)))
+        var pack = BootStrap.GameInfoManager.Pack;
+        var journey = pack.Journey;
+        if (journey.Passage != null)
         {
-            return;
+            pack.Stats.Restarts++;
+            pack.WearEquipped();
+            pack.SettleRunes(journey.RunesGathered);
         }
-        // Only a confirmed new run ends a paused expedition. Previewing a path is free.
-        if (replacing)
-        {
-            BootStrap.GameInfoManager.Pack.WearEquipped();
-        }
-        BootStrap.GameInfoManager.Pack.SettleRunes(runes);
+        journey.Start(1);
         Expedition.Save();
         Depart();
     }
@@ -149,7 +148,7 @@ public class MenuManager : MonoBehaviour
             default:
                 return;
         }
-        CommitStart(1);
+        CommitStart();
     }
 
     public void GoToTavern()

@@ -225,10 +225,10 @@ namespace Viking.Tests
             Assert.AreEqual(gold >= 500, CanPress("VisitHub"), "Hub follows the gold threshold");
             Assert.AreEqual(gold < 500, GameObject.Find("HubUnlock") != null);
             Click("Canvas/GameOverPanel/Button");
-            yield return Loaded("Menu");
+            yield return Until(() => (int)JourneyValue("CurrentFloor") == 1 && Find("MSManager"), "retry starts at one");
+            yield return Ready();
             Assert.IsFalse(GameObject.Find("Hub"));
-            Assert.IsTrue(CanPress("StartAt1"));
-            Assert.IsTrue(CanPress("StartAt21"));
+            Assert.IsFalse(CanPress("StartAt21"));
             Assert.IsFalse(CanPress("ResumeRun"));
         }
     }

@@ -239,7 +239,8 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
             return;
         }
         Journey.RerollUsed = true;
-        RollRewards(Campaign.CurrentFloor, _player.XP < _player.MaxHealth, _shownIds);
+        BootStrap.GameInfoManager.Pack.Stats.Rerolls++;
+        RollRewards(Campaign.CurrentFloor, NeedsHealing(Campaign.CurrentFloor), _shownIds);
         RunCheckpoint.DeferSave();
     }
 
@@ -249,7 +250,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     private void RequestHeal()
     {
-        if (Inspecting || _showingAd || HealUsed || _player.XP >= _player.MaxHealth)
+        if (Inspecting || _showingAd || HealUsed || !NeedsHealing(Floor))
         {
             return;
         }
@@ -297,19 +298,23 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     internal bool WoundedAtRoll { get; private set; }
 
-    public void SetRewards(int floor) => RollRewards(floor, _player.XP < _player.MaxHealth);
+    // Only offer an extra heal when descending alone would leave the hero wounded.
+    private bool NeedsHealing(int floor) =>
+        _player.MaxHealth - _player.XP > Endless.AfterFloor(floor, _player.MaxHealth);
+
+    public void SetRewards(int floor) => RollRewards(floor, NeedsHealing(floor));
 
     internal void RollRewards(int floor, bool wounded, string[] rejected = null)
     {
         // Video healing after the draw must not change the deck when this screen is reloaded.
         WoundedAtRoll = wounded;
         transform.SetAsLastSibling();
-        Floor = Journey.RewardFloor(floor);
+        Floor = floor;
         Rejected = rejected;
-        _adButton.gameObject.SetActive(!Journey.Drafting && !HealUsed && _player.XP < _player.MaxHealth && YandexGameBridge.CanOfferHeal);
+        _adButton.gameObject.SetActive(!HealUsed && NeedsHealing(floor) && YandexGameBridge.CanOfferHeal);
         HasAlternatives = false;
-        var subtitle = Journey.Drafting
-            ? DataBook.Format("Voyage.Step", $"Этаж {floor}  ·  Выбор {Journey.DraftStep + 1} из {Journey.DraftTotal}")
+        string subtitle = floor > Campaign.Last
+            ? DataBook.Format("Endless.Rest", $"Этаж {floor} пройден · Спуск восстановит {Endless.RecoveryPercent}% здоровья")
             : DataBook.Format("BaseRewardsManager.05", $"Этаж {floor} пройден");
         SetHeading(DataBook.Text("BaseRewardsManager.04", "Выбери одну награду"), subtitle);
         RollSeed = Random.state;

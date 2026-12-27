@@ -61,10 +61,6 @@ public partial class VikingRewardsManager
         }
         var history = BootStrap.GameInfoManager.Pack.Journey;
         Expedition.Save(history.Remember(Feats.Id(feat)));
-        if (Campaign.Drafting)
-        {
-            return;
-        }
         int rank = build.Skills.Rank(feat);
         var banner = HubUi.Plate(transform.parent, "LearnedTalent", 0, 0, 0, 670, 98);
         SagaHud.Place(banner, .5f, .5f, 670, 98, 0, 330);

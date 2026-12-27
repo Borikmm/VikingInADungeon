@@ -154,8 +154,8 @@ namespace Viking.Tests
             Assert.AreEqual(6, Read(income, "Enemies"));
             Assert.AreEqual(6, Read(income, "Rare"));
             Assert.AreEqual(10, Read(income, "Lamp"));
-            Call(state, "StartArena", 21, Enum.Parse(Game("HeroPath"), "Guardian"));
-            Assert.AreEqual(21, Read(Read(state, "Passage"), "Floor"));
+            Call(state, "Start", 1);
+            Assert.IsNull(Read(state, "Passage"));
             Assert.AreEqual(1145, Read(pack, "Gold"));
             foreach (string source in new[] { "Enemies", "Rare", "Lamp", "Heart", "Other" })
             {

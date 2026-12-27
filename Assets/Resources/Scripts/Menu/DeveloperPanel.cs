@@ -198,7 +198,7 @@ internal sealed class DeveloperPanel : MonoBehaviour
 
     private void SetFloor(int floor)
     {
-        _floor = Mathf.Clamp(floor, 1, Campaign.Last);
+        _floor = Mathf.Clamp(floor, 1, 1000000);
         if (_floor < 5)
         {
             SetPath(HeroPath.None);

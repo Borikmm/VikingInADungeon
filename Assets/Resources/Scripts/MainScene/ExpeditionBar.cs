@@ -8,6 +8,7 @@ using UnityEngine.UI;
 
 public sealed class ExpeditionBar : MonoBehaviour
 {
+    private MSManager _game;
     private Player _hero;
     private Transform _canvas;
     private TMP_Text _wallet;
@@ -19,7 +20,7 @@ public sealed class ExpeditionBar : MonoBehaviour
     internal bool Throwing => _throwing;
     private bool _hadGear;
 
-    internal static ExpeditionBar Create(Player hero, GameObject result)
+    internal static ExpeditionBar Create(MSManager game, Player hero, GameObject result)
     {
         Transform canvas = result.transform.parent;
         var plate = SagaHud.Image(canvas, "Supplies", SagaArt.Plate(4));
@@ -27,6 +28,7 @@ public sealed class ExpeditionBar : MonoBehaviour
         var bar = plate.gameObject.AddComponent<ExpeditionBar>();
         bar._canvas = canvas;
         bar._hero = hero;
+        bar._game = game;
         bar._panel = result.transform;
         bar._hadGear = Expedition.Skin != null || Expedition.Axe != null || Expedition.Bag.Count > 0;
         plate.transform.SetAsFirstSibling();
@@ -133,12 +135,12 @@ public sealed class ExpeditionBar : MonoBehaviour
         stage.fontSize = 42;
         SagaHud.Place(stage.transform, .5f, .5f, 900, 56, 0, won ? 145 : 208);
         if (won) ShowVictory();
-        if (_hadGear)
+        if (won || _hadGear)
         {
-            string status = won ? DataBook.Text("ExpeditionBar.03", "Проверь прочность вещей в рюкзаке.") :
+            string status = won ? DataBook.Text("Legends.Opened", "Храм Легенд открыт! Впереди бесконечная вылазка.\nЗа убийства и спуск герой лечится.") :
                 insured ? DataBook.Text("ExpeditionBar.04", "Страховка сработала. У снаряжения −1 прочности.") :
                 DataBook.Text("ExpeditionBar.05", "Снаряжение и припасы потеряны.");
-            var gear = Caption(_panel, status, 29, 900, 42, 0, -103);
+            var gear = Caption(_panel, status, 29, 940, won ? 76 : 42, 0, won ? -115 : -103);
             gear.name = "GearOutcome";
             gear.color = insured || won ? HubUi.Mint : HubUi.Ember;
         }
@@ -175,7 +177,21 @@ public sealed class ExpeditionBar : MonoBehaviour
 
     private void LayoutActions(bool won)
     {
-        bool hub = !won && Campaign.Unlocked;
+        if (won)
+        {
+            // The original retry button has a serialized click listener. Leave it inactive.
+            _panel.Find("Button").gameObject.SetActive(false);
+            _panel.Find("Return").gameObject.SetActive(false);
+            _panel.Find("VisitHub").gameObject.SetActive(false);
+            SagaHud.Button(_panel, "ContinueEndless", DataBook.Text("Legends.Next", "Дальше"), 0,
+                () => _game.ResolveVictory(true));
+            SagaHud.Button(_panel, "FinishInHub", DataBook.Text("ExpeditionBar.01", "В хаб"), 0,
+                () => _game.ResolveVictory(false));
+            PlaceButton("ContinueEndless", -198);
+            PlaceButton("FinishInHub", 198);
+            return;
+        }
+        bool hub = Campaign.Unlocked;
         _panel.Find("VisitHub").gameObject.SetActive(hub);
         PlaceButton("Button", hub ? -344 : -198);
         PlaceButton("Return", hub ? 344 : 198);
@@ -207,13 +223,16 @@ public sealed class ExpeditionBar : MonoBehaviour
     private void CountIncome(RunIncome income, bool offer, bool won)
     {
         var record = BootStrap.GameInfoManager.Pack.Journey;
+        // On the victory screen the runes are still in the bag until the final decision.
+        int runeCount = won ? record.RunesGathered : record.LastRuneCount;
+        int runeGold = won ? BootStrap.GameInfoManager.Pack.RuneValue(runeCount) : record.LastRuneGold;
         var rows = new (string title, int amount)[]
         {
             (DataBook.Text("Loot.Enemies", "За врагов и боссов"), income.Enemies),
             (DataBook.Text("Loot.Rare", "Бонус за редких врагов"), income.Rare),
             (DataBook.Text("Loot.Lamp", "Убийства люстрой"), income.Lamp),
             (DataBook.Text("Loot.Heart", "Зачистка с одним сердцем"), income.Heart),
-            (DataBook.Format("Loot.Runes", $"Собрано рун — {record.LastRuneCount}"), record.LastRuneGold),
+            (DataBook.Format("Loot.Runes", $"Собрано рун — {runeCount}"), runeGold),
             (DataBook.Text("Loot.Record", "За новые рекорды"), income.Record),
             (DataBook.Text("Loot.Other", "Прочее золото"), income.Other)
         };
@@ -221,7 +240,7 @@ public sealed class ExpeditionBar : MonoBehaviour
         float spacing = Mathf.Min(48, (won ? 158f : 202f) / Mathf.Max(count - 1, 1));
         float y = (won ? 14 : 41) + (count - 1) * spacing * .5f;
         int line = Mathf.Min(38, Mathf.FloorToInt(spacing));
-        int gold = income.TotalGold(record.LastRuneGold);
+        int gold = income.TotalGold(runeGold);
         offer &= gold > 0 || income.Gems > 0;
         var bar = SagaHud.Image(_panel, "TotalGold", SagaArt.Plate(7));
         float width = offer ? 646 : 846;
@@ -243,7 +262,7 @@ public sealed class ExpeditionBar : MonoBehaviour
             stones.color = HubUi.Frost;
         }
 
-        // All credits have been saved already, including the final rune payment.
+        // This tally is visual only. On victory the runes are paid on leaving the expedition.
         var tally = DOTween.Sequence().SetLink(_panel.gameObject).AppendInterval(.16f);
         int awarded = 0;
         foreach (var (title, amount) in rows)

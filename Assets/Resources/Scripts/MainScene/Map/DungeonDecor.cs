@@ -39,7 +39,7 @@ internal sealed class DungeonDecor : MonoBehaviour
         {
             var cell = choices[random.Next(choices.Count)];
             choices.RemoveAll(other => Allies.Distance(cell, other) < 3);
-            int variant = (floor + i * 5) % Variants;
+            int variant = (floor % Variants + i * 5) % Variants;
             Draw(cell, variant, random.Next(2) == 1);
         }
     }

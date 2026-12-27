@@ -18,6 +18,7 @@ public static class SagaMenu
 
         var buttons = Place(canvas.Find("Buttons"));
         buttons.Find("Tavern").gameObject.SetActive(false);
+        StatsWindow.Entrance(buttons);
         var settings = buttons.Find("Settings");
         ConfigureSettings(canvas, settings);
         Action(Place(buttons.Find("Start"), .35f, .416f, .65f, .526f), DataBook.Text("SagaMenu.01", "Играть"), 0);

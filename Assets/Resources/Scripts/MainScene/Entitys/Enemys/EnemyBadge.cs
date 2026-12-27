@@ -20,10 +20,13 @@ internal sealed class EnemyBadge
         PlaceAboveNeighbour(enemy);
 
         // Draw above adjacent actors' tall hats, below projectiles and transient pickup notices.
-        Place("Rank " + enemy.Rank, EnemyArt.Plate(enemy.Rank), 0, -0.28f, 1, 0.296875f, 66);
-        Place("Heart", SagaArt.Item(8), -0.373f, -0.28f, 0.193f, 0.17f, 67);
-        _health = Number("Health", -0.203f, enemy.XP);
-        Number("Damage", 0.368f, enemy.Damage);
+        bool wide = enemy.FullHealth >= 100 || enemy.Damage >= 100;
+        var plate = EnemyArt.Plate(enemy.Rank, wide);
+        Place("Rank " + enemy.Rank, plate, 0, -0.28f, plate.rect.width / 256, plate.rect.height / 256, 66);
+        Place("Heart", SagaArt.Item(8), wide ? -0.486f : -0.373f, -0.28f,
+            wide ? 0.137f : 0.193f, wide ? 0.12f : 0.17f, 67);
+        _health = Number("Health", wide ? -0.267f : -0.203f, enemy.XP);
+        Number("Damage", wide ? 0.397f : 0.368f, enemy.Damage);
     }
 
     public void PlaceAboveNeighbour(Enemy enemy)
@@ -78,8 +81,13 @@ internal sealed class EnemyBadge
 
     private static void SetNumber(TextMeshPro label, int value)
     {
-        label.fontSize = value >= 10 ? 2.45f : 3.2f;
-        label.rectTransform.sizeDelta = new Vector2(value >= 10 ? .28f : .18f, .25f);
-        label.text = value.ToString();
+        label.text = ForgeHud.Compact(value);
+        label.fontSize = label.text.Length switch
+        {
+            1 => 3.2f,
+            2 => 2.45f,
+            _ => 6.6f / label.text.Length
+        };
+        label.rectTransform.sizeDelta = new Vector2(value >= 100 ? .31f : value >= 10 ? .28f : .18f, .25f);
     }
 }

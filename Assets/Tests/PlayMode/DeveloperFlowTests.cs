@@ -208,7 +208,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator DeveloperBossShortcutSavesVictoryAndOffersBossRestart()
+        public IEnumerator DeveloperBossShortcutKeepsRewardAndNewRunsBeginOnOne()
         {
             yield return OpenDeveloperPanel();
             Assert.IsFalse((bool)JourneyValue("Unlocked"));
@@ -224,34 +224,22 @@ namespace Viking.Tests
             yield return new WaitForSeconds(.4f);
             yield return Snapshot("dev-boss");
             PressVisibleButton("NewRun");
-            yield return null;
-            Assert.AreEqual(0, Read(ExpeditionState(), "LastBoss"));
-            Assert.IsNull(GameObject.Find("BossVictory"));
-            var profile = System.Activator.CreateInstance(GameType("GameInfoManager"));
-            Call(profile, "Init");
-            var saved = Read(Read(profile, "Pack"), "Journey");
-            Assert.AreEqual(21, Read(Read(saved, "Passage"), "Floor"));
-            Assert.AreEqual(20, Read(saved, "HighestBoss"));
-            Assert.IsFalse(CanPress("StartAt51"));
-            yield return Snapshot("choose-boss-start");
-            string before = JsonUtility.ToJson(Read(ExpeditionState(), "Passage"));
-            PressVisibleButton("StartAt21");
-            yield return null;
-            Assert.IsTrue(CanPress("ArenaGuardian"));
-            Assert.IsTrue(CanPress("ArenaBerserker"));
-            Assert.IsTrue(CanPress("ArenaThrower"));
-            Assert.IsFalse(CanPress("ArenaScout"));
-            Assert.IsFalse(CanPress("ArenaSniper"));
-            PressVisibleButton("ArenaBack");
-            yield return null;
-            Assert.IsTrue(CanPress("ResumeRun"));
-            Assert.AreEqual(21, JourneyValue("NextFloor"));
-            Assert.AreEqual(before, JsonUtility.ToJson(Read(ExpeditionState(), "Passage")));
-            PressVisibleButton("StartAt21");
-            yield return null;
-            PressVisibleButton("ArenaBerserker");
             yield return Loaded("SampleScene");
-            yield return PlayDraft(21, "Berserker", 4);
+            yield return Until(() => CanPress("LessonOK") || (bool)Read(Hero, "CanAction"), "new hero on the first floor");
+            if (GameObject.Find("Guide-EnemyHealth"))
+            {
+                Click("LessonOK");
+                yield return Until(() => GameObject.Find("Guide-EnemyDamage") && CanPress("LessonOK"), "damage guide");
+                Click("LessonOK");
+                yield return Until(() => !GameObject.Find("Guide-EnemyDamage"), "finished damage guide");
+            }
+            yield return Ready();
+            Assert.AreEqual(0, Read(ExpeditionState(), "LastBoss"));
+            Assert.AreEqual(20, Read(ExpeditionState(), "HighestBoss"));
+            Assert.AreEqual(1, JourneyValue("CurrentFloor"));
+            Assert.IsFalse(CanPress("StartAt21"));
+            Assert.IsFalse(CanPress("StartAt51"));
+            Assert.IsFalse(CanPress("InspectBoard"));
         }
 
         [UnityTest]

@@ -156,7 +156,7 @@ public class GameInfoManager
             if (balance > int.MaxValue - amount) return false;
             target.PurchaseReceipts.Add(token);
             if (gems) target.Journey.Gems += amount;
-            else target.Credit(amount);
+            else target.Deposit(amount);
             return true;
         }
 

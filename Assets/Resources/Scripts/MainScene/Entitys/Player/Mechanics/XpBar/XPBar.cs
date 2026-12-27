@@ -22,7 +22,19 @@ public class XPBar : MonoBehaviour
     /// <summary>
     /// Список сердец
     /// </summary>
-    private Queue<Heart> _images = new();
+    private readonly Queue<Heart> _images = new();
+    private const int HeartSlots = 20;
+    private const int WardSlots = 10;
+
+    // Beyond two readable rows, the icons become a gauge. The adjacent fraction stays exact.
+    private static int FilledSlots(int value, int maximum, int slots)
+    {
+        if (maximum <= slots || value <= 0)
+        {
+            return value;
+        }
+        return Mathf.Max(1, (int)((long)value * slots / maximum));
+    }
 
     private readonly List<Image> _emptyHearts = new();
     private GridLayoutGroup _grid;
@@ -42,7 +54,9 @@ public class XPBar : MonoBehaviour
         bool damaged = amount < _ward;
         _ward = amount;
         _capacity = capacity;
-        int slots = Mathf.Max(amount, capacity);
+        int maximum = Mathf.Max(amount, capacity);
+        int slots = Mathf.Min(maximum, WardSlots);
+        int filled = FilledSlots(amount, maximum, slots);
         bool show = slots > 0;
         var plate = _count.transform.parent;
         if (!_armorCount)
@@ -53,13 +67,15 @@ public class XPBar : MonoBehaviour
             _armorCount.fontStyle = FontStyles.Bold;
             _armorCount.color = new Color32(120, 236, 255, 255);
             _armorCount.alignment = TextAlignmentOptions.Midline;
+            _armorCount.enableAutoSizing = true;
+            _armorCount.fontSizeMin = 14;
+            _armorCount.fontSizeMax = 36;
+            _armorCount.textWrappingMode = TextWrappingModes.NoWrap;
             SagaHud.Place(_armorCount.transform, 0, .5f, 105, 45, 443, -35);
         }
 
         _armorCount.gameObject.SetActive(show);
         _armorCount.text = $"+{amount}";
-        SagaHud.Place(_count.transform, 0, .5f, 105, show ? 60 : 84, 443, show ? 21 : 0);
-        SagaHud.Place(transform, 0, .5f, 295, show ? 68 : 102, 240, show ? 20 : 0);
         while (_armorHearts.Count < slots)
         {
             _armorHearts.Add(SagaHud.Image(plate, "WardHeart", RewardArt.Armor));
@@ -69,7 +85,7 @@ public class XPBar : MonoBehaviour
         {
             var heart = _armorHearts[i];
             heart.gameObject.SetActive(i < slots);
-            heart.color = i < amount ? Color.white : new Color32(103, 134, 168, 180);
+            heart.color = i < filled ? Color.white : new Color32(103, 134, 168, 180);
             float x = 240 + (i - (slots - 1) * .5f) * stride;
             SagaHud.Place(heart.transform, 0, .5f, stride - 2, stride - 2, x, -36);
         }
@@ -95,29 +111,52 @@ public class XPBar : MonoBehaviour
 
     private void RefreshHud()
     {
+        int slots = Mathf.Min(_startXp, HeartSlots);
+        int filled = FilledSlots(XP, _startXp, slots);
+        while (_images.Count > filled)
+        {
+            DestroyXPImage();
+        }
+        while (_images.Count < filled)
+        {
+            SpawnXPImage();
+        }
+
         if (!_grid)
         {
             return;
         }
 
+        bool showWard = _capacity > 0 || _ward > 0;
         if (_count)
         {
             _count.text = $"{XP}/{_startXp}";
+            _count.textWrappingMode = TextWrappingModes.NoWrap;
+            _count.fontSizeMin = 16;
+            // Allocate by the maximum so a hit at 100 HP does not move the hearts.
+            int digits = _startXp.ToString().Length;
+            float numberWidth = Mathf.Min(260, 105 + Mathf.Max(0, digits - 2) * 31);
+            float pad = digits >= 3 ? 9 : 0;
+            float gridWidth = 400 - numberWidth - 2 * pad;
+            SagaHud.Place(_count.transform, 0, .5f, numberWidth, showWard ? 60 : 84,
+                495.5f - pad - numberWidth / 2, showWard ? 21 : 0);
+            SagaHud.Place(transform, 0, .5f, gridWidth, showWard ? 68 : 102,
+                92.5f + gridWidth / 2, showWard ? 20 : 0);
         }
 
         // Keep the heart positions fixed when taking damage, even across a row break.
-        int rows = _startXp > 6 ? 2 : 1;
-        int columns = Mathf.Max(1, Mathf.CeilToInt((float)_startXp / rows));
+        int rows = slots > 6 ? 2 : 1;
+        int columns = Mathf.Max(1, Mathf.CeilToInt((float)slots / rows));
         float available = ((RectTransform)transform).rect.width - _grid.spacing.x * (columns - 1);
         float size = Mathf.Min(rows == 1 ? 62 : 49, available / columns);
-        if (_capacity > 0 || _ward > 0)
+        if (showWard)
         {
             size = Mathf.Min(rows == 1 ? 56 : 33, size);
         }
         _grid.constraintCount = columns;
         _grid.cellSize = new Vector2(size, size);
 
-        int missing = _startXp - XP;
+        int missing = slots - filled;
         while (_emptyHearts.Count < missing)
         {
             var empty = SagaHud.Image(transform, "LostHeart", SagaArt.Item(8));
@@ -150,7 +189,7 @@ public class XPBar : MonoBehaviour
     {
         _isInit = false;
 
-        for (int i = 0; i < XP; i++)
+        while (_images.Count > 0)
         {
             DestroyXPImage();
         }
@@ -164,10 +203,6 @@ public class XPBar : MonoBehaviour
         XP = xp;
         _startXp = xp;
 
-        for (int i = 0; i < XP; i++)
-        {
-            SpawnXPImage();
-        }
         _isInit = true;
         RefreshHud();
     }
@@ -224,6 +259,10 @@ public class XPBar : MonoBehaviour
             {
                 if (next)
                 {
+                    if (_images.Count == 0)
+                    {
+                        SpawnXPImage();
+                    }
                     heart = _images.Peek();
                     next = false;
                 }
@@ -246,19 +285,7 @@ public class XPBar : MonoBehaviour
             }
 
 
-            if (XP - getDamage <= 0)
-            {
-                // Вот тут убери - 1
-                getDamage = XP;
-                //getDamage = XP - 1;
-            }
-
-            for (int j = 0; j < getDamage; j++)
-            {
-                DestroyXPImage();
-            }
-
-            XP -= getDamage;
+            XP -= Mathf.Min(getDamage, XP);
         }
         RefreshHud();
     }
@@ -267,21 +294,8 @@ public class XPBar : MonoBehaviour
     {
         if (col < 0) return;
 
-        if (XP + col <= _startXp)
-        {
-            for (int j = 0; j < col; j++)
-            {
-                SpawnXPImage();
-            }
-            XP += col;
-            RefreshHud();
-        }
-        // Полное исцеление
-        else
-        {
-            RestoreXP();
-        }
-
+        XP += Mathf.Min(col, _startXp - XP);
+        RefreshHud();
 
         if (Armor > 0)
         {
@@ -311,13 +325,6 @@ public class XPBar : MonoBehaviour
     /// </summary>
     public void RestoreXP()
     {
-        var diference = _startXp - XP;
-
-        for (int j = 0;j < diference;j++)
-        {
-            SpawnXPImage();
-        }
-
         XP = _startXp;
         RefreshHud();
 
@@ -327,4 +334,3 @@ public class XPBar : MonoBehaviour
         }
     }
 }
-

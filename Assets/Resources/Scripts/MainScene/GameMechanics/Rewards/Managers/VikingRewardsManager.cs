@@ -68,7 +68,11 @@ public partial class VikingRewardsManager : BaseRewardsManager
         }
         foreach (var path in TalentTree.Paths(archer))
         {
-            Offer(PathInfo(path), () => _player.ChoosePath(path));
+            Offer(PathInfo(path), () =>
+            {
+                _player.ChoosePath(path);
+                BootStrap.GameInfoManager.Pack.Stats.Choose(path);
+            });
         }
     }
 
@@ -157,8 +161,9 @@ public partial class VikingRewardsManager : BaseRewardsManager
         var deck = new TalentOffers();
         AddUpgrades(deck, _player.Build);
         AddTalents(deck, _player.Build);
-        deck.Replace(Rejected, count);
-        deck.Deal(Floor, count);
+        int randomSlots = count - _options.Count;
+        deck.Replace(Rejected, randomSlots);
+        deck.Deal(Floor, randomSlots);
         HasAlternatives = deck.HasRemaining;
         if (_options.Count < count)
         {
@@ -177,7 +182,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
                 DataBook.Text("VikingRewardsManager.67", "Сразу"),
                 () => _player.Build.Empower(DataBook.Int("potion.power", 3), potion.Bonus));
         }
-        if (!Campaign.Drafting && Fellowship.RogerActive)
+        if (Fellowship.RogerActive)
         {
             Offer(RogerInfo(), Fellowship.TrainRoger);
         }
@@ -188,21 +193,27 @@ public partial class VikingRewardsManager : BaseRewardsManager
     {
         void Regular(string id, System.Action offer) => deck.Add(id, Tier(id).Value, false, offer);
 
-        if (build.DamageUpgrades < RunBuild.MaxDamageUpgrades)
+        void Edge() => Offer(EdgeInfo(_player is PlayerArcher), build.UpgradeDamage);
+        if (Floor > Campaign.Last)
         {
-            Regular("edge", () => Offer(EdgeInfo(_player is PlayerArcher), build.UpgradeDamage));
+            // Reserve both choices even on a reroll. A streak of bad rolls must not block scaling.
+            Edge();
+            OfferHealth(build);
         }
-        if (build.HealthUpgrades < RunBuild.MaxHealthUpgrades)
+        else
         {
-            Regular("heart", () => OfferHealth(build));
+            if (build.DamageUpgrades < RunBuild.MaxDamageUpgrades)
+            {
+                Regular("edge", Edge);
+            }
+            if (build.HealthUpgrades < RunBuild.MaxHealthUpgrades)
+            {
+                Regular("heart", () => OfferHealth(build));
+            }
         }
         if (build.WardCapacity < build.WardLimit && build.WardCapacity < RunBuild.WardUpgrades)
         {
             Regular("armor", () => Offer(ArmorInfo(), build.UpgradeArmor));
-        }
-        if (Campaign.Drafting && !BootStrap.GameInfoManager.Pack.Journey.LastPick)
-        {
-            return;
         }
         if (WoundedAtRoll)
         {
@@ -308,6 +319,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
         choice.Reward.Action();
         ClearOptions();
         gameObject.SetActive(false);
+        BootStrap.GameInfoManager.Pack.Stats.Rewards++;
         BootStrap.EventBus.Raise(new NextLevel());
     }
 

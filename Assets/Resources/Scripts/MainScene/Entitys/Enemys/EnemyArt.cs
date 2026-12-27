@@ -3,6 +3,7 @@ using UnityEngine;
 internal static class EnemyArt
 {
     private static readonly Sprite[] Plates = new Sprite[3];
+    private static readonly Sprite[] WidePlates = new Sprite[3];
     private static readonly Color32 Ink = new(18, 19, 24, 255);
     private static readonly Color32 Gold = new(255, 192, 65, 255);
     private static readonly Color32 Light = new(255, 241, 187, 255);
@@ -41,20 +42,22 @@ internal static class EnemyArt
         return times || two ? Light : new Color32(182, 18, 12, 255);
     }
 
-    public static Sprite Plate(int rank)
+    public static Sprite Plate(int rank, bool wide = false)
     {
-        if (!Plates[rank - 1])
+        var plates = wide ? WidePlates : Plates;
+        if (!plates[rank - 1])
         {
-            Plates[rank - 1] = Draw(256, 76, (x, y) => PlatePixel(x, y, rank));
+            int width = wide ? 300 : 256;
+            plates[rank - 1] = Draw(width, 76, (x, y) => PlatePixel(x, y, rank, width / 2));
         }
-        return Plates[rank - 1];
+        return plates[rank - 1];
     }
 
-    private static Color32 PlatePixel(int x, int y, int rank)
+    private static Color32 PlatePixel(int x, int y, int rank, int radius)
     {
         int dx = Mathf.Abs(x);
         int dy = Mathf.Abs(y);
-        int edge = Mathf.Max(Mathf.Max(dx - 127, dy - 34), dx + dy - 145);
+        int edge = Mathf.Max(Mathf.Max(dx - radius + 1, dy - 34), dx + dy - radius - 17);
         if (edge > 0)
         {
             return default;
@@ -92,8 +95,10 @@ internal static class EnemyArt
         }
 
         // A diagonal sword, with separate blade, crossguard and grip.
-        int along = x - 55 + y;
-        int across = x - 55 - y;
+        int scale = radius > 128 ? 6 : 4;
+        int centreX = radius > 128 ? 47 : 55;
+        int along = (x - centreX + y) * scale / 4;
+        int across = (x - centreX - y) * scale / 4;
         if (along >= -17 && along <= -10 && Mathf.Abs(across) <= 23)
         {
             return Gold;

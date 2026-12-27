@@ -140,7 +140,9 @@ namespace Viking.Tests
             Assert.AreEqual(100, Clear(50));
             Assert.AreEqual(0, Clear(49));
             Assert.AreEqual(200, Clear(100));
+            Assert.AreEqual(202, Clear(101));
             Assert.AreEqual(0, Clear(101));
+            Assert.AreEqual(int.MaxValue, Clear(int.MaxValue));
         }
 
         [Test]
@@ -171,13 +173,13 @@ namespace Viking.Tests
             importer.GetMethod("Validate").Invoke(null, null);
             var lookup = Type.GetType("DataBook, Assembly-CSharp", true).GetMethod("Text");
             foreach (string key in new[] { "warrior.1.gold", "wave.19.count", "shop.bomb.price",
-                "Voyage16.ArenaTitle", "Voyage.Step", "Voyage.Prepare", "Voyage.Pick9", "Voyage.Pick24",
+                "Voyage16.First", "Voyage16.Frost", "Voyage16.New", "Voyage16.Resume",
                 "Temple.Reroll", "Temple.Twin", "Temple.Saved", "Temple.Crown", "Temple.Stone",
                 "Damage.Unarmed", "Loading.Caption",
                 "event.bjorn.weight", "event.forge.chance", "event.archer.limit", "event.roger.first",
                 "field.lampChance", "field.iceDamage", "ach.FieldForge.floor", "ach.FieldForge.0.tip",
                 "feat.Push.power4", "feat.Roll.rarity2", "feat.Chase.uses4", "feat.ReturnHit.info",
-                "Field.Decline", "SkillFX.01", "Voyage16.Title", "TalentOffers.11", "temple.gold5", "temple.gems2",
+                "Field.Decline", "SkillFX.01", "Voyage16.Continue", "TalentOffers.11", "temple.gold5", "temple.gems2",
                 "gold.hub", "draw.epic", "draw.talent", "gold.rune", "field.barrelChance",
                 "wave.99.hp", "card.heal2.rarity", "card.heal4.rarity", "card.roger.rarity",
                 "card.gold.rarity", "card.power.rarity", "card.agility3.rarity", "card.agility4.rarity",

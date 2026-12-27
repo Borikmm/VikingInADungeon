@@ -100,7 +100,7 @@ internal static class DeveloperMode
         if (Enabled)
         {
             // This is a wallet refill in the menu, even if an expedition can be resumed.
-            BootStrap.GameInfoManager.Pack.Credit(10000);
+            BootStrap.GameInfoManager.Pack.Deposit(10000);
             Fellowship.AddStones(30);
         }
     }
@@ -155,7 +155,7 @@ internal static class DeveloperMode
         {
             return;
         }
-        floor = Mathf.Clamp(floor, 1, Campaign.Last);
+        floor = Mathf.Clamp(floor, 1, 1000000);
         if (winBoss)
         {
             floor = Campaign.Target(floor);
@@ -177,7 +177,7 @@ internal static class DeveloperMode
         // Прямой вход за арену подразумевает, что прошлый босс уже встречался.
         if (floor > 20)
         {
-            Journey.HighestBoss = Mathf.Max(Journey.HighestBoss, floor > 50 ? 50 : 20);
+            Journey.HighestBoss = Mathf.Max(Journey.HighestBoss, floor > Campaign.Last ? Campaign.Last : floor > 50 ? 50 : 20);
             profile.RecordEncounter(EnemyType.Boss);
         }
         if (floor > 50)
@@ -216,6 +216,8 @@ internal static class DeveloperMode
                     run.Support = RunBuild.MaxRank(run.Path, PathTalent.Support);
                 }
             }
+            profile.Pack.Stats.Begin(archer);
+            if (run.Path != HeroPath.None) profile.Pack.Stats.Choose(run.Path);
             Journey.Passage = run;
             TalentTree.Recover(Journey);
         }

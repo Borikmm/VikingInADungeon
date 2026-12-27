@@ -62,26 +62,18 @@ namespace Viking.Tests
             foreach (var path in new[] { "Thrower", "Berserker", "Guardian", "Sniper", "Scout" })
             {
                 yield return Until(() => GameObject.Find("Canvas/GameOverPanel") || CanPress("NewRun"), "End of act");
-                if (CanPress("NewRun"))
-                {
-                    Click("NewRun");
-                    Click("FloorBack");
-                }
-                else
+                bool atBoss = CanPress("NewRun");
+                if (!atBoss)
                 {
                     Click("Canvas/GameOverPanel/Return");
+                    yield return Loaded("Menu");
                 }
-                yield return Loaded("Menu");
                 bool archer = IsArcherPath(path);
                 if (archer) Rescue(1);
                 bool unlocked = (bool)Call(Find("AchievementsManager"), "CheckReward", "PlayerArcher");
                 Assert.IsTrue(!archer || unlocked, "Archer not rescued");
                 UnityEngine.Random.InitState(seed);
-                Click("Canvas/Buttons/Start");
-                if (CanPress("StartAt1"))
-                {
-                    Click("StartAt1");
-                }
+                Click(atBoss ? "NewRun" : "Canvas/Buttons/Start");
                 if (unlocked)
                 {
                     if (archer)

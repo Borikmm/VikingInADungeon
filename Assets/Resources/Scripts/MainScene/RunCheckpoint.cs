@@ -173,6 +173,7 @@ internal sealed class RunCheckpoint : MonoBehaviour, IEventReceiver<CanAction>
         Record.Passage = new Descent(hero, state.Floor);
         Record.Checkpoint = JsonUtility.ToJson(state);
         Expedition.WritePack();
+        if (heartChecked && state.Floor > Campaign.Last) YandexGameBridge.PublishRecord();
         _dirty = false;
     }
 }

@@ -53,7 +53,7 @@ public sealed class RunGuidance : MonoBehaviour
         ForgeHud.Part(help.transform, "buttons/question", 54, 45, 59.52f, 81.84f);
         ForgeHud.Part(help.transform, "frame/spark", 18, 16, 14.52f, 17.16f);
         RefreshClass();
-        if (Campaign.Drafting || Campaign.InProgress && Profile.HasRead("Arrival")) return;
+        if (Campaign.InProgress && Profile.HasRead("Arrival")) return;
         ShowArrival();
     }
 

@@ -374,16 +374,21 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         _doubleTurnBadge?.Refresh(_speedManager);
     }
 
-    /// <summary>
-    /// Что делать при переходе на следующий этаж
-    /// </summary>
     public void OnEvent(EnemyDead @event)
     {
         AchievementsManager.Instance.PathKill(Build.Path, HasAxe, Build.IsBossFloor);
-        if (_healOnKill && _xp > 0)
+        if (_xp > 0)
         {
+            int heal = _healOnKill ? RunBuild.StrikeHeal : 0;
             _healOnKill = false;
-            Heal(RunBuild.StrikeHeal);
+            if (!IsTutor)
+            {
+                heal += Endless.KillRecovery(Campaign.CurrentFloor, Build.Path is HeroPath.Berserker or HeroPath.Scout);
+            }
+            if (heal > 0 && _xp < MaxHealth)
+            {
+                Heal(heal);
+            }
         }
         if (this is PlayerArcher)
         {
@@ -398,6 +403,14 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         _healOnKill = NextBonus == FloorBonus.Strike;
         _shieldPending = false;
         Build.Descend(boss, NextBonus);
+        if (!IsTutor && _xp > 0 && _xp < MaxHealth)
+        {
+            int restored = Endless.Recovery(Campaign.CurrentFloor, MaxHealth);
+            if (restored > 0)
+            {
+                Heal(restored);
+            }
+        }
         if (Build.Path == HeroPath.Guardian)
         {
             GuardianShield.Equip(_spriteRenderer);

@@ -17,12 +17,6 @@ public sealed class CampaignRecord
     public bool ValhallaUsed;
     public bool QuestsCollapsed;
     public bool RerollUsed;
-    // The path is pick one. Zero always means ordinary play, including old saves.
-    public int DraftStep;
-    internal int DraftTotal => Passage?.Floor switch { 21 => 10, 51 => 25, _ => 0 };
-    internal bool Drafting => DraftStep > 0 && DraftStep < DraftTotal;
-    internal bool LastPick => Drafting && DraftStep + 1 == DraftTotal;
-    internal int RewardFloor(int floor) => Drafting ? DraftStep * 2 + 1 : floor;
     public bool Bone;
     public int Gems;
     public int Selected = -1;
@@ -65,7 +59,7 @@ public sealed class CampaignRecord
         for (int i = 0; i < Levels.Length; i++)
         {
             Levels[i] = Mathf.Clamp(Levels[i], 0, Fellowship.MaxLevel);
-            Ready[i] = Mathf.Clamp(Ready[i], 0, Campaign.Last + 10);
+            Ready[i] = Math.Max(0, Ready[i]);
         }
         if (Selected < 0 || Selected > 2 || Levels[Selected] == 0)
         {
@@ -87,10 +81,10 @@ public sealed class CampaignRecord
                 : 0;
         }
         HighestBoss = Mathf.Max(HighestBoss, LastBoss);
-        Hub |= TempleLevel > 0 || !SeparateHubAccess && HighestBoss >= 20;
+        Hub |= HighestBoss == Campaign.Last || TempleLevel > 0 || !SeparateHubAccess && HighestBoss >= 20;
         SeparateHubAccess = true;
-        BestFloor = Mathf.Clamp(BestFloor, 0, Campaign.Last);
-        if (Passage == null || Passage.Floor < (InProgress ? 1 : 20) || Passage.Floor > Campaign.Last ||
+        BestFloor = Math.Max(0, BestFloor);
+        if (Passage == null || Passage.Floor < (InProgress ? 1 : 20) || Passage.Floor > Campaign.Last && HighestBoss < Campaign.Last ||
             !Enum.IsDefined(typeof(HeroPath), Passage.Path))
         {
             if (LastBoss != Campaign.Last)
@@ -99,10 +93,6 @@ public sealed class CampaignRecord
             }
             ClearRun();
             return;
-        }
-        if (!Drafting || Passage.Path == HeroPath.None)
-        {
-            DraftStep = 0;
         }
         Passage.Skills ??= new RunSkills();
         if (RogerUpgrades <= 0 && (Roger > 0 || RogerPower > 0))
@@ -126,36 +116,14 @@ public sealed class CampaignRecord
         return true;
     }
 
-    internal bool StartArena(int floor, HeroPath path)
-    {
-        if (floor is not (21 or 51) || floor - 1 > HighestBoss ||
-            path == HeroPath.None || !Enum.IsDefined(typeof(HeroPath), path) ||
-            (path is HeroPath.Sniper or HeroPath.Scout && Levels[1] < 1))
-        {
-            return false;
-        }
-        // Commit only the path. Subsequent cards are selected individually in the reward panel.
-        ClearRun();
-        LastBoss = 0;
-        DraftStep = 1;
-        Passage = new Descent
-        {
-            Floor = floor,
-            Path = path,
-            Archer = path is HeroPath.Sniper or HeroPath.Scout
-        };
-        TalentTree.Recover(this);
-        return true;
-    }
-
     internal int Cleared(int floor)
     {
-        if (floor <= BestFloor || floor > Campaign.Last)
+        if (floor <= BestFloor || floor < 1)
         {
             return 0;
         }
         BestFloor = floor;
-        return floor <= 5 ? 1 << (floor - 1) : 2 * floor;
+        return floor <= 5 ? 1 << (floor - 1) : (int)Math.Min(int.MaxValue, 2L * floor);
     }
 
     internal void ClearRun()
@@ -168,7 +136,6 @@ public sealed class CampaignRecord
         QuestsCollapsed = false;
         RerollUsed = false;
         ValhallaUsed = false;
-        DraftStep = 0;
         RunesGathered = 0;
         Roger = RogerPower = RogerUpgrades = 0;
         Array.Clear(Ready, 0, Ready.Length);
@@ -245,16 +212,16 @@ public static class Campaign
     public const int Last = 100;
     private static CampaignRecord Record => BootStrap.GameInfoManager.Pack.Journey;
     internal static bool InProgress => Record.InProgress;
-    internal static bool Drafting => Record.Drafting;
+    internal static bool LegendsOpen => Record.HighestBoss == Last;
     public static bool BossReward => BootStrap.GameInfoManager != null && Record.HighestBoss >= 20;
     public static bool Unlocked => BootStrap.GameInfoManager != null && Record.Hub;
     public static int NextFloor => Record.Passage?.Floor ?? 1;
     public static int CurrentFloor { get; internal set; } = 1;
     public static bool IsBoss(int floor) => floor is 20 or 50 or Last;
     public static int Target(int floor) => floor <= 20 ? 20 : floor <= 50 ? 50 : Last;
-    public static int BonusHealth => CurrentFloor <= 20 ? 0 :
+    public static int BonusHealth => CurrentFloor > Last ? Endless.HealthBonus(CurrentFloor) : CurrentFloor <= 20 ? 0 :
         DataBook.Int("wave." + CurrentFloor + ".hp", 1 + (CurrentFloor - 21) / 10);
-    public static int BonusDamage => CurrentFloor <= 20 ? 0 :
+    public static int BonusDamage => CurrentFloor > Last ? Endless.DamageBonus(CurrentFloor) : CurrentFloor <= 20 ? 0 :
         DataBook.Int("wave." + CurrentFloor + ".damage", CurrentFloor < 45 ? 0 : CurrentFloor < 75 ? 1 : 2);
 
     public static void Unlock()
@@ -289,6 +256,7 @@ public static class Campaign
         if (CurrentFloor == 1 && !InProgress)
         {
             Record.ClearRun();
+            BootStrap.GameInfoManager.Pack.Stats.Begin(BootStrap.GameInfoManager.PlayerClassNow == PlayerClasses.archer);
         }
     }
 
@@ -314,12 +282,13 @@ public static class Campaign
 
     internal static void ClearFloor(int floor)
     {
+        BootStrap.GameInfoManager.Pack.Stats.Cleared(floor);
         int bonus = Record.Cleared(floor);
         if (bonus > 0)
         {
             Record.Income.Record += BootStrap.GameInfoManager.Pack.Credit(bonus);
-            Expedition.Save();
         }
+        Expedition.Save();
     }
 
     internal static RunIncome Return(Player hero, int floor)
@@ -341,17 +310,25 @@ public static class Campaign
         var pack = BootStrap.GameInfoManager.Pack;
         int gold = DungeonBoss.Setting("gold", 65, 165, 350);
         Record.Income.Enemies += pack.Credit(gold);
+        // Preserve the same expedition until the player accepts the final result or continues.
+        Record.Passage = new Descent(hero, floor + 1);
         if (floor == Last)
         {
-            pack.SettleRunes(Record.RunesGathered);
-            var result = Record.Income;
-            Record.ClearRun();
-            Expedition.Finish(true);
-            return result;
+            Record.Hub = true;
         }
-        Record.Passage = new Descent(hero, floor + 1);
         Expedition.Save();
-        return default;
+        if (floor == Last) YandexGameBridge.PublishRecord();
+        return Record.Income;
+    }
+
+    internal static void FinishVictory()
+    {
+        if (Record.LastBoss != Last || Record.Passage?.Floor != Last + 1) return;
+        var pack = BootStrap.GameInfoManager.Pack;
+        pack.SettleRunes(Record.RunesGathered);
+        Record.LastBoss = 0;
+        Record.ClearRun();
+        Expedition.Finish(true);
     }
 
     internal static string RuneSummary => DataBook.Format("Temple.Runes",

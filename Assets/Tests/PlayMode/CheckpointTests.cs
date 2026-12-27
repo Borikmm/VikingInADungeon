@@ -53,6 +53,38 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator LegacyOpeningCardsResumeTheBoardWithoutAnotherChoice()
+        {
+            yield return LoadAtHall(21);
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            yield return null;
+            var expected = Layout();
+            var hp = Read(Hero, "XP");
+            var snapshot = (string)Read(ExpeditionState(), "Checkpoint");
+            StringAssert.Contains("\"Cleared\":false", snapshot);
+            StringAssert.Contains("\"Choosing\":false", snapshot);
+            var pack = JsonUtility.ToJson(Read(ProfileForParty(), "Pack"));
+            pack = pack.Replace("\\\"Choosing\\\":false", "\\\"Choosing\\\":true")
+                .Replace("\"Journey\":{", "\"Journey\":{\"DraftStep\":5,");
+            StringAssert.Contains("\\\"Choosing\\\":true", pack);
+            Call(ProfileForParty(), "ChangeProperty", "pack", pack);
+            yield return ReopenTurn(true);
+            yield return Ready();
+            Assert.AreEqual(21, JourneyValue("CurrentFloor"));
+            Assert.AreEqual(hp, Read(Hero, "XP"));
+            Assert.AreEqual(expected, Layout());
+            Assert.AreEqual(3, Read(Read(Hero, "Build"), "DamageUpgrades"));
+            Assert.AreEqual("Guardian", Read(Read(Hero, "Build"), "Path").ToString());
+            Assert.IsFalse((bool)Read(Find("MSManager"), "_choosing"));
+            var stats = Read(Read(ProfileForParty(), "Pack"), "Stats");
+            Assert.AreEqual(1L, Read(stats, "Vikings"));
+            Assert.AreEqual(1L, ((long[])Read(stats, "Paths"))[2]);
+            Assert.AreEqual(0L, Read(stats, "Rewards"));
+        }
+
+        [UnityTest]
         public IEnumerator ResumeFirstFloorDoesNotHealOrRepeatRecord()
         {
             Directory.CreateDirectory(_profile);

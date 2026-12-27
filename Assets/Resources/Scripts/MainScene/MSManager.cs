@@ -61,7 +61,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         loop.InitPlayer(_player);
         _overlay.gameObject.SetActive(false);
         SagaHud.Game(this, _player, _gameOverPanel);
-        _bag = ExpeditionBar.Create(_player, _gameOverPanel);
+        _bag = ExpeditionBar.Create(this, _player, _gameOverPanel);
         _guidance = map.gameObject.AddComponent<RunGuidance>();
     }
 
@@ -132,6 +132,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             // One wear per equipped item. Restarting after defeat has already settled the gear.
             _ended = true;
             _checkpoint?.Stop();
+            BootStrap.GameInfoManager.Pack.Stats.Restarts++;
             BootStrap.GameInfoManager.Pack.WearEquipped();
             Campaign.End();
             if (Campaign.Unlocked)
@@ -141,9 +142,9 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
                 return;
             }
         }
-        else if (_player && (_player.XP <= 0 || _stage == Campaign.Last) && BootStrap.GameInfoManager.Pack.Journey.HighestBoss >= 20)
+        else if (_player && _player.XP <= 0 && Fellowship.Recruited(1))
         {
-            MenuManager.ChooseStart = true;
+            MenuManager.ChooseHeroAfterDefeat = true;
             ExitInMenu();
             return;
         }
@@ -209,6 +210,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         SaveTurn(true, true);
         _bag.OfferRevival(() =>
         {
+            BootStrap.GameInfoManager.Pack.Stats.Revivals++;
             BootStrap.GameInfoManager.Pack.Journey.Revived = true;
             Expedition.Save();
             _ended = false;
@@ -223,6 +225,8 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _checkpoint?.Stop();
         var income = Campaign.End();
         bool won = _player.XP > 0;
+        var stats = BootStrap.GameInfoManager.Pack.Stats;
+        if (!won) stats.Defeats++;
         bool insured = Expedition.Finish(won);
         _bag.gameObject.SetActive(false);
         if (_player.XP <= 0)
@@ -249,40 +253,10 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     public void OnEvent(NextLevel @event)
     {
-        if (Campaign.Drafting)
-        {
-            CompleteDraftPick();
-            return;
-        }
         if (!_changingFloor && !_ended && !Allies.ExitLocked && !Campaign.IsBoss(_stage))
         {
             NextLevelAsync().Forget();
         }
-    }
-
-    private void CompleteDraftPick()
-    {
-        var journey = BootStrap.GameInfoManager.Pack.Journey;
-        if (!_choosing || _ended || _changingFloor)
-        {
-            return;
-        }
-        if (!journey.LastPick)
-        {
-            journey.DraftStep++;
-            _player.RefreshStatus();
-            ShowRewards();
-            return;
-        }
-
-        // All choices apply to this same board. Only now refresh armour, skill charges and opening moves.
-        journey.DraftStep = 0;
-        _choosing = false;
-        _player.NextStage(false);
-        _player.FullHeal();
-        BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
-        _guidance.ShowArrival();
-        RunCheckpoint.DeferSave();
     }
 
     private async UniTask NextLevelAsync()
@@ -427,7 +401,9 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
                 return;
             }
             Random.state = saved.Roll;
-            if (saved.Choosing)
+            // Older saves can have an unfinished opening draw over a live board.
+            // Descent already contains the accepted cards. Only a cleared floor can offer a reward.
+            if (saved.Choosing && saved.Cleared)
             {
                 BootStrap.EventBus.Raise(new CanNotAction());
                 ShowRewards(saved);
@@ -439,17 +415,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
                 _guidance.EnteredFloor(_stage);
                 _player.RedrawMayBeMove();
             }
-        }
-        if (Campaign.Drafting)
-        {
-            if (!_player.ReadyForSave) return;
-            if (!_choosing)
-            {
-                BootStrap.EventBus.Raise(new CanNotAction());
-                ShowRewards();
-            }
-            SaveTurn();
-            return;
         }
         if (DeveloperMode.Enabled)
         {
@@ -487,6 +452,24 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         ExitInMenu();
     }
 
+    internal void ResolveVictory(bool keepPlaying)
+    {
+        var journey = BootStrap.GameInfoManager.Pack.Journey;
+        if (_changingFloor || !_ended || journey.LastBoss != Campaign.Last) return;
+        _changingFloor = true;
+        if (keepPlaying)
+        {
+            journey.LastBoss = 0;
+            Expedition.Save();
+            DOTween.KillAll();
+            BootStrap.LoadScene(1);
+            return;
+        }
+        Campaign.FinishVictory();
+        MenuManager.ReturnToHub = true;
+        ExitInMenu();
+    }
+
     public void VisitHub()
     {
         if (!_ended || !_player || _player.XP > 0 || !Campaign.Unlocked)
@@ -502,11 +485,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         SaveTurn(true);
         _checkpoint?.Stop();
         _changingFloor = true;
-        if (_ended && _stage == Campaign.Last && _player && _player.XP > 0)
-        {
-            BootStrap.GameInfoManager.Pack.Journey.LastBoss = 0;
-            Expedition.Save();
-        }
         DOTween.KillAll();
         BootStrap.LoadScene(0);
     }

@@ -54,6 +54,7 @@ public struct RunIncome
 public sealed class ExpeditionPack
 {
     public CampaignRecord Journey = new();
+    public SagaStats Stats = new();
     public int Gold;
     public int Buildings;
     public string HubName;
@@ -68,9 +69,17 @@ public sealed class ExpeditionPack
 
     internal void Restore()
     {
+        Stats ??= new SagaStats();
+        Stats.Restore();
         Journey ??= new CampaignRecord();
         bool hadBalanceSnapshot = Journey.SeparateHubAccess && Journey.StartingGold >= 0;
         Journey.Restore();
+        // An older save can prove the class and path of its one unfinished run.
+        if (Journey.Passage != null && Stats.Vikings == 0 && Stats.Archers == 0)
+        {
+            Stats.Begin(Journey.Passage.Archer);
+            if (Journey.Passage.Path != HeroPath.None) Stats.Choose(Journey.Passage.Path);
+        }
         Gold = Math.Max(0, Gold);
         // YG-17 saved the original balance as part of a boss checkpoint. Earlier
         // versions lacked it, and an arena start does not count as a continuation.
@@ -107,6 +116,14 @@ public sealed class ExpeditionPack
 
     internal int Credit(int amount)
     {
+        int added = Deposit(amount);
+        Stats.Gold += added;
+        return added;
+    }
+
+    // Purchased coins are wallet deposits, not dungeon earnings.
+    internal int Deposit(int amount)
+    {
         int before = Gold;
         Gold = (int)Math.Min(int.MaxValue, (long)Gold + Math.Max(0, amount));
         Journey.SeparateHubAccess = true;
@@ -129,11 +146,13 @@ public sealed class ExpeditionPack
         return Gold - before;
     }
 
+    internal int RuneValue(int gathered) => (int)Math.Clamp(
+        (long)gathered * DataBook.Int("gold.rune", 3), 0, int.MaxValue - Gold);
+
     internal void SettleRunes(int gathered)
     {
         Journey.LastRuneCount = Math.Max(0, gathered);
-        long rate = DataBook.Int("gold.rune", 3);
-        Journey.LastRuneGold = Credit((int)Math.Clamp(Journey.LastRuneCount * rate, 0, int.MaxValue));
+        Journey.LastRuneGold = Credit(RuneValue(Journey.LastRuneCount));
         Journey.RunesGathered = 0;
     }
 
@@ -152,6 +171,7 @@ public sealed class ExpeditionPack
             return false;
         }
         Gold -= cost;
+        Stats.Purchases++;
         if (item.Kind == GearKind.Slot)
         {
             Slots++;
@@ -198,6 +218,7 @@ public sealed class ExpeditionPack
         }
         if (spend)
         {
+            Stats.Supplies++;
             Stock.Remove(Bag[index]);
         }
         Bag.RemoveAt(index);
@@ -215,7 +236,9 @@ public sealed class ExpeditionPack
         bool insured = !won && Take(Bag.IndexOf("insurance"), true);
         if (!won && !insured)
         {
-            while (Take(Bag.Count - 1, true)) { }
+            // Lost provisions were never used by the hero.
+            foreach (var id in Bag) Stock.Remove(id);
+            Bag.Clear();
             Skin = Resolve(Skin, false);
             Axe = Resolve(Axe, false);
         }

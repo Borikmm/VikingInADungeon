@@ -70,6 +70,7 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
         var enemy = @event.Enemy;
         if (enemy.Type != EnemyType.warriorTutor)
         {
+            BootStrap.GameInfoManager.Pack.Stats.Kill(enemy);
             int amount = enemy switch
             {
                 DungeonBoss => DungeonBoss.Setting("gold", 65, 165, 350),

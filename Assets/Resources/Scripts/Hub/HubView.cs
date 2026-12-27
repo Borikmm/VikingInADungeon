@@ -101,7 +101,7 @@ public sealed class HubView : MonoBehaviour
         HubBanner.Wallet(_page, refresh);
         if (Fellowship.HasBone)
         {
-            var bone = HubUi.Plate(_page, "BossBone", 6, 1409, 68, 96, 96);
+            var bone = HubUi.Plate(_page, "BossBone", 6, shop ? 1409 : 1490, shop ? 68 : 169, 96, 96);
             HubUi.Art(bone, "Bone", HubArt.BossBone, 48, 48, 73, 72);
             HubUi.Glint(bone, 68, 23);
         }
@@ -145,6 +145,7 @@ public sealed class HubView : MonoBehaviour
         MarkSteps();
         if (_tour == null)
         {
+            LegendTemple.Entrance(_page);
             Barrel(0);
             Barrel(HubGround.Width - 1);
             HubShop.Inventory(_page, null, Inspect, OpenMap);

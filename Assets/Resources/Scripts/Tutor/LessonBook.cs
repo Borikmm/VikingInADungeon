@@ -17,10 +17,11 @@ internal static class LessonBook
         var ribbon = SagaHud.Image(page, "Objective", SagaArt.Trim(1)).rectTransform;
         SagaHud.Place(ribbon, .5f, .5f, 1560, 232);
         int goal = Campaign.Target(Campaign.CurrentFloor);
-        var title = SagaHud.Text(ribbon, DataBook.Format("LessonBook.01", $"Доберись до {goal}-го этажа"), 69);
+        bool endless = Campaign.CurrentFloor > Campaign.Last;
+        var title = SagaHud.Text(ribbon, endless ? DataBook.Text("Legends.Endless", "Бесконечная вылазка") : DataBook.Format("LessonBook.01", $"Доберись до {goal}-го этажа"), 69);
         title.color = SagaMenu.Cream;
         SagaHud.Place(title.transform, .5f, .5f, 1030, 97, 0, 41);
-        var line = SagaHud.Text(ribbon, DataBook.Text("LessonBook.02", "Победи босса!"), 48);
+        var line = SagaHud.Text(ribbon, endless ? DataBook.Text("Legends.Goal", "Каждый пройденный этаж идёт в зачёт") : DataBook.Text("LessonBook.02", "Победи босса!"), 48);
         LessonCard.Readable(line, 48);
         line.color = SagaMenu.Gold;
         SagaHud.Place(line.transform, .5f, .5f, 880, 78, 0, -49);
@@ -63,6 +64,26 @@ internal static class LessonBook
         if (Profile.HasRead("Arrival"))
         {
             lessons.Add(new Entry("Arrival", DataBook.Text("LessonBook.03", "Цель вылазки"), SagaArt.Actor(5), Arrival));
+        }
+        if (Campaign.LegendsOpen)
+        {
+            var title = DataBook.Text("Legends.Endless", "Бесконечная вылазка");
+            lessons.Add(Topic("Endless", title, SagaArt.Item(2),
+                new LessonSlide(title,
+                    DataBook.Text("Endless.Descend", "За 100-м этажом путь продолжается."),
+                    DataBook.Text("Endless.Cards", "«Заточка» и «Закалка» доступны всегда."),
+                    DataBook.Text("Endless.Growth", "Их можно брать сколько угодно раз."),
+                    card => LessonCard.Icon(card, SagaArt.Item(7))),
+                new LessonSlide(DataBook.Text("Endless.Healing", "Лечение"),
+                    DataBook.Text("Endless.Kill", "Гибель врага восстановит 1 ед. здоровья."),
+                    DataBook.Format("Endless.KillStep", $"Через каждые {Endless.KillInterval} этажей ещё +1."),
+                    DataBook.Text("Endless.Double", "Берсерк и Следопыт получают вдвое больше."),
+                    card => LessonCard.Icon(card, SagaArt.Item(8))),
+                new LessonSlide(DataBook.Text("Endless.Danger", "Сила врагов"),
+                    DataBook.Format("Endless.EnemyHealth", $"Каждые {Endless.HealthInterval} этажа у врагов +1 к здоровью."),
+                    DataBook.Format("Endless.EnemyAttack", $"Каждые {Endless.DamageInterval} этажей +1 к атаке."),
+                    DataBook.Format("Endless.RestGuide", $"Спуск восстановит {Endless.RecoveryPercent}% запаса здоровья."),
+                    card => DrawStat(card, true))));
         }
         var introduction = new List<LessonSlide>();
         bool legacy = !Profile.HasRead("Intro-Wake") && !Profile.HasRead("SkipBasics") &&

@@ -143,6 +143,7 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
             if (!_player.IsTutor)
             {
                 BootStrap.GameInfoManager.Pack.Journey.RunesGathered++;
+                BootStrap.GameInfoManager.Pack.Stats.Runes++;
             }
             BattleSkills.Collected(_player);
             progress.AddProgress(Kind == FloorObject.Power ? "Power5" : "Shield5", 1f);

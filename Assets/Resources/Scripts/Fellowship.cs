@@ -77,6 +77,7 @@ public static class Fellowship
     {
         int before = Stones;
         Team.Gems = (int)Math.Min(int.MaxValue, (long)Stones + Math.Max(0, amount));
+        BootStrap.GameInfoManager.Pack.Stats.Gems += Stones - before;
         if (loot) Team.Income.Gems += Stones - before;
         Expedition.Save();
     }
