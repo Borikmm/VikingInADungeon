@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кузница · Подсказки в бою</title>
+<style>
+@font-face{font-family:Nunito;src:url("../../../../Assets/Resources/Fonts/Nunito-900.ttf");font-weight:900}
+*{box-sizing:border-box}
+body{margin:0;background:#090e18;color:#fff8e9;font:900 15px/1.3 Nunito, sans-serif;color-scheme:dark}
+main{width:min(100%,1920px);margin:auto}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:12px 20px}
+header{border-bottom:1px solid #293247;justify-content:space-between}
+h1{font-size:21px;margin:0;color:#ffcf56}
+a{color:#85eaff;text-underline-offset:4px}a:hover{color:white}
+nav{gap:7px;background:#111b2d}
+button,input,select{font:inherit;color:inherit}
+button,select,input[type=text]{background:#1b2b45;border:1px solid #425476;border-radius:8px;padding:7px 12px;min-height:38px;cursor:pointer}
+button:hover,select:hover{border-color:#ffcf56}
+[aria-pressed=true]{color:#241508;background:#ffcf56;border-color:#ffe8a6}
+input[type=text]{width:8.2em;cursor:text;color:#85eaff;text-align:center;padding:7px}
+label{display:flex;align-items:center;gap:8px}
+input[type=range]{accent-color:#ffcf56;cursor:pointer;width:clamp(110px,13vw,240px)}
+output{color:#79f8cf;min-width:6em;text-align:center;font-variant-numeric:tabular-nums}
+.push{margin-left:auto}
+#scene{position:relative;width:min(100%,max(820px,(100dvh - 166px)*16/9));aspect-ratio:16/9;margin:auto}
+#scene img,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#scene button{position:absolute;min-height:0;padding:0;border:0;background:none;color:transparent}
+#scene button:focus-visible{outline:2px solid #ffcf56}
+footer{color:#c3cee2;font-size:14px;justify-content:center;text-align:center}
+@media(max-width:1100px){.push{margin-left:0} header,nav{padding:9px 10px}}
+@media(max-width:620px){body{font-size:13px}h1{font-size:18px}button,select{padding:5px 8px}footer{font-size:12px}}
+#detail{display:none}
+@media(max-width:900px){#detail{display:block;position:static;max-width:100%;margin:12px auto;height:auto}}
+html.export #detail,html.export header,html.export nav,html.export footer{display:none}
+html.export #scene{width:100%}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Кузница · Подсказки в бою</h1>
+  <a href="Sprites.png">Детали и значки</a>
+</header>
+<nav aria-label="Примеры">
+  <button id="opening">Урон · 10</button>
+  <button id="damage">Урон · 17</button>
+  <select id="skill" aria-label="Взятый талант"></select>
+  <button id="wallet">Самоцветы</button>
+  <input id="gems" type="text" inputmode="numeric" value="30" aria-label="Количество самоцветов">
+  <label class="push">Ширина <input id="width" type="range" min="420" max="760" step="1"></label>
+  <output id="size" for="width" aria-label="Размер рамки"></output>
+  <button id="reset">Сбросить</button>
+</nav>
+<div id="scene">
+  <img id="battle" src="../Reference/Battle.png" alt="Бой на пятом этаже">
+  <canvas width="3840" height="2160" aria-hidden="true"></canvas>
+</div>
+<canvas id="detail" aria-hidden="true"></canvas>
+<footer>Наведи на число атаки, взятый талант или монеты. На телефоне коснись нужного места. Баланс самоцветов меняется только в макете.</footer>
+</main>
+<script src="../icons.js"></script>
+<script src="../frames.js"></script>
+<script src="../tooltips.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>

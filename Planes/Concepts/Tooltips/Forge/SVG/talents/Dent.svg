@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fffad0"/>
+    <stop offset=".38" stop-color="#ffcc46"/><stop offset=".84" stop-color="#df7416"/>
+    <stop offset="1" stop-color="#ffe675"/></linearGradient>
+<linearGradient id="steel" x2=".23" y2="1"><stop stop-color="#ffffef"/>
+    <stop offset=".38" stop-color="#deffff"/><stop offset=".84" stop-color="#76a9c8"/>
+    <stop offset="1" stop-color="#fff1b1"/></linearGradient>
+<linearGradient id="wood" x2=".23" y2="1"><stop stop-color="#ffcc67"/>
+    <stop offset=".38" stop-color="#de741f"/><stop offset=".84" stop-color="#8f3512"/>
+    <stop offset="1" stop-color="#cf5b22"/></linearGradient>
+<linearGradient id="ice" x2=".23" y2="1"><stop stop-color="#bffbff"/>
+    <stop offset=".38" stop-color="#41dfff"/><stop offset=".84" stop-color="#186bd6"/>
+    <stop offset="1" stop-color="#003d98"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><g transform="translate(52 78) rotate(-23) scale(0.77) translate(-64 -64)"><path d="M64 6Q89 22 117 22Q117 93 64 121Q11 93 11 22Q39 22 64 6Z" fill="url(#gold)" stroke="#241316" stroke-width="6"/><path d="M64 22Q84 34 102 34Q99 83 64 103Q29 83 26 34Q44 34 64 22Z" fill="url(#ice)" stroke="#241316" stroke-width="4"/><path d="M64 26 64 96Q33 73 31 38Z" fill="#ffffff42" stroke="#241316" stroke-width="0"/></g><g transform="translate(51 58) rotate(0) scale(0.75) translate(-64 -64)"><path d="M64 4 75 48 106 24 87 54 124 64 85 75 106 106 76 84 64 124 51 81 21 106 40 76 4 64 43 51 21 23 52 43Z" fill="url(#gold)" stroke="#241316" stroke-width="3"/><path d="M64 24 71 56 106 64 72 72 64 101 56 72 23 64 55 55Z" fill="#fff9d5" stroke="#241316" stroke-width="0"/></g><path d="M65 29 116 99 97 115 47 43Z" fill="url(#wood)" stroke="#241316" stroke-width="5"/><path d="M17 40 76 6 94 34 33 71Z" fill="url(#steel)" stroke="#241316" stroke-width="6"/><path d="M58 16 77 45 55 60 36 29Z" fill="url(#gold)" stroke="#241316" stroke-width="5"/><path d="M36 82 59 97 54 79 77 87" fill="none" stroke="#fff9d5" stroke-width="5"/></g>
+</svg>

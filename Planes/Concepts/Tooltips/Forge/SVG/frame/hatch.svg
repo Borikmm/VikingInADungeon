@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 12 12" stroke-linecap="round" stroke-linejoin="round">
+<defs><pattern id="form" width="12" height="12" patternUnits="userSpaceOnUse">
+       <path d="M-1 1L1 -1M-1 13L13 -1M11 13L13 11" stroke="#fff" opacity=".025" stroke-width="2"/>
+      </pattern></defs>
+<path d="M0 0h12v12h-12Z" fill="url(#form)" stroke="none" stroke-width="0" />
+</svg>

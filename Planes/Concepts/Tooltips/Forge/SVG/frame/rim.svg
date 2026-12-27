@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="744" viewBox="-4 -4 96 372" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="rim" x2="0" y2="1"><stop offset="0" stop-color="#fffbbe"/><stop offset="0.25" stop-color="#ffd954"/><stop offset="0.5" stop-color="#ba6311"/><stop offset="0.75" stop-color="#ffcb49"/><stop offset="1" stop-color="#ffeb93"/></linearGradient></defs>
+<path d="M26 0h36l26 26v312l-26 26h-36l-26 -26v-312Z" fill="url(#rim)" stroke="#0d0a0b" stroke-width="5" />
+</svg>

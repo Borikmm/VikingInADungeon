@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fffad0"/>
+    <stop offset=".38" stop-color="#ffcc46"/><stop offset=".84" stop-color="#df7416"/>
+    <stop offset="1" stop-color="#ffe675"/></linearGradient>
+<linearGradient id="steel" x2=".23" y2="1"><stop stop-color="#ffffef"/>
+    <stop offset=".38" stop-color="#deffff"/><stop offset=".84" stop-color="#76a9c8"/>
+    <stop offset="1" stop-color="#fff1b1"/></linearGradient>
+<linearGradient id="ice" x2=".23" y2="1"><stop stop-color="#bffbff"/>
+    <stop offset=".38" stop-color="#41dfff"/><stop offset=".84" stop-color="#186bd6"/>
+    <stop offset="1" stop-color="#003d98"/></linearGradient>
+<linearGradient id="ruby" x2=".23" y2="1"><stop stop-color="#ffaf67"/>
+    <stop offset=".38" stop-color="#ff4435"/><stop offset=".84" stop-color="#bd092a"/>
+    <stop offset="1" stop-color="#820d37"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><path d="M40 65Q5 63 6 10Q18 33 41 32Z M88 65Q123 63 122 10Q110 33 87 32Z" fill="url(#steel)" stroke="#241316" stroke-width="6"/><path d="M17 74Q16 20 64 20T111 74V99L84 115V85H44V115L17 99Z" fill="url(#ice)" stroke="#241316" stroke-width="7"/><path d="M55 17H73V64H112V86H73V119H55V86H16V64H55Z" fill="url(#gold)" stroke="#241316" stroke-width="5"/><circle cx="33" cy="75" r="5" fill="#fff9d5" stroke="#241316" stroke-width="2"/><circle cx="95" cy="75" r="5" fill="#fff9d5" stroke="#241316" stroke-width="2"/><path d="M64 49 79 68 64 87 49 68Z" fill="url(#ruby)" stroke="#241316" stroke-width="4"/></g>
+</svg>

@@ -46,6 +46,16 @@
 
 [VictoryViking.png](../../Assets/Resources/Saga/VictoryViking.png) — квадратный спрайт 512 × 512 с прозрачными краями. На нём викинг с поднятым топором, вспышки, зелёные лучи и застёжка плаща в виде зелёного черепа. [Векторный исходник](../Concepts/Floors19/victory.cjs) пересобирается из корня проекта командой `node Planes/Concepts/Floors19/victory.cjs` с тем же `@resvg/resvg-js`, что и [остальные значки](../Concepts/Floors19/Prompts.md). В сборку входит только PNG.
 
+## Всплывающие подсказки в бою
+
+| Источник | Где формируется окно | Данные |
+| --- | --- | --- |
+| Число атаки | [DamageHint](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/DamageMedallion.cs), включая `Inspect` при осмотре наград | `Display` получает тот же снимок [HitPower](../../Assets/Resources/Scripts/MainScene/Entitys/Player/HitPower.cs), что и панель атаки |
+| Взятый талант | [TalentBadge](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/TalentBar.cs) при `RunGuidance.CanReadTalent` | [TalentLesson](../../Assets/Resources/Scripts/Tutor/TalentLesson.cs) задаёт карточку, описание и статус. Нажатие открывает урок |
+| Монеты внизу слева | [ExpeditionBar](../../Assets/Resources/Scripts/MainScene/ExpeditionBar.cs) и [BattleHint.Wallet](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/BattleHint.cs) | У кошелька своя область над слотами. `LateUpdate` обновляет число самоцветов из `Fellowship.Stones` |
+
+Для будущей замены оформления подготовлены [решение UI-03](../Дизайн.md#ui-03), [макет из отдельных спрайтов](../Concepts/Tooltips/Forge/index.html) и [результаты проверок](../Concepts/Tooltips/Forge/README.md#checks). Новые спрайты пока используются только в браузерном макете. В WebGL проверено исходное поведение кошелька.
+
 ## Атака на поле
 
 [DamageMedallion](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/DamageMedallion.cs) выводит под названием класса [панель «Кузница»](../Дизайн.md) размером 309 × 119. В бордовой ячейке с золотым ободом видно текущее оружие, по центру — подпись «Атака», справа на золотой вставке — чёрное число. Для базового топора используется [ForgeAxe](../../Assets/Resources/Saga/ForgeAxe.png), для покупного оружия — значок его уровня из [HubArt](../../Assets/Resources/Scripts/Hub/HubArt.cs). Кошелёк у рюкзака содержит только монету и сумму. Без топора на кнопке атаки и на плашке виден [кулак](../../Assets/Resources/Saga/Fist.png). Направление броска отмечено стрелкой. Во вступлении плашки нет. [PlayerUIManager](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/PlayerUIManager.cs) создаёт её при сборке панели и обновляет при смене режима и при RefreshStatus. Под плашкой остаётся место для блока, стрел, двух видов рун и стойки.
