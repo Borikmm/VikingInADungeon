@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Панель талантов · Викинг в подземелье</title>
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1><img alt="" src="../Tooltips/Forge/PNG/frame/knot.png">Панель талантов</h1>
+    <div class="group" id="phase" aria-label="Состояние боя">
+      <button id="opening">До ранения</button>
+      <button id="battle">После ранения</button>
+    </div>
+    <button id="compare"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="2"/><path d="M2 10H18M10 2V18"/></svg><span>Все пять рядом</span></button>
+  </header>
+  <nav id="variants" aria-label="Оформление"></nav>
+  <div id="preview">
+    <section id="field" aria-label="Сцена боя">
+      <div id="stage"></div>
+      <div id="hint" aria-hidden="true"></div>
+    </section>
+    <aside>
+      <div id="detail"></div>
+      <div class="copy">
+        <h2 id="name"></h2>
+        <p id="description"></p>
+        <a id="live" href="Scenes/01-forge.png" target="_blank" rel="noopener">В другом бою ↗</a>
+      </div>
+    </aside>
+  </div>
+  <section id="sheet" hidden aria-label="Сравнить пять вариантов"></section>
+  <footer>
+    <div class="counts"><span>Талантов</span>
+      <div id="amount" class="group" aria-label="Число талантов в макете"><button>1</button><button>8</button><button>20</button></div>
+    </div>
+    <p id="tip"></p>
+    <div class="legend"><span><i>+</i>Готово</span><span><i>2</i>Осталось</span><span><i>0</i>Потрачено</span></div>
+  </footer>
+</main>
+<script src="../Tooltips/icons.js"></script>
+<script src="../Tooltips/frames.js"></script>
+<script src="../Tooltips/tooltips.js"></script>
+<script src="panels.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>
