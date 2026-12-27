@@ -73,7 +73,7 @@ function start(hostname = "game.example", search = "") {
         addEventListener: on
     };
     const context = vm.createContext({
-        document, window, location: { hostname, search }, URLSearchParams, console,
+        document, window, location: { hostname, search }, URLSearchParams, console, setTimeout,
         mergeInto: Object.assign,
         LibraryManager: { library },
         FS: { syncfs: (populate, done) => { assert.equal(populate, false); done(sdk.diskError); } },
@@ -288,4 +288,97 @@ test("a failed SDK write does not consume an order that is already in local stor
     await flush();
     assert.deepEqual(writes, []);
     assert.deepEqual(consumed, []);
+});
+
+async function withLegends(existing) {
+    const run = start();
+    run.library.VikingBind("BootStrap");
+    await run.sdkAsset.onload();
+    run.sdk.isAvailableMethod = async () => true;
+    run.submissions = [];
+    run.sdk.leaderboards = {
+        async getPlayerEntry() {
+            if (existing) return existing;
+            throw { code: "LEADERBOARD_PLAYER_NOT_PRESENT" };
+        },
+        async setScore(name, score, hero) {
+            run.submissions.push([name, score, hero]);
+        },
+        async getEntries(name, options) {
+            assert.equal(name, "legends");
+            assert.equal(options.quantityTop, 20);
+            assert.equal(options.quantityAround, 10);
+            run.included = options.includeUser;
+            return {
+                userRank: 49,
+                entries: [49, 1, 50, 20, 47, 48].map(rank => ({
+                    player: { uniqueID: "private", publicName: rank === 1 ? undefined : "Игрок " + rank },
+                    score: 200 - rank, rank, extraData: rank === 49 ? "archer" : "viking"
+                }))
+            };
+        }
+    };
+    run.read = async (id, login = 0, dev = 0) => {
+        run.library.VikingLegends(id, login, dev);
+        await new Promise(resolve => setImmediate(resolve));
+        const [method, content] = run.calls.at(-1);
+        assert.equal(method, "OnWebLegends");
+        const result = JSON.parse(content);
+        assert.equal(result.request, id);
+        return result;
+    };
+    return run;
+}
+
+test("legends posts only completed records and limits the response to public ranking fields", async () => {
+    const run = await withLegends();
+    run.library.VikingPublish(99, 1, 0);
+    run.library.VikingPublish(900, 0, 1);
+    run.library.VikingPublish(120, 0, 0);
+    run.library.VikingPublish(151, 1, 0);
+    const result = await run.read(17);
+    assert.deepEqual(run.submissions, [["legends", 151, "archer"]]);
+    assert.equal(result.status, "ok");
+    assert.equal(result.rank, 49);
+    assert.equal(run.included, true);
+    assert.deepEqual(result.entries.map(row => row.rank), [1, 20, 47, 48, 49, 50]);
+    assert.equal(result.entries[0].name, "");
+    assert.deepEqual(result.entries[4], { rank: 49, name: "Игрок 49", floor: 151, hero: 1 });
+    assert.ok(!JSON.stringify(result).includes("private"));
+    run.library.VikingPublish(100, 1, 0);
+    await run.read(18);
+    assert.equal(run.submissions.length, 1);
+    assert.equal((await run.read(19, 0, 1)).status, "offline");
+});
+
+test("guest sees leaders without posting, authorization is explicit and retries the pending best", async () => {
+    const run = await withLegends();
+    let consent = 0;
+    run.sdk.isAvailableMethod = async () => consent > 0;
+    run.sdk.auth = { openAuthDialog: async () => { consent++; } };
+    run.library.VikingPublish(121, 0, 0);
+    const result = await run.read(8);
+    assert.equal(result.status, "guest");
+    assert.equal(result.rank, 0);
+    assert.equal(run.included, false);
+    assert.equal(consent, 0);
+    assert.equal(run.submissions.length, 0);
+    assert.equal((await run.read(9, 1)).status, "ok");
+    assert.deepEqual(run.submissions, [["legends", 121, "viking"]]);
+    assert.equal(consent, 1);
+});
+
+test("legends never lowers a remote best or overwrites it after an uncertain lookup", async () => {
+    const run = await withLegends({ score: 460, extraData: "viking" });
+    run.library.VikingPublish(121, 1, 0);
+    await run.read(1);
+    assert.equal(run.submissions.length, 0);
+    const offline = await withLegends();
+    offline.sdk.leaderboards.getPlayerEntry = async () => { throw new Error("timeout"); };
+    offline.library.VikingPublish(121, 1, 0);
+    assert.equal((await offline.read(2)).status, "retry");
+    assert.equal(offline.submissions.length, 0);
+    offline.sdk.leaderboards.getEntries = async () => { throw new Error("missing board"); };
+    offline.sdk.isAvailableMethod = async () => false;
+    assert.equal((await offline.read(3)).status, "error");
 });

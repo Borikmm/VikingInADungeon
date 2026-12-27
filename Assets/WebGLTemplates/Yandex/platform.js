@@ -173,6 +173,91 @@
         send("OnWebPurchase", delivered);
     }
 
+    // Numeric, descending order, zero decimal places in the Yandex Games console.
+    const board = "legends";
+    let confirmed = null;
+    let pending = null;
+    let syncing;
+    let lastPost = 0;
+    let lastPage;
+    const trial = () => local && sdk && sdk.vikingFixture === true;
+    const allowed = method => sdk.isAvailableMethod("leaderboards." + method);
+
+    async function sync() {
+        if (!pending || !sdk?.leaderboards) return;
+        if (syncing) return syncing;
+        syncing = (async () => {
+            if (!await allowed("setScore") || !await allowed("getPlayerEntry")) return;
+            if (!confirmed) {
+                try {
+                    confirmed = await sdk.leaderboards.getPlayerEntry(board);
+                } catch (error) {
+                    if (error?.code !== "LEADERBOARD_PLAYER_NOT_PRESENT") throw error;
+                    confirmed = { score: 0 };
+                }
+            }
+            while (pending) {
+                const item = pending;
+                if (confirmed.score > item.score || (confirmed.score === item.score &&
+                    confirmed.extraData === item.extraData)) {
+                    pending = null;
+                    continue;
+                }
+                const delay = lastPost + 1050 - Date.now();
+                if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+                if (pending !== item) continue;
+                lastPost = Date.now();
+                await sdk.leaderboards.setScore(board, item.score, item.extraData);
+                confirmed = item;
+                lastPage = null;
+                if (pending === item) pending = null;
+            }
+        })().catch(() => {
+            // Keep the durable local best. Retry at the next record or visit to the temple.
+            confirmed = null;
+        }).finally(() => { syncing = null; });
+        return syncing;
+    }
+
+    function publish(score, hero, developer) {
+        if ((developer && !trial()) || !Number.isSafeInteger(score) || score < 100) return;
+        if (pending && pending.score > score) return;
+        pending = { score, extraData: hero === 1 ? "archer" : "viking" };
+        return sync();
+    }
+
+    async function legends(request, login, developer) {
+        const reply = data => send("OnWebLegends", JSON.stringify({ request, ...data }));
+        if (!sdk?.leaderboards || (developer && !trial())) return reply({ status: "offline" });
+        try {
+            if (login) {
+                try {
+                    await sdk.auth.openAuthDialog();
+                    confirmed = null;
+                    lastPage = null;
+                } catch { return reply({ status: "guest" }); }
+            }
+            await sync();
+            const authorized = await allowed("getPlayerEntry");
+            if (lastPage && lastPage.authorized === authorized && Date.now() - lastPage.time < 15000) {
+                return reply(lastPage.data);
+            }
+            const result = await sdk.leaderboards.getEntries(board, {
+                quantityTop: 20, includeUser: authorized, quantityAround: 10
+            });
+            const entries = result.entries.filter(row => row.rank > 0 && row.score >= 100 &&
+                Number.isSafeInteger(row.score) && row.score <= 2147483647).map(row => ({
+                rank: row.rank, floor: row.score, hero: row.extraData === "archer" ? 1 :
+                    row.extraData === "viking" ? 0 : -1,
+                name: (row.player?.publicName || "").replace(/[\r\n\t]/g, " ").trim().slice(0, 60)
+            })).sort((a, b) => a.rank - b.rank);
+            const data = { status: authorized ? (pending ? "retry" : "ok") : "guest",
+                rank: authorized ? result.userRank || 0 : 0, entries };
+            lastPage = { time: Date.now(), authorized, data };
+            reply(data);
+        } catch { reply({ status: "error" }); }
+    }
+
     window.VikingPlatform = {
         bind(callback) {
             send = callback;
@@ -181,6 +266,8 @@
         menuReady,
         canOfferHeal,
         offerHeal,
+        publish,
+        legends,
         catalog,
         purchase,
         saved
@@ -202,6 +289,7 @@
             api.on("game_api_resume", () => { platformPaused = false; updatePause(); });
             sdk = api;
             reportReady();
+            sync();
         } catch (error) {
             console.warn("Яндекс Игры недоступны. Игра продолжится без рекламы.", error);
         }

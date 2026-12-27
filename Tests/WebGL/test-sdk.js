@@ -65,6 +65,31 @@
         }
     };
 
+    // Only the local preview uses these deterministic players, including a tie and a hidden name.
+    const names = ["Ингрид", "Седой волк", "Фрейя", "Хельга", "Ярл", "Эйнар", "Ульф", "Валькирия", "Сигурд", "Айла"];
+    const heroes = Array.from({ length: 41 }, (_, i) => ({
+        score: 140 - i, extraData: i % 3 ? "archer" : "viking",
+        player: { publicName: i === 6 ? "" : names[i % names.length] + (i >= 10 ? " " + (i + 1) : "") }
+    }));
+    let mine;
+    const leaderboards = {
+        async getPlayerEntry() {
+            if (!mine) throw { code: "LEADERBOARD_PLAYER_NOT_PRESENT" };
+            return mine;
+        },
+        async setScore(name, score, extraData) {
+            mine = { score, extraData, player: { publicName: "Легенда" } };
+        },
+        async getEntries(name, options) {
+            const rows = mine ? [...heroes, mine] : [...heroes];
+            rows.sort((a, b) => b.score - a.score);
+            const userRank = rows.indexOf(mine) + 1;
+            return { userRank, entries: rows.map((row, i) => ({ ...row, rank: i + 1 }))
+                .filter(row => row.rank <= options.quantityTop ||
+                    options.includeUser && Math.abs(row.rank - userRank) <= options.quantityAround) };
+        }
+    };
+
     window.YaGames = {
         init: async () => ({
             environment: { i18n: { lang: "ru" } },
@@ -78,6 +103,9 @@
                 }
             },
             payments,
+            vikingFixture: true,
+            leaderboards,
+            isAvailableMethod: async () => true,
             getPlayer: async () => ({ setData: async () => {} }),
             adv: { showRewardedVideo }
         })
