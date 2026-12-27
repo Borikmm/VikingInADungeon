@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Game>../../Assets/Resources/Scripts/MainScene</Game>
+    <Player>$(Game)/Entitys/Player</Player>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)/Map/FlatHexGrid.cs;$(Game)/Map/FloorObject.cs" />
+    <Compile Include="$(Game)/GameMechanics/RunFloors.cs;$(Game)/GameMechanics/EnemyRanks.cs;$(Game)/GameMechanics/Endless.cs" />
+    <Compile Include="$(Player)/RunBuild.cs;$(Player)/HitPower.cs;$(Player)/Mechanics/SpeedManager.cs" />
+  </ItemGroup>
+</Project>

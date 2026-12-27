@@ -119,8 +119,10 @@ public sealed partial class RunBuild
         Skills = run.Skills?.Copy() ?? new RunSkills();
         AttackRank = Math.Clamp(run.Attack, 0, 2);
         SupportRank = Math.Clamp(run.Support, 0, MaxRank(Path, PathTalent.Support));
-        DamageUpgrades = Math.Clamp(run.Damage, 0, MaxDamageUpgrades);
-        HealthUpgrades = Math.Clamp(run.Health, 0, MaxHealthUpgrades);
+        // Save the actual number of cards, including all picks after the final boss.
+        bool endless = run.Floor > Campaign.Last;
+        DamageUpgrades = endless ? Math.Max(0, run.Damage) : Math.Clamp(run.Damage, 0, MaxDamageUpgrades);
+        HealthUpgrades = endless ? Math.Max(0, run.Health) : Math.Clamp(run.Health, 0, MaxHealthUpgrades);
         BeerWard = Math.Clamp(run.BeerWard, 0, 2);
         WardCapacity = Math.Clamp(run.Armor, 0, Math.Min(WardLimit + HealthUpgrades, WardUpgrades));
         StrikeRunes = Math.Clamp(run.PowerRunes, 0, RuneCapacity);
@@ -250,12 +252,18 @@ public sealed partial class RunBuild
 
     public void UpgradeDamage()
     {
-        DamageUpgrades = Math.Min(MaxDamageUpgrades, DamageUpgrades + 1);
+        if (Campaign.CurrentFloor > Campaign.Last || DamageUpgrades < MaxDamageUpgrades)
+        {
+            DamageUpgrades++;
+        }
     }
 
     public void UpgradeHealth()
     {
-        HealthUpgrades = Math.Min(MaxHealthUpgrades, HealthUpgrades + 1);
+        if (Campaign.CurrentFloor > Campaign.Last || HealthUpgrades < MaxHealthUpgrades)
+        {
+            HealthUpgrades++;
+        }
     }
 
     public void Descend(bool boss, FloorBonus bonus)

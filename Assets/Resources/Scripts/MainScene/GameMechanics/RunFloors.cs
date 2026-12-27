@@ -30,8 +30,8 @@ public static class RunFloors
 
     public static int EnemyCount(int floor)
     {
-        floor = System.Math.Max(floor, 1);
-        if (Campaign.IsBoss(floor) || floor > Campaign.Last)
+        floor = Endless.Wave(System.Math.Max(floor, 1));
+        if (Campaign.IsBoss(floor))
         {
             return 1;
         }
@@ -46,7 +46,7 @@ public static class RunFloors
 
     private static int Count(int floor, EnemyType type)
     {
-        if (floor < 1 || floor > Campaign.Last || Campaign.IsBoss(floor) || Rank(floor, type, 0) == 0)
+        if (floor < 1 || Campaign.IsBoss(floor) || Rank(floor, type, 0) == 0)
         {
             return 0;
         }
@@ -62,10 +62,22 @@ public static class RunFloors
 
     public static int Rank(int floor, EnemyType type, int index)
     {
+        // A second archer and a mage can focus fire before a melee build reaches either.
+        // On endless floors the second archer becomes a warrior of the same rank.
+        bool endless = floor > Campaign.Last;
+        if (endless && type == EnemyType.archer && index > 0)
+        {
+            return 0;
+        }
+        floor = Endless.Wave(floor);
         var wave = Waves[System.Math.Min(floor, Waves.Length) - 1];
         if (type == EnemyType.warrior)
         {
             int warriors = EnemyCount(floor) - Archers(floor) - Mages(floor) - Tanks(floor) - Assassins(floor) - Brutes(floor);
+            if (endless && index == warriors)
+            {
+                return Rank(floor, EnemyType.archer, 1);
+            }
             int fromEnd = warriors - index;
             int highest = At(floor, "iii", wave.WarriorsIII);
             if (fromEnd <= highest)
