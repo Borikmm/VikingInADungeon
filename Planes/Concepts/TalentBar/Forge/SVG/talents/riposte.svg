@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fffad0"/>
+    <stop offset=".38" stop-color="#ffcc46"/><stop offset=".84" stop-color="#df7416"/>
+    <stop offset="1" stop-color="#ffe675"/></linearGradient>
+<linearGradient id="steel" x2=".23" y2="1"><stop stop-color="#ffffef"/>
+    <stop offset=".38" stop-color="#deffff"/><stop offset=".84" stop-color="#76a9c8"/>
+    <stop offset="1" stop-color="#fff1b1"/></linearGradient>
+<linearGradient id="wood" x2=".23" y2="1"><stop stop-color="#ffcc67"/>
+    <stop offset=".38" stop-color="#de741f"/><stop offset=".84" stop-color="#8f3512"/>
+    <stop offset="1" stop-color="#cf5b22"/></linearGradient>
+<linearGradient id="ice" x2=".23" y2="1"><stop stop-color="#bffbff"/>
+    <stop offset=".38" stop-color="#41dfff"/><stop offset=".84" stop-color="#186bd6"/>
+    <stop offset="1" stop-color="#003d98"/></linearGradient>
+<linearGradient id="ruby" x2=".23" y2="1"><stop stop-color="#ffaf67"/>
+    <stop offset=".38" stop-color="#ff4435"/><stop offset=".84" stop-color="#bd092a"/>
+    <stop offset="1" stop-color="#820d37"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><g transform="translate(78 54) rotate(-7) scale(0.81) translate(-64 -64)"><path d="M10 104 48 64 62 78 23 118Z" fill="url(#wood)" stroke="#241316" stroke-width="6"/><path d="M38 67 88 17 120 8 111 40 61 90Z" fill="url(#steel)" stroke="#241316" stroke-width="6"/><path d="M43 66 88 21 113 14 52 76Z" fill="#fff9d5" stroke="#241316" stroke-width="0"/><path d="M21 54 33 42 86 95 74 107Z M8 101 29 122 35 115 14 94Z" fill="url(#gold)" stroke="#241316" stroke-width="5"/></g><g transform="translate(43 79) rotate(-18) scale(0.64) translate(-64 -64)"><path d="M64 6Q89 22 117 22Q117 93 64 121Q11 93 11 22Q39 22 64 6Z" fill="url(#gold)" stroke="#241316" stroke-width="6"/><path d="M64 22Q84 34 102 34Q99 83 64 103Q29 83 26 34Q44 34 64 22Z" fill="url(#ice)" stroke="#241316" stroke-width="4"/><path d="M64 26 64 96Q33 73 31 38Z" fill="#ffffff42" stroke="#241316" stroke-width="0"/></g><path d="M62 87Q114 76 94 56L80 75 80 27 123 46 109 51Q130 104 61 108Z" fill="url(#ruby)" stroke="#241316" stroke-width="5"/></g>
+</svg>

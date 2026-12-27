@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Викинг в подземелье · Боевые панели</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1><img alt="" src="../Tooltips/Forge/PNG/talents/speed.png">Боевые панели</h1>
+  <div class="modes" aria-label="Состояние двойного хода">
+    <button>Осталось 3</button><button>Ходи дважды!</button><button>Ещё ход!</button>
+  </div>
+  <button class="outline" id="compare">Все пять рядом</button>
+</header>
+<nav id="tabs" aria-label="Варианты боевых панелей"></nav>
+<section id="scene">
+  <img id="battle" src="../Tooltips/Reference/Battle.png" alt="Бой на пятом этаже">
+  <div id="redesign">
+    <img class="top" src="../../../Assets/Resources/Saga/Dungeon.png" alt="">
+    <img class="path" src="../../../Assets/Resources/Saga/Dungeon.png" alt="">
+    <img class="quests" src="../../../Assets/Resources/Saga/Dungeon.png" alt="">
+    <img class="talents" src="../AttackPanel/Battle/00-original.png" alt="">
+    <canvas id="bar" aria-hidden="true"></canvas>
+    <div id="hud"></div>
+  </div>
+</section>
+<section id="all" hidden aria-label="Сравнить оформление"></section>
+<footer>
+  <span id="caption"></span>
+  <div class="side"><a href="Turns.png" target="_blank">Двойной ход</a>
+  <a href="Quests.png" target="_blank">Квесты</a>
+  <a id="shot" href="Scenes/01-forge.png" target="_blank">Кадр 1920 × 1080</a></div>
+</footer>
+</main>
+<script src="../Tooltips/icons.js"></script>
+<script src="../Tooltips/frames.js"></script>
+<script src="../TalentBar/Forge/preview.js"></script>
+<script src="art.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>

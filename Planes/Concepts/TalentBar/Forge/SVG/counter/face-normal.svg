@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="88" viewBox="-21 -21 42 44" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="pCoin" x2="0" y2="1"><stop offset="0" stop-color="#ffface"/><stop offset="0.5" stop-color="#ffd655"/><stop offset="1" stop-color="#f4a617"/></linearGradient></defs>
+<circle cx="0" cy="0" r="15" fill="url(#pCoin)" stroke="#633818" stroke-width="0.9"/>
+</svg>

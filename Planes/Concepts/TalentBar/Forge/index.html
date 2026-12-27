@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таланты · Кузница</title>
+<style>
+@font-face{font-family:Nunito;src:url("../../../../Assets/Resources/Fonts/Nunito-900.ttf");font-weight:900}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px;max-width:1260px;background:#0a101d;color:#fff4da;font:900 18px/1.35 Nunito,sans-serif}
+header,nav,main{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:30px;margin:0}nav{justify-content:start}button{border:1px solid #495779;border-radius:10px;padding:10px 16px;font:inherit;color:#fff8e9;background:#21334d;cursor:pointer}
+button[aria-pressed=true]{color:#241417;background:#ffcd56;border-color:#fff1b8}
+main{align-items:stretch;margin-top:24px}
+section{flex:1;min-width:310px;display:flex;align-items:center;justify-content:space-between;flex-direction:column;background:#141f32;border-radius:16px;padding:17px 4px;box-shadow:inset 0 0 0 1px #2c3c55}
+h2{font-size:21px;color:#ffcf56;margin:0 0 12px}
+p{margin:12px 0 0;font-size:16px;color:#c1d1e5;text-align:center}
+canvas{width:332px;height:auto;max-width:100%}
+.tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}
+.tokens img{width:54px}
+@media (max-width:740px){body{padding:10px;font-size:15px}main{justify-content:center}section{min-width:min(100%,310px)}h1{font-size:23px}}
+</style></head>
+<body>
+<header><h1>Кузница · Панель талантов</h1><nav><button>До ранения</button><button>После ранения</button></nav></header>
+<main>
+<section><h2>Один талант</h2><canvas></canvas><p>Название вместо общего заголовка</p></section>
+<section><h2>Восемь талантов</h2><canvas></canvas><p>Готовность и остаток применений</p></section>
+<section><h2>Двадцать талантов</h2><canvas></canvas><p>Проверка плотности сетки</p></section>
+</main>
+<div class="tokens" aria-label="Примеры счётчиков"></div>
+<script src="preview.js"></script>
+<script>
+const buttons=[...document.querySelectorAll('button')],cards=[...document.querySelectorAll('canvas')];
+const counts=[1,8,20];
+let beforeInjury=false;
+function display(early){
+  beforeInjury=early;
+  cards.forEach((canvas,i)=>ForgeBar.draw(canvas,{count:counts[i],early}));
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(early===(j===0))));
+}
+function enableHover(canvas,i){
+  const count=counts[i],{slots,scale}=ForgeBar.box(count);
+  let hover=-1;
+  function paint(next){
+    if(hover===next)return;
+    hover=next;
+    ForgeBar.draw(canvas,{count,early:beforeInjury,hover});
+  }
+  canvas.addEventListener('pointermove',event=>{
+    const rect=canvas.getBoundingClientRect();
+    const x=(event.clientX-rect.x)*canvas.width/2/rect.width-10;
+    const y=(event.clientY-rect.y)*canvas.height/2/rect.height-10;
+    paint(slots.findIndex(([cx,cy])=>Math.abs(x-cx)<45*scale&&Math.abs(y-cy)<45*scale));
+  });
+  const clear=()=>paint(-1);
+  canvas.addEventListener('pointerleave',clear);
+  canvas.addEventListener('pointercancel',clear);
+}
+const ready=ForgeBar.ready.then(async()=>{
+ for(const id of ['plus',0,1,2,3,4,5,6,7,8,9,10,12,99]){
+  const el=new Image();el.src='Examples/Counters/'+id+'.png';el.alt=id==='plus'?'+':id;document.querySelector('.tokens').append(el);
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>display(!i));
+ cards.forEach(enableHover);
+ display(false);await Promise.all([...document.images].map(img=>img.decode()));
+});
+</script></body></html>
