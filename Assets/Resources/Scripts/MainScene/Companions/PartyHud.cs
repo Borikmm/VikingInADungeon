@@ -47,13 +47,14 @@ internal sealed class PartyHud
         _event = HubUi.Plate(_canvas, "FieldReport", 4, 0, 0, 367, 102);
         SagaHud.Place(_event, .5f, 1, 367, 102, 370, -58);
         _event.SetAsFirstSibling();
-        var icon = id < 0 ? Allies.Gem : Allies.Portrait(id);
+        bool keeper = rare.Any(enemy => enemy.IsKeeper);
+        var icon = id < 0 ? keeper ? RareDrop.Crown : Allies.Gem : Allies.Portrait(id);
         HubUi.Art(_event, "Who", icon, 65, 50, 81, 80);
         if (id >= 0 && rare.Count > 0)
         {
-            HubUi.Art(_event, "Stone", Allies.Gem, 99, 73, 35, 35);
+            HubUi.Art(_event, "Stone", keeper ? RareDrop.Crown : Allies.Gem, 99, 73, 35, 35);
         }
-        _title = HubUi.Text(_event, "Situation", id < 0 ? DataBook.Text("PartyHud.02", "Редкий враг") :
+        _title = HubUi.Text(_event, "Situation", id < 0 ? RareName(keeper) :
             Fellowship.Name(id), 36, 205, 51, 171, 65, SagaMenu.Gold);
         HubUi.Text(_event, "About", "?", 39, 316, 52, 33, 75, HubUi.Frost);
         HubUi.Bind(_event, Briefing);
@@ -131,9 +132,9 @@ internal sealed class PartyHud
         {
             slides.Add(Report(_id));
         }
-        foreach (var type in _rare.Select(e => e.Type).Distinct())
+        foreach (var enemy in _rare.Select(e => (e.Type, e.IsKeeper)).Distinct().OrderByDescending(e => e.IsKeeper))
         {
-            slides.Add(Special(type));
+            slides.Add(Special(enemy.Type, enemy.IsKeeper));
         }
         LessonCard.Show(_page, slides.ToArray(), () =>
         {
@@ -182,7 +183,11 @@ internal sealed class PartyHud
         };
     }
 
-    internal static LessonSlide Special(EnemyType type)
+    private static string RareName(bool keeper) => keeper
+        ? DataBook.Text("Temple.Hunter", "Хранитель")
+        : DataBook.Text("PartyHud.02", "Редкий враг");
+
+    internal static LessonSlide Special(EnemyType type, bool keeper = false)
     {
         string action = type switch
         {
@@ -193,7 +198,14 @@ internal sealed class PartyHud
             EnemyType.archer => DataBook.Text("PartyHud.24", "Первый выстрел лучника — двойной."),
             _ => DataBook.Format("PartyHud.25", $"Впервые ранив тебя, маг получит {DataBook.Int("rare.leech", 2)} ОЗ.")
         };
-        return new LessonSlide(DataBook.Text("PartyHud.02", "Редкий враг"), action,
+        if (keeper)
+        {
+            return new LessonSlide(RareName(true), action,
+                DataBook.Text("Temple.Crown", "Хранитель носит золотую корону со знаком самоцвета."),
+                DataBook.Text("Temple.Stone", "За победу над ним ты всегда получаешь самоцвет."),
+                art => Draw(art, RareDrop.Crown));
+        }
+        return new LessonSlide(RareName(false), action,
             DataBook.Text("PartyHud.26", "Ищи синего врага со знаком камня."),
             DataBook.Text("PartyHud.27", "За победу можно получить камень для помощника."),
             art => Draw(art, Allies.Gem));

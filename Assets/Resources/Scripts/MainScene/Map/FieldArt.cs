@@ -23,7 +23,7 @@ internal static class FieldArt
         return item;
     }
 
-    internal static void Flame(Transform parent)
+    internal static GameObject Flame(Transform parent)
     {
         var fire = new GameObject("Linked fire").AddComponent<SpriteRenderer>();
         fire.transform.SetParent(parent, false);
@@ -33,5 +33,6 @@ internal static class FieldArt
             .SetLoops(-1, LoopType.Yoyo).SetLink(fire.gameObject);
         fire.transform.DOLocalRotate(new Vector3(0, 0, -13), .38f)
             .SetLoops(-1, LoopType.Yoyo).SetLink(fire.gameObject);
+        return fire.gameObject;
     }
 }

@@ -280,10 +280,14 @@ namespace Viking.Tests
                 Assert.AreEqual("Arsenal" + tier, icon.sprite.name);
             }
             Click("ShopBack");
-            Assert.AreEqual("8/8", TreeText("Inventory-Skin/LifeCount"));
-            Assert.AreEqual("8/8", TreeText("Inventory-Axe/LifeCount"));
-            Assert.IsTrue(GameObject.Find("Inventory-Axe/Durability-7"));
-            Assert.IsFalse(GameObject.Find("Inventory-Axe/Durability-8"));
+            foreach (var slot in new[] { "Skin", "Axe" })
+            {
+                int life = ShopSetting($"shop.{slot.ToLowerInvariant()}5.life");
+                Assert.Greater(life, 0);
+                Assert.AreEqual($"{life}/{life}", TreeText($"Inventory-{slot}/LifeCount"));
+                Assert.IsTrue(GameObject.Find($"Inventory-{slot}/Durability-{life - 1}"));
+                Assert.IsFalse(GameObject.Find($"Inventory-{slot}/Durability-{life}"));
+            }
             yield return Snapshot("hub-masterworks");
             yield return ApproachShop("Depart");
             yield return Loaded("SampleScene");
@@ -329,6 +333,9 @@ namespace Viking.Tests
                 Click("ShopBack");
             }
         }
+
+        private static int ShopSetting(string key) =>
+            (int)GameType("DataBook").GetMethod("Int").Invoke(null, new object[] { key, -1 });
 
         [UnityTest]
         public IEnumerator HubKeepsInsuredGearThroughCombatAndProfileReload()
@@ -381,7 +388,7 @@ namespace Viking.Tests
             yield return Loaded("SampleScene");
             bool full = System.Environment.GetEnvironmentVariable("VIKING_FULL_PLAYTEST") == "1";
             yield return Ready();
-            Assert.AreEqual(8, Read(Hero, "XP"));
+            Assert.AreEqual(ShopSetting("viking.health") + 2 + ShopSetting("shop.skin2.bonus"), Read(Hero, "XP"));
             if (full)
             {
                 yield return PlayCampaign("Guardian", 20, 1066);
@@ -407,11 +414,13 @@ namespace Viking.Tests
             Assert.NotNull(ExpeditionValue("Skin"));
             Assert.NotNull(ExpeditionValue("Axe"));
             Assert.GreaterOrEqual((int)ExpeditionValue("Gold"), remaining);
-            Assert.AreEqual("2/3", TreeText("Inventory-Skin/LifeCount"));
-            Assert.AreEqual("2/3", TreeText("Inventory-Axe/LifeCount"));
+            var skinLife = ShopSetting("shop.skin2.life");
+            var weaponLife = ShopSetting("shop.axe2.life");
+            Assert.AreEqual($"{skinLife - 1}/{skinLife}", TreeText("Inventory-Skin/LifeCount"));
+            Assert.AreEqual($"{weaponLife - 1}/{weaponLife}", TreeText("Inventory-Axe/LifeCount"));
             Assert.AreEqual(0, ((IList)ExpeditionValue("Bag")).Count);
-            var active = GameObject.Find("Inventory-Axe/Durability-1").GetComponent<Image>();
-            var spent = GameObject.Find("Inventory-Axe/Durability-2").GetComponent<Image>();
+            var active = GameObject.Find($"Inventory-Axe/Durability-{weaponLife - 2}").GetComponent<Image>();
+            var spent = GameObject.Find($"Inventory-Axe/Durability-{weaponLife - 1}").GetComponent<Image>();
             Assert.Greater(active.color.a, spent.color.a);
             yield return Snapshot("hub-insured-wear");
         }
@@ -539,8 +548,9 @@ namespace Viking.Tests
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual("Jarls0", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
-            Assert.AreEqual(6, Read(Hero, "XP"), "Jarl armor adds three hearts");
-            Assert.AreEqual(2, Read(Read(Hero, "Build"), "WeaponPower"));
+            Assert.AreEqual(ShopSetting("viking.health") + ShopSetting("shop.skin2.bonus"), Read(Hero, "XP"),
+                "Jarl armour applies the bonus from the current balance table");
+            Assert.AreEqual(ShopSetting("shop.axe2.bonus"), Read(Read(Hero, "Build"), "WeaponPower"));
             Assert.IsNotNull(GameObject.Find("Supply1"), "A second slot is available in combat");
             Click("Supply0");
             yield return Until(() => CanPress("CancelBomb"), "Bomb aiming");

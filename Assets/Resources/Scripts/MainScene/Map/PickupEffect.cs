@@ -74,7 +74,9 @@ internal static class PickupEffect
         var centre = origin.transform.position;
         var first = map.GetCellWithXY(0, 0).transform.position;
         var last = map.GetCellWithXY(map.Model.X - 1, map.Model.Y - 1).transform.position;
-        float side = width * .5f + .78f;
+        bool overHero = origin.EntityInside is Player;
+        // Incoming damage numbers stack and rise directly above the hero.
+        float side = width * .5f + (overHero ? 1.85f : .78f);
         Vector3 best = centre;
         float bestScore = float.MaxValue;
         // Prefer a nearby gap, leaving the chain itself and every adjacent combatant exposed.
@@ -83,7 +85,7 @@ internal static class PickupEffect
             foreach (float dy in new[] { 0f, 1.12f, -1.12f, 2.16f, -2.16f })
             {
                 var point = centre + new Vector3(dx, dy);
-                if (dx == 0 && dy == 0 || point.x < first.x + width * .5f - .5f ||
+                if (dx == 0 && (dy == 0 || overHero && dy > 0) || point.x < first.x + width * .5f - .5f ||
                     point.x > last.x - width * .5f + .5f || point.y < first.y || point.y > last.y)
                 {
                     continue;

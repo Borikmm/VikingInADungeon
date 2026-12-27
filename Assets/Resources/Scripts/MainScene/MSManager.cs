@@ -34,7 +34,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     private bool _unlocking;
     private RunCheckpoint _checkpoint;
     private FloorSnapshot _resume;
-    private Random.State _rewardRoll;
     private bool _choosing;
 
     protected virtual void Start()
@@ -130,9 +129,10 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _changingFloor = true;
         if (!_ended)
         {
-            // A voluntary restart settles the run, but does not consume insurance or equipped gear.
+            // One wear per equipped item. Restarting after defeat has already settled the gear.
             _ended = true;
             _checkpoint?.Stop();
+            BootStrap.GameInfoManager.Pack.WearEquipped();
             Campaign.End();
             if (Campaign.Unlocked)
             {
@@ -180,6 +180,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         map.SpawnEnemys(assassins, EnemyType.killer, floor);
         map.SpawnEnemys(tanks, EnemyType.tank, floor);
         map.SpawnEnemys(brutes, EnemyType.brute, floor);
+        Allies.CrownKeeper(map);
         map.SpawnLandscape(floor);
         FieldEvents.Enter(map, floor, false, Allies.Forge);
     }
@@ -248,10 +249,40 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     public void OnEvent(NextLevel @event)
     {
+        if (Campaign.Drafting)
+        {
+            CompleteDraftPick();
+            return;
+        }
         if (!_changingFloor && !_ended && !Allies.ExitLocked && !Campaign.IsBoss(_stage))
         {
             NextLevelAsync().Forget();
         }
+    }
+
+    private void CompleteDraftPick()
+    {
+        var journey = BootStrap.GameInfoManager.Pack.Journey;
+        if (!_choosing || _ended || _changingFloor)
+        {
+            return;
+        }
+        if (!journey.LastPick)
+        {
+            journey.DraftStep++;
+            _player.RefreshStatus();
+            ShowRewards();
+            return;
+        }
+
+        // All choices apply to this same board. Only now refresh armour, skill charges and opening moves.
+        journey.DraftStep = 0;
+        _choosing = false;
+        _player.NextStage(false);
+        _player.FullHeal();
+        BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
+        _guidance.ShowArrival();
+        RunCheckpoint.DeferSave();
     }
 
     private async UniTask NextLevelAsync()
@@ -348,8 +379,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     {
         rewardsManager.gameObject.SetActive(true);
         _choosing = true;
-        _rewardRoll = Random.state;
-        if (previous != null) rewardsManager.RollRewards(_stage, previous.WoundedAtRoll);
+        if (previous != null) rewardsManager.RollRewards(_stage, previous.WoundedAtRoll, previous.Rejected);
         else rewardsManager.SetRewards(_stage);
         RunCheckpoint.DeferSave();
         _guidance.ShowRewards(rewardsManager, _stage);
@@ -374,7 +404,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     {
         if (!BootStrap.Instance || !_checkpoint || _changingFloor || _unlocking || _resume != null || !_player ||
             _player.IsBusy || loop.Resolving || (_bag && _bag.Throwing) || (_ended && !pendingRevival)) return;
-        _checkpoint.Flush(_checkedLastHeart, _choosing, _rewardRoll, rewardsManager, force);
+        _checkpoint.Flush(_checkedLastHeart, _choosing, rewardsManager, force);
     }
 
     private void OnApplicationPause(bool paused)
@@ -409,6 +439,17 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
                 _guidance.EnteredFloor(_stage);
                 _player.RedrawMayBeMove();
             }
+        }
+        if (Campaign.Drafting)
+        {
+            if (!_player.ReadyForSave) return;
+            if (!_choosing)
+            {
+                BootStrap.EventBus.Raise(new CanNotAction());
+                ShowRewards();
+            }
+            SaveTurn();
+            return;
         }
         if (DeveloperMode.Enabled)
         {

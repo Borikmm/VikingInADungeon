@@ -68,13 +68,13 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator RestartFromAPassageKeepsGearAndClearsTheCheckpoint()
+        public IEnumerator RestartFromAPassageWearsBothEquippedItemsOnceAndKeepsInsurance()
         {
             yield return LoadAtHall(21);
             PrepareBuiltHub();
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 900 });
             var expedition = GameType("Expedition");
-            foreach (var id in new[] { "axe1", "insurance" })
+            foreach (var id in new[] { "axe1", "skin1", "insurance" })
             {
                 var item = expedition.GetMethod("Item").Invoke(null, new object[] { id });
                 Assert.IsTrue((bool)expedition.GetMethod("Buy").Invoke(null, new[] { item }));
@@ -91,6 +91,11 @@ namespace Viking.Tests
             Assert.AreEqual(1, JourneyValue("NextFloor"));
             Assert.AreEqual(gold, ExpeditionValue("Gold"));
             Assert.AreEqual("axe1", Read(ExpeditionValue("Axe"), "Id"));
+            foreach (var slot in new[] { "Axe", "Skin" })
+            {
+                var item = ExpeditionValue(slot);
+                Assert.AreEqual((int)Read(item, "Life") - 1, expedition.GetMethod("Durability").Invoke(null, new[] { item }));
+            }
             Assert.AreEqual("insurance", Read(((IList)ExpeditionValue("Bag"))[0], "Id"));
             Click("HubBack");
             yield return null;
@@ -118,20 +123,119 @@ namespace Viking.Tests
             state.GetType().GetField("RunesGathered").SetValue(state, 2);
             Damage(Hero, 999);
             yield return Until(() => CanPress("VisitHub"), "show six income rows");
-            Assert.AreEqual(1306, ExpeditionValue("Gold"));
+            Assert.AreEqual(1300, ExpeditionValue("Gold"));
             Assert.AreEqual("Этаж 25    •    Рекорд 0", TreeText("Canvas/GameOverPanel/Score"));
-            yield return Until(() => TreeText("LootSummary").EndsWith("+72"), "all six sources included");
+            yield return Until(() => TreeText("LootSummary").EndsWith("+66"), "all six sources included");
             var lines = GameObject.Find("GameOverPanel").GetComponentsInChildren<Transform>()
                 .Where(line => line.name == "IncomeAmount")
                 .Select(line => Read(line.GetComponent("TextMeshProUGUI"), "text")).ToArray();
-            CollectionAssert.AreEqual(new[] { "+9", "+9", "+10", "+25", "+12", "+7" }, lines);
+            CollectionAssert.AreEqual(new[] { "+9", "+9", "+10", "+25", "+6", "+7" }, lines);
             yield return Snapshot("defeat-all-sources");
             Click("VisitHub");
             yield return Loaded("Menu");
-            Assert.AreEqual(1306, ExpeditionValue("Gold"));
+            Assert.AreEqual(1300, ExpeditionValue("Gold"));
             var loaded = System.Activator.CreateInstance(GameType("GameInfoManager"));
             Call(loaded, "Init");
-            Assert.AreEqual(1306, Read(Read(loaded, "Pack"), "Gold"));
+            Assert.AreEqual(1300, Read(Read(loaded, "Pack"), "Gold"));
+        }
+
+        private IEnumerator LoadTempleFloor(int level, int floor)
+        {
+            yield return LoadAtHall(floor);
+            var state = ExpeditionState();
+            state.GetType().GetField("TempleLevel").SetValue(state, level);
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Assert.AreEqual(floor, JourneyValue("CurrentFloor"));
+            Assert.AreEqual(0, ExpeditionValue("ExtraHealth"));
+            Assert.AreEqual(0, ExpeditionValue("AxePower"));
+        }
+
+        [UnityTest]
+        public IEnumerator TempleLeavesTheSecondRuneOnTheFieldAfterSaving()
+        {
+            yield return LoadTempleFloor(3, 21);
+            Component[] Twins() => LandscapeCells().Select(c => (Component)Read(c, "Pickup"))
+                .Where(item => item && (bool)Read(item, "Linked")).ToArray();
+            if (Twins().Length == 0)
+            {
+                // A fresh test profile need not have the crate quest yet.
+                var layout = System.Activator.CreateInstance(GameType("FieldLayout"), Members, null, new object[] { Map }, null);
+                Call(layout, "Pair");
+            }
+            var runes = Twins();
+            Assert.AreEqual(2, runes.Length);
+            var secondCell = Read(Read(runes[1], "_cell"), "Number");
+            Assert.AreEqual(true, Call(runes[0], "Collect", true));
+            Assert.AreEqual(false, Read(runes[1], "Linked"));
+            Assert.AreEqual(true, Read(runes[1], "Available"));
+            yield return null;
+            Assert.IsFalse(runes[1].transform.Find("Linked fire"));
+            yield return ReopenTurn();
+            var cell = Call(Map, "GetCellWithNumber", secondCell);
+            var other = Read(cell, "Pickup");
+            Assert.AreEqual(false, Read(other, "Linked"));
+            Assert.AreEqual(1, Read(ExpeditionState(), "RunesGathered"));
+            Assert.AreEqual(true, Call(other, "Collect", true));
+            Assert.AreEqual(2, Read(ExpeditionState(), "RunesGathered"));
+            Assert.AreEqual(1, Read(Read(Hero, "Build"), "StrikeRunes"));
+            Assert.AreEqual(1, Read(Read(Hero, "Build"), "ShieldRunes"));
+        }
+
+        [UnityTest]
+        public IEnumerator TempleKeeperReturnsInTheSameCellAndAlwaysDropsOneStone()
+        {
+            yield return LoadTempleFloor(4, 25);
+            Component Keeper() => Enemies.Cast<Component>().Single(actor => (bool)Read(actor, "IsKeeper"));
+            var keeper = Keeper();
+            Assert.IsTrue((bool)Read(keeper, "IsRare"));
+            Assert.AreEqual("TempleMarks1", keeper.transform.Find("Rare").GetComponent<SpriteRenderer>().sprite.name);
+            var number = Read(Cell(keeper), "Number");
+            var health = Read(keeper, "XP");
+            yield return Snapshot("temple-keeper");
+            yield return ReopenTurn();
+            keeper = Keeper();
+            Assert.AreEqual(number, Read(Cell(keeper), "Number"));
+            Assert.AreEqual(health, Read(keeper, "XP"));
+            Assert.AreEqual("TempleMarks1", keeper.transform.Find("Rare").GetComponent<SpriteRenderer>().sprite.name);
+            var book = GameType("DataBook");
+            var values = (IDictionary)book.GetField("_data", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            try
+            {
+                values["rare.stoneChance"] = "0";
+                values["rare.stones"] = "1";
+                int stones = (int)TeamValue("Stones");
+                Damage(keeper, 999);
+                Damage(keeper, 999);
+                Assert.AreEqual(stones + 1, TeamValue("Stones"));
+            }
+            finally
+            {
+                book.GetMethod("Reload").Invoke(null, null);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TempleSavesTheLastRedHeartOnlyOnceAcrossReloads()
+        {
+            yield return LoadTempleFloor(5, 27);
+            Assert.IsFalse(Enemies.Cast<Component>().Any(actor => (bool)Read(actor, "IsKeeper")));
+            Damage(Hero, 1);
+            Assert.AreEqual(false, Read(ExpeditionState(), "ValhallaUsed"));
+            Damage(Hero, 999);
+            Assert.AreEqual(true, Read(ExpeditionState(), "ValhallaUsed"));
+            Assert.AreEqual(1, Read(Hero, "XP"));
+            Assert.AreEqual(true, Read(Hero, "IsAlife"));
+            Assert.AreEqual(false, Read(ExpeditionState(), "Revived"));
+            yield return Snapshot("temple-saved");
+            yield return ReadDiscoveries();
+            yield return ReopenTurn();
+            Assert.AreEqual(true, Read(ExpeditionState(), "ValhallaUsed"));
+            Assert.AreEqual(1, Read(Hero, "XP"));
+            Damage(Hero, 999);
+            yield return Until(() => CanPress("VisitHub"), "the second fatal attack ends the run without SDK");
+            Assert.AreEqual(false, Read(ExpeditionState(), "ValhallaUsed"));
         }
 
         [UnityTest]
@@ -193,8 +297,9 @@ namespace Viking.Tests
             Assert.AreEqual(0, ExpeditionValue("Gold"));
             Assert.IsFalse(GameObject.Find("RaiseTemple"));
             yield return Snapshot("temple-max");
-            Assert.IsTrue(GameObject.Find("Wall/ShopBack/Cross"));
+            Assert.AreEqual("TempleMarks0", SpriteName("Wall/ShopBack/Cross"));
             PressVisibleButton("ShopBack");
+            yield return Snapshot("temple-square");
             Click("HubBack");
             yield return null;
             var loaded = System.Activator.CreateInstance(GameType("GameInfoManager"));
@@ -211,7 +316,7 @@ namespace Viking.Tests
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
             var state = ExpeditionState();
             state.GetType().GetField("HighestBoss").SetValue(state, 20);
-            state.GetType().GetField("TempleLevel").SetValue(state, 1);
+            state.GetType().GetField("TempleLevel").SetValue(state, 2);
             Call(Hero, "ChoosePath", System.Enum.Parse(GameType("HeroPath"), "Guardian"));
             var build = Read(Hero, "Build");
             var skills = Read(build, "Skills");
@@ -243,6 +348,8 @@ namespace Viking.Tests
             var cards = RewardButtons();
             CollectionAssert.AreEquivalent(new[] { "dash", "strike", "ward", "gold", "power" },
                 cards.Select(b => (string)Read(RewardOf(b), "Id")).ToArray());
+            Assert.IsFalse(CanPress("Reroll"), "An exhausted deck cannot offer another reward");
+            Assert.AreEqual(false, Read(state, "RerollUsed"));
             yield return Snapshot("temple-full-build");
             TreeCard("power").onClick.Invoke();
             yield return Ready();

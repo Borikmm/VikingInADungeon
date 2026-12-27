@@ -99,9 +99,26 @@ namespace Viking.Tests
             Assert.AreEqual(0, Read(pack, "Gold"));
             Assert.AreEqual(0, Read(state, "Gems"));
             Call(pack, "SettleRunes", 2);
-            Assert.AreEqual(12, Read(pack, "Gold"));
-            Assert.AreEqual(12, Read(state, "LastRuneGold"));
+            Assert.AreEqual(6, Read(pack, "Gold"));
+            Assert.AreEqual(6, Read(state, "LastRuneGold"));
             Assert.AreEqual(2, Read(state, "LastRuneCount"));
+        }
+
+        [Test]
+        public void ValhallaSavesOncePerExpeditionIncludingAfterReload()
+        {
+            object state = Activator.CreateInstance(Game("CampaignRecord"));
+            var rank = state.GetType().GetField("TempleLevel");
+            bool SaveHero() => (bool)Game("Temple").GetMethod("TrySaveHero", Static).Invoke(null, new[] { state });
+            rank.SetValue(state, 4);
+            Assert.IsFalse(SaveHero());
+            rank.SetValue(state, 5);
+            Assert.IsTrue(SaveHero());
+            Assert.AreEqual(false, Read(state, "Revived"), "The temple never spends a video");
+            state = JsonUtility.FromJson(JsonUtility.ToJson(state), Game("CampaignRecord"));
+            Assert.IsFalse(SaveHero());
+            Call(state, "ClearRun");
+            Assert.IsTrue(SaveHero());
         }
 
         [Test]
@@ -137,8 +154,8 @@ namespace Viking.Tests
             Assert.AreEqual(6, Read(income, "Enemies"));
             Assert.AreEqual(6, Read(income, "Rare"));
             Assert.AreEqual(10, Read(income, "Lamp"));
-            Call(state, "StartArena", 20, Enum.Parse(Game("HeroPath"), "Guardian"));
-            Assert.AreEqual(20, Read(Read(state, "Passage"), "Floor"));
+            Call(state, "StartArena", 21, Enum.Parse(Game("HeroPath"), "Guardian"));
+            Assert.AreEqual(21, Read(Read(state, "Passage"), "Floor"));
             Assert.AreEqual(1145, Read(pack, "Gold"));
             foreach (string source in new[] { "Enemies", "Rare", "Lamp", "Heart", "Other" })
             {

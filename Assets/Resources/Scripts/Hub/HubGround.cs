@@ -13,6 +13,9 @@ internal sealed class HubGround
     internal const int Gate = 3;
     internal const int Shrine = 4;
     internal const int Seats = 5;
+    internal static readonly Hex Start = (6, 3);
+
+    private static readonly Hex ShrineRoof = (6, 2);
     private readonly Dictionary<Hex, int> _blocked = new();
     private readonly FlatHexGrid _grid = new(Width, Height, 0);
 
@@ -28,6 +31,7 @@ internal sealed class HubGround
 
     internal HubGround(System.Func<int, bool> recruited)
     {
+        _blocked.Add(ShrineRoof, Shrine);
         for (int id = 0; id < Locations.Length; id++)
         {
             if (id >= Seats && !recruited(id - Seats))
@@ -44,7 +48,9 @@ internal sealed class HubGround
 
             for (var dir = HexDirection.Up; dir <= HexDirection.RightDown; dir++)
             {
-                if (id < Supplies || dir == HexDirection.LeftUp || dir == HexDirection.RightUp)
+                // The temple roof covers the tile above the entrance.
+                if (id < Supplies || dir == HexDirection.LeftUp || dir == HexDirection.RightUp ||
+                    id == Shrine && dir == HexDirection.Up)
                 {
                     _blocked.Add(FlatHexGrid.Step(cell, dir), id);
                 }
@@ -76,7 +82,13 @@ internal sealed class HubGround
     {
         for (var dir = HexDirection.Up; dir <= HexDirection.RightDown; dir++)
         {
-            if (Occupant(FlatHexGrid.Step(cell, dir)) == id)
+            // The player can enter from either side. The top of the roof is not a doorway.
+            var neighbour = FlatHexGrid.Step(cell, dir);
+            if (neighbour == ShrineRoof && dir == HexDirection.Down)
+            {
+                continue;
+            }
+            if (Occupant(neighbour) == id)
             {
                 return true;
             }

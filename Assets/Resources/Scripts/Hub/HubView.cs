@@ -18,7 +18,7 @@ public sealed class HubView : MonoBehaviour
     private Transform _menu;
     private Action _back;
     private Action _depart;
-    private (int x, int y) _position = (6, 2);
+    private (int x, int y) _position = HubGround.Start;
     private Sequence _steps;
     private bool _canRestoreMenu;
     private bool _closed;
@@ -196,16 +196,17 @@ public sealed class HubView : MonoBehaviour
         bool gate = id == HubGround.Gate;
         bool temple = id == HubGround.Shrine;
         var pos = HubGround.Center(id);
-        float width = seat ? 153 : large || temple ? 289 : 217;
-        float height = seat ? 135 : large ? 264 : 136;
-        var rect = HubUi.Box(_page, HubGround.Names[id], pos.x, pos.y - (large ? 22 : seat ? 24 : 20), width, height);
+        float width = seat ? 153 : large ? 289 : 217;
+        float height = seat ? 135 : large ? 264 : temple ? 194 : 136;
+        float rise = large ? 22 : seat ? 24 : temple ? 48 : 20;
+        var rect = HubUi.Box(_page, HubGround.Names[id], pos.x, pos.y - rise, width, height);
         HubUi.Bind(rect, () => Visit(id));
         HubUi.Art(rect, "Shadow", HubArt.Shadow, width / 2, height * .9f, width * 1.15f, height * .49f, false);
         bool plot = !seat && !gate && !HubConstruction.Built(BootStrap.GameInfoManager.Pack, id);
         var sprite = plot ? HubConstruction.Scaffold(id) : temple ? TempleView.Icon : seat ? Fellowship.Portrait(id - HubGround.Seats) :
             HubArt.Stall(id switch { HubGround.Armor => 1, HubGround.Forge => 0, _ => id });
-        float size = seat ? 111 : large ? plot ? 259 : 304 : plot ? 157 : temple ? 199 : 172;
-        HubUi.Art(rect, "Stall", sprite, width / 2, height * .43f, size, size);
+        float size = seat ? 111 : large ? plot ? 259 : 304 : temple ? plot ? 219 : 238 : plot ? 157 : 172;
+        HubUi.Art(rect, "Stall", sprite, width / 2, temple ? 65 : height * .43f, size, size);
 
         var frame = id switch
         {

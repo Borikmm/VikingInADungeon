@@ -6,6 +6,7 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
     private Player _player;
     private SpriteRenderer _view;
     private FloorPickup _partner;
+    private GameObject _flame;
 
     internal bool IsRune => Kind is FloorObject.Power or FloorObject.Shield;
     internal bool Linked => _partner;
@@ -27,7 +28,7 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
     {
         Kind = shield ? FloorObject.Shield : FloorObject.Power;
         _view.sprite = HubArt.Rune(shield ? 2 : 1);
-        FieldArt.Flame(transform);
+        _flame = FieldArt.Flame(transform);
     }
 
     public FloorObject Kind { get; private set; }
@@ -117,7 +118,17 @@ public sealed class FloorPickup : MonoBehaviour, IPlayerInteraction
 
         if (_partner)
         {
-            _partner.Remove();
+            if (Temple.KeepsTwinRune)
+            {
+                // Leave an ordinary, independent rune. The next checkpoint must not recreate the pair.
+                _partner._partner = null;
+                Destroy(_partner._flame);
+                _partner = null;
+            }
+            else
+            {
+                _partner.Remove();
+            }
         }
         Remove();
         var progress = AchievementsManager.Instance;

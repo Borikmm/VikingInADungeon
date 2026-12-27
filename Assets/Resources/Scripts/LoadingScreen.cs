@@ -28,7 +28,7 @@ internal sealed class LoadingScreen : MonoBehaviour
     // Same drawing and layout as the initial browser load. See Planes/Concepts/loading.cjs.
     private void Draw()
     {
-        var background = Picture("LoadingBackdrop", 0, 912, 12, 100, 100);
+        var background = Picture("LoadingBackdrop", 0, 914, 14, 96, 96);
         SagaMenu.Place(background.rectTransform);
         background.raycastTarget = true;
         for (int i = 0; i < 4; i++)

@@ -78,7 +78,9 @@ internal sealed class RuneChoice
     internal static async UniTask<FloorPickup> GatherAsync(Player player, IReadOnlyList<FloorPickup> items)
     {
         var choice = new RuneChoice(player, DataBook.Text("Field.Gather", "Дальний сбор"),
-            DataBook.Text("Field.ChooseRune", "Выбери руну. Если она горит, вторая погаснет."));
+            Temple.KeepsTwinRune
+                ? DataBook.Text("Temple.Twin", "Вторая огненная руна останется на поле.")
+                : DataBook.Text("Field.ChooseRune", "Выбери руну. Если она горит, вторая погаснет."));
         for (int i = 0; i < items.Count; i++)
         {
             bool strike = items[i].Kind == FloorObject.Power;

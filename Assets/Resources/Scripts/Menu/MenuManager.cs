@@ -103,12 +103,17 @@ public class MenuManager : MonoBehaviour
     private static void CommitStart(int floor, HeroPath path = HeroPath.None)
     {
         var journey = BootStrap.GameInfoManager.Pack.Journey;
+        bool replacing = journey.Passage != null;
         int runes = journey.RunesGathered;
         if (!(floor == 1 ? journey.Start(1) : journey.StartArena(floor, path)))
         {
             return;
         }
         // Only a confirmed new run ends a paused expedition. Previewing a path is free.
+        if (replacing)
+        {
+            BootStrap.GameInfoManager.Pack.WearEquipped();
+        }
         BootStrap.GameInfoManager.Pack.SettleRunes(runes);
         Expedition.Save();
         Depart();

@@ -8,7 +8,7 @@ internal static class TempleView
 {
     private static readonly Rect[] Stages =
     {
-        new(37, 540, 484, 484), new(525, 540, 484, 484), new(1037, 540, 484, 484),
+        new(75, 540, 408, 408), new(537, 540, 460, 460), new(1037, 540, 484, 484),
         new(18, 24, 514, 514), new(509, 24, 514, 514), new(1021, 24, 514, 514)
     };
 
@@ -42,7 +42,7 @@ internal static class TempleView
         for (int i = 0; i < 12; i++)
         {
             float angle = (i + .5f) * Mathf.PI / 12;
-            var spark = HubUi.Art(temple, "Spark", HubArt.Star, 144, 101, 41, 41);
+            var spark = HubUi.Art(temple, "Spark", HubArt.Star, 108, 136, 41, 41);
             var point = spark.rectTransform;
             point.localScale = Vector3.zero;
             var delta = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * 1.45f) * (i % 2 == 0 ? 284 : 340);
@@ -62,12 +62,12 @@ internal static class TempleView
         HubUi.Cross(wall, "ShopBack", 1732, 80, () => close());
         HubUi.Plate(page, "Sanctuary", 6, 384, 596, 565, 780);
         HubUi.Text(page, "Level", DataBook.Format("Temple.Level", $"Уровень {current} из 5"),
-            53, 384, 304, 495, 82, SagaMenu.Gold, true);
+            53, 384, 274, 495, 82, SagaMenu.Gold, true);
         HubUi.Art(page, "Shadow", HubArt.Shadow, 384, 708, 451, 88, false);
-        HubUi.Art(page, "Temple", Icon, 384, 533, 460, 412);
+        HubUi.Art(page, "Temple", Icon, 384, 532, 446, 446);
         for (int i = 1; i <= Temple.MaxLevel; i++)
         {
-            var star = HubUi.Art(page, "Star-" + i, HubArt.Star, 384 + (i - 3) * 70, 777, 54, 54);
+            var star = HubUi.Art(page, "Star-" + i, HubArt.Star, 384 + (i - 3) * 70, 791, 54, 54);
             if (i > current)
             {
                 star.color = new Color32(143, 148, 166, 166);
@@ -77,7 +77,7 @@ internal static class TempleView
         bool complete = current == Temple.MaxLevel;
         string message = complete ? DataBook.Text("Temple.Top", "Храм достиг пятого уровня")
             : DataBook.Text("Temple.Permanent", "Дары храма остаются с тобой навсегда.");
-        HubUi.Text(page, complete ? "Complete" : "Permanent", message, 34, 384, 875, 463, 110,
+        HubUi.Text(page, complete ? "Complete" : "Permanent", message, 34, 384, 887, 463, 110,
             complete ? HubUi.Mint : SagaMenu.Cream, wrap: true);
     }
 
@@ -88,7 +88,7 @@ internal static class TempleView
         var row = HubUi.Plate(page, "Gift-" + level, next ? 2 : 6, 1205, 278 + (level - 1) * 159, 1022, 144);
         var number = HubUi.Plate(row, "Badge", owned ? 0 : next ? 7 : 4, 82, 72, 81, 81);
         HubUi.Text(number, "Level", level.ToString(), 38, 40, 40, 60, 53, SagaMenu.Gold);
-        HubUi.Text(row, "Bonus", Gift(level), 32, 403, 72, 517, 96,
+        HubUi.Text(row, "Bonus", Gift(level), 31, 396, 72, 516, 103,
             owned ? HubUi.Mint : HubUi.Pale, wrap: true).alignment = TMPro.TextAlignmentOptions.MidlineLeft;
         HubUi.Bind(row, () => Choose(page, level, refresh));
         row.gameObject.AddComponent<TempleHover>();
@@ -154,10 +154,10 @@ internal static class TempleView
     private static string Gift(int level) => level switch
     {
         1 => DataBook.Text("Temple.Reward1", "После зачистки этажа на выбор даётся ещё одна карта награды."),
-        2 => DataBook.Text("Temple.Reward2", "В начале каждой вылазки герой получает ещё одно красное сердце."),
-        3 => DataBook.Text("Temple.Reward3", "Атака лука и топора увеличивается на 1."),
-        4 => DataBook.Text("Temple.Reward4", "В конце вылазки каждая руна приносит вдвое больше золота."),
-        _ => DataBook.Text("Temple.Reward5", "Когда редкий враг роняет камни, ты получаешь ещё один.")
+        2 => DataBook.Text("Temple.Reward2", "Раз за вылазку можно заменить все карты награды и выбрать из новых."),
+        3 => DataBook.Text("Temple.Reward3", "После сбора огненной руны вторая остаётся на поле. Можно забрать обе."),
+        4 => DataBook.Text("Temple.Reward4", "На каждом пятом этаже без босса появляется хранитель с самоцветом."),
+        _ => DataBook.Text("Temple.Reward5", "Первый смертельный удар за вылазку оставит тебе одно красное сердце.")
     };
 }
 

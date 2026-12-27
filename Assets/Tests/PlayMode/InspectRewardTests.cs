@@ -18,7 +18,7 @@ namespace Viking.Tests
         private static object RewardOf(Button button) =>
             Read(button.GetComponent(GameType("RewardCard")), "_reward");
 
-        // Generate deterministic slates through the real weighted draw. No re-roll is available to players.
+        // Generate deterministic slates through the real weighted draw. Independent of the once-per-run temple reroll.
         private static Button[] DrawContaining(int floor, params string[] required)
         {
             var rng = UnityEngine.Random.state;
@@ -61,6 +61,32 @@ namespace Viking.Tests
             Tap(Call(Map, "GetCellWithXY", stairs.Item1, stairs.Item2));
             yield return Until(() => CanPress("InspectBoard") && !(bool)Read(Presenter, "ReadingStory"),
                 "end of floor rewards");
+        }
+
+        [UnityTest]
+        public IEnumerator TempleRerollReplacesAnOrdinaryDrawOnceAcrossFloors()
+        {
+            yield return LoadTempleFloor(2, 26);
+            yield return OpenRewardChoice();
+            string[] Ids() => RewardButtons().Select(b => (string)Read(RewardOf(b), "Id")).ToArray();
+            var old = Ids();
+            Click("InspectBoard");
+            Assert.IsFalse(CanPress("Reroll"));
+            Click("BackToRewards");
+            yield return null;
+            PressVisibleButton("Reroll");
+            var current = Ids();
+            Assert.IsEmpty(old.Intersect(current));
+            Assert.IsFalse(CanPress("Reroll"));
+            yield return ReopenTurn(true);
+            yield return Until(() => CanPress("InspectBoard"), "resume rerolled rewards");
+            CollectionAssert.AreEqual(current, Ids());
+            Assert.IsFalse(CanPress("Reroll"));
+            RewardButtons()[0].onClick.Invoke();
+            yield return Until(() => (int)JourneyValue("CurrentFloor") == 27, "descend after reroll");
+            yield return Ready();
+            yield return OpenRewardChoice();
+            Assert.IsFalse(CanPress("Reroll"));
         }
 
         [UnityTest]

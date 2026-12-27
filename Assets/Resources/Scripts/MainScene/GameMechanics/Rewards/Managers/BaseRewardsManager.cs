@@ -74,6 +74,15 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         _adButton = SagaHud.Button(transform, "HealAd", DataBook.Text("BaseRewardsManager.01", "+1 сердце за рекламу"), 0, RequestHeal);
         SagaHud.Place(_adButton.transform, 0.5f, 0.5f, 680, 122, 0, -442);
         _adButton.gameObject.SetActive(false);
+        _reroll = SagaHud.Button(transform, "Reroll", DataBook.Text("Temple.Reroll", "Перебросить"), 0, Reroll);
+        _reroll.image.sprite = SagaArt.Plate(4);
+        SagaHud.Place(_reroll.transform, 0, 1, 299, 112, 160, -65);
+        var rerollText = _reroll.GetComponentInChildren<TMP_Text>();
+        rerollText.font = SagaHud.Readable;
+        rerollText.fontStyle = FontStyles.Bold;
+        rerollText.fontSize = 32;
+        SagaHud.Place(rerollText.transform, .5f, .5f, 256, 70);
+        _reroll.gameObject.SetActive(false);
         CreateInspectButtons(shade);
         InitHandlers();
         BootStrap.EventBus.Register(this as IEventReceiver<PlayerChouseReward>);
@@ -154,6 +163,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         }
         Inspecting = inspect;
         _eye.gameObject.SetActive(!inspect);
+        _reroll.gameObject.SetActive(!inspect && CanReroll);
         _back.gameObject.SetActive(inspect);
         _inspectClass.gameObject.SetActive(inspect);
         _inspectTree.gameObject.SetActive(inspect);
@@ -213,6 +223,26 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     }
 
     private Button _adButton;
+    private Button _reroll;
+    private string[] _shownIds;
+    internal Random.State RollSeed { get; private set; }
+    internal string[] Rejected { get; private set; }
+    private static CampaignRecord Journey => BootStrap.GameInfoManager.Pack.Journey;
+    protected bool HasAlternatives { get; set; }
+    private bool CanReroll => HasAlternatives && Temple.Level >= 2 && !Journey.RerollUsed;
+
+    private void Reroll()
+    {
+        if (!CanReroll || Inspecting || _showingAd || !isActiveAndEnabled || Time.timeScale <= 0 ||
+            _player.Map.Presenter.ReadingStory)
+        {
+            return;
+        }
+        Journey.RerollUsed = true;
+        RollRewards(Campaign.CurrentFloor, _player.XP < _player.MaxHealth, _shownIds);
+        RunCheckpoint.DeferSave();
+    }
+
     internal bool HealUsed { get; set; }
 
     private bool _showingAd;
@@ -269,15 +299,24 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     public void SetRewards(int floor) => RollRewards(floor, _player.XP < _player.MaxHealth);
 
-    internal void RollRewards(int floor, bool wounded)
+    internal void RollRewards(int floor, bool wounded, string[] rejected = null)
     {
         // Video healing after the draw must not change the deck when this screen is reloaded.
         WoundedAtRoll = wounded;
         transform.SetAsLastSibling();
-        Floor = floor;
-        _adButton.gameObject.SetActive(!HealUsed && _player.XP < _player.MaxHealth && YandexGameBridge.CanOfferHeal);
-        SetHeading(DataBook.Text("BaseRewardsManager.04", "Выбери одну награду"), DataBook.Format("BaseRewardsManager.05", $"Этаж {floor} пройден"));
-        Display(GetRewardsForSet());
+        Floor = Journey.RewardFloor(floor);
+        Rejected = rejected;
+        _adButton.gameObject.SetActive(!Journey.Drafting && !HealUsed && _player.XP < _player.MaxHealth && YandexGameBridge.CanOfferHeal);
+        HasAlternatives = false;
+        var subtitle = Journey.Drafting
+            ? DataBook.Format("Voyage.Step", $"Этаж {floor}  ·  Выбор {Journey.DraftStep + 1} из {Journey.DraftTotal}")
+            : DataBook.Format("BaseRewardsManager.05", $"Этаж {floor} пройден");
+        SetHeading(DataBook.Text("BaseRewardsManager.04", "Выбери одну награду"), subtitle);
+        RollSeed = Random.state;
+        var options = GetRewardsForSet();
+        _reroll.gameObject.SetActive(CanReroll);
+        _shownIds = CanReroll ? options.ConvertAll(card => ((RunReward)card).Id).ToArray() : null;
+        Display(options);
     }
 
     protected void Display(IReadOnlyList<BaseReward> rewards)
@@ -349,11 +388,17 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
                 mode = Navigation.Mode.Explicit,
                 selectOnLeft = i > 0 ? _cards[i - 1] : null,
                 selectOnRight = i + 1 < _cards.Length ? _cards[i + 1] : null,
+                selectOnUp = _reroll.gameObject.activeSelf ? _reroll : null,
                 selectOnDown = heal
             };
         }
         if (_cards.Length > 0)
         {
+            _reroll.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnDown = _cards[0]
+            };
             _adButton.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,

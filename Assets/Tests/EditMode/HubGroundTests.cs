@@ -45,10 +45,14 @@ namespace Viking.Tests
                 }
             }
 
-            CollectionAssert.AreEqual(new[] { 7, 7, 3, 3, 3, mask & 1, (mask >> 1) & 1, (mask >> 2) & 1 }, counts);
+            CollectionAssert.AreEqual(new[] { 7, 7, 3, 3, 5, mask & 1, (mask >> 1) & 1, (mask >> 2) & 1 }, counts);
+            Assert.AreEqual(4, Call("Occupant", (6, 1)));
+            Assert.AreEqual(4, Call("Occupant", (6, 2)));
+            var first = (Cell)Ground.GetField("Start", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            CollectionAssert.Contains(paths, first);
             foreach (var target in paths)
             {
-                Cell traveler = (6, 2);
+                Cell traveler = first;
                 var visited = new HashSet<Cell>();
                 while (traveler != target)
                 {
@@ -59,14 +63,14 @@ namespace Viking.Tests
                     CollectionAssert.Contains(paths, traveler);
                 }
             }
-            Assert.IsNull(Call("Step", (6, 2), (11, 3)), "No crossing an occupied building");
+            Assert.IsNull(Call("Step", first, (11, 3)), "No crossing an occupied building");
             for (int id = 0; id < counts.Length; id++)
             {
                 if (counts[id] == 0)
                 {
                     continue;
                 }
-                Assert.False((bool)Call("Near", (6, 2), id));
+                Assert.False((bool)Call("Near", first, id));
                 foreach (var start in paths)
                 {
                     var door = (Cell)Call("Door", start, id);
@@ -82,7 +86,7 @@ namespace Viking.Tests
                     }
                 }
             }
-            Assert.IsNull(Call("Door", (6, 2), 8), "No destination must never start a walk");
+            Assert.IsNull(Call("Door", first, 8), "No destination must never start a walk");
         }
     }
 }

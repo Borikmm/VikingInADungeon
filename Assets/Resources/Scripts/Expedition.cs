@@ -132,7 +132,7 @@ public sealed class ExpeditionPack
     internal void SettleRunes(int gathered)
     {
         Journey.LastRuneCount = Math.Max(0, gathered);
-        long rate = DataBook.Int("gold.rune", 3) * (Journey.TempleLevel >= 4 ? 2L : 1L);
+        long rate = DataBook.Int("gold.rune", 3);
         Journey.LastRuneGold = Credit((int)Math.Clamp(Journey.LastRuneCount * rate, 0, int.MaxValue));
         Journey.RunesGathered = 0;
     }
@@ -204,15 +204,25 @@ public sealed class ExpeditionPack
         return true;
     }
 
+    internal void WearEquipped()
+    {
+        Skin = Resolve(Skin, true);
+        Axe = Resolve(Axe, true);
+    }
+
     public bool Finish(bool won)
     {
         bool insured = !won && Take(Bag.IndexOf("insurance"), true);
         if (!won && !insured)
         {
             while (Take(Bag.Count - 1, true)) { }
+            Skin = Resolve(Skin, false);
+            Axe = Resolve(Axe, false);
         }
-        Skin = Resolve(Skin, won || insured);
-        Axe = Resolve(Axe, won || insured);
+        else
+        {
+            WearEquipped();
+        }
         return insured;
     }
 
@@ -262,8 +272,8 @@ public static class Expedition
         slotNumber == 3 ? DataBook.Int("shop.bag3", 264) : 0;
     public static GearItem Skin => Item(BootStrap.GameInfoManager?.Pack?.Skin);
     public static GearItem Axe => Item(BootStrap.GameInfoManager?.Pack?.Axe);
-    public static int AxePower => (Axe?.Bonus ?? 0) + (Temple.Level >= 3 ? 1 : 0);
-    public static int ExtraHealth => (Skin?.Bonus ?? 0) + (Temple.Level >= 2 ? 1 : 0);
+    public static int AxePower => Axe?.Bonus ?? 0;
+    public static int ExtraHealth => Skin?.Bonus ?? 0;
     public static IReadOnlyList<GearItem> Bag => Pack.Bag.Select(Item).ToArray();
     public static int Owned(GearItem item) => Pack.Stock.Count(id => id == item.Id);
     public static int Packed(GearItem item) => Pack.Bag.Count(id => id == item.Id);

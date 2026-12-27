@@ -17,6 +17,10 @@ namespace Viking.Tests
         private T Apply<T>(string method, params object[] args) =>
             (T)Pack.GetMethod(method).Invoke(_state, args);
 
+        private static int ConfiguredLife(string id) =>
+            (int)Type.GetType("DataBook, Assembly-CSharp", true).GetMethod("Int")
+                .Invoke(null, new object[] { "shop." + id + ".life", -1 });
+
         private void Buy(string id)
         {
             var item = Item(id);
@@ -46,9 +50,9 @@ namespace Viking.Tests
             Assert.True(Apply<bool>("Finish", false));
             Assert.AreEqual("skin2", Value<string>("Skin"));
             Assert.AreEqual("axe2", Value<string>("Axe"));
-            Assert.AreEqual(2, Apply<int>("Life", Item("skin2")));
-            Assert.AreEqual(2, Apply<int>("Life", Item("axe2")));
-            Assert.AreEqual(2, Apply<int>("Life", Item("skin1")));
+            Assert.AreEqual(ConfiguredLife("skin2") - 1, Apply<int>("Life", Item("skin2")));
+            Assert.AreEqual(ConfiguredLife("axe2") - 1, Apply<int>("Life", Item("axe2")));
+            Assert.AreEqual(ConfiguredLife("skin1"), Apply<int>("Life", Item("skin1")));
             Assert.AreEqual(0, Value<List<string>>("Bag").Count);
             Assert.False(Apply<bool>("Finish", false));
             Assert.IsNull(Value<string>("Skin"));
@@ -60,13 +64,18 @@ namespace Viking.Tests
         [Test]
         public void InsuranceCannotKeepBrokenGearAndBothSetsShareDurability()
         {
-            var life = new[] { 2, 3, 4, 5, 8 };
+            int previous = 0;
             for (int i = 1; i <= 5; i++)
             {
+                int life = ConfiguredLife("skin" + i);
+                Assert.Greater(life, 0);
+                Assert.GreaterOrEqual(life, previous);
+                previous = life;
+                Assert.AreEqual(life, ConfiguredLife("axe" + i));
                 foreach (var id in new[] { "axe", "skin" })
                 {
                     var item = Item(id + i);
-                    Assert.AreEqual(life[i - 1], item.GetType().GetField("Life").GetValue(item));
+                    Assert.AreEqual(life, item.GetType().GetField("Life").GetValue(item));
                 }
             }
             Buy("skin1");
@@ -87,6 +96,30 @@ namespace Viking.Tests
             Apply<bool>("Finish", true);
             Assert.AreEqual(0, Apply<int>("Life", Item("axe2")));
             Assert.False(Value<List<string>>("Stock").Contains("axe2"));
+        }
+
+        [Test]
+        public void RestartBreaksOnlyWornGearAndNeverSpendsInsurance()
+        {
+            Buy("skin2");
+            Buy("skin1");
+            Buy("axe1");
+            Buy("insurance");
+            var wear = Pack.GetMethod("WearEquipped",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var stored = Apply<int>("Life", Item("skin2"));
+            int initial = Apply<int>("Life", Item("axe1"));
+            for (int left = initial - 1; left >= 0; left--)
+            {
+                wear.Invoke(_state, null);
+                Assert.AreEqual(left, Apply<int>("Life", Item("axe1")));
+                Assert.AreEqual(left, Apply<int>("Life", Item("skin1")));
+                Assert.AreEqual(stored, Apply<int>("Life", Item("skin2")));
+            }
+            Assert.IsNull(Value<string>("Skin"));
+            Assert.IsNull(Value<string>("Axe"));
+            CollectionAssert.AreEqual(new[] { "insurance" }, Value<List<string>>("Bag"));
+            CollectionAssert.AreEquivalent(new[] { "insurance", "skin2" }, Value<List<string>>("Stock"));
         }
 
         [Test]
@@ -138,7 +171,9 @@ namespace Viking.Tests
             importer.GetMethod("Validate").Invoke(null, null);
             var lookup = Type.GetType("DataBook, Assembly-CSharp", true).GetMethod("Text");
             foreach (string key in new[] { "warrior.1.gold", "wave.19.count", "shop.bomb.price",
-                "arena.50.archerArmor", "arena.20.health", "arena.berserker", "Voyage16.ArenaTitle",
+                "Voyage16.ArenaTitle", "Voyage.Step", "Voyage.Prepare", "Voyage.Pick9", "Voyage.Pick24",
+                "Temple.Reroll", "Temple.Twin", "Temple.Saved", "Temple.Crown", "Temple.Stone",
+                "Damage.Unarmed", "Loading.Caption",
                 "event.bjorn.weight", "event.forge.chance", "event.archer.limit", "event.roger.first",
                 "field.lampChance", "field.iceDamage", "ach.FieldForge.floor", "ach.FieldForge.0.tip",
                 "feat.Push.power4", "feat.Roll.rarity2", "feat.Chase.uses4", "feat.ReturnHit.info",

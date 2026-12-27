@@ -9,7 +9,7 @@ public static class HubLesson
             DataBook.Text("HubLesson.03", "Пиво из бочки даёт два синих сердца на поход."),
             DataBook.Text("HubLesson.18", "У пещеры можно начать поход."), DrawMarket),
         new LessonSlide(DataBook.Text("HubLesson.05", "Снаряжение"), DataBook.Text("HubLesson.06", "Оружие усиливает атаки, одежда даёт сердца."),
-            DataBook.Text("HubLesson.07", "Победа на 100-м этаже стоит 1 прочности."),
+            DataBook.Text("HubLesson.07", "−1 к прочности за победу или перезапуск."),
             DataBook.Text("HubLesson.08", "Поражение без страховки лишит тебя вещей."), card => LessonCard.Icon(card, HubArt.Weapon(2)), true),
         new LessonSlide(DataBook.Text("HubLesson.09", "Рюкзак"), DataBook.Text("HubLesson.10", "Бери зелья и бомбы с собой."),
             DataBook.Text("HubLesson.11", "В бою нажми на предмет, чтобы его применить."),

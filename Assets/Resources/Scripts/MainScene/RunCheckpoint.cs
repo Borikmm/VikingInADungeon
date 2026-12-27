@@ -19,6 +19,7 @@ internal sealed class FloorSnapshot
     public PlayerSnapshot Hero;
     public bool Cleared, HeartChecked, Choosing, HealUsed, WoundedAtRoll;
     public Random.State Roll;
+    public string[] Rejected;
     public Allies.Party Party;
     public FieldSnapshot Field;
     public DungeonDecor.Detail[] Decor;
@@ -152,7 +153,7 @@ internal sealed class RunCheckpoint : MonoBehaviour, IEventReceiver<CanAction>
         if (_active == this) _active = null;
     }
 
-    internal void Flush(bool heartChecked, bool choosing, Random.State roll, BaseRewardsManager rewards, bool force)
+    internal void Flush(bool heartChecked, bool choosing, BaseRewardsManager rewards, bool force)
     {
         if (_active != this || _saved != null || _created == Time.frameCount || (!_dirty && !force)) return;
         var hero = _map.Model.Player;
@@ -163,7 +164,8 @@ internal sealed class RunCheckpoint : MonoBehaviour, IEventReceiver<CanAction>
             Cleared = MSManager.MapHollow,
             HeartChecked = heartChecked,
             Choosing = choosing,
-            Roll = choosing ? roll : Random.state,
+            Roll = choosing ? rewards.RollSeed : Random.state,
+            Rejected = choosing ? rewards.Rejected : null,
             HealUsed = rewards.HealUsed,
             WoundedAtRoll = rewards.WoundedAtRoll
         };

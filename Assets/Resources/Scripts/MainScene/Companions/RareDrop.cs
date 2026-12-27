@@ -7,26 +7,34 @@ internal static class RareDrop
     private static Sprite _gem;
     internal static Sprite Gem => _gem ? _gem : _gem = CutStone();
 
-    internal static SpriteRenderer Mark(Transform parent)
+    internal static Sprite Crown => SagaArt.Slice("TempleMarks", 1, new Rect(160, 0, 160, 160));
+
+    internal static SpriteRenderer Mark(Transform parent, bool keeper)
     {
         var sign = new GameObject("Rare").AddComponent<SpriteRenderer>();
         sign.transform.SetParent(parent, false);
-        SagaArt.Fit(sign, Gem, .36f, .36f, 66);
+        float size = keeper ? .49f : .36f;
+        SagaArt.Fit(sign, keeper ? Crown : Gem, size, size, 66);
         sign.transform.localPosition = new Vector3(-.34f, .46f);
         sign.transform.DOLocalMoveY(.55f, .59f).SetEase(Ease.InOutSine)
             .SetLoops(-1, LoopType.Yoyo).SetLink(sign.gameObject);
         return sign;
     }
 
-    internal static void Finish(SpriteRenderer sign)
+    internal static void Finish(SpriteRenderer sign, bool keeper)
     {
         sign.transform.DOKill();
-        if (Random.Range(0, 100) >= DataBook.Int("rare.stoneChance", 45))
+        if (!keeper && Random.Range(0, 100) >= DataBook.Int("rare.stoneChance", 45))
         {
             sign.gameObject.SetActive(false);
             return;
         }
-        int amount = DataBook.Int("rare.stones", 1) + (Temple.Level >= 5 ? 1 : 0);
+        int amount = DataBook.Int("rare.stones", 1);
+        if (keeper)
+        {
+            amount = Mathf.Max(1, amount);
+            SagaArt.Fit(sign, Gem, .36f, .36f, 66);
+        }
         Fellowship.CreditStones(amount, true);
         sign.sortingOrder = 124;
         var count = new GameObject("Gems", typeof(RectTransform)).AddComponent<TextMeshPro>();

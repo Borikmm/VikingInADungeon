@@ -25,6 +25,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     private SpriteRenderer _crystal;
     private bool _spent;
     public bool IsRare { get; private set; }
+    public bool IsKeeper { get; private set; }
 
     internal bool Rooted, Silenced, Dented, Intercepted;
     internal int FullHealth { get; private set; }
@@ -45,6 +46,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         FullHealth = saved.FullHealth;
         _damage = saved.Damage;
         IsRare = saved.Rare;
+        IsKeeper = saved.Keeper;
         _spent = saved.Spent;
         Rooted = saved.Rooted;
         Silenced = saved.Silenced;
@@ -78,6 +80,12 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         IsRare = true;
         _xp += DataBook.Int("rare.health", 2);
         FullHealth = _xp;
+    }
+
+    internal void Crown()
+    {
+        MakeRare();
+        IsKeeper = true;
     }
 
     protected bool SpecialReady => IsRare && !_spent;
@@ -115,7 +123,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         if (IsRare)
         {
             _spriteRenderer.color = new Color32(71, 188, 255, 255);
-            _crystal = RareDrop.Mark(transform);
+            _crystal = RareDrop.Mark(transform, IsKeeper);
         }
     }
 
@@ -201,7 +209,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         _badge?.Hide();
         if (_crystal)
         {
-            RareDrop.Finish(_crystal);
+            RareDrop.Finish(_crystal, IsKeeper);
         }
         _spriteRenderer.enabled = false;
         EnemyDeath.Play(this);

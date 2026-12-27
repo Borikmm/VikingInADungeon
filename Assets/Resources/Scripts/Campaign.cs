@@ -14,6 +14,14 @@ public sealed class CampaignRecord
     public int StartingGold = -1; // A legacy balance can be zero. -1 means there is no snapshot.
     public RunIncome Income;
     public bool Revived;
+    public bool ValhallaUsed;
+    public bool RerollUsed;
+    // The path is pick one. Zero always means ordinary play, including old saves.
+    public int DraftStep;
+    internal int DraftTotal => Passage?.Floor switch { 21 => 10, 51 => 25, _ => 0 };
+    internal bool Drafting => DraftStep > 0 && DraftStep < DraftTotal;
+    internal bool LastPick => Drafting && DraftStep + 1 == DraftTotal;
+    internal int RewardFloor(int floor) => Drafting ? DraftStep * 2 + 1 : floor;
     public bool Bone;
     public int Gems;
     public int Selected = -1;
@@ -91,6 +99,10 @@ public sealed class CampaignRecord
             ClearRun();
             return;
         }
+        if (!Drafting || Passage.Path == HeroPath.None)
+        {
+            DraftStep = 0;
+        }
         Passage.Skills ??= new RunSkills();
         if (RogerUpgrades <= 0 && (Roger > 0 || RogerPower > 0))
         {
@@ -115,17 +127,22 @@ public sealed class CampaignRecord
 
     internal bool StartArena(int floor, HeroPath path)
     {
-        if (floor is not (20 or 50) || floor > HighestBoss ||
+        if (floor is not (21 or 51) || floor - 1 > HighestBoss ||
             path == HeroPath.None || !Enum.IsDefined(typeof(HeroPath), path) ||
             (path is HeroPath.Sniper or HeroPath.Scout && Levels[1] < 1))
         {
             return false;
         }
-        // Build before clearing the current journey. A preview or cancellation never spends it.
-        var kit = Descent.Arena(floor, path);
+        // Commit only the path. Subsequent cards are selected individually in the reward panel.
         ClearRun();
         LastBoss = 0;
-        Passage = kit;
+        DraftStep = 1;
+        Passage = new Descent
+        {
+            Floor = floor,
+            Path = path,
+            Archer = path is HeroPath.Sniper or HeroPath.Scout
+        };
         TalentTree.Recover(this);
         return true;
     }
@@ -147,6 +164,9 @@ public sealed class CampaignRecord
         StartingGold = -1;
         Income = default;
         Revived = false;
+        RerollUsed = false;
+        ValhallaUsed = false;
+        DraftStep = 0;
         RunesGathered = 0;
         Roger = RogerPower = RogerUpgrades = 0;
         Array.Clear(Ready, 0, Ready.Length);
@@ -194,34 +214,6 @@ public sealed class Descent
         Skills = build.Skills.Copy();
     }
 
-    internal static int BerserkerKit => Mathf.Clamp(DataBook.Int("arena.berserker", 1), 0, 3);
-
-    internal static Descent Arena(int floor, HeroPath path)
-    {
-        bool archer = path is HeroPath.Sniper or HeroPath.Scout;
-        bool first = floor == 20;
-        int extra = path == HeroPath.Berserker ? BerserkerKit : 0;
-        string key = first ? "arena.20." : "arena.50.";
-        int Value(string id, int early, int late, int cap, int bonus = 0) =>
-            Mathf.Clamp(DataBook.Int(key + id, first ? early : late) + bonus, 0, cap);
-        int ranks = Value("talents", 1, 2, 2);
-        return new Descent
-        {
-            Floor = floor,
-            Path = path,
-            Archer = archer,
-            Health = archer ? Value("archerHealth", 3, 8, RunBuild.MaxHealthUpgrades)
-                : Value("health", 4, 9, RunBuild.MaxHealthUpgrades, extra),
-            Damage = archer ? Value("archerDamage", 2, 6, RunBuild.MaxDamageUpgrades)
-                : Value("damage", 3, 8, RunBuild.MaxDamageUpgrades),
-            Armor = archer ? Value("archerArmor", 2, 4, RunBuild.WardUpgrades)
-                : Value("armor", 2, 5, RunBuild.WardUpgrades, extra),
-            Speed = Value("speed", 1, 2, SpeedManager.MaxRank),
-            Attack = ranks,
-            Support = ranks
-        };
-    }
-
     internal void Apply(Player hero, bool continuingTurn = false)
     {
         if (Path != HeroPath.None)
@@ -251,6 +243,7 @@ public static class Campaign
     public const int Last = 100;
     private static CampaignRecord Record => BootStrap.GameInfoManager.Pack.Journey;
     internal static bool InProgress => Record.InProgress;
+    internal static bool Drafting => Record.Drafting;
     public static bool BossReward => BootStrap.GameInfoManager != null && Record.HighestBoss >= 20;
     public static bool Unlocked => BootStrap.GameInfoManager != null && Record.Hub;
     public static int NextFloor => Record.Passage?.Floor ?? 1;

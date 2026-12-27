@@ -228,7 +228,7 @@ namespace Viking.Tests
             yield return Loaded("Menu");
             Assert.IsFalse(GameObject.Find("Hub"));
             Assert.IsTrue(CanPress("StartAt1"));
-            Assert.IsTrue(CanPress("StartAt20"));
+            Assert.IsTrue(CanPress("StartAt21"));
             Assert.IsFalse(CanPress("ResumeRun"));
         }
     }

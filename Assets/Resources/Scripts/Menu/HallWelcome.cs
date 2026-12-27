@@ -59,8 +59,8 @@ internal sealed class HallWelcome : MonoBehaviour
         badge.transform.DOScale(1, .32f).From(.5f).SetEase(Ease.OutBack).SetLink(page.gameObject);
         string detail = boss switch
         {
-            20 => DataBook.Text("Voyage16.First", "Можно начинать с 20-го этажа.\nТеперь после зачистки у тебя на одну карту больше."),
-            50 => DataBook.Text("Voyage16.Frost", "Можно начинать с 50-го этажа."),
+            20 => DataBook.Text("Voyage16.First", "Можно начинать с 21-го этажа.\nТеперь после зачистки у тебя на одну карту больше."),
+            50 => DataBook.Text("Voyage16.Frost", "Можно начинать с 51-го этажа."),
             _ => DataBook.Text("Voyage16.Final", "Владыка пламени пал. Подземелье покорено!")
         };
         if (boss == Campaign.Last && Journey.LastRuneCount > 0)
@@ -102,14 +102,18 @@ internal sealed class HallWelcome : MonoBehaviour
         var page = Open(canvas, "ChooseFloor", DataBook.Text("Voyage16.Title", "С какого этажа начать?"));
         bool three = Journey.HighestBoss >= 50;
         page.Choice(1, three ? 419 : 694, begin);
-        page.Choice(20, three ? 960 : 1226, begin);
+        page.Choice(21, three ? 960 : 1226, begin);
         if (three)
         {
-            page.Choice(50, 1501, begin);
+            page.Choice(51, 1501, begin);
         }
-        HubUi.Text(page.transform, "Hint", DataBook.Text("Voyage16.Hint", "Перед боем с боссом выбери путь. Ты получишь стартовый набор усилений.\nВещи и припасы возьмёшь из рюкзака."),
-            39, 960, 766, 1540, 120, SagaMenu.Cream, wrap: true);
         bool continuing = Journey.Passage != null;
+        string hint = DataBook.Text("Voyage16.Hint", "После босса ты сам выбираешь путь и награды.\nСнаряжение и припасы отправятся с тобой.");
+        if (continuing && (Expedition.Axe != null || Expedition.Skin != null))
+        {
+            hint = DataBook.Text("HubLesson.07", "−1 к прочности за победу или перезапуск.");
+        }
+        HubUi.Text(page.transform, "Hint", hint, 39, 960, 766, 1540, 120, SagaMenu.Cream, wrap: true);
         if (continuing)
         {
             HubUi.Action(page.transform, "ResumeRun", 0, DataBook.Format("Voyage16.Resume", $"Продолжить · этаж {Campaign.NextFloor}"),
@@ -126,13 +130,14 @@ internal sealed class HallWelcome : MonoBehaviour
     private void Choice(int floor, int x, Action<int, HeroPath> begin)
     {
         var rect = HubUi.Plate(transform, "StartAt" + floor, floor == 1 ? 0 : 4, x, 461, 528, 414);
-        var portrait = floor == 1 ? HubArt.Stall(3) : floor == 20 ? SagaArt.Actor(5) : HubArt.Trophy;
+        var portrait = floor == 1 ? HubArt.Stall(3) : floor == 21 ? SagaArt.Actor(5) : HubArt.Trophy;
         HubUi.Art(rect, "Hero", portrait, 264, 133, 216, 182);
         HubUi.Text(rect, "Floor", DataBook.Format("Voyage16.Floor", $"Этаж {floor}"), 61,
             264, 265, 374, 84, SagaMenu.Gold, true);
         string detail = floor == 1
             ? DataBook.Text("Voyage16.FirstStep", "С начала")
-            : DataBook.Text("Voyage16.Pick", "Выбери путь");
+            : floor == 21 ? DataBook.Text("Voyage.Pick9", "Путь и 9 наград")
+            : DataBook.Text("Voyage.Pick24", "Путь и 24 награды");
         HubUi.Text(rect, "Path", detail, 38, 264, 330, 376, 61, HubUi.Pale);
         HubUi.Bind(rect, () =>
         {
@@ -155,20 +160,35 @@ internal sealed class HallWelcome : MonoBehaviour
         var paths = archers
             ? new[] { HeroPath.Guardian, HeroPath.Berserker, HeroPath.Thrower, HeroPath.Sniper, HeroPath.Scout }
             : new[] { HeroPath.Guardian, HeroPath.Berserker, HeroPath.Thrower };
-        float step = archers ? 349 : 487;
+        int total = floor == 21 ? 10 : 25;
+        HubUi.Text(page.transform, "Progress", DataBook.Format("Voyage.PathStep", $"Выбор 1 из {total}"),
+            41, 960, 270, 940, 62, HubUi.Mint);
+        float step = archers ? 359 : 506;
         for (int i = 0; i < paths.Length; i++)
         {
             var path = paths[i];
-            var kit = Descent.Arena(floor, path);
+            bool archer = path is HeroPath.Sniper or HeroPath.Scout;
+            var info = VikingRewardsManager.PathInfo(path);
             float x = 960 + (i - paths.Length / 2) * step;
             float w = step - 10;
-            var rect = HubUi.Plate(page.transform, "Arena" + path, kit.Archer ? 0 : 4, x, 424, w, 369);
-            HubUi.Art(rect, "Hero", HubArt.Portrait(path, kit.Archer, Expedition.Skin?.Tier ?? 0),
-                w / 2, 118, 154, 154);
-            HubUi.Text(rect, "Class", PathGuide.PathName(path, kit.Archer), 48,
-                w / 2, 222, w - 61, 58, SagaMenu.Gold, true);
-            HubUi.Text(rect, "HeroName", kit.Archer ? DataBook.Text("Voyage16.Bow", "Лучник")
-                : DataBook.Text("Voyage16.Heroes", "Викинг"), 34, w / 2, 278, w - 62, 46, HubUi.Pale);
+            var rect = HubUi.Plate(page.transform, "Arena" + path, archer ? 0 : 4, x, 558, w, 500);
+            HubUi.Art(rect, "Hero", HubArt.Portrait(path, archer, Expedition.Skin?.Tier ?? 0),
+                w / 2, 111, 158, 158);
+            HubUi.Text(rect, "Class", PathGuide.PathName(path, archer), 48,
+                w / 2, 225, w - 52, 61, SagaMenu.Gold, true);
+            HubUi.Text(rect, "HeroName", archer ? DataBook.Text("Voyage16.Bow", "Лучник")
+                : DataBook.Text("Voyage16.Heroes", "Викинг"), 34, w / 2, 282, w - 62, 46, HubUi.Pale);
+            HubUi.Text(rect, "Effect", info.Effect, 32, w / 2, 345, w - 64, 69, HubUi.Mint, wrap: true);
+            string trait = path switch
+            {
+                HeroPath.Berserker => DataBook.Text("Voyage.Rage", "Входящий урон удвоен"),
+                HeroPath.Guardian => DataBook.Text("Voyage.Shield", "Щит и ответный удар"),
+                HeroPath.Thrower => DataBook.Text("Voyage.Throw", "Бросок на три клетки"),
+                HeroPath.Sniper => DataBook.Text("Voyage.Aim", "Прицел при ожидании"),
+                _ => DataBook.Format("Voyage.Steps", $"За {RunBuild.ScoutSteps} шага в бою")
+            };
+            HubUi.Text(rect, "Trait", trait, 29, w / 2, 427, w - 65, 77,
+                path == HeroPath.Berserker ? HubUi.Ember : HubUi.Pale, wrap: true);
             HubUi.Bind(rect, () =>
             {
                 page.Close();
@@ -176,28 +196,10 @@ internal sealed class HallWelcome : MonoBehaviour
                 begin(floor, path);
             });
         }
-        var starter = Descent.Arena(floor, HeroPath.Guardian);
-        var bow = Descent.Arena(floor, HeroPath.Sniper);
-        void Stats(Descent kit, float x)
-        {
-            string stats = DataBook.Format("Voyage16.Kit", $"+{kit.Health} здоровья   ·   +{kit.Damage} урона   ·   +{kit.Armor} брони");
-            HubUi.Text(page.transform, kit.Archer ? "BowStats" : "HeroStats", stats, 36, x, 643, 704, 56,
-                kit.Archer ? HubUi.Mint : HubUi.Pale);
-        }
-        Stats(starter, archers ? 610 : 960);
-        if (archers)
-        {
-            Stats(bow, 1484);
-        }
-        HubUi.Text(page.transform, "Ranks", DataBook.Format("Voyage16.KitRanks",
-            $"Оба таланта пути · ур. {starter.Attack}     Двойной ход · ур. {starter.Speed}"),
-            34, 960, 708, 1480, 53, SagaMenu.Gold);
-        HubUi.Text(page.transform, "Rage", DataBook.Format("Voyage16.Rage",
-            $"Берсерк получает ещё по {Descent.BerserkerKit} к здоровью и броне"),
-            32, 960, 764, 1490, 51, HubUi.Ember);
-        HubUi.Text(page.transform, "Hint", DataBook.Text("Voyage16.ArenaHint",
-            "Нажми на путь, чтобы начать бой с боссом. Снаряжение и припасы останутся с тобой."),
-            33, 960, 846, 1620, 72, SagaMenu.Cream, wrap: true);
+        int count = TalentOffers.Count(true, Temple.Level);
+        HubUi.Text(page.transform, "Hint", DataBook.Format("Voyage.Prepare",
+            $"Дальше ты выбираешь по одной карте из {count}. Разовые усиления доступны в последнем выборе."),
+            32, 960, 860, 1750, 70, SagaMenu.Cream, wrap: true);
         HubUi.Action(page.transform, "ArenaBack", 4, DataBook.Text("Voyage16.Back", "Назад"),
             960, 962, 455, 106, () =>
             {

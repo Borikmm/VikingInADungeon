@@ -6,8 +6,10 @@ using Random = UnityEngine.Random;
 // Roll only the displayed choices. No ScriptableObjects or sprites are created for the rejected cards.
 internal sealed class TalentOffers
 {
-    private readonly List<(int weight, Action offer)> _talents = new();
-    private readonly List<(int weight, Action offer)> _regular = new();
+    private readonly List<(string id, int weight, Action offer)> _talents = new();
+    private readonly List<(string id, int weight, Action offer)> _regular = new();
+
+    internal bool HasRemaining => _talents.Count + _regular.Count > 0;
 
     internal static int Count(bool boss, int temple) => 3 + (boss ? 1 : 0) + (temple > 0 ? 1 : 0);
 
@@ -53,7 +55,19 @@ internal sealed class TalentOffers
     internal void Add(string id, Rarity rarity, bool talent, Action offer)
     {
         var pool = talent ? _talents : _regular;
-        pool.Add((Weight(rarity, id), offer));
+        pool.Add((id, Weight(rarity, id), offer));
+    }
+
+    // Prefer entirely new options. Near the level caps keep only enough old cards to fill the row.
+    internal void Replace(string[] rejected, int count)
+    {
+        if (rejected == null) return;
+        foreach (string id in rejected)
+        {
+            if (_talents.Count + _regular.Count <= count) break;
+            _talents.RemoveAll(card => card.id == id);
+            _regular.RemoveAll(card => card.id == id);
+        }
     }
 
     internal void Deal(int floor, int count)

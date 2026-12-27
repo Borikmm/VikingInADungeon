@@ -100,9 +100,10 @@ internal static class HubUi
 
     internal static void Cross(Transform parent, string name, float x, float y, UnityAction click)
     {
-        var rect = Plate(parent, name, 5, x, y, 100, 100);
-        Art(rect, "Cross", Symbol(2), 50, 50, 54, 54);
-        Bind(rect, click);
+        var rect = Box(parent, name, x, y, 100, 100);
+        var badge = SagaArt.Slice("TempleMarks", 0, new Rect(0, 0, 160, 160));
+        var image = Art(rect, "Cross", badge, 50, 50, 96, 96);
+        Bind(rect, click).targetGraphic = image;
     }
 
     internal static RectTransform Dialog(Transform page, string name)

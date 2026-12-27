@@ -95,6 +95,73 @@ namespace Viking.Tests
             Assert.AreEqual(before, Attack());
         }
 
+        private IEnumerator PlayDraft(int floor, string path, int count, bool reroll = false)
+        {
+            yield return Until(() => CanPress("InspectBoard"), "first preparation draw");
+            int total = floor == 21 ? 10 : 25;
+            Assert.AreEqual(floor, JourneyValue("CurrentFloor"));
+            Assert.IsFalse(Find("DungeonBoss"));
+            var initial = Read(Hero, "Build");
+            Assert.AreEqual(path, Read(initial, "Path").ToString());
+            foreach (string field in new[] { "HealthUpgrades", "DamageUpgrades", "WardCapacity", "AttackRank", "SupportRank" })
+            {
+                Assert.AreEqual(0, Read(initial, field), field);
+            }
+            Assert.AreEqual(0, Read(Read(Hero, "Model"), "Speed"));
+            string[] Ids() => RewardButtons().Select(b => (string)Read(RewardOf(b), "Id")).ToArray();
+            var gold = ExpeditionValue("Gold");
+            var best = Read(ExpeditionState(), "BestFloor");
+            var board = Layout();
+            for (int step = 2; step <= total; step++)
+            {
+                yield return null;
+                var state = ExpeditionState();
+                Assert.AreEqual(step - 1, Read(state, "DraftStep"));
+                Assert.IsFalse((bool)Read(Hero, "CanAction"));
+                Assert.AreEqual(count, Ids().Distinct().Count());
+                if (step == 2) yield return Snapshot("prepare-" + path);
+                if (reroll && step == 4)
+                {
+                    var previous = Ids();
+                    Assert.IsTrue(CanPress("Reroll"));
+                    PressVisibleButton("Reroll");
+                    yield return null;
+                    var changed = Ids();
+                    CollectionAssert.AreNotEquivalent(previous, changed);
+                    Assert.IsFalse(CanPress("Reroll"));
+                    yield return ReopenTurn(true);
+                    yield return Until(() => CanPress("InspectBoard"), "restore rerolled preparation");
+                    CollectionAssert.AreEqual(changed, Ids());
+                    Assert.IsTrue((bool)Read(ExpeditionState(), "RerollUsed"));
+                    Assert.AreEqual(step - 1, Read(ExpeditionState(), "DraftStep"));
+                    Assert.AreEqual(board, Layout());
+                    yield return Snapshot("prepare-restored");
+                }
+                Assert.AreEqual(reroll && step < 4, CanPress("Reroll"));
+                foreach (var button in RewardButtons())
+                {
+                    var card = RewardOf(button);
+                    var owner = Read(card, "TalentOwner");
+                    Assert.IsTrue(owner == null || owner.ToString() == path || owner.ToString() == "None");
+                    if (step != total)
+                    {
+                        Assert.IsFalse((string)Read(card, "Id") is "dash" or "ward" or "strike" or "power" or "gold");
+                    }
+                }
+                if (step == total) yield return Snapshot("prepare-last-" + path);
+                RewardButtons()[0].onClick.Invoke();
+            }
+            yield return Ready();
+            Assert.AreEqual(0, Read(ExpeditionState(), "DraftStep"));
+            Assert.AreEqual(floor, JourneyValue("CurrentFloor"));
+            Assert.AreEqual(gold, ExpeditionValue("Gold"));
+            Assert.AreEqual(best, Read(ExpeditionState(), "BestFloor"));
+            Assert.AreEqual(board, Layout());
+            Assert.IsFalse(CanPress("InspectBoard"));
+            Assert.AreEqual(path, Read(Read(Hero, "Build"), "Path").ToString());
+            yield return Snapshot("prepared-" + path);
+        }
+
         [UnityTest]
         public IEnumerator HeroRetainsBuildInHallAndLosesItAfterDefeat()
         {
@@ -134,18 +201,15 @@ namespace Viking.Tests
             yield return ApproachShop("Depart");
             Assert.IsFalse(CanPress("ResumeRun"));
             Assert.IsTrue(CanPress("StartAt1"));
-            Assert.IsFalse(CanPress("StartAt50"));
-            Click("StartAt20");
+            Assert.IsFalse(CanPress("StartAt51"));
+            Click("StartAt21");
             yield return null;
             PressVisibleButton("ArenaGuardian");
             yield return Loaded("SampleScene");
-            yield return Ready();
-            Assert.AreEqual(20, JourneyValue("CurrentFloor"));
-            Assert.IsNotNull(Find("DungeonBoss"));
-            Assert.AreEqual("Guardian", Read(Read(Hero, "Build"), "Path").ToString());
-            Assert.AreEqual(3, Read(Read(Hero, "Build"), "DamageUpgrades"));
-            Assert.AreEqual(4, Read(Read(Hero, "Build"), "HealthUpgrades"));
-            Assert.AreEqual(1, Read(Read(Hero, "Build"), "SupportRank"));
+            yield return PlayDraft(21, "Guardian", 4);
+            var axe = ExpeditionValue("Axe");
+            Assert.AreEqual(Read(axe, "Life"), GameType("Expedition").GetMethod("Durability").Invoke(null, new[] { axe }),
+                "Leaving the hub with no previous run is free");
             Assert.Greater((int)ExpeditionValue("AxePower"), 0);
             Assert.AreEqual(ExpeditionValue("AxePower"), Read(Read(Hero, "Build"), "WeaponPower"));
         }
@@ -159,11 +223,19 @@ namespace Viking.Tests
             record.GetType().GetField("HighestBoss").SetValue(record, 50);
             Call(record, "Restore");
             Assert.AreEqual(50, Read(record, "HighestBoss"));
+            record.GetType().GetField("TempleLevel").SetValue(record, 2);
+            PrepareBuiltHub();
+            var expedition = GameType("Expedition");
+            expedition.GetMethod("Collect").Invoke(null, new object[] { 600 });
+            var skin = expedition.GetMethod("Item").Invoke(null, new object[] { "skin1" });
+            Assert.IsTrue((bool)expedition.GetMethod("Buy").Invoke(null, new[] { skin }));
+            int Life() => (int)expedition.GetMethod("Durability").Invoke(null, new[] { skin });
+            int initial = Life();
             string before = JsonUtility.ToJson(Read(record, "Passage"));
             Click("Canvas/Buttons/Start");
             yield return null;
             Assert.IsFalse(CanPress("StartAt100"));
-            PressVisibleButton("StartAt50");
+            PressVisibleButton("StartAt51");
             yield return null;
             foreach (string path in new[] { "Guardian", "Berserker", "Thrower", "Sniper", "Scout" })
             {
@@ -174,23 +246,16 @@ namespace Viking.Tests
             yield return null;
             Assert.AreEqual(51, JourneyValue("NextFloor"));
             Assert.AreEqual(before, JsonUtility.ToJson(Read(record, "Passage")));
+            Assert.AreEqual(initial, Life(), "Previewing the path must not wear equipped gear");
             Assert.IsTrue(CanPress("ResumeRun"));
             Assert.IsFalse(CanPress("StartAt100"));
-            PressVisibleButton("StartAt50");
+            PressVisibleButton("StartAt51");
             yield return null;
             PressVisibleButton("ArenaSniper");
             yield return Loaded("SampleScene");
-            yield return Ready();
-            Assert.AreEqual(50, JourneyValue("CurrentFloor"));
-            Assert.IsNotNull(Find("DungeonBoss"));
-            var build = Read(Hero, "Build");
-            Assert.AreEqual(true, Read(build, "IsArcher"));
-            Assert.AreEqual("Sniper", Read(build, "Path").ToString());
-            Assert.AreEqual(8, Read(build, "HealthUpgrades"));
-            Assert.AreEqual(6, Read(build, "DamageUpgrades"));
-            Assert.AreEqual(4, Read(build, "WardCapacity"));
-            Assert.AreEqual(2, Read(build, "AttackRank"));
-            Assert.AreEqual(2, Read(build, "SupportRank"));
+            yield return PlayDraft(51, "Sniper", 5, true);
+            Assert.AreEqual(initial - 1, Life(), "Confirmed replacement costs one use, even after reloading");
+            Assert.AreEqual(true, Read(Read(Hero, "Build"), "IsArcher"));
         }
 
         [UnityTest]
@@ -245,8 +310,8 @@ namespace Viking.Tests
                     Click("Canvas/Buttons/Start");
                 }
                 Assert.IsFalse(CanPress("StartAt100"));
-                Assert.IsTrue(CanPress("StartAt50"));
-                Assert.IsTrue(CanPress("StartAt20"));
+                Assert.IsTrue(CanPress("StartAt51"));
+                Assert.IsTrue(CanPress("StartAt21"));
                 Assert.IsTrue(CanPress("StartAt1"));
                 Assert.AreEqual(floor == 50, CanPress("ResumeRun"));
                 yield return Snapshot("choose-after-" + floor);

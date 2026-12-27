@@ -157,7 +157,9 @@ public partial class VikingRewardsManager : BaseRewardsManager
         var deck = new TalentOffers();
         AddUpgrades(deck, _player.Build);
         AddTalents(deck, _player.Build);
+        deck.Replace(Rejected, count);
         deck.Deal(Floor, count);
+        HasAlternatives = deck.HasRemaining;
         if (_options.Count < count)
         {
             // At maximum health, armour and talent ranks, only temporary buffs may remain.
@@ -175,7 +177,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
                 DataBook.Text("VikingRewardsManager.67", "Сразу"),
                 () => _player.Build.Empower(DataBook.Int("potion.power", 3), potion.Bonus));
         }
-        if (Fellowship.RogerActive)
+        if (!Campaign.Drafting && Fellowship.RogerActive)
         {
             Offer(RogerInfo(), Fellowship.TrainRoger);
         }
@@ -193,6 +195,14 @@ public partial class VikingRewardsManager : BaseRewardsManager
         if (build.HealthUpgrades < RunBuild.MaxHealthUpgrades)
         {
             Regular("heart", () => OfferHealth(build));
+        }
+        if (build.WardCapacity < build.WardLimit && build.WardCapacity < RunBuild.WardUpgrades)
+        {
+            Regular("armor", () => Offer(ArmorInfo(), build.UpgradeArmor));
+        }
+        if (Campaign.Drafting && !BootStrap.GameInfoManager.Pack.Journey.LastPick)
+        {
+            return;
         }
         if (WoundedAtRoll)
         {
@@ -214,10 +224,6 @@ public partial class VikingRewardsManager : BaseRewardsManager
         }
         if (build.WardCapacity < build.WardLimit)
         {
-            if (build.WardCapacity < RunBuild.WardUpgrades)
-            {
-                Regular("armor", () => Offer(ArmorInfo(), build.UpgradeArmor));
-            }
             Regular("ward", () => Offer("ward", DataBook.Text("VikingRewardsManager.75", "Оберег"), RewardCategory.Protection,
                 TalentArt.Get("ward"), TalentText.Emphasize(DataBook.Format("VikingRewardsManager.76", $"+{RunBuild.FloorWard} к броне")),
                 DataBook.Text("VikingRewardsManager.77", "Синих сердец не может быть больше, чем красных."), NextFloor,

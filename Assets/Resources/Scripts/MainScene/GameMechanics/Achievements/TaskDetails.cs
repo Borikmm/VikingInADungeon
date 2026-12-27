@@ -47,7 +47,7 @@ internal static class TaskDetails
                 break;
             case "Finall":
                 result.Add(new Prize(SagaArt.Item(7), DataBook.Text("tasks17.choice", "+1 карта на выбор"), Rarity.Legendary));
-                result.Add(new Prize(SagaArt.Actor(5), DataBook.Text("tasks17.arena", "Старт с 20-го этажа"), Rarity.Epic));
+                result.Add(new Prize(SagaArt.Actor(5), DataBook.Text("tasks17.arena", "Старт с 21-го этажа"), Rarity.Epic));
                 break;
             case "HubGold":
                 result.Add(new Prize(HubArt.Stall(0), DataBook.Text("tasks17.hub", "Хаб после гибели или из паузы"), Rarity.Legendary));

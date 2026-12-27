@@ -168,7 +168,7 @@ internal static class HubShop
         if (item.IsGear)
         {
             int life = Expedition.Owned(item) == 0 ? item.Life : Expedition.Durability(item);
-            return DataBook.Format("HubShop.24", $"Прочность  {life}/{item.Life}\n−1 за победу или при срабатывании страховки");
+            return DataBook.Format("HubShop.24", $"Прочность  {life}/{item.Life}\n−1 за победу, перезапуск или спасение страховкой");
         }
         if (item.Kind == GearKind.Slot)
         {

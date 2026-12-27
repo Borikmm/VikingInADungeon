@@ -480,6 +480,13 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         if (loss > 0)
         {
             _playerXPBar.GetDamage(loss);
+            // Resolve all armour and rune effects first. Only the first truly lethal hit spends the gift.
+            if (_playerXPBar.XP == 0 && !IsTutor && Temple.TrySaveHero(BootStrap.GameInfoManager.Pack.Journey))
+            {
+                _playerXPBar.Heal(1);
+                PickupEffect.Label(ThisMapSell, TempleView.Icon, DataBook.Text("Temple.Saved", "Вальхалла ждёт!"), Map);
+                RunCheckpoint.DeferSave();
+            }
             taken = _xp - _playerXPBar.XP;
             _xp = _playerXPBar.XP;
         }
