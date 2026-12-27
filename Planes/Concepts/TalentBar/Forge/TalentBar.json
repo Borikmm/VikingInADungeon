@@ -1,0 +1,2386 @@
+{
+  "schema": 1,
+  "name": "UI-04 · Кузница",
+  "image": "TalentBar.png",
+  "format": "RGBA8",
+  "width": 2048,
+  "height": 2048,
+  "rotation": false,
+  "trim": false,
+  "gutter": 8,
+  "extrude": 2,
+  "coordinates": {
+    "rect": "x y width height in pixels, top left origin",
+    "sourceRect": "x y width height in source pixels, top left origin",
+    "unityRect": "x y width height in pixels, bottom left origin",
+    "border": "left bottom right top, in texture pixels",
+    "size": "width height in 1920x1080 canvas units",
+    "anchor": "x y in canvas units relative to sprite top left",
+    "mode": "simple | sliced | tileXY | fit | glyph | reference",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "pixelsPerCanvasUnit": 2,
+    "origin": "logical anchor x y, top left origin, for aligned components"
+  },
+  "canvas": [
+    1920,
+    1080
+  ],
+  "font": {
+    "path": "Assets/Resources/Fonts/Nunito-900.ttf",
+    "weight": 900,
+    "title": 34,
+    "count": 26.5,
+    "doubleDigit": 19.5
+  },
+  "palette": {
+    "label": "#ffffed",
+    "outline": "#081323",
+    "number": "#3e1609",
+    "zero": "#081323",
+    "plus": "#002d31"
+  },
+  "frame": {
+    "origin": [
+      15,
+      345
+    ],
+    "width": 312,
+    "header": 62,
+    "bottom": 16,
+    "shadowOffset": [
+      0,
+      5
+    ],
+    "title": [
+      156,
+      33
+    ],
+    "knots": [
+      [
+        43,
+        34
+      ],
+      [
+        269,
+        34
+      ]
+    ],
+    "sampleHeight": 354
+  },
+  "slot": {
+    "defaultPitch": 92,
+    "icon": [
+      -3,
+      -3,
+      54
+    ],
+    "iconWithoutCounter": [
+      0,
+      0,
+      58
+    ],
+    "readyStar": [
+      -26,
+      -32
+    ],
+    "counter": [
+      26,
+      25
+    ],
+    "counterScale": 0.9888888888888889,
+    "spentIconOpacity": 0.54,
+    "states": {
+      "normal": "!Armed && Left > 0",
+      "ready": "Armed",
+      "spent": "!Armed && Left <= 0",
+      "hiddenCounter": "!Armed && Left == int.MaxValue"
+    }
+  },
+  "example": {
+    "columns": 3,
+    "pitch": 92,
+    "rows": [
+      3,
+      3,
+      2
+    ],
+    "centers": [
+      [
+        64,
+        108
+      ],
+      [
+        156,
+        108
+      ],
+      [
+        248,
+        108
+      ],
+      [
+        64,
+        200
+      ],
+      [
+        156,
+        200
+      ],
+      [
+        248,
+        200
+      ],
+      [
+        110,
+        292
+      ],
+      [
+        202,
+        292
+      ]
+    ],
+    "icons": [
+      "fury",
+      "guard",
+      "Charge",
+      "Split",
+      "Stock",
+      "Grit",
+      "Press",
+      "speed"
+    ],
+    "opening": [
+      null,
+      1,
+      null,
+      1,
+      1,
+      null,
+      2,
+      null
+    ],
+    "battle": [
+      "+",
+      0,
+      "+",
+      1,
+      1,
+      "+",
+      2,
+      null
+    ]
+  },
+  "talents": [
+    "talents/Pierce",
+    "talents/Breath",
+    "talents/Gather",
+    "talents/Finish",
+    "talents/Cover",
+    "talents/Retreat",
+    "talents/Intercept",
+    "talents/Split",
+    "talents/Stock",
+    "talents/Charge",
+    "talents/Roll",
+    "talents/Wall",
+    "talents/Chase",
+    "talents/Disarm",
+    "talents/Thorns",
+    "talents/Dent",
+    "talents/Skin",
+    "talents/Chime",
+    "talents/Crowd",
+    "talents/Grit",
+    "talents/Press",
+    "talents/Overflow",
+    "talents/Pin",
+    "talents/Rest",
+    "talents/Chips",
+    "talents/Bounce",
+    "talents/Push",
+    "talents/Barrel",
+    "talents/ReturnHit",
+    "talents/Hook",
+    "talents/fury",
+    "talents/guard",
+    "talents/riposte",
+    "talents/bastion",
+    "talents/swing",
+    "talents/agility",
+    "talents/ambush",
+    "talents/quiver",
+    "talents/movingShot",
+    "talents/haste",
+    "talents/speed",
+    "talents/ward",
+    "talents/dash",
+    "talents/strike"
+  ],
+  "sprites": {
+    "frame/shadow": {
+      "mode": "sliced",
+      "size": [
+        90,
+        360
+      ],
+      "border": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "png": "PNG/frame/shadow.png",
+      "svg": "SVG/frame/shadow.svg",
+      "rect": [
+        4,
+        4,
+        180,
+        720
+      ],
+      "unityRect": [
+        4,
+        1324,
+        180,
+        720
+      ]
+    },
+    "frame/rim": {
+      "mode": "sliced",
+      "size": [
+        90,
+        360
+      ],
+      "border": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "png": "PNG/frame/rim.png",
+      "svg": "SVG/frame/rim.svg",
+      "rect": [
+        4,
+        732,
+        180,
+        720
+      ],
+      "unityRect": [
+        4,
+        596,
+        180,
+        720
+      ]
+    },
+    "frame/body": {
+      "mode": "sliced",
+      "size": [
+        90,
+        360
+      ],
+      "border": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "png": "PNG/frame/body.png",
+      "svg": "SVG/frame/body.svg",
+      "rect": [
+        192,
+        4,
+        180,
+        720
+      ],
+      "unityRect": [
+        192,
+        1324,
+        180,
+        720
+      ]
+    },
+    "frame/keyline": {
+      "mode": "sliced",
+      "size": [
+        90,
+        360
+      ],
+      "border": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "png": "PNG/frame/keyline.png",
+      "svg": "SVG/frame/keyline.svg",
+      "rect": [
+        192,
+        732,
+        180,
+        720
+      ],
+      "unityRect": [
+        192,
+        596,
+        180,
+        720
+      ]
+    },
+    "frame/head": {
+      "mode": "sliced",
+      "size": [
+        56,
+        43
+      ],
+      "border": [
+        34,
+        0,
+        34,
+        0
+      ],
+      "png": "PNG/frame/head.png",
+      "svg": "SVG/frame/head.svg",
+      "rect": [
+        132,
+        1956,
+        112,
+        86
+      ],
+      "unityRect": [
+        132,
+        6,
+        112,
+        86
+      ]
+    },
+    "frame/hatch": {
+      "mode": "tileXY",
+      "size": [
+        12,
+        12
+      ],
+      "png": "PNG/frame/hatch.png",
+      "svg": "SVG/frame/hatch.svg",
+      "rect": [
+        2008,
+        60,
+        24,
+        24
+      ],
+      "unityRect": [
+        2008,
+        1964,
+        24,
+        24
+      ]
+    },
+    "frame/rule": {
+      "mode": "sliced",
+      "size": [
+        32,
+        8
+      ],
+      "border": [
+        10,
+        0,
+        10,
+        0
+      ],
+      "png": "PNG/frame/rule.png",
+      "svg": "SVG/frame/rule.svg",
+      "rect": [
+        344,
+        2028,
+        64,
+        16
+      ],
+      "unityRect": [
+        344,
+        4,
+        64,
+        16
+      ]
+    },
+    "frame/corner": {
+      "mode": "simple",
+      "size": [
+        58,
+        50
+      ],
+      "png": "PNG/frame/corner.png",
+      "svg": "SVG/frame/corner.svg",
+      "rect": [
+        1884,
+        404,
+        116,
+        100
+      ],
+      "unityRect": [
+        1884,
+        1544,
+        116,
+        100
+      ]
+    },
+    "frame/knot": {
+      "mode": "simple",
+      "size": [
+        36,
+        24
+      ],
+      "png": "PNG/frame/knot.png",
+      "svg": "SVG/frame/knot.svg",
+      "rect": [
+        1004,
+        1972,
+        72,
+        48
+      ],
+      "unityRect": [
+        1004,
+        28,
+        72,
+        48
+      ]
+    },
+    "frame/foot": {
+      "mode": "simple",
+      "size": [
+        60,
+        16
+      ],
+      "png": "PNG/frame/foot.png",
+      "svg": "SVG/frame/foot.svg",
+      "rect": [
+        4,
+        2004,
+        120,
+        32
+      ],
+      "unityRect": [
+        4,
+        12,
+        120,
+        32
+      ]
+    },
+    "labels/talents-ru": {
+      "mode": "reference",
+      "size": [
+        186,
+        44
+      ],
+      "png": "PNG/labels/talents-ru.png",
+      "svg": "SVG/labels/talents-ru.svg",
+      "rect": [
+        4,
+        1460,
+        372,
+        88
+      ],
+      "unityRect": [
+        4,
+        500,
+        372,
+        88
+      ]
+    },
+    "slot/shadow": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/shadow.png",
+      "svg": "SVG/slot/shadow.svg",
+      "rect": [
+        980,
+        404,
+        168,
+        176
+      ],
+      "unityRect": [
+        980,
+        1468,
+        168,
+        176
+      ]
+    },
+    "slot/rim-hover": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/rim-hover.png",
+      "svg": "SVG/slot/rim-hover.svg",
+      "rect": [
+        980,
+        588,
+        168,
+        176
+      ],
+      "unityRect": [
+        980,
+        1284,
+        168,
+        176
+      ]
+    },
+    "slot/shine": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/shine.png",
+      "svg": "SVG/slot/shine.svg",
+      "rect": [
+        980,
+        772,
+        168,
+        176
+      ],
+      "unityRect": [
+        980,
+        1100,
+        168,
+        176
+      ]
+    },
+    "slot/shine-spent": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/shine-spent.png",
+      "svg": "SVG/slot/shine-spent.svg",
+      "rect": [
+        980,
+        956,
+        168,
+        176
+      ],
+      "unityRect": [
+        980,
+        916,
+        168,
+        176
+      ]
+    },
+    "slot/star": {
+      "mode": "simple",
+      "size": [
+        20,
+        24
+      ],
+      "png": "PNG/slot/star.png",
+      "svg": "SVG/slot/star.svg",
+      "rect": [
+        2004,
+        4,
+        40,
+        48
+      ],
+      "unityRect": [
+        2004,
+        1996,
+        40,
+        48
+      ]
+    },
+    "counter/shadow": {
+      "mode": "simple",
+      "size": [
+        42,
+        44
+      ],
+      "origin": [
+        21,
+        21
+      ],
+      "png": "PNG/counter/shadow.png",
+      "svg": "SVG/counter/shadow.svg",
+      "rect": [
+        252,
+        1956,
+        84,
+        88
+      ],
+      "unityRect": [
+        252,
+        4,
+        84,
+        88
+      ]
+    },
+    "slot/rim-normal": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/rim-normal.png",
+      "svg": "SVG/slot/rim-normal.svg",
+      "rect": [
+        980,
+        1140,
+        168,
+        176
+      ],
+      "unityRect": [
+        980,
+        732,
+        168,
+        176
+      ]
+    },
+    "slot/well-normal": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/well-normal.png",
+      "svg": "SVG/slot/well-normal.svg",
+      "rect": [
+        1004,
+        1324,
+        168,
+        176
+      ],
+      "unityRect": [
+        1004,
+        548,
+        168,
+        176
+      ]
+    },
+    "slot/line-normal": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/line-normal.png",
+      "svg": "SVG/slot/line-normal.svg",
+      "rect": [
+        1004,
+        1508,
+        168,
+        176
+      ],
+      "unityRect": [
+        1004,
+        364,
+        168,
+        176
+      ]
+    },
+    "counter/rim-normal": {
+      "mode": "simple",
+      "size": [
+        42,
+        44
+      ],
+      "origin": [
+        21,
+        21
+      ],
+      "png": "PNG/counter/rim-normal.png",
+      "svg": "SVG/counter/rim-normal.svg",
+      "rect": [
+        1884,
+        512,
+        84,
+        88
+      ],
+      "unityRect": [
+        1884,
+        1448,
+        84,
+        88
+      ]
+    },
+    "counter/face-normal": {
+      "mode": "simple",
+      "size": [
+        42,
+        44
+      ],
+      "origin": [
+        21,
+        21
+      ],
+      "png": "PNG/counter/face-normal.png",
+      "svg": "SVG/counter/face-normal.svg",
+      "rect": [
+        1004,
+        1876,
+        84,
+        88
+      ],
+      "unityRect": [
+        1004,
+        84,
+        84,
+        88
+      ]
+    },
+    "slot/rim-ready": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/rim-ready.png",
+      "svg": "SVG/slot/rim-ready.svg",
+      "rect": [
+        1004,
+        1692,
+        168,
+        176
+      ],
+      "unityRect": [
+        1004,
+        180,
+        168,
+        176
+      ]
+    },
+    "slot/well-ready": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/well-ready.png",
+      "svg": "SVG/slot/well-ready.svg",
+      "rect": [
+        1180,
+        404,
+        168,
+        176
+      ],
+      "unityRect": [
+        1180,
+        1468,
+        168,
+        176
+      ]
+    },
+    "slot/line-ready": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/line-ready.png",
+      "svg": "SVG/slot/line-ready.svg",
+      "rect": [
+        1356,
+        404,
+        168,
+        176
+      ],
+      "unityRect": [
+        1356,
+        1468,
+        168,
+        176
+      ]
+    },
+    "counter/rim-ready": {
+      "mode": "simple",
+      "size": [
+        42,
+        44
+      ],
+      "origin": [
+        21,
+        21
+      ],
+      "png": "PNG/counter/rim-ready.png",
+      "svg": "SVG/counter/rim-ready.svg",
+      "rect": [
+        1096,
+        1876,
+        84,
+        88
+      ],
+      "unityRect": [
+        1096,
+        84,
+        84,
+        88
+      ]
+    },
+    "counter/face-ready": {
+      "mode": "simple",
+      "size": [
+        42,
+        44
+      ],
+      "origin": [
+        21,
+        21
+      ],
+      "png": "PNG/counter/face-ready.png",
+      "svg": "SVG/counter/face-ready.svg",
+      "rect": [
+        1156,
+        772,
+        84,
+        88
+      ],
+      "unityRect": [
+        1156,
+        1188,
+        84,
+        88
+      ]
+    },
+    "slot/rim-spent": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/rim-spent.png",
+      "svg": "SVG/slot/rim-spent.svg",
+      "rect": [
+        1532,
+        404,
+        168,
+        176
+      ],
+      "unityRect": [
+        1532,
+        1468,
+        168,
+        176
+      ]
+    },
+    "slot/well-spent": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/well-spent.png",
+      "svg": "SVG/slot/well-spent.svg",
+      "rect": [
+        1708,
+        404,
+        168,
+        176
+      ],
+      "unityRect": [
+        1708,
+        1468,
+        168,
+        176
+      ]
+    },
+    "slot/line-spent": {
+      "mode": "simple",
+      "size": [
+        84,
+        88
+      ],
+      "origin": [
+        42,
+        42
+      ],
+      "png": "PNG/slot/line-spent.png",
+      "svg": "SVG/slot/line-spent.svg",
+      "rect": [
+        1156,
+        588,
+        168,
+        176
+      ],
+      "unityRect": [
+        1156,
+        1284,
+        168,
+        176
+      ]
+    },
+    "counter/rim-spent": {
+      "mode": "simple",
+      "size": [
+        42,
+        44
+      ],
+      "origin": [
+        21,
+        21
+      ],
+      "png": "PNG/counter/rim-spent.png",
+      "svg": "SVG/counter/rim-spent.svg",
+      "rect": [
+        1156,
+        868,
+        84,
+        88
+      ],
+      "unityRect": [
+        1156,
+        1092,
+        84,
+        88
+      ]
+    },
+    "counter/face-spent": {
+      "mode": "simple",
+      "size": [
+        42,
+        44
+      ],
+      "origin": [
+        21,
+        21
+      ],
+      "png": "PNG/counter/face-spent.png",
+      "svg": "SVG/counter/face-spent.svg",
+      "rect": [
+        1156,
+        964,
+        84,
+        88
+      ],
+      "unityRect": [
+        1156,
+        996,
+        84,
+        88
+      ]
+    },
+    "counter/plus": {
+      "mode": "simple",
+      "size": [
+        22,
+        22
+      ],
+      "png": "PNG/counter/plus.png",
+      "svg": "SVG/counter/plus.svg",
+      "rect": [
+        1156,
+        1264,
+        44,
+        44
+      ],
+      "unityRect": [
+        1156,
+        740,
+        44,
+        44
+      ]
+    },
+    "digits/0": {
+      "mode": "glyph",
+      "size": [
+        22,
+        30
+      ],
+      "png": "PNG/digits/0.png",
+      "svg": "SVG/digits/0.svg",
+      "rect": [
+        344,
+        1956,
+        44,
+        60
+      ],
+      "unityRect": [
+        344,
+        32,
+        44,
+        60
+      ]
+    },
+    "digits/1": {
+      "mode": "glyph",
+      "size": [
+        22,
+        30
+      ],
+      "png": "PNG/digits/1.png",
+      "svg": "SVG/digits/1.svg",
+      "rect": [
+        1084,
+        1972,
+        44,
+        60
+      ],
+      "unityRect": [
+        1084,
+        16,
+        44,
+        60
+      ]
+    },
+    "digits/2": {
+      "mode": "glyph",
+      "size": [
+        22,
+        30
+      ],
+      "png": "PNG/digits/2.png",
+      "svg": "SVG/digits/2.svg",
+      "rect": [
+        1136,
+        1972,
+        44,
+        60
+      ],
+      "unityRect": [
+        1136,
+        16,
+        44,
+        60
+      ]
+    },
+    "digits/3": {
+      "mode": "glyph",
+      "size": [
+        22,
+        30
+      ],
+      "png": "PNG/digits/3.png",
+      "svg": "SVG/digits/3.svg",
+      "rect": [
+        1976,
+        512,
+        44,
+        60
+      ],
+      "unityRect": [
+        1976,
+        1476,
+        44,
+        60
+      ]
+    },
+    "digits/4": {
+      "mode": "glyph",
+      "size": [
+        22,
+        30
+      ],
+      "png": "PNG/digits/4.png",
+      "svg": "SVG/digits/4.svg",
+      "rect": [
+        1976,
+        580,
+        44,
+        60
+      ],
+      "unityRect": [
+        1976,
+        1408,
+        44,
+        60
+      ]
+    },
+    "digits/5": {
+      "mode": "glyph",
+      "size": [
+        22,
+        30
+      ],
+      "png": "PNG/digits/5.png",
+      "svg": "SVG/digits/5.svg",
+      "rect": [
+        1156,
+        1060,
+        44,
+        60
+      ],
+      "unityRect": [
+        1156,
+        928,
+        44,
+        60
+      ]
+    },
+    "digits/6": {
+      "mode": "glyph",
+      "size": [
+        22,
+        30
+      ],
+      "png": "PNG/digits/6.png",
+      "svg": "SVG/digits/6.svg",
+      "rect": [
+        1156,
+        1128,
+        44,
+        60
+      ],
+      "unityRect": [
+        1156,
+        860,
+        44,
+        60
+      ]
+    },
+    "digits/7": {
+      "mode": "glyph",
+      "size": [
+        22,
+        30
+      ],
+      "png": "PNG/digits/7.png",
+      "svg": "SVG/digits/7.svg",
+      "rect": [
+        1156,
+        1196,
+        44,
+        60
+      ],
+      "unityRect": [
+        1156,
+        792,
+        44,
+        60
+      ]
+    },
+    "digits/8": {
+      "mode": "glyph",
+      "size": [
+        22,
+        30
+      ],
+      "png": "PNG/digits/8.png",
+      "svg": "SVG/digits/8.svg",
+      "rect": [
+        1332,
+        588,
+        44,
+        60
+      ],
+      "unityRect": [
+        1332,
+        1400,
+        44,
+        60
+      ]
+    },
+    "digits/9": {
+      "mode": "glyph",
+      "size": [
+        22,
+        30
+      ],
+      "png": "PNG/digits/9.png",
+      "svg": "SVG/digits/9.svg",
+      "rect": [
+        1384,
+        588,
+        44,
+        60
+      ],
+      "unityRect": [
+        1384,
+        1400,
+        44,
+        60
+      ]
+    },
+    "talents/Pierce": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        0,
+        0,
+        192,
+        192
+      ],
+      "index": 0,
+      "png": "PNG/talents/Pierce.png",
+      "svg": "SVG/talents/Pierce.svg",
+      "rect": [
+        4,
+        1556,
+        192,
+        192
+      ],
+      "unityRect": [
+        4,
+        300,
+        192,
+        192
+      ]
+    },
+    "talents/Breath": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        192,
+        0,
+        192,
+        192
+      ],
+      "index": 1,
+      "png": "PNG/talents/Breath.png",
+      "svg": "SVG/talents/Breath.svg",
+      "rect": [
+        4,
+        1756,
+        192,
+        192
+      ],
+      "unityRect": [
+        4,
+        100,
+        192,
+        192
+      ]
+    },
+    "talents/Gather": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        384,
+        0,
+        192,
+        192
+      ],
+      "index": 2,
+      "png": "PNG/talents/Gather.png",
+      "svg": "SVG/talents/Gather.svg",
+      "rect": [
+        204,
+        1556,
+        192,
+        192
+      ],
+      "unityRect": [
+        204,
+        300,
+        192,
+        192
+      ]
+    },
+    "talents/Finish": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        576,
+        0,
+        192,
+        192
+      ],
+      "index": 3,
+      "png": "PNG/talents/Finish.png",
+      "svg": "SVG/talents/Finish.svg",
+      "rect": [
+        204,
+        1756,
+        192,
+        192
+      ],
+      "unityRect": [
+        204,
+        100,
+        192,
+        192
+      ]
+    },
+    "talents/Cover": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        768,
+        0,
+        192,
+        192
+      ],
+      "index": 4,
+      "png": "PNG/talents/Cover.png",
+      "svg": "SVG/talents/Cover.svg",
+      "rect": [
+        380,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        380,
+        1852,
+        192,
+        192
+      ]
+    },
+    "talents/Retreat": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        960,
+        0,
+        192,
+        192
+      ],
+      "index": 5,
+      "png": "PNG/talents/Retreat.png",
+      "svg": "SVG/talents/Retreat.svg",
+      "rect": [
+        380,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        380,
+        1652,
+        192,
+        192
+      ]
+    },
+    "talents/Intercept": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        1152,
+        0,
+        192,
+        192
+      ],
+      "index": 6,
+      "png": "PNG/talents/Intercept.png",
+      "svg": "SVG/talents/Intercept.svg",
+      "rect": [
+        380,
+        404,
+        192,
+        192
+      ],
+      "unityRect": [
+        380,
+        1452,
+        192,
+        192
+      ]
+    },
+    "talents/Split": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        1344,
+        0,
+        192,
+        192
+      ],
+      "index": 7,
+      "png": "PNG/talents/Split.png",
+      "svg": "SVG/talents/Split.svg",
+      "rect": [
+        380,
+        604,
+        192,
+        192
+      ],
+      "unityRect": [
+        380,
+        1252,
+        192,
+        192
+      ]
+    },
+    "talents/Stock": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        0,
+        192,
+        192,
+        192
+      ],
+      "index": 8,
+      "png": "PNG/talents/Stock.png",
+      "svg": "SVG/talents/Stock.svg",
+      "rect": [
+        380,
+        804,
+        192,
+        192
+      ],
+      "unityRect": [
+        380,
+        1052,
+        192,
+        192
+      ]
+    },
+    "talents/Charge": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        192,
+        192,
+        192,
+        192
+      ],
+      "index": 9,
+      "png": "PNG/talents/Charge.png",
+      "svg": "SVG/talents/Charge.svg",
+      "rect": [
+        380,
+        1004,
+        192,
+        192
+      ],
+      "unityRect": [
+        380,
+        852,
+        192,
+        192
+      ]
+    },
+    "talents/Roll": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        384,
+        192,
+        192,
+        192
+      ],
+      "index": 10,
+      "png": "PNG/talents/Roll.png",
+      "svg": "SVG/talents/Roll.svg",
+      "rect": [
+        380,
+        1204,
+        192,
+        192
+      ],
+      "unityRect": [
+        380,
+        652,
+        192,
+        192
+      ]
+    },
+    "talents/Wall": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        576,
+        192,
+        192,
+        192
+      ],
+      "index": 11,
+      "png": "PNG/talents/Wall.png",
+      "svg": "SVG/talents/Wall.svg",
+      "rect": [
+        404,
+        1404,
+        192,
+        192
+      ],
+      "unityRect": [
+        404,
+        452,
+        192,
+        192
+      ]
+    },
+    "talents/Chase": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        768,
+        192,
+        192,
+        192
+      ],
+      "index": 12,
+      "png": "PNG/talents/Chase.png",
+      "svg": "SVG/talents/Chase.svg",
+      "rect": [
+        404,
+        1604,
+        192,
+        192
+      ],
+      "unityRect": [
+        404,
+        252,
+        192,
+        192
+      ]
+    },
+    "talents/Disarm": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        960,
+        192,
+        192,
+        192
+      ],
+      "index": 13,
+      "png": "PNG/talents/Disarm.png",
+      "svg": "SVG/talents/Disarm.svg",
+      "rect": [
+        404,
+        1804,
+        192,
+        192
+      ],
+      "unityRect": [
+        404,
+        52,
+        192,
+        192
+      ]
+    },
+    "talents/Thorns": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        1152,
+        192,
+        192,
+        192
+      ],
+      "index": 14,
+      "png": "PNG/talents/Thorns.png",
+      "svg": "SVG/talents/Thorns.svg",
+      "rect": [
+        580,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        580,
+        1852,
+        192,
+        192
+      ]
+    },
+    "talents/Dent": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        1344,
+        192,
+        192,
+        192
+      ],
+      "index": 15,
+      "png": "PNG/talents/Dent.png",
+      "svg": "SVG/talents/Dent.svg",
+      "rect": [
+        580,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        580,
+        1652,
+        192,
+        192
+      ]
+    },
+    "talents/Skin": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        0,
+        384,
+        192,
+        192
+      ],
+      "index": 16,
+      "png": "PNG/talents/Skin.png",
+      "svg": "SVG/talents/Skin.svg",
+      "rect": [
+        580,
+        404,
+        192,
+        192
+      ],
+      "unityRect": [
+        580,
+        1452,
+        192,
+        192
+      ]
+    },
+    "talents/Chime": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        192,
+        384,
+        192,
+        192
+      ],
+      "index": 17,
+      "png": "PNG/talents/Chime.png",
+      "svg": "SVG/talents/Chime.svg",
+      "rect": [
+        580,
+        604,
+        192,
+        192
+      ],
+      "unityRect": [
+        580,
+        1252,
+        192,
+        192
+      ]
+    },
+    "talents/Crowd": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        384,
+        384,
+        192,
+        192
+      ],
+      "index": 18,
+      "png": "PNG/talents/Crowd.png",
+      "svg": "SVG/talents/Crowd.svg",
+      "rect": [
+        580,
+        804,
+        192,
+        192
+      ],
+      "unityRect": [
+        580,
+        1052,
+        192,
+        192
+      ]
+    },
+    "talents/Grit": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        576,
+        384,
+        192,
+        192
+      ],
+      "index": 19,
+      "png": "PNG/talents/Grit.png",
+      "svg": "SVG/talents/Grit.svg",
+      "rect": [
+        580,
+        1004,
+        192,
+        192
+      ],
+      "unityRect": [
+        580,
+        852,
+        192,
+        192
+      ]
+    },
+    "talents/Press": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        768,
+        384,
+        192,
+        192
+      ],
+      "index": 20,
+      "png": "PNG/talents/Press.png",
+      "svg": "SVG/talents/Press.svg",
+      "rect": [
+        580,
+        1204,
+        192,
+        192
+      ],
+      "unityRect": [
+        580,
+        652,
+        192,
+        192
+      ]
+    },
+    "talents/Overflow": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        960,
+        384,
+        192,
+        192
+      ],
+      "index": 21,
+      "png": "PNG/talents/Overflow.png",
+      "svg": "SVG/talents/Overflow.svg",
+      "rect": [
+        604,
+        1404,
+        192,
+        192
+      ],
+      "unityRect": [
+        604,
+        452,
+        192,
+        192
+      ]
+    },
+    "talents/Pin": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        1152,
+        384,
+        192,
+        192
+      ],
+      "index": 22,
+      "png": "PNG/talents/Pin.png",
+      "svg": "SVG/talents/Pin.svg",
+      "rect": [
+        604,
+        1604,
+        192,
+        192
+      ],
+      "unityRect": [
+        604,
+        252,
+        192,
+        192
+      ]
+    },
+    "talents/Rest": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        1344,
+        384,
+        192,
+        192
+      ],
+      "index": 23,
+      "png": "PNG/talents/Rest.png",
+      "svg": "SVG/talents/Rest.svg",
+      "rect": [
+        604,
+        1804,
+        192,
+        192
+      ],
+      "unityRect": [
+        604,
+        52,
+        192,
+        192
+      ]
+    },
+    "talents/Chips": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        0,
+        576,
+        192,
+        192
+      ],
+      "index": 24,
+      "png": "PNG/talents/Chips.png",
+      "svg": "SVG/talents/Chips.svg",
+      "rect": [
+        804,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        804,
+        1852,
+        192,
+        192
+      ]
+    },
+    "talents/Bounce": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        192,
+        576,
+        192,
+        192
+      ],
+      "index": 25,
+      "png": "PNG/talents/Bounce.png",
+      "svg": "SVG/talents/Bounce.svg",
+      "rect": [
+        1004,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        1004,
+        1852,
+        192,
+        192
+      ]
+    },
+    "talents/Push": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        384,
+        576,
+        192,
+        192
+      ],
+      "index": 26,
+      "png": "PNG/talents/Push.png",
+      "svg": "SVG/talents/Push.svg",
+      "rect": [
+        1204,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        1204,
+        1852,
+        192,
+        192
+      ]
+    },
+    "talents/Barrel": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        576,
+        576,
+        192,
+        192
+      ],
+      "index": 27,
+      "png": "PNG/talents/Barrel.png",
+      "svg": "SVG/talents/Barrel.svg",
+      "rect": [
+        1404,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        1404,
+        1852,
+        192,
+        192
+      ]
+    },
+    "talents/ReturnHit": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        768,
+        576,
+        192,
+        192
+      ],
+      "index": 28,
+      "png": "PNG/talents/ReturnHit.png",
+      "svg": "SVG/talents/ReturnHit.svg",
+      "rect": [
+        1604,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        1604,
+        1852,
+        192,
+        192
+      ]
+    },
+    "talents/Hook": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        960,
+        576,
+        192,
+        192
+      ],
+      "index": 29,
+      "png": "PNG/talents/Hook.png",
+      "svg": "SVG/talents/Hook.svg",
+      "rect": [
+        1804,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        1804,
+        1852,
+        192,
+        192
+      ]
+    },
+    "talents/fury": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        1152,
+        576,
+        192,
+        192
+      ],
+      "index": 30,
+      "png": "PNG/talents/fury.png",
+      "svg": "SVG/talents/fury.svg",
+      "rect": [
+        780,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        780,
+        1652,
+        192,
+        192
+      ]
+    },
+    "talents/guard": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        1344,
+        576,
+        192,
+        192
+      ],
+      "index": 31,
+      "png": "PNG/talents/guard.png",
+      "svg": "SVG/talents/guard.svg",
+      "rect": [
+        780,
+        404,
+        192,
+        192
+      ],
+      "unityRect": [
+        780,
+        1452,
+        192,
+        192
+      ]
+    },
+    "talents/riposte": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        0,
+        768,
+        192,
+        192
+      ],
+      "index": 32,
+      "png": "PNG/talents/riposte.png",
+      "svg": "SVG/talents/riposte.svg",
+      "rect": [
+        780,
+        604,
+        192,
+        192
+      ],
+      "unityRect": [
+        780,
+        1252,
+        192,
+        192
+      ]
+    },
+    "talents/bastion": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        192,
+        768,
+        192,
+        192
+      ],
+      "index": 33,
+      "png": "PNG/talents/bastion.png",
+      "svg": "SVG/talents/bastion.svg",
+      "rect": [
+        780,
+        804,
+        192,
+        192
+      ],
+      "unityRect": [
+        780,
+        1052,
+        192,
+        192
+      ]
+    },
+    "talents/swing": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        384,
+        768,
+        192,
+        192
+      ],
+      "index": 34,
+      "png": "PNG/talents/swing.png",
+      "svg": "SVG/talents/swing.svg",
+      "rect": [
+        780,
+        1004,
+        192,
+        192
+      ],
+      "unityRect": [
+        780,
+        852,
+        192,
+        192
+      ]
+    },
+    "talents/agility": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        576,
+        768,
+        192,
+        192
+      ],
+      "index": 35,
+      "png": "PNG/talents/agility.png",
+      "svg": "SVG/talents/agility.svg",
+      "rect": [
+        780,
+        1204,
+        192,
+        192
+      ],
+      "unityRect": [
+        780,
+        652,
+        192,
+        192
+      ]
+    },
+    "talents/ambush": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        768,
+        768,
+        192,
+        192
+      ],
+      "index": 36,
+      "png": "PNG/talents/ambush.png",
+      "svg": "SVG/talents/ambush.svg",
+      "rect": [
+        804,
+        1404,
+        192,
+        192
+      ],
+      "unityRect": [
+        804,
+        452,
+        192,
+        192
+      ]
+    },
+    "talents/quiver": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        960,
+        768,
+        192,
+        192
+      ],
+      "index": 37,
+      "png": "PNG/talents/quiver.png",
+      "svg": "SVG/talents/quiver.svg",
+      "rect": [
+        804,
+        1604,
+        192,
+        192
+      ],
+      "unityRect": [
+        804,
+        252,
+        192,
+        192
+      ]
+    },
+    "talents/movingShot": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        1152,
+        768,
+        192,
+        192
+      ],
+      "index": 38,
+      "png": "PNG/talents/movingShot.png",
+      "svg": "SVG/talents/movingShot.svg",
+      "rect": [
+        804,
+        1804,
+        192,
+        192
+      ],
+      "unityRect": [
+        804,
+        52,
+        192,
+        192
+      ]
+    },
+    "talents/haste": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        1344,
+        768,
+        192,
+        192
+      ],
+      "index": 39,
+      "png": "PNG/talents/haste.png",
+      "svg": "SVG/talents/haste.svg",
+      "rect": [
+        1004,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        1004,
+        1652,
+        192,
+        192
+      ]
+    },
+    "talents/speed": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        0,
+        960,
+        192,
+        192
+      ],
+      "index": 40,
+      "png": "PNG/talents/speed.png",
+      "svg": "SVG/talents/speed.svg",
+      "rect": [
+        1204,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        1204,
+        1652,
+        192,
+        192
+      ]
+    },
+    "talents/ward": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        192,
+        960,
+        192,
+        192
+      ],
+      "index": 41,
+      "png": "PNG/talents/ward.png",
+      "svg": "SVG/talents/ward.svg",
+      "rect": [
+        1404,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        1404,
+        1652,
+        192,
+        192
+      ]
+    },
+    "talents/dash": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        384,
+        960,
+        192,
+        192
+      ],
+      "index": 42,
+      "png": "PNG/talents/dash.png",
+      "svg": "SVG/talents/dash.svg",
+      "rect": [
+        1604,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        1604,
+        1652,
+        192,
+        192
+      ]
+    },
+    "talents/strike": {
+      "mode": "fit",
+      "contentScale": 0.91,
+      "source": "Assets/Resources/Saga/Talents.png",
+      "sourceRect": [
+        576,
+        960,
+        192,
+        192
+      ],
+      "index": 43,
+      "png": "PNG/talents/strike.png",
+      "svg": "SVG/talents/strike.svg",
+      "rect": [
+        1804,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        1804,
+        1652,
+        192,
+        192
+      ]
+    }
+  }
+}

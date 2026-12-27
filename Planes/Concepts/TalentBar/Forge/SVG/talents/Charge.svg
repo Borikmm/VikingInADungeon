@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fffad0"/>
+    <stop offset=".38" stop-color="#ffcc46"/><stop offset=".84" stop-color="#df7416"/>
+    <stop offset="1" stop-color="#ffe675"/></linearGradient>
+<linearGradient id="ice" x2=".23" y2="1"><stop stop-color="#bffbff"/>
+    <stop offset=".38" stop-color="#41dfff"/><stop offset=".84" stop-color="#186bd6"/>
+    <stop offset="1" stop-color="#003d98"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><g transform="translate(64 66) rotate(0) scale(0.95) translate(-64 -64)"><path d="M64 116Q5 73 7 43C9 9 47 6 64 29 82 5 119 10 121 43Q123 72 64 116Z" fill="url(#ice)" stroke="#241316" stroke-width="7"/><path d="M18 44Q23 17 50 28L33 33 24 48Z" fill="#fff9d5" stroke="#241316" stroke-width="0"/><path d="M64 104 77 80 112 47Q108 69 64 104" fill="#40072755" stroke="#241316" stroke-width="0"/></g><path d="M70 7H106L77 49H108L39 122 51 77H23Z" fill="url(#gold)" stroke="#241316" stroke-width="6"/><path d="M75 13H95L63 57H88L64 73 69 63H48Z" fill="#fff9d5" stroke="#241316" stroke-width="0"/></g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fffad0"/>
+    <stop offset=".38" stop-color="#ffcc46"/><stop offset=".84" stop-color="#df7416"/>
+    <stop offset="1" stop-color="#ffe675"/></linearGradient>
+<linearGradient id="steel" x2=".23" y2="1"><stop stop-color="#ffffef"/>
+    <stop offset=".38" stop-color="#deffff"/><stop offset=".84" stop-color="#76a9c8"/>
+    <stop offset="1" stop-color="#fff1b1"/></linearGradient>
+<linearGradient id="violet" x2=".23" y2="1"><stop stop-color="#ffd8ff"/>
+    <stop offset=".38" stop-color="#c38bff"/><stop offset=".84" stop-color="#7831c2"/>
+    <stop offset="1" stop-color="#430a5e"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><g transform="translate(57 65) rotate(18) scale(0.92) translate(-64 -64)"><g transform="translate(35 52) rotate(-18) scale(0.85) translate(-64 -64)"><path d="M64 23V96" fill="none" stroke="#241316" stroke-width="10"/><path d="M64 23V96" fill="none" stroke="#ffb52b" stroke-width="5"/><path d="M51 10 64 15 77 10V35L64 44 51 35Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><g transform="translate(64 52) rotate(0) scale(0.85) translate(-64 -64)"><path d="M64 23V96" fill="none" stroke="#241316" stroke-width="10"/><path d="M64 23V96" fill="none" stroke="#ffb52b" stroke-width="5"/><path d="M51 10 64 15 77 10V35L64 44 51 35Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><g transform="translate(93 52) rotate(18) scale(0.85) translate(-64 -64)"><path d="M64 23V96" fill="none" stroke="#241316" stroke-width="10"/><path d="M64 23V96" fill="none" stroke="#ffb52b" stroke-width="5"/><path d="M51 10 64 15 77 10V35L64 44 51 35Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><path d="M29 52H99L85 121H43Z" fill="url(#violet)" stroke="#241316" stroke-width="6"/><path d="M25 44H103V61H25Z M38 102H90V118H38Z M64 63 80 82 64 100 48 82Z" fill="url(#gold)" stroke="#241316" stroke-width="5"/></g></g>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="176" viewBox="-42 -42 84 88" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="pTeal" x2="0" y2="1"><stop offset="0" stop-color="#001e28"/><stop offset="0.5" stop-color="#04585b"/><stop offset="1" stop-color="#118279"/></linearGradient></defs>
+<path d="M-21.5 -33.5h43l12 12v43l-12 12h-43l-12 -12v-43Z" fill="url(#pTeal)" stroke="#081323" stroke-width="2.4" />
+</svg>
