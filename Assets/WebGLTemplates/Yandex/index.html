@@ -19,32 +19,129 @@
       width: min(100vw, 177.77778vh); height: min(100vh, 56.25vw);
       width: min(100vw, 177.77778dvh); height: min(100dvh, 56.25vw);
     }
-    #loading {
-      position: fixed; inset: 0; color: #ffe4ab;
-      background: radial-gradient(ellipse at center, #24454d, #10191e 70%);
-      text-align: center; font: bold clamp(16px, 3.5vmin, 36px) Georgia, serif;
-      letter-spacing: 0.03em;
-    }
-    #loading:not([hidden]) { display: grid; place-content: center; gap: 1em; }
-    #loading::before { content: "ᚱ ᛟ ᚾ"; font-size: 1.8em; color: #e4ad53; }
-    progress { width: min(60vw, 380px); height: 10px; margin: auto; accent-color: #e4ad53; }
-    progress::-webkit-progress-bar { background: #12282e; }
-    progress::-webkit-progress-value { background: #e4ad53; }
+    #loading { position: fixed; inset: 0; background: #021212; }
+    #loading svg { width: 100%; height: 100%; display: block; }
+    #loading text { text-anchor: middle; dominant-baseline: central; }
+    #caption { font: bold 58px Georgia, serif; fill: #ffedc5; }
+    #percentage { font: bold 41px sans-serif; fill: #ffce53; }
+    #spinner { animation: turn 3.6s linear infinite; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+    #loading.failed #gauge { display: none; }
+    #loading.failed #spinner { animation-play-state: paused; }
+    #loading.failed #caption { font-size: 44px; }
   </style>
 </head>
 <body>
   <canvas id="unity-canvas" width="1280" height="720" tabindex="0" aria-label="Викинг в подземелье"></canvas>
-  <div id="loading" role="status">
-    <div id="caption">Викинг в подземелье</div>
-    <progress id="progress" value="0" max="1" aria-label="Загрузка"></progress>
+  <div id="loading" role="progressbar" aria-label="Загрузка" aria-valuenow="0">
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080">
+      <!-- Planes/Concepts/loading.cjs also renders these motifs into Unity's atlas. -->
+      <defs>
+        <linearGradient id="gold" x2="0" y2="1">
+          <stop stop-color="#fff5a2"/><stop offset=".38" stop-color="#ffbf27"/>
+          <stop offset=".7" stop-color="#e58213"/><stop offset="1" stop-color="#92400b"/>
+        </linearGradient>
+        <linearGradient id="sea" x2="0" y2="1">
+          <stop stop-color="#148b83"/><stop offset="1" stop-color="#031315"/>
+        </linearGradient>
+        <linearGradient id="fire" x2="0" y2="1">
+          <stop stop-color="#ff8f26"/><stop offset=".6" stop-color="#e8380d"/><stop offset="1" stop-color="#9a1d0c"/>
+        </linearGradient>
+        <linearGradient id="water" x2="0" y2="1">
+          <stop stop-color="#c1ffcb"/><stop offset=".36" stop-color="#34efad"/>
+          <stop offset=".91" stop-color="#008d76"/><stop offset="1" stop-color="#075244"/>
+        </linearGradient>
+        <radialGradient id="light" cy=".41" r=".57">
+          <stop stop-color="#0e534a"/><stop offset=".52" stop-color="#062b28"/><stop offset="1" stop-color="#021212"/>
+        </radialGradient>
+        <g id="backdrop"><rect width="100%" height="100%" fill="url(#light)"/></g>
+        <path id="braid" d="M173 14H83L38 59H14V14H59V38L14 83V173 M141 14L83 72H48V95H95V48H72V83L14 141"/>
+        <g id="corner" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <use xlink:href="#braid" stroke="#041614" stroke-width="15"/>
+          <use xlink:href="#braid" stroke="#906332" stroke-width="7"/>
+          <path d="M152 14L166 6L181 14L166 22Z M14 152L6 166L14 181L22 166Z M35 26L44 35L35 44L26 35Z" fill="#edb64d"/>
+        </g>
+        <g id="stud">
+          <circle r="19" fill="url(#gold)" stroke="#251419" stroke-width="5"/>
+          <path d="M0-12L12 0L0 12L-12 0Z" fill="#e52b12" stroke="#79300a" stroke-width="3"/>
+          <path d="M0-10L10 0H0L-10 0Z" fill="#ff9851"/>
+        </g>
+        <g id="ship" stroke="#170e0a" stroke-linejoin="round" stroke-width="5">
+          <circle r="124" fill="url(#gold)"/><circle r="113" fill="url(#sea)"/>
+          <path d="M-89 45L-80 65L7 95L78 62L100 23L72 34L56 61L-27 56L-69 27Z" fill="#642909"/>
+          <path d="M-2-92V53" stroke-width="12"/><path d="M-2-92V53" stroke="#ffbf54" stroke-width="5"/>
+          <path d="M2-93Q21-99 54-84L39-72L4-81Z" fill="url(#fire)"/>
+          <path d="M-49-69Q-22-21-66 18L-12 14L46 24Q77-24 47-69Z" fill="#ffe38e"/>
+          <path d="M-47-67Q-19-20-62 15L-38 12Q-5-23-23-67Z M-4-67Q17-17-10 12L12 15Q35-14 17-67Z M36-67Q58-19 34 19L45 21Q73-24 46-67Z" fill="url(#fire)" stroke="none"/>
+          <path d="M-58-69H56" stroke="#2b1706" stroke-width="10" stroke-linecap="round"/>
+          <path d="M-58-71H56" stroke="#ffbc41" stroke-width="4" stroke-linecap="round"/>
+          <path d="M-98 8L-84 10L-74 27Q-19 46 58 31Q51 2 76-20L71-46L88-34L102-32L112-17L95-10L87-16Q70 0 84 21Q92 46 56 65Q22 80-53 65Q-87 55-98 8Z" fill="url(#gold)"/>
+          <path d="M-74 36Q-25 55 68 39Q27 79-47 57Z" fill="#892e16" stroke-width="3"/>
+          <path d="M79-31L94-28L89-23Z" fill="#151212" stroke-width="2"/>
+          <g transform="translate(0 46) scale(.8)">
+            <use xlink:href="#stud" x="-54"/><use xlink:href="#stud" x="-12" y="5"/><use xlink:href="#stud" x="30" y="3"/>
+          </g>
+          <path d="M-84 62Q-71 55-52 65Q-28 78-14 61Q8 79 25 61Q48 76 74 61Q44 100 0 98Q-56 94-84 62Z" fill="url(#water)"/>
+        </g>
+        <g id="runes" fill="none" stroke="#ffce53" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M-63-138L-74-159M-51-150L-70-152L-62-164 M-32-146L-37-172L-18-164L-34-158L-17-149 M7-150L8-175L-2-164M8-175L20-164 M36-159L56-166L46-142L36-159 M70-155L84-150L72-132M66-136L78-151"/>
+          <path d="M-125-125L-125-103L-103-103L-103-125Z" fill="#ec8c1f" stroke-width="3"/>
+        </g>
+        <g id="ring" stroke="#150d0b">
+          <circle r="193" fill="url(#gold)" stroke-width="8"/>
+          <circle r="182" fill="#1b2b29" stroke-width="6"/>
+          <circle r="140" fill="url(#gold)" stroke-width="6"/>
+          <circle r="128" fill="#160d0a" stroke-width="3"/>
+          <use xlink:href="#runes"/><use xlink:href="#runes" transform="rotate(90)"/>
+          <use xlink:href="#runes" transform="rotate(180)"/><use xlink:href="#runes" transform="rotate(270)"/>
+          <path d="M-190 24A192 192 0 0 1-15-191" fill="none" stroke="#fff4a8" stroke-width="8"/>
+          <path d="M11-191L-17-204L-11-191L-17-178Z" fill="#fffab4" stroke-width="3"/>
+        </g>
+        <g id="rail" stroke="#170d0a" stroke-width="5" stroke-linejoin="round">
+          <path d="M-270 0L-243-25H243L270 0L243 25H-243Z" fill="url(#gold)"/>
+          <path d="M-247 0L-232-15H232L247 0L232 15H-232Z" fill="#052523"/>
+          <use xlink:href="#stud" x="-255"/><use xlink:href="#stud" x="255"/>
+        </g>
+        <g id="charge">
+          <path d="M-228-10H228V10H-228Z" fill="url(#water)"/>
+          <path d="M-228-8H228" stroke="#e0ffa8" stroke-width="2"/>
+        </g>
+        <clipPath id="measure"><rect id="progress" x="-228" y="-10" width="0" height="20"/></clipPath>
+      </defs>
+      <use xlink:href="#backdrop"/>
+      <use xlink:href="#corner" x="32" y="32"/><use xlink:href="#corner" transform="translate(1888 32) scale(-1 1)"/>
+      <use xlink:href="#corner" transform="translate(32 1048) scale(1 -1)"/>
+      <use xlink:href="#corner" transform="translate(1888 1048) scale(-1 -1)"/>
+      <g transform="translate(960 440)">
+        <g id="spinner"><use xlink:href="#ring"/></g>
+        <use xlink:href="#ship"/>
+      </g>
+      <text id="caption" x="960" y="700">Загрузка</text>
+      <g id="gauge" transform="translate(960 788)">
+        <use xlink:href="#rail"/>
+        <use xlink:href="#charge" clip-path="url(#measure)"/>
+        <text id="percentage" y="72">0%</text>
+      </g>
+    </svg>
   </div>
   <script src="platform.js"></script>
   <script>
     const canvas = document.getElementById("unity-canvas");
+    const loading = document.getElementById("loading");
     const progress = document.getElementById("progress");
+    const percentage = document.getElementById("percentage");
     const caption = document.getElementById("caption");
+    let percent = 0;
+    function advance(value) {
+      percent = Math.max(percent, Math.min(100, Math.floor(value * 100)));
+      progress.setAttribute("width", 456 * percent / 100);
+      percentage.textContent = percent + "%";
+      loading.setAttribute("aria-valuenow", percent);
+    }
     const fail = () => {
-      progress.hidden = true;
+      loading.classList.add("failed");
+      loading.setAttribute("role", "alert");
+      loading.removeAttribute("aria-valuenow");
       caption.textContent = "Не удалось загрузить игру. Обновите страницу.";
     };
     for (const event of ["contextmenu", "selectstart", "dragstart", "gesturestart"]) {
@@ -70,7 +167,7 @@
             fail();
           }
         }
-      }, value => { progress.value = value; }).catch(fail);
+      }, advance).catch(fail);
     };
     document.head.appendChild(loader);
   </script>

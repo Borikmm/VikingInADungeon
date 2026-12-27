@@ -4,6 +4,44 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 
+test("the WebGL loading gauge follows Unity progress and reports startup failure", () => {
+    const html = fs.readFileSync(path.resolve(__dirname, "../../Assets/WebGLTemplates/Yandex/index.html"), "utf8");
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\{\{\{[^}]+\}\}\}/g, "0");
+    const fields = {};
+    for (const id of ["loading", "caption", "progress", "percentage"]) {
+        fields[id] = {
+            classList: new Set(),
+            setAttribute(key, value) { this[key] = value; },
+            removeAttribute(key) { delete this[key]; }
+        };
+    }
+    let update, loader;
+    const document = {
+        getElementById: id => fields[id],
+        addEventListener() {},
+        createElement: () => ({}),
+        head: { appendChild(element) { loader = element; } }
+    };
+    vm.runInNewContext(script, {
+        window: {}, document,
+        createUnityInstance(canvas, options, report) {
+            update = report;
+            return Promise.resolve();
+        }
+    });
+    loader.onload();
+    for (const [value, expected] of [[0, 0], [.51, 51], [.47, 51], [.999, 99], [1, 100]]) {
+        update(value);
+        assert.equal(fields.percentage.textContent, expected + "%");
+        assert.equal(fields.loading["aria-valuenow"], expected);
+        assert.equal(fields.progress.width, 456 * expected / 100);
+        assert.ok(!fields.loading.hidden, "only menuReady can uncover the canvas");
+    }
+    loader.onerror();
+    assert.ok(fields.loading.classList.has("failed"));
+    assert.match(fields.caption.textContent, /Не удалось загрузить игру/);
+});
+
 function start(hostname = "game.example", search = "") {
     const listeners = {};
     const calls = [];

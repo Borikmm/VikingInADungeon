@@ -102,7 +102,8 @@ namespace Viking.Tests
 
         private static IEnumerator Loaded(string name)
         {
-            yield return Until(() => SceneManager.GetActiveScene().name == name, "Loading " + name);
+            yield return Until(() => SceneManager.GetActiveScene().name == name && !GameObject.Find("LoadingScreen"),
+                "Loading " + name);
             yield return null;
         }
 

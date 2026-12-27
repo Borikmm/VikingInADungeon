@@ -1,6 +1,10 @@
-﻿using Patterns.EventBus;
+﻿using System.Threading;
+using Cysharp.Threading.Tasks;
+using Patterns.EventBus;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+
 public class BootStrap : MonoBehaviour
 {
     public static EventBus EventBus;
@@ -10,6 +14,7 @@ public class BootStrap : MonoBehaviour
     public static BootStrap Instance;
     public static MusicManager MusicManager;
 
+    private bool _isLoading;
 
     private void Awake()
     {
@@ -48,7 +53,65 @@ public class BootStrap : MonoBehaviour
 
     public static void LoadScene(int sceneId)
     {
+        if (!Instance._isLoading)
+        {
+            Instance.LoadSceneAsync(sceneId, Instance.destroyCancellationToken).Forget();
+        }
+    }
 
+    private async UniTask LoadSceneAsync(int sceneId, CancellationToken cancellationToken)
+    {
+        _isLoading = true;
+        LoadingScreen screen = null;
+        AsyncOperation load = null;
+        try
+        {
+            screen = LoadingScreen.Show();
+            EventSystem.current?.SetSelectedGameObject(null);
+            // Render a frame before Unity starts reading the scene, including Menu → Menu for the hub.
+            await UniTask.NextFrame(cancellationToken);
+            load = SceneManager.LoadSceneAsync(sceneId);
+            load.allowSceneActivation = false;
+            // Unity reserves the last 10% for activation. Ease fast loads without outrunning real progress.
+            const float activation = .9f;
+            const float sweepSeconds = .25f;
+            float start = Time.unscaledTime;
+            float progress;
+            do
+            {
+                progress = Mathf.Min(load.progress, activation * (Time.unscaledTime - start) / sweepSeconds);
+                screen.Display(progress);
+                await UniTask.NextFrame(cancellationToken);
+            } while (progress < activation);
+
+            // Leave the old scene's services intact until the new scene can take over.
+            PrepareScene();
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            load.allowSceneActivation = true;
+            while (!load.isDone)
+            {
+                await UniTask.NextFrame(cancellationToken);
+            }
+            screen.Display(1f);
+            await UniTask.NextFrame(cancellationToken);
+        }
+        finally
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (load != null && !load.isDone)
+            {
+                load.allowSceneActivation = true;
+            }
+            if (screen)
+            {
+                screen.Close();
+            }
+            _isLoading = false;
+        }
+    }
+
+    private static void PrepareScene()
+    {
         MusicManager.ResumeAdventure();
         ClearEventBus();
         MainGameLoopMechanic.CanIter = true;
@@ -62,22 +125,14 @@ public class BootStrap : MonoBehaviour
         Achivements.transform.SetParent(null, false);
 
         DontDestroyOnLoad(Achivements);
-
-
-        SceneManager.sceneLoaded += OnSceneLoaded;
-        SceneManager.LoadScene(sceneId);
     }
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         ObjectsPool.Clear();
 
-        SceneManager.sceneLoaded -= OnSceneLoaded; // Отписка от события, чтобы не срабатывать повторно
-
         var canvas = GameObject.Find("Canvas");
-
         Achivements.transform.SetParent(canvas.transform, false);
-        
     }
 }
 
