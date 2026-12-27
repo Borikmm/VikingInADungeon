@@ -30,6 +30,8 @@
 
 ## Квесты
 
+В [бою](combat.md) заголовок «Квесты» и карточки открывают полный список. У стрелок справа отдельное действие, которое сворачивает только карточки на поле. Положение панели сохраняется [вместе с вылазкой](campaign.md).
+
 [Панель](../../Assets/Resources/Prefubs/MainScene/Archevements/Archivement.prefab) открывается через `MenuManager.OnnAchivement` или [MSManager.OnnAchivements](../../Assets/Resources/Scripts/MainScene/MSManager.cs). Оба обновляют список перед показом. [BootStrap](../../Assets/Resources/Scripts/BootStrap.cs) при смене сцены переносит панель под новый Canvas. Путь возврата внутри префаба — `Image/Close/Button`. Фон перехватывает нажатия и оставляет экран открытым.
 
 [AchTypeButtonsManager](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchTypeButtonsManager.cs) начинает с закрытой панели и вкладки «Общие». Кнопки в `Image/Buttons` сохраняют имена `Common`, `Warrior` и `Archer`. Текущая категория выделяется зелёным. [AchivementUI](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchivementUI.cs) фильтрует открытые и видимые цели выбранной категории и выводит невыполненные в начале списка. При переходе между вкладками прокрутка возвращается наверх.
@@ -63,6 +65,7 @@
 | [TempleStages](../../Assets/Resources/Saga/TempleStages.png) | Шесть обликов храма от первого деревянного святилища до золотого храма с башнями. [TempleView](../../Assets/Resources/Scripts/Hub/TempleView.cs) выбирает прямоугольник по уровню на площади и в окне улучшения. [Исходный рисунок](../../Assets/Resources/Saga/Temple.png) служит образцом |
 | [Медаль](../../Assets/Resources/Saga/CommonTalent.png) и [кулак](../../Assets/Resources/Saga/Fist.png) | Знак общего таланта и атака без топора |
 | [Talents](../../Assets/Resources/Saga/Talents.png) | 41 эмблема талантов, в конце «Оберег», «Рывок» и «Натиск». [Исходные рисунки и сборка](../Concepts/Interface10/talent-symbols.cjs) |
+| [BattleHud](../../Assets/Resources/Saga/BattleHud.png) и [TalentBar](../../Assets/Resources/Saga/TalentBar.png) | Рамки, кнопки, индикаторы и карточки интерфейса боя «Кузница» |
 | [Tasks](../../Assets/Resources/Saga/Tasks.png) и [Insignia](../../Assets/Resources/Saga/Insignia.png) | Панель квестов, три цветных знамени, золотые узлы, замок и медаль |
 | [RewardPlates](../../Assets/Resources/Saga/RewardPlates.png) | Четыре цвета знамён для наград и классов. [Генератор](../Concepts/Interface10/reward-plates.cjs) |
 | [Symbols](../../Assets/Resources/Saga/Symbols.png), [Plates](../../Assets/Resources/Saga/Plates.png) и [Trim](../../Assets/Resources/Saga/Trim.png) | Значки действий, цветные плашки и заголовки. Исходные элементы в [макетах](../Concepts/Interface10/README.md), растровые листы для Unity собирает [symbols.cjs](../Concepts/Interface10/symbols.cjs) |
