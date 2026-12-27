@@ -1,0 +1,2102 @@
+fileFormatVersion: 2
+guid: f9a8adba9c47469d933f9563f066db66
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 21300000
+    second: frame_shadow
+  - first:
+      213: 21300002
+    second: frame_rim
+  - first:
+      213: 21300004
+    second: frame_body
+  - first:
+      213: 21300006
+    second: frame_keyline
+  - first:
+      213: 21300008
+    second: frame_head
+  - first:
+      213: 21300010
+    second: frame_hatch
+  - first:
+      213: 21300012
+    second: frame_rule
+  - first:
+      213: 21300014
+    second: frame_corner
+  - first:
+      213: 21300016
+    second: frame_knot
+  - first:
+      213: 21300018
+    second: frame_star
+  - first:
+      213: 21300020
+    second: frame_pointer
+  - first:
+      213: 21300022
+    second: frame_socket
+  - first:
+      213: 21300024
+    second: focus_talent
+  - first:
+      213: 21300026
+    second: focus_damage
+  - first:
+      213: 21300028
+    second: damage_dots
+  - first:
+      213: 21300030
+    second: damage_total
+  - first:
+      213: 21300032
+    second: damage_value
+  - first:
+      213: 21300034
+    second: status_on
+  - first:
+      213: 21300036
+    second: status_off
+  - first:
+      213: 21300038
+    second: status_ready
+  - first:
+      213: 21300040
+    second: status_cycle
+  - first:
+      213: 21300042
+    second: status_count
+  - first:
+      213: 21300044
+    second: status_spent
+  - first:
+      213: 21300046
+    second: wallet_shadow
+  - first:
+      213: 21300048
+    second: wallet_rim
+  - first:
+      213: 21300050
+    second: wallet_body
+  - first:
+      213: 21300052
+    second: wallet_keyline
+  - first:
+      213: 21300054
+    second: wallet_corner
+  - first:
+      213: 21300056
+    second: wallet_socket
+  - first:
+      213: 21300058
+    second: wallet_divider
+  - first:
+      213: 21300060
+    second: wallet_gem
+  - first:
+      213: 21300062
+    second: combat_axe
+  - first:
+      213: 21300064
+    second: combat_blade
+  - first:
+      213: 21300066
+    second: combat_helm
+  - first:
+      213: 21300068
+    second: combat_throw
+  - first:
+      213: 21300070
+    second: combat_knife
+  - first:
+      213: 21300072
+    second: combat_bow
+  - first:
+      213: 21300074
+    second: combat_fist
+  - first:
+      213: 21300076
+    second: combat_potion
+  - first:
+      213: 21300078
+    second: combat_rune
+  - first:
+      213: 21300080
+    second: talents_Pierce
+  - first:
+      213: 21300082
+    second: talents_Breath
+  - first:
+      213: 21300084
+    second: talents_Gather
+  - first:
+      213: 21300086
+    second: talents_Finish
+  - first:
+      213: 21300088
+    second: talents_Cover
+  - first:
+      213: 21300090
+    second: talents_Retreat
+  - first:
+      213: 21300092
+    second: talents_Intercept
+  - first:
+      213: 21300094
+    second: talents_Split
+  - first:
+      213: 21300096
+    second: talents_Stock
+  - first:
+      213: 21300098
+    second: talents_Charge
+  - first:
+      213: 21300100
+    second: talents_Roll
+  - first:
+      213: 21300102
+    second: talents_Wall
+  - first:
+      213: 21300104
+    second: talents_Chase
+  - first:
+      213: 21300106
+    second: talents_Disarm
+  - first:
+      213: 21300108
+    second: talents_Thorns
+  - first:
+      213: 21300110
+    second: talents_Dent
+  - first:
+      213: 21300112
+    second: talents_Skin
+  - first:
+      213: 21300114
+    second: talents_Chime
+  - first:
+      213: 21300116
+    second: talents_Crowd
+  - first:
+      213: 21300118
+    second: talents_Grit
+  - first:
+      213: 21300120
+    second: talents_Press
+  - first:
+      213: 21300122
+    second: talents_Overflow
+  - first:
+      213: 21300124
+    second: talents_Pin
+  - first:
+      213: 21300126
+    second: talents_Rest
+  - first:
+      213: 21300128
+    second: talents_Chips
+  - first:
+      213: 21300130
+    second: talents_Bounce
+  - first:
+      213: 21300132
+    second: talents_Push
+  - first:
+      213: 21300134
+    second: talents_Barrel
+  - first:
+      213: 21300136
+    second: talents_ReturnHit
+  - first:
+      213: 21300138
+    second: talents_Hook
+  - first:
+      213: 21300140
+    second: talents_fury
+  - first:
+      213: 21300142
+    second: talents_guard
+  - first:
+      213: 21300144
+    second: talents_riposte
+  - first:
+      213: 21300146
+    second: talents_bastion
+  - first:
+      213: 21300148
+    second: talents_swing
+  - first:
+      213: 21300150
+    second: talents_agility
+  - first:
+      213: 21300152
+    second: talents_ambush
+  - first:
+      213: 21300154
+    second: talents_quiver
+  - first:
+      213: 21300156
+    second: talents_movingShot
+  - first:
+      213: 21300158
+    second: talents_haste
+  - first:
+      213: 21300160
+    second: talents_speed
+  - first:
+      213: 21300162
+    second: talents_ward
+  - first:
+      213: 21300164
+    second: talents_dash
+  - first:
+      213: 21300166
+    second: talents_strike
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: frame_shadow
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1300
+        width: 192
+        height: 744
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 72, y: 72, z: 72, w: 72}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ccce0edfa2042c9bbee26c64673b912
+      internalID: 21300000
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_rim
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 548
+        width: 192
+        height: 744
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 72, y: 72, z: 72, w: 72}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30230c89988b4b08a72e79c9d47780c5
+      internalID: 21300002
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_body
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 1300
+        width: 192
+        height: 744
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 72, y: 72, z: 72, w: 72}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 543fd5258c3d4e63ae506082af6060e5
+      internalID: 21300004
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_keyline
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 548
+        width: 192
+        height: 744
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 72, y: 72, z: 72, w: 72}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5f7488fd0c14b95830fd340779f7d71
+      internalID: 21300006
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_head
+      rect:
+        serializedVersion: 2
+        x: 1880
+        y: 700
+        width: 128
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 38, y: 0, z: 38, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a030436865b64f82a88c650ad4be4664
+      internalID: 21300008
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_hatch
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 1228
+        width: 24
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07b91e1633e044829d3a1eb1023c3c31
+      internalID: 21300010
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_rule
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 1260
+        width: 64
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 10, y: 0, z: 10, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d913caadca64907928a6520b2e67aa3
+      internalID: 21300012
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_corner
+      rect:
+        serializedVersion: 2
+        x: 1004
+        y: 712
+        width: 120
+        height: 108
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e88d87f01b744879aeeb98bdb7dd919d
+      internalID: 21300014
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_knot
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 576
+        width: 80
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6c2d18c4fc6434885b51fdf7e86a174
+      internalID: 21300016
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_star
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 1508
+        width: 40
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b4a7ed97faa4f859e9a86cf5bee5ad5
+      internalID: 21300018
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_pointer
+      rect:
+        serializedVersion: 2
+        x: 1928
+        y: 1760
+        width: 80
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d18e5cfcb8a54fa7a4af892e3a027896
+      internalID: 21300020
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_socket
+      rect:
+        serializedVersion: 2
+        x: 1720
+        y: 696
+        width: 152
+        height: 164
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bc9b5b9f2bb48e0bc07cabcae960be7
+      internalID: 21300022
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: focus_talent
+      rect:
+        serializedVersion: 2
+        x: 1532
+        y: 680
+        width: 180
+        height: 180
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59ed4a2297424130bf4f75d45f4ba76c
+      internalID: 21300024
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: focus_damage
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 1856
+        width: 244
+        height: 188
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca9bbdfe002549d8890731a4a0faf4f7
+      internalID: 21300026
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: damage_dots
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 1484
+        width: 20
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53cf261d11c743f78f7bc8d0f6141d4f
+      internalID: 21300028
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: damage_total
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 12
+        width: 144
+        height: 130
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 36, y: 0, z: 36, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d69ff37d84e4dfaa9658da99d9ed2d5
+      internalID: 21300030
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: damage_value
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 414
+        width: 260
+        height: 126
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 52, y: 0, z: 32, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13c9d2a27d8a4aa49f3c1585149ff7bd
+      internalID: 21300032
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: status_on
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 428
+        width: 128
+        height: 112
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 30, y: 30, z: 30, w: 30}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2f61ca00d1945d0a00ac896ae1185b2
+      internalID: 21300034
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: status_off
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 30
+        width: 128
+        height: 112
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 30, y: 30, z: 30, w: 30}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bdb56acbd15407785934c106fb4e568
+      internalID: 21300036
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: status_ready
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 1564
+        width: 56
+        height: 56
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 178caa6c4e37432f86295f97e25cf4e3
+      internalID: 21300038
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: status_cycle
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 1500
+        width: 56
+        height: 56
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 581c0014c5f04d48916aeece8a2cf951
+      internalID: 21300040
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: status_count
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 968
+        width: 56
+        height: 56
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6b21590346a43c6a431066738484177
+      internalID: 21300042
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: status_spent
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 1288
+        width: 56
+        height: 56
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cad57ce47f04148a1f6beb7fe1d7985
+      internalID: 21300044
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wallet_shadow
+      rect:
+        serializedVersion: 2
+        x: 1296
+        y: 1868
+        width: 224
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 56, y: 56, z: 56, w: 56}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0fe36dcde5344e9a77bf952bc12c498
+      internalID: 21300046
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wallet_rim
+      rect:
+        serializedVersion: 2
+        x: 1528
+        y: 1868
+        width: 224
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 56, y: 56, z: 56, w: 56}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2d25ea9d9ba4dc5a9202ea2853708ae
+      internalID: 21300048
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wallet_body
+      rect:
+        serializedVersion: 2
+        x: 1760
+        y: 1868
+        width: 224
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 56, y: 56, z: 56, w: 56}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d56a41f0f4c41d3a20c2adf5e33d0c7
+      internalID: 21300050
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wallet_keyline
+      rect:
+        serializedVersion: 2
+        x: 1296
+        y: 1684
+        width: 224
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 56, y: 56, z: 56, w: 56}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68b614aecbab45a9b3b1ccc14db35ff4
+      internalID: 21300052
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wallet_corner
+      rect:
+        serializedVersion: 2
+        x: 1004
+        y: 636
+        width: 80
+        height: 68
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b75d6a2f8dc4028b2d54375c25f170d
+      internalID: 21300054
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wallet_socket
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 16
+        width: 132
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51ebbef440004378942c186a0719144e
+      internalID: 21300056
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wallet_divider
+      rect:
+        serializedVersion: 2
+        x: 2016
+        y: 1352
+        width: 28
+        height: 108
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2bf7f36df6649dba7bdc786cf33fd1a
+      internalID: 21300058
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wallet_gem
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 444
+        width: 96
+        height: 112
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98cde57a710a4f9193037f7e6e8aefcb
+      internalID: 21300060
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: combat_axe
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1628
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06964370f470482aa4fc1dbec5a7b52e
+      internalID: 21300062
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: combat_blade
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 1432
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d7f50a9181043d18d81379ffbe657ae
+      internalID: 21300064
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: combat_helm
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 1364
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5eec65e192474f7bb44bbc559196f771
+      internalID: 21300066
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: combat_throw
+      rect:
+        serializedVersion: 2
+        x: 1048
+        y: 1828
+        width: 240
+        height: 216
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a911f4b967342d1ad4534fa1084194e
+      internalID: 21300068
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: combat_knife
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 1632
+        width: 240
+        height: 216
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ad7bc7cbbcb4d6fb77a8667eb45552f
+      internalID: 21300070
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: combat_bow
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 1564
+        width: 240
+        height: 216
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5237e2c6864042439ae662f6997b821b
+      internalID: 21300072
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: combat_fist
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 150
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8c6913766dc4aae8022bbb2ee416e3f
+      internalID: 21300074
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: combat_potion
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 150
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a55fef522c4343d28e5d9bf46d713067
+      internalID: 21300076
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: combat_rune
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 1788
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42f96c23a2504fb7b96441ae007d7ff6
+      internalID: 21300078
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Pierce
+      rect:
+        serializedVersion: 2
+        x: 1528
+        y: 1668
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3dbb5b75d4745939ee4ac9af06cb77d
+      internalID: 21300080
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Breath
+      rect:
+        serializedVersion: 2
+        x: 1244
+        y: 1484
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ab05e941bc54aab962859dcc14b062c
+      internalID: 21300082
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Gather
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 1428
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f221bd6c1e0f43edb42b694b0ed0f0df
+      internalID: 21300084
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Finish
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 1232
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64ffe73815794930afc388daa6f2bbc4
+      internalID: 21300086
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Cover
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 1164
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 215cc09f6ad44b0a978f6a2ac3045749
+      internalID: 21300088
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Retreat
+      rect:
+        serializedVersion: 2
+        x: 1728
+        y: 1668
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06ecd83326cb4402aad83015f14e1750
+      internalID: 21300090
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Intercept
+      rect:
+        serializedVersion: 2
+        x: 1444
+        y: 1468
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18de98aa54b34efba56b3ff5c3203ab5
+      internalID: 21300092
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Split
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 1284
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc2f702aabeb4fc8bd5c0b8ccb632bc5
+      internalID: 21300094
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Stock
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 1228
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39296387d5dd4171b86905edd9a9f5c7
+      internalID: 21300096
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Charge
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 1032
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d98a3980dca43bf82c4cae8ecd145cb
+      internalID: 21300098
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Roll
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 964
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc17bd1618f24d55b3453b4755d88988
+      internalID: 21300100
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Wall
+      rect:
+        serializedVersion: 2
+        x: 1644
+        y: 1468
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c46b42bf874846ccb2327ab4405d642b
+      internalID: 21300102
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Chase
+      rect:
+        serializedVersion: 2
+        x: 1844
+        y: 1468
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc16eb50e2114839ab8439bc990ad1cc
+      internalID: 21300104
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Disarm
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 764
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ceeb6ea9b43440559f6212f3d7fdcc38
+      internalID: 21300106
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Thorns
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 564
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fa08b9185ca4881b2e7d14beadf0c65
+      internalID: 21300108
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Dent
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 364
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a48135067d0447aabc8b7c1542d652d
+      internalID: 21300110
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Skin
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 164
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09a70efe73dd4fa5a3a6dc5d014ea0c3
+      internalID: 21300112
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Chime
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 764
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1549f166121c4c2287c4d37d6850cb92
+      internalID: 21300114
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Crowd
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 564
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d5552aedd4f4257b282508e7346e72f
+      internalID: 21300116
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Grit
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 364
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c29c9118cb043cca80bb0a56f804deb
+      internalID: 21300118
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Press
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 164
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2199e868a1684a6d97ee11967944eafd
+      internalID: 21300120
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Overflow
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 832
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e49e7aa858d46379ba74262471c9650
+      internalID: 21300122
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Pin
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 632
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caa0bb58d0314a558a98412beb2d5fbc
+      internalID: 21300124
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Rest
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 432
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58f6d3e44bef41748b0b7771fbb428bc
+      internalID: 21300126
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Chips
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 232
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4550581f703c4d999c0c6bb21e334362
+      internalID: 21300128
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Bounce
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 32
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c8d0ac0f8dc4525881fac66ae7a8260
+      internalID: 21300130
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Push
+      rect:
+        serializedVersion: 2
+        x: 1004
+        y: 1028
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02b81d62ef434951893163785e308ce1
+      internalID: 21300132
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Barrel
+      rect:
+        serializedVersion: 2
+        x: 1004
+        y: 828
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 664a4078d5c04042899b70851bc402d8
+      internalID: 21300134
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_ReturnHit
+      rect:
+        serializedVersion: 2
+        x: 1380
+        y: 1268
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 429e51dc1d764cfb96e49ee2c55a29a3
+      internalID: 21300136
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_Hook
+      rect:
+        serializedVersion: 2
+        x: 1580
+        y: 1268
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf7a86f446ae4c31818949a28cb3d503
+      internalID: 21300138
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_fury
+      rect:
+        serializedVersion: 2
+        x: 1780
+        y: 1268
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5edbe0e1b1e94697a401436b8f73a0c9
+      internalID: 21300140
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_guard
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 628
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e3f71635c224e35aeda2630070d33c8
+      internalID: 21300142
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_riposte
+      rect:
+        serializedVersion: 2
+        x: 1204
+        y: 1068
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c745b841dfd3433db2d2f1d1e5db6ab8
+      internalID: 21300144
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_bastion
+      rect:
+        serializedVersion: 2
+        x: 1204
+        y: 868
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a9bf7609144400caeaf3b5863898998
+      internalID: 21300146
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_swing
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 428
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 620b9e2d21d041d797ae133df01f3163
+      internalID: 21300148
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_agility
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 228
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7eea8950b24b4fc0afcc1fd955daf878
+      internalID: 21300150
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_ambush
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 28
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96a82b7e8f414fec88c72fee0f33082a
+      internalID: 21300152
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_quiver
+      rect:
+        serializedVersion: 2
+        x: 1404
+        y: 1068
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 944815976e514160997cb5a7d289c268
+      internalID: 21300154
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_movingShot
+      rect:
+        serializedVersion: 2
+        x: 1604
+        y: 1068
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cf4b0b773c841cd9d2ac7749a038755
+      internalID: 21300156
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_haste
+      rect:
+        serializedVersion: 2
+        x: 1804
+        y: 1068
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dce97660a9794bbea4b623bca60ddd13
+      internalID: 21300158
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_speed
+      rect:
+        serializedVersion: 2
+        x: 1404
+        y: 868
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ef4d48feeb8449cb15fe3dab6ca50bc
+      internalID: 21300160
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_ward
+      rect:
+        serializedVersion: 2
+        x: 1604
+        y: 868
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 071e5bf25a78422ea1781df2bae3af25
+      internalID: 21300162
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_dash
+      rect:
+        serializedVersion: 2
+        x: 1804
+        y: 868
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbf3a41bb95947d7b32c3040fbe8ed34
+      internalID: 21300164
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: talents_strike
+      rect:
+        serializedVersion: 2
+        x: 1332
+        y: 668
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0f1792764664030bef5898bf7221ae7
+      internalID: 21300166
+      vertices: []
+      edges: []
+      weights: []
+    nameFileIdTable:
+      frame_shadow: 21300000
+      frame_rim: 21300002
+      frame_body: 21300004
+      frame_keyline: 21300006
+      frame_head: 21300008
+      frame_hatch: 21300010
+      frame_rule: 21300012
+      frame_corner: 21300014
+      frame_knot: 21300016
+      frame_star: 21300018
+      frame_pointer: 21300020
+      frame_socket: 21300022
+      focus_talent: 21300024
+      focus_damage: 21300026
+      damage_dots: 21300028
+      damage_total: 21300030
+      damage_value: 21300032
+      status_on: 21300034
+      status_off: 21300036
+      status_ready: 21300038
+      status_cycle: 21300040
+      status_count: 21300042
+      status_spent: 21300044
+      wallet_shadow: 21300046
+      wallet_rim: 21300048
+      wallet_body: 21300050
+      wallet_keyline: 21300052
+      wallet_corner: 21300054
+      wallet_socket: 21300056
+      wallet_divider: 21300058
+      wallet_gem: 21300060
+      combat_axe: 21300062
+      combat_blade: 21300064
+      combat_helm: 21300066
+      combat_throw: 21300068
+      combat_knife: 21300070
+      combat_bow: 21300072
+      combat_fist: 21300074
+      combat_potion: 21300076
+      combat_rune: 21300078
+      talents_Pierce: 21300080
+      talents_Breath: 21300082
+      talents_Gather: 21300084
+      talents_Finish: 21300086
+      talents_Cover: 21300088
+      talents_Retreat: 21300090
+      talents_Intercept: 21300092
+      talents_Split: 21300094
+      talents_Stock: 21300096
+      talents_Charge: 21300098
+      talents_Roll: 21300100
+      talents_Wall: 21300102
+      talents_Chase: 21300104
+      talents_Disarm: 21300106
+      talents_Thorns: 21300108
+      talents_Dent: 21300110
+      talents_Skin: 21300112
+      talents_Chime: 21300114
+      talents_Crowd: 21300116
+      talents_Grit: 21300118
+      talents_Press: 21300120
+      talents_Overflow: 21300122
+      talents_Pin: 21300124
+      talents_Rest: 21300126
+      talents_Chips: 21300128
+      talents_Bounce: 21300130
+      talents_Push: 21300132
+      talents_Barrel: 21300134
+      talents_ReturnHit: 21300136
+      talents_Hook: 21300138
+      talents_fury: 21300140
+      talents_guard: 21300142
+      talents_riposte: 21300144
+      talents_bastion: 21300146
+      talents_swing: 21300148
+      talents_agility: 21300150
+      talents_ambush: 21300152
+      talents_quiver: 21300154
+      talents_movingShot: 21300156
+      talents_haste: 21300158
+      talents_speed: 21300160
+      talents_ward: 21300162
+      talents_dash: 21300164
+      talents_strike: 21300166

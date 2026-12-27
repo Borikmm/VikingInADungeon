@@ -25,7 +25,7 @@ namespace Viking.Tests
             Assert.AreEqual(Color.black, disc.transform.Find("DamageValue").GetComponent<Graphic>().color);
             foreach (var label in disc.GetComponentsInChildren<Graphic>())
             {
-                Assert.AreEqual(label.name == "DamageValue", label.raycastTarget, label.name);
+                Assert.AreEqual(label.name is "DamageValue" or "WeaponSocket", label.raycastTarget, label.name);
             }
             string Caption(string name) =>
                 (string)Read(disc.transform.Find(name).GetComponent("TextMeshProUGUI"), "text");
@@ -100,6 +100,69 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator ForgeHintsFollowEquipmentTalentAndWalletWithoutConsumingTheTurn()
+        {
+            yield return LoadDamageHero(@"{""Stage5"":1,""FirstBlood"":1}", false);
+            var position = Cell(Hero);
+            var slot = GameObject.Find("WeaponSocket");
+            var weapon = HoverSheet(slot, "WeaponHint");
+            Assert.AreEqual("Простой топор", TalentLabel(weapon, "Name"));
+            HubPack.GetType().GetField("Axe").SetValue(HubPack, "axe1");
+            Call(Hero, "RefreshStatus");
+            Assert.AreEqual("Ледоруб", TalentLabel(GameObject.Find("WeaponHint").transform, "Name"));
+            yield return Snapshot("forge-weapon");
+            ExecuteEvents.Execute(slot, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+            Assert.IsNull(GameObject.Find("WeaponHint"));
+
+            var wallet = GameObject.Find("Supplies/Wallet");
+            var sheet = HoverSheet(wallet, "WalletHint");
+            Assert.AreEqual("0", TalentLabel(sheet, "Label"));
+            Assert.AreEqual(new Vector2(233, 88), ((RectTransform)sheet).sizeDelta);
+            var journey = Read(HubPack, "Journey");
+            journey.GetType().GetField("Gems").SetValue(journey, 1234567890);
+            yield return Until(() => TalentLabel(GameObject.Find("WalletHint").transform, "Label") == "1234567890",
+                "wallet refreshed under the pointer");
+            var wide = (RectTransform)GameObject.Find("WalletHint").transform;
+            Assert.AreSame(sheet, wide);
+            Assert.AreEqual(343, wide.anchoredPosition.x, .1f);
+            Assert.AreEqual(205, wide.anchoredPosition.y, .1f);
+            Assert.Greater(wide.rect.width, 233);
+            Assert.AreEqual(53, ((RectTransform)wide.Find("Gem")).anchoredPosition.x);
+            yield return Snapshot("forge-wallet-wide");
+            ExecuteEvents.Execute(wallet, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Berserker"));
+            var build = Read(Hero, "Build");
+            var attack = Enum.Parse(GameType("PathTalent"), "Attack");
+            Call(build, "Upgrade", attack);
+            Call(build, "Upgrade", attack);
+            Train("Split");
+            Call(Hero, "NextStage", false);
+            yield return null;
+            var badge = GameObject.Find("Learned-fury2");
+            var preview = HoverSheet(badge, "TalentPreview");
+            Assert.AreEqual(564, ((RectTransform)preview).rect.width);
+            Assert.IsNotNull(badge.transform.Find("TalentFocus"));
+            StringAssert.Contains("Ярость", TalentLabel(preview, "Name"));
+            StringAssert.Contains("урону", TalentLabel(preview, "Effect"));
+            StringAssert.DoesNotContain("к урону", TalentLabel(preview, "Details"));
+            Damage(Hero, 1);
+            Assert.IsNull(GameObject.Find("TalentPreview"));
+            Assert.IsNull(GameObject.Find("TalentFocus"));
+            yield return Ready();
+            preview = HoverSheet(badge, "TalentPreview");
+            Assert.IsNotNull(preview.Find("status_ready"));
+            Assert.IsTrue((int)Read(build, "Fury") > 0);
+            yield return Snapshot("forge-fury");
+            preview = HoverSheet(GameObject.Find("Learned-feat.Split"), "TalentPreview");
+            Assert.IsNull(preview.Find("Effect"));
+            Assert.IsNotNull(preview.Find("status_count"));
+            yield return Snapshot("forge-split");
+            Assert.AreSame(position, Cell(Hero));
+            Assert.IsTrue((int)Read(build, "Fury") > 0);
+        }
+
+        [UnityTest]
         public IEnumerator RunHintsExplainRunesWalletAndConsumedSupplies()
         {
             yield return LoadDamageHero(@"{""Stage5"":1,""FirstBlood"":1}", false);
@@ -169,6 +232,11 @@ namespace Viking.Tests
                 Assert.LessOrEqual(icon.rect.height, badge.rect.height * .75f, id + " icon inside the gold bevel");
             }
             var sheet = InspectDamage();
+            Assert.AreEqual(new Vector2(488, 627), ((RectTransform)sheet).sizeDelta);
+            Assert.AreEqual(Image.Type.Sliced, sheet.Find("Frame/frame_rim").GetComponent<Image>().type);
+            Assert.AreEqual(Image.Type.Tiled, sheet.Find("damage_dots").GetComponent<Image>().type);
+            Assert.IsFalse(sheet.GetComponent<CanvasGroup>().blocksRaycasts);
+            Assert.IsNotNull(GameObject.Find("DamageValue/DamageFocus"));
             foreach (var row in new[] { ("Base", "2"), ("Weapon", "+2"), ("Path", "+1"), ("Swing", "+1"),
                 ("Charge", "+1"), ("Rune", "+2"), ("Strike", "+3"), ("Potion", "+2"), ("Edge", "+1"), ("Total", "15") })
             {
@@ -233,6 +301,9 @@ namespace Viking.Tests
         {
             yield return LoadDamageHero(@"{""Kill10Range"":10,""FirstBlood"":1,""ArcherKnife"":5}", true);
             CheckDamage("Выстрел", 2);
+            var slot = GameObject.Find("WeaponSocket");
+            Assert.AreEqual("Простой лук", TalentLabel(HoverSheet(slot, "WeaponHint"), "Name"));
+            ExecuteEvents.Execute(slot, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
             var build = Read(Hero, "Build");
             Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Sniper"));
             Call(build, "UpgradeDamage");

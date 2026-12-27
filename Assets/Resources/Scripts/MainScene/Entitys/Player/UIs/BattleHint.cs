@@ -16,7 +16,7 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
     private Placement _placement;
     private bool _hovered;
     private RectTransform _panel;
-    private TMP_Text _gems;
+    private ForgeHint _wallet;
     private int _shownGems;
 
     internal static BattleHint Attach(Image source)
@@ -116,12 +116,16 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
 
     private void Hide()
     {
+        if (_wallet)
+        {
+            _wallet.Hide();
+            _wallet = null;
+        }
         if (_panel)
         {
             _panel.gameObject.SetActive(false);
             Destroy(_panel.gameObject);
             _panel = null;
-            _gems = null;
         }
     }
 
@@ -129,6 +133,14 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
     {
         if (_panel || (_placement != Placement.Wallet && string.IsNullOrEmpty(_title)))
         {
+            return;
+        }
+
+        if (_placement == Placement.Wallet)
+        {
+            _shownGems = Fellowship.Stones;
+            _wallet = ForgeHint.Open(transform, "WalletHint");
+            _wallet.Wallet(_shownGems);
             return;
         }
 
@@ -149,28 +161,14 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
         }
         else
         {
-            bool wallet = _placement == Placement.Wallet;
-            float w = wallet ? 233 : 500;
-            float h = wallet ? 88 : 218;
+            const float w = 500;
+            const float h = 218;
             float center = canvas.InverseTransformPoint(transform.position).y - canvas.rect.yMin;
             float inset = h * .5f + 18;
             float y = Mathf.Clamp(center, inset, canvas.rect.height - inset);
             SagaHud.Place(_panel, 0, 0, w, h, Left + w * .5f, y);
         }
         SagaHud.GoldBorder(_panel);
-        if (_placement == Placement.Wallet)
-        {
-            var gem = SagaHud.Image(_panel, "Gem", RareDrop.Gem);
-            gem.preserveAspect = true;
-            SagaHud.Place(gem.transform, .5f, .5f, 60, 60, -64);
-            _shownGems = Fellowship.Stones;
-            _gems = SagaHud.Text(_panel, _shownGems.ToString(), 41);
-            LessonCard.Readable(_gems, 41);
-            _gems.color = HubUi.Frost;
-            SagaHud.Place(_gems.transform, .5f, .5f, 133, 60, 38);
-            return;
-        }
-
         float width = _panel.rect.width - 40;
         float height = _panel.rect.height;
         var title = SagaHud.Text(_panel, _title, 34);
@@ -186,10 +184,10 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
 
     private void LateUpdate()
     {
-        if (_gems && _shownGems != Fellowship.Stones)
+        if (_wallet && _wallet.isActiveAndEnabled && _shownGems != Fellowship.Stones)
         {
             _shownGems = Fellowship.Stones;
-            _gems.text = _shownGems.ToString();
+            _wallet.UpdateWallet(_shownGems);
         }
     }
 }

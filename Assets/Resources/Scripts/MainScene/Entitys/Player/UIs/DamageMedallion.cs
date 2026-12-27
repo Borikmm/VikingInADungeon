@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -31,6 +32,7 @@ internal sealed class DamageMedallion
         _amount.rectTransform.sizeDelta = new Vector2(55, 86);
         _amount.raycastTarget = true;
         _hint = _amount.gameObject.AddComponent<DamageHint>();
+        _hint.AddSocket((RectTransform)disc);
     }
 
     private static TMP_Text Caption(Transform parent, string title, float size, float x, float y, float width)
@@ -83,40 +85,62 @@ internal sealed class DamageMedallion
         _amount.text = damage > 0 ? damage.ToString() : "—";
         _amount.rectTransform.anchoredPosition = new Vector2(damage >= 10 ? 105 : 103, 2);
         _amount.fontSizeMax = damage >= 10 ? 53 : 83;
-        _hint.Display(hit);
+        _hint.Display(hit, weapon);
     }
 }
 
+// During reward inspection a transparent UI copy catches the same hovers, without sending
+// clicks through the reward overlay to the player. The amount and weapon have separate targets.
 internal sealed class DamageHint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private const float Width = 470;
-    private const float LineHeight = 38;
     private HitPower _hit;
-    private RectTransform _sheet;
+    private Sprite _weapon;
+    private bool _socket;
+    private DamageHint _other;
+    private ForgeHint _sheet;
 
-    // The inspection overlay blocks all gameplay controls. Mirror just the amount's
-    // hover area on top of it without forwarding clicks to the hero or the board.
+    internal void AddSocket(RectTransform disc)
+    {
+        _other = HoverArea(disc, "WeaponSocket");
+        _other._socket = true;
+        SagaHud.Place(_other.transform, .5f, .5f, 90, 90, -87.6f, 2);
+    }
+
+    private static DamageHint HoverArea(Transform parent, string id)
+    {
+        var area = SagaHud.Image(parent, id, null);
+        area.color = Color.clear;
+        area.canvasRenderer.cullTransparentMesh = false;
+        area.raycastTarget = true;
+        return area.gameObject.AddComponent<DamageHint>();
+    }
+
     internal static DamageHint Inspect(Transform panel)
     {
         var source = panel.parent.GetComponentInChildren<DamageHint>();
-        if (!source)
-        {
-            return null;
-        }
-        var area = SagaHud.Image(panel, "InspectDamage", null);
-        area.color = new Color(0, 0, 0, .01f);
-        area.raycastTarget = true;
-        area.rectTransform.sizeDelta = ((RectTransform)source.transform).rect.size;
-        area.transform.position = source.transform.position;
-        var hint = area.gameObject.AddComponent<DamageHint>();
-        hint.Display(source._hit);
+        if (!source) return null;
+        var hint = Copy(panel, source, "InspectDamage");
+        hint._other = Copy(hint.transform, source._other, "InspectWeapon");
+        hint.Display(source._hit, source._weapon);
         return hint;
+
+        static DamageHint Copy(Transform host, DamageHint original, string id)
+        {
+            var copy = HoverArea(host, id);
+            copy._socket = original._socket;
+            ((RectTransform)copy.transform).sizeDelta = ((RectTransform)original.transform).rect.size;
+            copy.transform.position = original.transform.position;
+            return copy;
+        }
     }
 
-    internal void Display(HitPower hit)
+    internal void Display(HitPower hit, Sprite weapon)
     {
+        if (_other) _other.Display(hit, weapon);
+        bool refresh = _sheet && _sheet.isActiveAndEnabled && (_weapon != weapon || !_hit.Equals(hit));
         _hit = hit;
-        if (_sheet)
+        _weapon = weapon;
+        if (refresh)
         {
             Hide();
             Show();
@@ -125,10 +149,7 @@ internal sealed class DamageHint : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public void OnPointerEnter(PointerEventData data)
     {
-        if (!_sheet)
-        {
-            Show();
-        }
+        if (!_sheet || !_sheet.isActiveAndEnabled) Show();
     }
 
     public void OnPointerExit(PointerEventData data) => Hide();
@@ -139,91 +160,121 @@ internal sealed class DamageHint : MonoBehaviour, IPointerEnterHandler, IPointer
     {
         if (_sheet)
         {
-            _sheet.gameObject.SetActive(false);
-            Destroy(_sheet.gameObject);
+            _sheet.Hide();
             _sheet = null;
         }
     }
 
+    private string WeaponName() => _hit.Kind switch
+    {
+        HitKind.Fist => DataBook.Text("Damage.Unarmed", "Кулак"),
+        HitKind.Knife => DataBook.Text("QuestPanel.27", "Нож"),
+        HitKind.Shot => Expedition.Axe?.Name ?? DataBook.Text("HubShop.40", "Простой лук"),
+        _ => Expedition.Axe?.Name ?? DataBook.Text("HubShop.41", "Простой топор")
+    };
+
     private void Show()
     {
-        var canvas = GetComponentInParent<Canvas>().rootCanvas;
-        var paper = SagaHud.Image(canvas.transform, "DamageBreakdown", null);
-        paper.color = new Color32(4, 22, 26, 251);
-        _sheet = paper.rectTransform;
-        string action = _hit.Kind switch
+        if (_socket)
         {
-            HitKind.Throw => DataBook.Text("TacticsLesson.01", "Бросок топора"),
-            HitKind.Shot => DataBook.Text("PathGuide.41", "Выстрел"),
-            HitKind.Fist => DataBook.Text("Damage.Fist", "Удар кулаком"),
-            HitKind.Knife => DataBook.Text("QuestPanel.27", "Нож"),
-            _ => DataBook.Text("Damage.Axe", "Удар топором")
+            _sheet = ForgeHint.Open(transform, "WeaponHint");
+            _sheet.Frame(488, 108, WeaponName(), _weapon);
+            return;
+        }
+        _sheet = ForgeHint.Open(transform, "DamageBreakdown");
+        (string action, string key) = _hit.Kind switch
+        {
+            HitKind.Throw => (DataBook.Text("TacticsLesson.01", "Бросок топора"), "combat_throw"),
+            HitKind.Shot => (DataBook.Text("PathGuide.41", "Выстрел"), "combat_bow"),
+            HitKind.Fist => (DataBook.Text("Damage.Fist", "Удар кулаком"), "combat_fist"),
+            HitKind.Knife => (DataBook.Text("QuestPanel.27", "Нож"), "combat_knife"),
+            _ => (DataBook.Text("Damage.Axe", "Удар топором"), "combat_axe")
         };
-        Label("Action", action, 35, 0, 35, Width - 48, SagaMenu.Gold);
-        float y = 89;
-        if (_hit.Total > 0)
+        var icon = ForgeHint.Art(key);
+        float w = 488;
+        if (_hit.Total <= 0)
         {
-            Rule(64);
-            Row("Base", DataBook.Text("Damage.Base", "Базовый урон"), _hit.Base, false);
-            Row("Weapon", DataBook.Text("HubShop.43", "Оружие"), _hit.Weapon);
-            Row("Edge", DataBook.Text("VikingRewardsManager.57", "Заточка"), _hit.Edge);
-            Row("Path", PathGuide.PathName(_hit.Path, _hit.Kind == HitKind.Shot), _hit.PathBonus);
-            Row("Fury", DataBook.Text("VikingRewardsManager.24", "Ярость"), _hit.Fury);
-            Row("Swing", DataBook.Text("VikingRewardsManager.30", "Размах"), _hit.Swing);
-            Row("Aim", _hit.Ambush ? DataBook.Text("VikingRewardsManager.33", "Засада") :
-                DataBook.Text("PathGuide.28", "Прицел"), _hit.Aim);
-            Row("MovingShot", DataBook.Text("VikingRewardsManager.37", "На бегу"), _hit.MovingShot);
-            Row("Charge", Feats.Name(Feat.Charge), _hit.Charge);
-            Row("Grit", Feats.Name(Feat.Grit), _hit.Grit);
-            Row("Rune", DataBook.Text("Damage.Rune", "Руна удара"), _hit.Rune);
-            Row("Strike", DataBook.Text("VikingRewardsManager.81", "Натиск"), _hit.Strike);
-            Row("Potion", DataBook.Text("Damage.Potion", "Зелье силы"), _hit.Potion);
-            Rule(y - 12);
-            y += 17;
-            Row("Total", DataBook.Text("Damage.Total", "Итого"), _hit.Total, false);
-            Label("Note", DataBook.Text("Damage.Foot", "До защиты врага и бонусов по цели"),
-                22, 0, y, Width - 40, SagaMenu.Cream);
+            _sheet.Frame(w, 190, action, icon, true);
+            var empty = _sheet.Text("Empty", DataBook.Text("Damage.Empty", "Нет стрел"), 29,
+                ForgeHint.Muted, TextAlignmentOptions.Midline);
+            ForgeHint.Put(empty, 20, 135, w - 40, 55);
+            return;
         }
-        else
-        {
-            Label("Empty", DataBook.Text("Damage.Empty", "Нет стрел"), 29, 0, y, Width - 40, SagaMenu.Cream);
-        }
-        float height = y + 32;
-        SagaHud.Place(_sheet, 0, 1, Width, height, 343 + Width / 2, -188 - height / 2);
-        SagaHud.GoldBorder(_sheet);
 
-        void Row(string id, string name, int amount, bool bonus = true)
+        var rows = new List<(TMP_Text Label, TMP_Text Number, Sprite Icon, float ValueWidth)>(13);
+        Row("Base", DataBook.Text("Damage.Base", "Базовый урон"), _hit.Base, icon);
+        Row("Weapon", DataBook.Text("HubShop.43", "Оружие"), _hit.Weapon, _weapon);
+        Row("Edge", DataBook.Text("VikingRewardsManager.57", "Заточка"), _hit.Edge, ForgeHint.Art("combat_blade"));
+        Row("Path", PathGuide.PathName(_hit.Path, _hit.Kind == HitKind.Shot), _hit.PathBonus, ForgeHint.Art("combat_helm"));
+        Row("Fury", DataBook.Text("VikingRewardsManager.24", "Ярость"), _hit.Fury, ForgeHint.Art("talents_fury"));
+        Row("Swing", DataBook.Text("VikingRewardsManager.30", "Размах"), _hit.Swing, ForgeHint.Art("talents_swing"));
+        Row("Aim", _hit.Ambush ? DataBook.Text("VikingRewardsManager.33", "Засада") :
+            DataBook.Text("PathGuide.28", "Прицел"), _hit.Aim, ForgeHint.Art(_hit.Ambush ? "talents_ambush" : "combat_bow"));
+        Row("MovingShot", DataBook.Text("VikingRewardsManager.37", "На бегу"), _hit.MovingShot, ForgeHint.Art("talents_movingShot"));
+        Row("Charge", Feats.Name(Feat.Charge), _hit.Charge, ForgeHint.Art("talents_Charge"));
+        Row("Grit", Feats.Name(Feat.Grit), _hit.Grit, ForgeHint.Art("talents_Grit"));
+        Row("Rune", DataBook.Text("Damage.Rune", "Руна удара"), _hit.Rune, ForgeHint.Art("combat_rune"));
+        Row("Strike", DataBook.Text("VikingRewardsManager.81", "Натиск"), _hit.Strike, ForgeHint.Art("talents_strike"));
+        Row("Potion", DataBook.Text("Damage.Potion", "Зелье силы"), _hit.Potion, ForgeHint.Art("combat_potion"));
+
+        var note = _sheet.Text("Note", DataBook.Text("Damage.Foot", "До защиты врага и бонусов по цели"),
+            22, ForgeHint.Muted, TextAlignmentOptions.Midline);
+        int pitch, height, lines;
+        while (true)
         {
-            if (bonus && amount == 0)
+            int count = 0;
+            foreach (var row in rows)
             {
-                return;
+                count += ForgeHint.Wrap(row.Label, w - 132 - row.ValueWidth, 38);
             }
-            bool total = id == "Total";
-            Color ink = total ? SagaMenu.Gold : Color.white;
-            var label = Label(id, name, total ? 32 : 28, -47, y, 318, ink);
-            label.alignment = TextAlignmentOptions.MidlineLeft;
-            string number = bonus && amount > 0 ? "+" + amount : amount.ToString();
-            var value = Label(id + "Value", number, total ? 34 : 30, 166, y, 80,
-                bonus ? new Color32(127, 243, 217, 255) : ink);
-            value.alignment = TextAlignmentOptions.MidlineRight;
-            y += LineHeight;
+            lines = ForgeHint.Wrap(note, w - 65, 26);
+            int fixedHeight = 214 + 26 * lines;
+            pitch = Mathf.Clamp((760 - fixedHeight) / count, 38, 43);
+            height = fixedHeight + count * pitch;
+            if (height <= 760 || w >= 760) break;
+            w = Mathf.Min(w + 68, 760);
         }
-    }
 
-    private void Rule(float y)
-    {
-        var line = SagaHud.Image(_sheet, "Divider", null);
-        line.color = new Color32(199, 144, 59, 198);
-        SagaHud.Place(line.transform, .5f, 1, Width - 50, 2, 0, -y);
-    }
+        _sheet.Frame(w, height, action, icon, true);
+        float y = 106;
+        foreach (var row in rows)
+        {
+            float block = row.Label.textInfo.lineCount * pitch;
+            float center = y + Mathf.Floor(block / 2);
+            ForgeHint.Icon(_sheet.transform, row.Icon, row.Label.name + "Icon", 51, center, 36);
+            ForgeHint.Put(row.Label, 80, center, w - 132 - row.ValueWidth, block);
+            ForgeHint.Put(row.Number, w - 38 - row.ValueWidth, center, row.ValueWidth, 43);
+            float start = Mathf.Ceil(92 + row.Label.renderedWidth);
+            float end = Mathf.Min(w - 98, w - 52 - row.ValueWidth);
+            if (end - start >= 5)
+            {
+                _sheet.Piece("damage_dots", start, center + 3, end - start, 4).type = Image.Type.Tiled;
+            }
+            y += block;
+        }
 
-    private TMP_Text Label(string id, string text, float size, float x, float y, float width, Color ink)
-    {
-        var label = SagaHud.Text(_sheet, text, size);
-        label.name = id;
-        LessonCard.Readable(label, size);
-        label.color = ink;
-        SagaHud.Place(label.transform, .5f, 1, width, size + 11, x, -y);
-        return label;
+        y += 9;
+        var total = _sheet.Text("TotalValue", _hit.Total.ToString(), 44, new Color32(23, 14, 10, 255),
+            TextAlignmentOptions.Midline);
+        float extra = Mathf.Max(0, ForgeHint.Width(total) - 78);
+        _sheet.Piece("damage_total", 24, y - 2, w - 48, 65);
+        _sheet.Piece("damage_value", w - 155 - extra, y - 1, 130 + extra, 63);
+        var caption = _sheet.Text("Total", DataBook.Text("Damage.Total", "Итого"), 32, ForgeHint.Gold);
+        caption.enableAutoSizing = true;
+        ForgeHint.Put(caption, 48, y + 31, w - 215 - extra, 58);
+        total.transform.SetAsLastSibling();
+        ForgeHint.Put(total, w - 129 - extra, y + 31, 86 + extra, 62);
+        ForgeHint.Put(note, 32.5f, y + 87 + (lines - 1) * 13, w - 65, lines * 26 + 6);
+
+        void Row(string id, string name, int amount, Sprite symbol)
+        {
+            bool bonus = id != "Base";
+            if (bonus && amount == 0) return;
+            var label = _sheet.Text(id, name, 28, ForgeHint.Ink);
+            string number = bonus && amount > 0 ? "+" + amount : amount.ToString();
+            var value = _sheet.Text(id + "Value", number, 30, bonus ? ForgeHint.Bonus : ForgeHint.Ink,
+                TextAlignmentOptions.MidlineRight);
+            rows.Add((label, value, symbol, ForgeHint.Width(value) + 2));
+        }
     }
 }

@@ -33,35 +33,38 @@ internal readonly struct TalentLesson
     internal string Scope => _path == HeroPath.None ? DataBook.Text("Talents.Shared", "Для всех героев")
         : PathGuide.PathName(_path, _path is HeroPath.Scout or HeroPath.Sniper);
 
-    internal string Status
+    internal enum State
+    {
+        Stored, Ready, Spent, Limited, Periodic, Always
+    }
+
+    // The book and the tooltip share the same state, regardless of the translated wording.
+    internal State Usage
     {
         get
         {
-            if (!_active)
-            {
-                return DataBook.Text("Talents.Stored", "Изучено в прошлой вылазке");
-            }
-            if (Armed)
-            {
-                return DataBook.Text("Talents.Ready", "Усиление готово");
-            }
-            if (Left == 0)
-            {
-                return DataBook.Text("Talents.Spent", "До следующего этажа зарядов нет");
-            }
-            if (Left != int.MaxValue)
-            {
-                return DataBook.Format("Talents.Left", $"Осталось на этаже — {Left}");
-            }
-            if (!_feat.HasValue && (!_talent.HasValue || _path == HeroPath.Thrower && _talent == PathTalent.Support))
-            {
-                return DataBook.Text("Talents.Cadence", "На новом этаже счёт ходов начнётся заново");
-            }
-            return DataBook.Text("Talents.Always", "Срабатывает каждый раз");
+            if (!_active) return State.Stored;
+            if (Armed) return State.Ready;
+            if (Left == 0) return State.Spent;
+            if (Left != int.MaxValue) return State.Limited;
+            bool periodic = !_feat.HasValue && (!_talent.HasValue ||
+                _path == HeroPath.Thrower && _talent == PathTalent.Support);
+            return periodic ? State.Periodic : State.Always;
         }
     }
 
-    internal string Details => _feat.HasValue ? Card.Description : Card.Effect.TrimEnd('.') + ". " + Card.Description;
+    internal string Status => Usage switch
+    {
+        State.Stored => DataBook.Text("Talents.Stored", "Изучено в прошлой вылазке"),
+        State.Ready => DataBook.Text("Talents.Ready", "Усиление готово"),
+        State.Spent => DataBook.Text("Talents.Spent", "До следующего этажа зарядов нет"),
+        State.Limited => DataBook.Format("Talents.Left", $"Осталось на этаже — {Left}"),
+        State.Periodic => DataBook.Text("Talents.Cadence", "На новом этаже счёт ходов начнётся заново"),
+        _ => DataBook.Text("Talents.Always", "Срабатывает каждый раз")
+    };
+
+    internal string Effect => _feat.HasValue ? null : Card.Effect;
+    internal string Details => string.IsNullOrEmpty(Effect) ? Card.Description : Effect.TrimEnd('.') + ". " + Card.Description;
 
     internal static void Collect(List<TalentLesson> entries, Player hero, bool includeHistory)
     {

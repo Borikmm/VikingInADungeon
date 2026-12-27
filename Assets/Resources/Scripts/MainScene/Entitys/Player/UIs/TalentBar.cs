@@ -81,7 +81,7 @@ internal sealed class TalentBadge : MonoBehaviour, IPointerEnterHandler, IPointe
     private Image _icon;
     private Image _ring;
     private Image _counter;
-    private Image _note;
+    private ForgeHint _note;
     private TMP_Text _count;
     private TalentLesson _lesson;
 
@@ -107,7 +107,9 @@ internal sealed class TalentBadge : MonoBehaviour, IPointerEnterHandler, IPointe
     internal void Display(TalentLesson lesson, float pitch)
     {
         bool spent = !lesson.Armed && lesson.Left <= 0;
-        bool changed = _lesson.Card.Id == lesson.Card.Id &&
+        bool replaced = _lesson.Card.Id != lesson.Card.Id;
+        if (replaced) Hide();
+        bool changed = !replaced &&
             (lesson.Left != _lesson.Left || lesson.Armed != _lesson.Armed || lesson.Rank != _lesson.Rank);
         _lesson = lesson;
         name = "Learned-" + lesson.Card.Id;
@@ -142,25 +144,8 @@ internal sealed class TalentBadge : MonoBehaviour, IPointerEnterHandler, IPointe
         {
             return;
         }
-        var canvas = _ring.canvas;
-        _note = SagaHud.Image(canvas.transform, "TalentPreview", null);
-        _note.color = new Color32(4, 22, 26, 250);
-        float y = canvas.transform.InverseTransformPoint(transform.position).y;
-        SagaHud.Place(_note.transform, 0, .5f, 596, 244, 640, y);
-        SagaHud.GoldBorder(_note.rectTransform);
-        Write("Name", _lesson.Card.Name, 33, 82, 57, SagaMenu.Gold);
-        Write("Details", _lesson.Details, 29, 0, 114, Color.white);
-        Write("Status", _lesson.Status, 26, -83, 52, new Color32(127, 243, 217, 255));
-    }
-
-    private void Write(string id, string text, float size, float y, float height, Color ink)
-    {
-        var label = SagaHud.Text(_note.transform, text, size);
-        label.name = id;
-        LessonCard.Readable(label, size);
-        label.textWrappingMode = TextWrappingModes.Normal;
-        label.color = ink;
-        SagaHud.Place(label.transform, .5f, .5f, 566, height, 0, y);
+        _note = ForgeHint.Open(transform, "TalentPreview");
+        _note.Talent(_lesson);
     }
 
     private void Read()
@@ -180,8 +165,7 @@ internal sealed class TalentBadge : MonoBehaviour, IPointerEnterHandler, IPointe
     {
         if (_note)
         {
-            _note.gameObject.SetActive(false);
-            Destroy(_note.gameObject);
+            _note.Hide();
             _note = null;
         }
     }
