@@ -1,0 +1,2423 @@
+{
+  "schema": 1,
+  "name": "UI-05 · Кузница",
+  "image": "BattleHud.png",
+  "format": "RGBA8",
+  "width": 2048,
+  "height": 2048,
+  "rotation": false,
+  "trim": false,
+  "gutter": 8,
+  "extrude": 2,
+  "coordinates": {
+    "rect": "x y width height in texture pixels, top left origin",
+    "unityRect": "x y width height in texture pixels, bottom left origin",
+    "border": "left bottom right top, texture pixels",
+    "size": "width height in canvas units",
+    "origin": "alignment point from top left in canvas units",
+    "pixelsPerCanvasUnit": 2
+  },
+  "canvas": [
+    1920,
+    1080
+  ],
+  "layout": "Layout.json",
+  "font": {
+    "path": "Assets/Resources/Fonts/Nunito-900.ttf",
+    "weight": 900,
+    "floor": 36,
+    "number": 48,
+    "pathLabel": 32
+  },
+  "colors": {
+    "label": "#fff9df",
+    "number": "#ffcf51",
+    "outline": "#080f21",
+    "turn": "#221417"
+  },
+  "paths": {
+    "Berserker": {
+      "face": "path/berserker",
+      "color": "red"
+    },
+    "Guardian": {
+      "face": "path/guardian",
+      "color": "blue"
+    },
+    "Thrower": {
+      "face": "path/thrower",
+      "color": "green"
+    },
+    "default": {
+      "face": "frame/enamel"
+    }
+  },
+  "turn": {
+    "waiting": {
+      "base": "frame/enamel",
+      "seal": "turn/face-waiting",
+      "symbol": "turn/hourglass"
+    },
+    "ready": {
+      "base": "turn/gold",
+      "seal": "turn/face-ready",
+      "symbol": "turn/times-two"
+    },
+    "bonus": {
+      "base": "turn/mint",
+      "seal": "turn/face-bonus",
+      "symbol": "turn/plus-one"
+    }
+  },
+  "sprites": {
+    "frame/shadow": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/frame/shadow.png",
+      "svg": "SVG/frame/shadow.svg",
+      "rect": [
+        356,
+        116,
+        184,
+        192
+      ],
+      "unityRect": [
+        356,
+        1740,
+        184,
+        192
+      ]
+    },
+    "frame/rim-gold": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/frame/rim-gold.png",
+      "svg": "SVG/frame/rim-gold.svg",
+      "rect": [
+        1848,
+        530,
+        184,
+        192
+      ],
+      "unityRect": [
+        1848,
+        1326,
+        184,
+        192
+      ]
+    },
+    "frame/rim-cyan": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/frame/rim-cyan.png",
+      "svg": "SVG/frame/rim-cyan.svg",
+      "rect": [
+        1400,
+        650,
+        184,
+        192
+      ],
+      "unityRect": [
+        1400,
+        1206,
+        184,
+        192
+      ]
+    },
+    "frame/steel": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/frame/steel.png",
+      "svg": "SVG/frame/steel.svg",
+      "rect": [
+        1592,
+        650,
+        184,
+        192
+      ],
+      "unityRect": [
+        1592,
+        1206,
+        184,
+        192
+      ]
+    },
+    "frame/enamel": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/frame/enamel.png",
+      "svg": "SVG/frame/enamel.svg",
+      "rect": [
+        1784,
+        730,
+        184,
+        192
+      ],
+      "unityRect": [
+        1784,
+        1126,
+        184,
+        192
+      ]
+    },
+    "path/berserker": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/path/berserker.png",
+      "svg": "SVG/path/berserker.svg",
+      "rect": [
+        1044,
+        770,
+        184,
+        192
+      ],
+      "unityRect": [
+        1044,
+        1086,
+        184,
+        192
+      ]
+    },
+    "path/guardian": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/path/guardian.png",
+      "svg": "SVG/path/guardian.svg",
+      "rect": [
+        836,
+        870,
+        184,
+        192
+      ],
+      "unityRect": [
+        836,
+        986,
+        184,
+        192
+      ]
+    },
+    "path/thrower": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/path/thrower.png",
+      "svg": "SVG/path/thrower.svg",
+      "rect": [
+        628,
+        986,
+        184,
+        192
+      ],
+      "unityRect": [
+        628,
+        870,
+        184,
+        192
+      ]
+    },
+    "turn/gold": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/turn/gold.png",
+      "svg": "SVG/turn/gold.svg",
+      "rect": [
+        420,
+        1030,
+        184,
+        192
+      ],
+      "unityRect": [
+        420,
+        826,
+        184,
+        192
+      ]
+    },
+    "turn/mint": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/turn/mint.png",
+      "svg": "SVG/turn/mint.svg",
+      "rect": [
+        212,
+        1050,
+        184,
+        192
+      ],
+      "unityRect": [
+        212,
+        806,
+        184,
+        192
+      ]
+    },
+    "frame/keyline": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/frame/keyline.png",
+      "svg": "SVG/frame/keyline.svg",
+      "rect": [
+        4,
+        1188,
+        184,
+        192
+      ],
+      "unityRect": [
+        4,
+        668,
+        184,
+        192
+      ]
+    },
+    "frame/hatch": {
+      "mode": "tileXY",
+      "size": [
+        12,
+        12
+      ],
+      "png": "PNG/frame/hatch.png",
+      "svg": "SVG/frame/hatch.svg",
+      "rect": [
+        2020,
+        818,
+        24,
+        24
+      ],
+      "unityRect": [
+        2020,
+        1206,
+        24,
+        24
+      ]
+    },
+    "frame/corner": {
+      "mode": "simple",
+      "size": [
+        48,
+        38
+      ],
+      "png": "PNG/frame/corner.png",
+      "svg": "SVG/frame/corner.svg",
+      "rect": [
+        836,
+        558,
+        96,
+        76
+      ],
+      "unityRect": [
+        836,
+        1414,
+        96,
+        76
+      ]
+    },
+    "frame/spark": {
+      "mode": "simple",
+      "size": [
+        22,
+        26
+      ],
+      "origin": [
+        11,
+        13
+      ],
+      "png": "PNG/frame/spark.png",
+      "svg": "SVG/frame/spark.svg",
+      "rect": [
+        1340,
+        770,
+        44,
+        52
+      ],
+      "unityRect": [
+        1340,
+        1226,
+        44,
+        52
+      ]
+    },
+    "path/helmet": {
+      "mode": "simple",
+      "size": [
+        64,
+        64
+      ],
+      "origin": [
+        32,
+        32
+      ],
+      "png": "PNG/path/helmet.png",
+      "svg": "SVG/path/helmet.svg",
+      "rect": [
+        596,
+        1386,
+        128,
+        128
+      ],
+      "unityRect": [
+        596,
+        534,
+        128,
+        128
+      ]
+    },
+    "path/tree-shadow": {
+      "mode": "simple",
+      "size": [
+        88,
+        90
+      ],
+      "origin": [
+        44,
+        45
+      ],
+      "png": "PNG/path/tree-shadow.png",
+      "svg": "SVG/path/tree-shadow.svg",
+      "rect": [
+        196,
+        1250,
+        176,
+        180
+      ],
+      "unityRect": [
+        196,
+        618,
+        176,
+        180
+      ]
+    },
+    "path/tree-rim": {
+      "mode": "simple",
+      "size": [
+        88,
+        90
+      ],
+      "origin": [
+        44,
+        45
+      ],
+      "png": "PNG/path/tree-rim.png",
+      "svg": "SVG/path/tree-rim.svg",
+      "rect": [
+        4,
+        1388,
+        176,
+        180
+      ],
+      "unityRect": [
+        4,
+        480,
+        176,
+        180
+      ]
+    },
+    "path/tree-face": {
+      "mode": "simple",
+      "size": [
+        88,
+        90
+      ],
+      "origin": [
+        44,
+        45
+      ],
+      "png": "PNG/path/tree-face.png",
+      "svg": "SVG/path/tree-face.svg",
+      "rect": [
+        1428,
+        850,
+        176,
+        180
+      ],
+      "unityRect": [
+        1428,
+        1018,
+        176,
+        180
+      ]
+    },
+    "path/tree-rune": {
+      "mode": "simple",
+      "size": [
+        50,
+        60
+      ],
+      "origin": [
+        25,
+        30
+      ],
+      "png": "PNG/path/tree-rune.png",
+      "svg": "SVG/path/tree-rune.svg",
+      "rect": [
+        1940,
+        94,
+        100,
+        120
+      ],
+      "unityRect": [
+        1940,
+        1834,
+        100,
+        120
+      ]
+    },
+    "path/gem-red": {
+      "mode": "simple",
+      "size": [
+        20,
+        20
+      ],
+      "origin": [
+        10,
+        10
+      ],
+      "png": "PNG/path/gem-red.png",
+      "svg": "SVG/path/gem-red.svg",
+      "rect": [
+        2004,
+        1186,
+        40,
+        40
+      ],
+      "unityRect": [
+        2004,
+        822,
+        40,
+        40
+      ]
+    },
+    "path/gem-blue": {
+      "mode": "simple",
+      "size": [
+        20,
+        20
+      ],
+      "origin": [
+        10,
+        10
+      ],
+      "png": "PNG/path/gem-blue.png",
+      "svg": "SVG/path/gem-blue.svg",
+      "rect": [
+        2004,
+        1234,
+        40,
+        40
+      ],
+      "unityRect": [
+        2004,
+        774,
+        40,
+        40
+      ]
+    },
+    "path/gem-green": {
+      "mode": "simple",
+      "size": [
+        20,
+        20
+      ],
+      "origin": [
+        10,
+        10
+      ],
+      "png": "PNG/path/gem-green.png",
+      "svg": "SVG/path/gem-green.svg",
+      "rect": [
+        2004,
+        1282,
+        40,
+        40
+      ],
+      "unityRect": [
+        2004,
+        726,
+        40,
+        40
+      ]
+    },
+    "buttons/question": {
+      "mode": "simple",
+      "size": [
+        64,
+        88
+      ],
+      "origin": [
+        32,
+        44
+      ],
+      "png": "PNG/buttons/question.png",
+      "svg": "SVG/buttons/question.svg",
+      "rect": [
+        1612,
+        850,
+        128,
+        176
+      ],
+      "unityRect": [
+        1612,
+        1022,
+        128,
+        176
+      ]
+    },
+    "buttons/menu": {
+      "mode": "simple",
+      "size": [
+        40,
+        36
+      ],
+      "origin": [
+        20,
+        18
+      ],
+      "png": "PNG/buttons/menu.png",
+      "svg": "SVG/buttons/menu.svg",
+      "rect": [
+        456,
+        316,
+        80,
+        72
+      ],
+      "unityRect": [
+        456,
+        1660,
+        80,
+        72
+      ]
+    },
+    "buttons/scroll": {
+      "mode": "simple",
+      "size": [
+        100,
+        92
+      ],
+      "origin": [
+        50,
+        46
+      ],
+      "png": "PNG/buttons/scroll.png",
+      "svg": "SVG/buttons/scroll.svg",
+      "rect": [
+        420,
+        838,
+        200,
+        184
+      ],
+      "unityRect": [
+        420,
+        1026,
+        200,
+        184
+      ]
+    },
+    "buttons/arrows": {
+      "mode": "simple",
+      "size": [
+        48,
+        36
+      ],
+      "origin": [
+        24,
+        18
+      ],
+      "png": "PNG/buttons/arrows.png",
+      "svg": "SVG/buttons/arrows.svg",
+      "rect": [
+        1236,
+        770,
+        96,
+        72
+      ],
+      "unityRect": [
+        1236,
+        1206,
+        96,
+        72
+      ]
+    },
+    "buttons/crystal": {
+      "mode": "simple",
+      "size": [
+        60,
+        66
+      ],
+      "origin": [
+        30,
+        33
+      ],
+      "png": "PNG/buttons/crystal.png",
+      "svg": "SVG/buttons/crystal.svg",
+      "rect": [
+        1612,
+        1034,
+        120,
+        132
+      ],
+      "unityRect": [
+        1612,
+        882,
+        120,
+        132
+      ]
+    },
+    "health/outer": {
+      "mode": "sliced",
+      "size": [
+        172,
+        150
+      ],
+      "border": [
+        232,
+        0,
+        72,
+        0
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "png": "PNG/health/outer.png",
+      "svg": "SVG/health/outer.svg",
+      "rect": [
+        548,
+        114,
+        344,
+        300
+      ],
+      "unityRect": [
+        548,
+        1634,
+        344,
+        300
+      ]
+    },
+    "health/rim": {
+      "mode": "sliced",
+      "size": [
+        172,
+        150
+      ],
+      "border": [
+        232,
+        0,
+        72,
+        0
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "png": "PNG/health/rim.png",
+      "svg": "SVG/health/rim.svg",
+      "rect": [
+        4,
+        116,
+        344,
+        300
+      ],
+      "unityRect": [
+        4,
+        1632,
+        344,
+        300
+      ]
+    },
+    "health/inset": {
+      "mode": "sliced",
+      "size": [
+        172,
+        150
+      ],
+      "border": [
+        232,
+        0,
+        72,
+        0
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "png": "PNG/health/inset.png",
+      "svg": "SVG/health/inset.svg",
+      "rect": [
+        900,
+        134,
+        344,
+        300
+      ],
+      "unityRect": [
+        900,
+        1614,
+        344,
+        300
+      ]
+    },
+    "health/portrait-edge": {
+      "mode": "simple",
+      "size": [
+        150,
+        150
+      ],
+      "origin": [
+        75,
+        75
+      ],
+      "png": "PNG/health/portrait-edge.png",
+      "svg": "SVG/health/portrait-edge.svg",
+      "rect": [
+        1568,
+        222,
+        300,
+        300
+      ],
+      "unityRect": [
+        1568,
+        1526,
+        300,
+        300
+      ]
+    },
+    "health/portrait-rim": {
+      "mode": "simple",
+      "size": [
+        150,
+        150
+      ],
+      "origin": [
+        75,
+        75
+      ],
+      "png": "PNG/health/portrait-rim.png",
+      "svg": "SVG/health/portrait-rim.svg",
+      "rect": [
+        1252,
+        246,
+        300,
+        300
+      ],
+      "unityRect": [
+        1252,
+        1502,
+        300,
+        300
+      ]
+    },
+    "turn/shadow": {
+      "mode": "simple",
+      "size": [
+        100,
+        102
+      ],
+      "origin": [
+        50,
+        51
+      ],
+      "png": "PNG/turn/shadow.png",
+      "svg": "SVG/turn/shadow.svg",
+      "rect": [
+        836,
+        658,
+        200,
+        204
+      ],
+      "unityRect": [
+        836,
+        1186,
+        200,
+        204
+      ]
+    },
+    "turn/rim-gold": {
+      "mode": "simple",
+      "size": [
+        100,
+        102
+      ],
+      "origin": [
+        50,
+        51
+      ],
+      "png": "PNG/turn/rim-gold.png",
+      "svg": "SVG/turn/rim-gold.svg",
+      "rect": [
+        212,
+        626,
+        200,
+        204
+      ],
+      "unityRect": [
+        212,
+        1218,
+        200,
+        204
+      ]
+    },
+    "turn/rim-cyan": {
+      "mode": "simple",
+      "size": [
+        100,
+        102
+      ],
+      "origin": [
+        50,
+        51
+      ],
+      "png": "PNG/turn/rim-cyan.png",
+      "svg": "SVG/turn/rim-cyan.svg",
+      "rect": [
+        4,
+        764,
+        200,
+        204
+      ],
+      "unityRect": [
+        4,
+        1080,
+        200,
+        204
+      ]
+    },
+    "turn/face-waiting": {
+      "mode": "simple",
+      "size": [
+        100,
+        102
+      ],
+      "origin": [
+        50,
+        51
+      ],
+      "png": "PNG/turn/face-waiting.png",
+      "svg": "SVG/turn/face-waiting.svg",
+      "rect": [
+        420,
+        626,
+        200,
+        204
+      ],
+      "unityRect": [
+        420,
+        1218,
+        200,
+        204
+      ]
+    },
+    "turn/face-ready": {
+      "mode": "simple",
+      "size": [
+        100,
+        102
+      ],
+      "origin": [
+        50,
+        51
+      ],
+      "png": "PNG/turn/face-ready.png",
+      "svg": "SVG/turn/face-ready.svg",
+      "rect": [
+        628,
+        774,
+        200,
+        204
+      ],
+      "unityRect": [
+        628,
+        1070,
+        200,
+        204
+      ]
+    },
+    "turn/face-bonus": {
+      "mode": "simple",
+      "size": [
+        100,
+        102
+      ],
+      "origin": [
+        50,
+        51
+      ],
+      "png": "PNG/turn/face-bonus.png",
+      "svg": "SVG/turn/face-bonus.svg",
+      "rect": [
+        212,
+        838,
+        200,
+        204
+      ],
+      "unityRect": [
+        212,
+        1006,
+        200,
+        204
+      ]
+    },
+    "turn/gloss": {
+      "mode": "simple",
+      "size": [
+        100,
+        102
+      ],
+      "origin": [
+        50,
+        51
+      ],
+      "png": "PNG/turn/gloss.png",
+      "svg": "SVG/turn/gloss.svg",
+      "rect": [
+        4,
+        976,
+        200,
+        204
+      ],
+      "unityRect": [
+        4,
+        868,
+        200,
+        204
+      ]
+    },
+    "turn/hourglass": {
+      "mode": "simple",
+      "size": [
+        68,
+        68
+      ],
+      "origin": [
+        34,
+        34
+      ],
+      "png": "PNG/turn/hourglass.png",
+      "svg": "SVG/turn/hourglass.svg",
+      "rect": [
+        804,
+        1270,
+        136,
+        136
+      ],
+      "unityRect": [
+        804,
+        642,
+        136,
+        136
+      ]
+    },
+    "turn/counter": {
+      "mode": "simple",
+      "size": [
+        46,
+        46
+      ],
+      "origin": [
+        23,
+        23
+      ],
+      "png": "PNG/turn/counter.png",
+      "svg": "SVG/turn/counter.svg",
+      "rect": [
+        356,
+        316,
+        92,
+        92
+      ],
+      "unityRect": [
+        356,
+        1640,
+        92,
+        92
+      ]
+    },
+    "turn/rule": {
+      "mode": "simple",
+      "size": [
+        182,
+        8
+      ],
+      "origin": [
+        91,
+        4
+      ],
+      "png": "PNG/turn/rule.png",
+      "svg": "SVG/turn/rule.svg",
+      "rect": [
+        1568,
+        94,
+        364,
+        16
+      ],
+      "unityRect": [
+        1568,
+        1938,
+        364,
+        16
+      ]
+    },
+    "turn/diamond": {
+      "mode": "simple",
+      "size": [
+        14,
+        14
+      ],
+      "origin": [
+        7,
+        7
+      ],
+      "png": "PNG/turn/diamond.png",
+      "svg": "SVG/turn/diamond.svg",
+      "rect": [
+        316,
+        548,
+        28,
+        28
+      ],
+      "unityRect": [
+        316,
+        1472,
+        28,
+        28
+      ]
+    },
+    "turn/times-two": {
+      "mode": "simple",
+      "size": [
+        70,
+        58
+      ],
+      "origin": [
+        35,
+        29
+      ],
+      "png": "PNG/turn/times-two.png",
+      "svg": "SVG/turn/times-two.svg",
+      "rect": [
+        1876,
+        382,
+        140,
+        116
+      ],
+      "unityRect": [
+        1876,
+        1550,
+        140,
+        116
+      ]
+    },
+    "turn/plus-one": {
+      "mode": "simple",
+      "size": [
+        70,
+        58
+      ],
+      "origin": [
+        35,
+        29
+      ],
+      "png": "PNG/turn/plus-one.png",
+      "svg": "SVG/turn/plus-one.svg",
+      "rect": [
+        1012,
+        1170,
+        140,
+        116
+      ],
+      "unityRect": [
+        1012,
+        762,
+        140,
+        116
+      ]
+    },
+    "quest/shadow": {
+      "mode": "sliced",
+      "size": [
+        100,
+        104
+      ],
+      "border": [
+        66,
+        74,
+        66,
+        66
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/quest/shadow.png",
+      "svg": "SVG/quest/shadow.svg",
+      "rect": [
+        984,
+        442,
+        200,
+        208
+      ],
+      "unityRect": [
+        984,
+        1398,
+        200,
+        208
+      ]
+    },
+    "quest/rim": {
+      "mode": "sliced",
+      "size": [
+        100,
+        104
+      ],
+      "border": [
+        66,
+        74,
+        66,
+        66
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/quest/rim.png",
+      "svg": "SVG/quest/rim.svg",
+      "rect": [
+        4,
+        548,
+        200,
+        208
+      ],
+      "unityRect": [
+        4,
+        1292,
+        200,
+        208
+      ]
+    },
+    "quest/body": {
+      "mode": "sliced",
+      "size": [
+        100,
+        104
+      ],
+      "border": [
+        66,
+        74,
+        66,
+        66
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/quest/body.png",
+      "svg": "SVG/quest/body.svg",
+      "rect": [
+        628,
+        558,
+        200,
+        208
+      ],
+      "unityRect": [
+        628,
+        1282,
+        200,
+        208
+      ]
+    },
+    "quest/keyline": {
+      "mode": "sliced",
+      "size": [
+        100,
+        104
+      ],
+      "border": [
+        66,
+        74,
+        66,
+        66
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/quest/keyline.png",
+      "svg": "SVG/quest/keyline.svg",
+      "rect": [
+        1192,
+        554,
+        200,
+        208
+      ],
+      "unityRect": [
+        1192,
+        1286,
+        200,
+        208
+      ]
+    },
+    "quest/rail": {
+      "mode": "sliced",
+      "size": [
+        60,
+        8
+      ],
+      "border": [
+        10,
+        0,
+        10,
+        0
+      ],
+      "png": "PNG/quest/rail.png",
+      "svg": "SVG/quest/rail.svg",
+      "rect": [
+        1876,
+        506,
+        120,
+        16
+      ],
+      "unityRect": [
+        1876,
+        1526,
+        120,
+        16
+      ]
+    },
+    "quest/card-shadow": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/quest/card-shadow.png",
+      "svg": "SVG/quest/card-shadow.svg",
+      "rect": [
+        1236,
+        850,
+        184,
+        192
+      ],
+      "unityRect": [
+        1236,
+        1006,
+        184,
+        192
+      ]
+    },
+    "quest/card-face": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/quest/card-face.png",
+      "svg": "SVG/quest/card-face.svg",
+      "rect": [
+        1028,
+        970,
+        184,
+        192
+      ],
+      "unityRect": [
+        1028,
+        886,
+        184,
+        192
+      ]
+    },
+    "quest/corner": {
+      "mode": "simple",
+      "size": [
+        56,
+        56
+      ],
+      "png": "PNG/quest/corner.png",
+      "svg": "SVG/quest/corner.svg",
+      "rect": [
+        188,
+        1438,
+        112,
+        112
+      ],
+      "unityRect": [
+        188,
+        498,
+        112,
+        112
+      ]
+    },
+    "quest/card-jade": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/quest/card-jade.png",
+      "svg": "SVG/quest/card-jade.svg",
+      "rect": [
+        820,
+        1070,
+        184,
+        192
+      ],
+      "unityRect": [
+        820,
+        786,
+        184,
+        192
+      ]
+    },
+    "quest/slot-jade": {
+      "mode": "simple",
+      "size": [
+        88,
+        88
+      ],
+      "origin": [
+        44,
+        44
+      ],
+      "png": "PNG/quest/slot-jade.png",
+      "svg": "SVG/quest/slot-jade.svg",
+      "rect": [
+        1748,
+        930,
+        176,
+        176
+      ],
+      "unityRect": [
+        1748,
+        942,
+        176,
+        176
+      ]
+    },
+    "quest/fill-jade": {
+      "mode": "sliced",
+      "size": [
+        32,
+        12
+      ],
+      "border": [
+        14,
+        0,
+        14,
+        0
+      ],
+      "png": "PNG/quest/fill-jade.png",
+      "svg": "SVG/quest/fill-jade.svg",
+      "rect": [
+        308,
+        1438,
+        64,
+        24
+      ],
+      "unityRect": [
+        308,
+        586,
+        64,
+        24
+      ]
+    },
+    "quest/card-azure": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/quest/card-azure.png",
+      "svg": "SVG/quest/card-azure.svg",
+      "rect": [
+        612,
+        1186,
+        184,
+        192
+      ],
+      "unityRect": [
+        612,
+        670,
+        184,
+        192
+      ]
+    },
+    "quest/slot-azure": {
+      "mode": "simple",
+      "size": [
+        88,
+        88
+      ],
+      "origin": [
+        44,
+        44
+      ],
+      "png": "PNG/quest/slot-azure.png",
+      "svg": "SVG/quest/slot-azure.svg",
+      "rect": [
+        1428,
+        1038,
+        176,
+        176
+      ],
+      "unityRect": [
+        1428,
+        834,
+        176,
+        176
+      ]
+    },
+    "quest/fill-azure": {
+      "mode": "sliced",
+      "size": [
+        32,
+        12
+      ],
+      "border": [
+        14,
+        0,
+        14,
+        0
+      ],
+      "png": "PNG/quest/fill-azure.png",
+      "svg": "SVG/quest/fill-azure.svg",
+      "rect": [
+        308,
+        1470,
+        64,
+        24
+      ],
+      "unityRect": [
+        308,
+        554,
+        64,
+        24
+      ]
+    },
+    "quest/card-ember": {
+      "mode": "sliced",
+      "size": [
+        92,
+        96
+      ],
+      "border": [
+        58,
+        66,
+        58,
+        58
+      ],
+      "origin": [
+        4,
+        4
+      ],
+      "png": "PNG/quest/card-ember.png",
+      "svg": "SVG/quest/card-ember.svg",
+      "rect": [
+        404,
+        1230,
+        184,
+        192
+      ],
+      "unityRect": [
+        404,
+        626,
+        184,
+        192
+      ]
+    },
+    "quest/slot-ember": {
+      "mode": "simple",
+      "size": [
+        88,
+        88
+      ],
+      "origin": [
+        44,
+        44
+      ],
+      "png": "PNG/quest/slot-ember.png",
+      "svg": "SVG/quest/slot-ember.svg",
+      "rect": [
+        1220,
+        1050,
+        176,
+        176
+      ],
+      "unityRect": [
+        1220,
+        822,
+        176,
+        176
+      ]
+    },
+    "quest/fill-ember": {
+      "mode": "sliced",
+      "size": [
+        32,
+        12
+      ],
+      "border": [
+        14,
+        0,
+        14,
+        0
+      ],
+      "png": "PNG/quest/fill-ember.png",
+      "svg": "SVG/quest/fill-ember.svg",
+      "rect": [
+        308,
+        1502,
+        64,
+        24
+      ],
+      "unityRect": [
+        308,
+        522,
+        64,
+        24
+      ]
+    },
+    "quest/track": {
+      "mode": "sliced",
+      "size": [
+        48,
+        22
+      ],
+      "border": [
+        26,
+        0,
+        26,
+        0
+      ],
+      "png": "PNG/quest/track.png",
+      "svg": "SVG/quest/track.svg",
+      "rect": [
+        212,
+        548,
+        96,
+        44
+      ],
+      "unityRect": [
+        212,
+        1456,
+        96,
+        44
+      ]
+    },
+    "quest/reward": {
+      "mode": "sliced",
+      "size": [
+        54,
+        40
+      ],
+      "border": [
+        28,
+        0,
+        28,
+        0
+      ],
+      "png": "PNG/quest/reward.png",
+      "svg": "SVG/quest/reward.svg",
+      "rect": [
+        1400,
+        554,
+        108,
+        80
+      ],
+      "unityRect": [
+        1400,
+        1414,
+        108,
+        80
+      ]
+    },
+    "quest/lock": {
+      "mode": "simple",
+      "size": [
+        34,
+        40
+      ],
+      "origin": [
+        17,
+        20
+      ],
+      "png": "PNG/quest/lock.png",
+      "svg": "SVG/quest/lock.svg",
+      "rect": [
+        1976,
+        730,
+        68,
+        80
+      ],
+      "unityRect": [
+        1976,
+        1238,
+        68,
+        80
+      ]
+    },
+    "quest/medal": {
+      "mode": "simple",
+      "size": [
+        40,
+        50
+      ],
+      "origin": [
+        20,
+        25
+      ],
+      "png": "PNG/quest/medal.png",
+      "svg": "SVG/quest/medal.svg",
+      "rect": [
+        1044,
+        658,
+        80,
+        100
+      ],
+      "unityRect": [
+        1044,
+        1290,
+        80,
+        100
+      ]
+    },
+    "quest/axe": {
+      "mode": "simple",
+      "size": [
+        76,
+        76
+      ],
+      "origin": [
+        38,
+        38
+      ],
+      "png": "PNG/quest/axe.png",
+      "svg": "SVG/quest/axe.svg",
+      "rect": [
+        1876,
+        222,
+        152,
+        152
+      ],
+      "unityRect": [
+        1876,
+        1674,
+        152,
+        152
+      ]
+    },
+    "digits/0": {
+      "mode": "glyph",
+      "size": [
+        40,
+        60
+      ],
+      "origin": [
+        20,
+        30
+      ],
+      "png": "PNG/digits/0.png",
+      "svg": "SVG/digits/0.svg",
+      "rect": [
+        1932,
+        930,
+        80,
+        120
+      ],
+      "unityRect": [
+        1932,
+        998,
+        80,
+        120
+      ]
+    },
+    "digits/1": {
+      "mode": "glyph",
+      "size": [
+        40,
+        60
+      ],
+      "origin": [
+        20,
+        30
+      ],
+      "png": "PNG/digits/1.png",
+      "svg": "SVG/digits/1.svg",
+      "rect": [
+        1932,
+        1058,
+        80,
+        120
+      ],
+      "unityRect": [
+        1932,
+        870,
+        80,
+        120
+      ]
+    },
+    "digits/2": {
+      "mode": "glyph",
+      "size": [
+        40,
+        60
+      ],
+      "origin": [
+        20,
+        30
+      ],
+      "png": "PNG/digits/2.png",
+      "svg": "SVG/digits/2.svg",
+      "rect": [
+        1740,
+        1114,
+        80,
+        120
+      ],
+      "unityRect": [
+        1740,
+        814,
+        80,
+        120
+      ]
+    },
+    "digits/3": {
+      "mode": "glyph",
+      "size": [
+        40,
+        60
+      ],
+      "origin": [
+        20,
+        30
+      ],
+      "png": "PNG/digits/3.png",
+      "svg": "SVG/digits/3.svg",
+      "rect": [
+        1828,
+        1114,
+        80,
+        120
+      ],
+      "unityRect": [
+        1828,
+        814,
+        80,
+        120
+      ]
+    },
+    "digits/4": {
+      "mode": "glyph",
+      "size": [
+        40,
+        60
+      ],
+      "origin": [
+        20,
+        30
+      ],
+      "png": "PNG/digits/4.png",
+      "svg": "SVG/digits/4.svg",
+      "rect": [
+        1612,
+        1174,
+        80,
+        120
+      ],
+      "unityRect": [
+        1612,
+        754,
+        80,
+        120
+      ]
+    },
+    "digits/5": {
+      "mode": "glyph",
+      "size": [
+        40,
+        60
+      ],
+      "origin": [
+        20,
+        30
+      ],
+      "png": "PNG/digits/5.png",
+      "svg": "SVG/digits/5.svg",
+      "rect": [
+        1916,
+        1186,
+        80,
+        120
+      ],
+      "unityRect": [
+        1916,
+        742,
+        80,
+        120
+      ]
+    },
+    "digits/6": {
+      "mode": "glyph",
+      "size": [
+        40,
+        60
+      ],
+      "origin": [
+        20,
+        30
+      ],
+      "png": "PNG/digits/6.png",
+      "svg": "SVG/digits/6.svg",
+      "rect": [
+        1404,
+        1222,
+        80,
+        120
+      ],
+      "unityRect": [
+        1404,
+        706,
+        80,
+        120
+      ]
+    },
+    "digits/7": {
+      "mode": "glyph",
+      "size": [
+        40,
+        60
+      ],
+      "origin": [
+        20,
+        30
+      ],
+      "png": "PNG/digits/7.png",
+      "svg": "SVG/digits/7.svg",
+      "rect": [
+        1492,
+        1222,
+        80,
+        120
+      ],
+      "unityRect": [
+        1492,
+        706,
+        80,
+        120
+      ]
+    },
+    "digits/8": {
+      "mode": "glyph",
+      "size": [
+        40,
+        60
+      ],
+      "origin": [
+        20,
+        30
+      ],
+      "png": "PNG/digits/8.png",
+      "svg": "SVG/digits/8.svg",
+      "rect": [
+        380,
+        1430,
+        80,
+        120
+      ],
+      "unityRect": [
+        380,
+        498,
+        80,
+        120
+      ]
+    },
+    "digits/9": {
+      "mode": "glyph",
+      "size": [
+        40,
+        60
+      ],
+      "origin": [
+        20,
+        30
+      ],
+      "png": "PNG/digits/9.png",
+      "svg": "SVG/digits/9.svg",
+      "rect": [
+        468,
+        1430,
+        80,
+        120
+      ],
+      "unityRect": [
+        468,
+        498,
+        80,
+        120
+      ]
+    },
+    "labels/floor-ru": {
+      "mode": "reference",
+      "size": [
+        140,
+        56
+      ],
+      "origin": [
+        70,
+        28
+      ],
+      "role": "Этаж",
+      "png": "PNG/labels/floor-ru.png",
+      "svg": "SVG/labels/floor-ru.svg",
+      "rect": [
+        1560,
+        530,
+        280,
+        112
+      ],
+      "unityRect": [
+        1560,
+        1406,
+        280,
+        112
+      ]
+    },
+    "labels/berserker-ru": {
+      "mode": "reference",
+      "size": [
+        170,
+        50
+      ],
+      "origin": [
+        85,
+        25
+      ],
+      "role": "Берсерк",
+      "png": "PNG/labels/berserker-ru.png",
+      "svg": "SVG/labels/berserker-ru.svg",
+      "rect": [
+        356,
+        422,
+        340,
+        100
+      ],
+      "unityRect": [
+        356,
+        1526,
+        340,
+        100
+      ]
+    },
+    "labels/guardian-ru": {
+      "mode": "reference",
+      "size": [
+        154,
+        52
+      ],
+      "origin": [
+        77,
+        26
+      ],
+      "role": "Страж",
+      "png": "PNG/labels/guardian-ru.png",
+      "svg": "SVG/labels/guardian-ru.svg",
+      "rect": [
+        1252,
+        134,
+        308,
+        104
+      ],
+      "unityRect": [
+        1252,
+        1810,
+        308,
+        104
+      ]
+    },
+    "labels/thrower-ru": {
+      "mode": "reference",
+      "size": [
+        180,
+        48
+      ],
+      "origin": [
+        90,
+        24
+      ],
+      "role": "Метатель",
+      "png": "PNG/labels/thrower-ru.png",
+      "svg": "SVG/labels/thrower-ru.svg",
+      "rect": [
+        1568,
+        118,
+        360,
+        96
+      ],
+      "unityRect": [
+        1568,
+        1834,
+        360,
+        96
+      ]
+    },
+    "labels/double-ru": {
+      "mode": "reference",
+      "size": [
+        258,
+        51
+      ],
+      "origin": [
+        129,
+        25.5
+      ],
+      "role": "Двойной ход",
+      "png": "PNG/labels/double-ru.png",
+      "svg": "SVG/labels/double-ru.svg",
+      "rect": [
+        548,
+        4,
+        516,
+        102
+      ],
+      "unityRect": [
+        548,
+        1942,
+        516,
+        102
+      ]
+    },
+    "labels/remaining-ru": {
+      "mode": "reference",
+      "size": [
+        204,
+        41
+      ],
+      "origin": [
+        102,
+        20.5
+      ],
+      "role": "Осталось ходов",
+      "png": "PNG/labels/remaining-ru.png",
+      "svg": "SVG/labels/remaining-ru.svg",
+      "rect": [
+        1568,
+        4,
+        408,
+        82
+      ],
+      "unityRect": [
+        1568,
+        1962,
+        408,
+        82
+      ]
+    },
+    "labels/ready-ru": {
+      "mode": "reference",
+      "size": [
+        268,
+        52
+      ],
+      "origin": [
+        134,
+        26
+      ],
+      "role": "Ходи дважды!",
+      "png": "PNG/labels/ready-ru.png",
+      "svg": "SVG/labels/ready-ru.svg",
+      "rect": [
+        4,
+        4,
+        536,
+        104
+      ],
+      "unityRect": [
+        4,
+        1940,
+        536,
+        104
+      ]
+    },
+    "labels/bonus-ru": {
+      "mode": "reference",
+      "size": [
+        244,
+        61
+      ],
+      "origin": [
+        122,
+        30.5
+      ],
+      "role": "Ещё ход!",
+      "png": "PNG/labels/bonus-ru.png",
+      "svg": "SVG/labels/bonus-ru.svg",
+      "rect": [
+        1072,
+        4,
+        488,
+        122
+      ],
+      "unityRect": [
+        1072,
+        1922,
+        488,
+        122
+      ]
+    },
+    "labels/menu-ru": {
+      "mode": "reference",
+      "size": [
+        136,
+        54
+      ],
+      "origin": [
+        68,
+        27
+      ],
+      "role": "Меню",
+      "png": "PNG/labels/menu-ru.png",
+      "svg": "SVG/labels/menu-ru.svg",
+      "rect": [
+        704,
+        442,
+        272,
+        108
+      ],
+      "unityRect": [
+        704,
+        1498,
+        272,
+        108
+      ]
+    },
+    "labels/quests-ru": {
+      "mode": "reference",
+      "size": [
+        170,
+        58
+      ],
+      "origin": [
+        85,
+        29
+      ],
+      "role": "Квесты",
+      "png": "PNG/labels/quests-ru.png",
+      "svg": "SVG/labels/quests-ru.svg",
+      "rect": [
+        4,
+        424,
+        340,
+        116
+      ],
+      "unityRect": [
+        4,
+        1508,
+        340,
+        116
+      ]
+    },
+    "labels/medal-ru": {
+      "mode": "reference",
+      "size": [
+        134,
+        44
+      ],
+      "origin": [
+        67,
+        22
+      ],
+      "role": "Медаль",
+      "png": "PNG/labels/medal-ru.png",
+      "svg": "SVG/labels/medal-ru.svg",
+      "rect": [
+        352,
+        530,
+        268,
+        88
+      ],
+      "unityRect": [
+        352,
+        1430,
+        268,
+        88
+      ]
+    }
+  }
+}

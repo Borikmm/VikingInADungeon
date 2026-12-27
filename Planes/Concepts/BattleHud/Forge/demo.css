@@ -1,0 +1,47 @@
+main{width:min(calc(100% - 32px),max(1000px,calc((100dvh - 180px)*16/9)),1920px)}
+h1{margin:0 auto 0 0}
+.paths,.controls,.floor,.extra{display:flex;align-items:center;gap:6px}
+.paths{gap:8px}
+.source{margin-left:auto;color:var(--gold)}
+.paths button{min-width:118px;padding:0 15px}
+.paths button::before{content:"";width:11px;height:11px;background:var(--tone);border-radius:50%;box-shadow:0 0 0 2px #03091077}
+[data-path="Berserker"]{--tone:#ff715b;--active:#9b1d1b}
+[data-path="Guardian"]{--tone:#6db8ff;--active:#174eab}
+[data-path="Thrower"]{--tone:#82ed76;--active:#11672f}
+.paths button[aria-pressed=true]{background:var(--active);border-color:var(--tone);color:white;box-shadow:inset 0 2px 0 #ffffff31}
+.controls{margin:12px 0;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.floor label{margin-right:7px;color:var(--gold)}
+.floor button{width:37px;font-size:21px}
+.floor input{appearance:textfield;border:1px solid var(--line);border-radius:8px;background:#070f20;color:#fff4db;font:inherit;width:60px;height:42px;text-align:center;font-size:18px}
+.floor input::-webkit-inner-spin-button,.floor input::-webkit-outer-spin-button{appearance:none}
+.extra button{padding:0 12px;color:var(--soft)}
+.extra button[aria-pressed=true]{color:var(--gold);background:#35261a;border-color:var(--gold)}
+#center{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #6df7ff;transform:translateX(-1px);filter:drop-shadow(0 0 2px black);pointer-events:none}
+#scene canvas{pointer-events:none}
+footer{font-size:13px}
+@media(max-width:1100px){
+  main{width:calc(100% - 20px)}
+  .extra button{padding:0 8px}
+  .modes button{padding:0 8px}
+}
+@media(max-width:875px){
+  .modes{order:3;flex:1;min-width:100%}.modes button{flex:1}
+  .paths button{min-width:0;padding:0 10px}
+  header{gap:7px}
+}
+@media(max-width:645px){
+  .paths{order:3;width:100%;gap:5px}.paths button{flex:1;min-height:36px;font-size:12px;padding:0 4px;gap:5px}
+  .paths button::before{width:8px;height:8px}
+  .controls{gap:7px;margin:8px 0}
+  .floor,.extra{gap:4px;font-size:12px}
+  .floor button{min-height:34px;width:29px;font-size:17px}
+  .floor input{height:34px;width:42px;font-size:16px}
+  .floor label{margin-right:1px}
+  .extra button{min-height:34px;padding:0 6px}
+  .modes{display:grid;grid-template-columns:repeat(4,auto);gap:0}
+  .modes button{font-size:clamp(10px,2.85vw,13px);padding:0 2px;white-space:nowrap}
+  footer{font-size:12px}
+}
+@media(max-width:359px){main{width:calc(100% - 10px)}.extra button{padding:0 4px}.controls{gap:4px}}
+body.capture .controls{display:none}
+body.capture main{width:100%;max-width:none}

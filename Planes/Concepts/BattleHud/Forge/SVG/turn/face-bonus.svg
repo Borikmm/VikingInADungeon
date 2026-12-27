@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="204" viewBox="-50 -51 100 102" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="violet" x2=".23" y2="1"><stop stop-color="#ffd8ff"/>
+    <stop offset=".38" stop-color="#c38bff"/><stop offset=".84" stop-color="#7831c2"/>
+    <stop offset="1" stop-color="#430a5e"/></linearGradient></defs>
+<circle cx="0" cy="0" r="37" fill="url(#violet)" stroke="#100e19" stroke-width="2.6"/>
+</svg>

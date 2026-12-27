@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="344" height="300" viewBox="0 0 172 150" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="rim" x2="0" y2="1"><stop offset="0" stop-color="#fffbbe"/><stop offset="0.25" stop-color="#ffd954"/><stop offset="0.5" stop-color="#ba6311"/><stop offset="0.75" stop-color="#ffcb49"/><stop offset="1" stop-color="#ffeb93"/></linearGradient></defs>
+<path d="M74 12H145L163 30V120L145 138H74" fill="none" stroke="url(#rim)" stroke-width="7" opacity="1" />
+</svg>

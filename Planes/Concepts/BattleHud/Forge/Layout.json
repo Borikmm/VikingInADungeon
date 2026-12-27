@@ -1,0 +1,2377 @@
+{
+  "schema": 1,
+  "canvas": [
+    1920,
+    1080
+  ],
+  "units": "top-left, x right y down, logical pixels",
+  "atlas": "BattleHud.json",
+  "alignment": "Floor anchored at top center with zero horizontal offset. Center the measured floor label and number as a pair. Preserve 12 units between visible contours.",
+  "anchors": {
+    "health": [
+      0,
+      0,
+      580,
+      150
+    ],
+    "path": [
+      15,
+      150,
+      228,
+      70
+    ],
+    "tree": [
+      287,
+      185
+    ],
+    "floor": [
+      828,
+      12,
+      264,
+      95
+    ],
+    "turn": [
+      1127,
+      11,
+      377,
+      104
+    ],
+    "report": [
+      601,
+      12,
+      204,
+      95
+    ],
+    "help": [
+      1542,
+      10,
+      108,
+      94
+    ],
+    "menu": [
+      1677,
+      12,
+      219,
+      91
+    ],
+    "quests": [
+      1566,
+      145,
+      335,
+      784
+    ]
+  },
+  "order": [
+    "Health",
+    "ClassName",
+    "Tree",
+    "Floor",
+    "DoubleTurn",
+    "Help",
+    "Pause",
+    "QuestPanel",
+    "Quests",
+    "Goal0",
+    "Goal1",
+    "Goal2"
+  ],
+  "groups": {
+    "Health": [
+      {
+        "group": "Health",
+        "id": "health/outer",
+        "box": [
+          0,
+          0,
+          580,
+          150
+        ]
+      },
+      {
+        "group": "Health",
+        "id": "health/rim",
+        "box": [
+          0,
+          0,
+          580,
+          150
+        ]
+      },
+      {
+        "group": "Health",
+        "id": "health/inset",
+        "box": [
+          0,
+          0,
+          580,
+          150
+        ]
+      },
+      {
+        "group": "Health",
+        "id": "health/portrait-edge",
+        "box": [
+          3,
+          0,
+          150,
+          150
+        ]
+      },
+      {
+        "group": "Health",
+        "id": "health/portrait-rim",
+        "box": [
+          3,
+          0,
+          150,
+          150
+        ]
+      },
+      {
+        "group": "Health",
+        "id": "frame/spark",
+        "box": [
+          26.3,
+          14.9,
+          15.4,
+          18.2
+        ]
+      }
+    ],
+    "Tree": [
+      {
+        "group": "Tree",
+        "id": "path/tree-shadow",
+        "box": [
+          243,
+          140,
+          88,
+          90
+        ]
+      },
+      {
+        "group": "Tree",
+        "id": "path/tree-rim",
+        "box": [
+          243,
+          140,
+          88,
+          90
+        ]
+      },
+      {
+        "group": "Tree",
+        "id": "path/tree-face",
+        "box": [
+          243,
+          140,
+          88,
+          90
+        ]
+      },
+      {
+        "group": "Tree",
+        "id": "path/tree-rune",
+        "box": [
+          262,
+          155,
+          50,
+          60
+        ]
+      },
+      {
+        "group": "Tree",
+        "id": "path/gem-blue",
+        "box": [
+          258,
+          168,
+          20,
+          20
+        ]
+      },
+      {
+        "group": "Tree",
+        "id": "path/gem-green",
+        "box": [
+          296,
+          168,
+          20,
+          20
+        ]
+      },
+      {
+        "group": "Tree",
+        "id": "path/gem-red",
+        "box": [
+          277,
+          156,
+          20,
+          20
+        ]
+      }
+    ],
+    "Help": [
+      {
+        "group": "Help",
+        "id": "frame/shadow",
+        "box": [
+          1538,
+          6,
+          116,
+          106
+        ]
+      },
+      {
+        "group": "Help",
+        "id": "frame/rim-gold",
+        "box": [
+          1538,
+          6,
+          116,
+          106
+        ]
+      },
+      {
+        "group": "Help",
+        "id": "frame/enamel",
+        "box": [
+          1538,
+          6,
+          116,
+          106
+        ]
+      },
+      {
+        "group": "Help",
+        "id": "frame/hatch",
+        "tile": [
+          1550,
+          18,
+          92,
+          78
+        ],
+        "cut": 15
+      },
+      {
+        "group": "Help",
+        "id": "frame/keyline",
+        "box": [
+          1538,
+          6,
+          116,
+          106
+        ]
+      },
+      {
+        "group": "Help",
+        "id": "frame/corner",
+        "box": [
+          1542,
+          10,
+          48,
+          38
+        ]
+      },
+      {
+        "group": "Help",
+        "id": "frame/corner",
+        "box": [
+          1602,
+          66,
+          48,
+          38
+        ],
+        "flip": "xy"
+      },
+      {
+        "group": "Help",
+        "id": "buttons/question",
+        "box": [
+          1566.24,
+          14.08,
+          59.52,
+          81.84
+        ]
+      },
+      {
+        "group": "Help",
+        "id": "frame/spark",
+        "box": [
+          1552.74,
+          17.42,
+          14.52,
+          17.16
+        ]
+      }
+    ],
+    "Pause": [
+      {
+        "group": "Pause",
+        "id": "frame/shadow",
+        "box": [
+          1673,
+          8,
+          227,
+          103
+        ]
+      },
+      {
+        "group": "Pause",
+        "id": "frame/rim-gold",
+        "box": [
+          1673,
+          8,
+          227,
+          103
+        ]
+      },
+      {
+        "group": "Pause",
+        "id": "frame/steel",
+        "box": [
+          1673,
+          8,
+          227,
+          103
+        ]
+      },
+      {
+        "group": "Pause",
+        "id": "frame/hatch",
+        "tile": [
+          1685,
+          20,
+          203,
+          75
+        ],
+        "cut": 15
+      },
+      {
+        "group": "Pause",
+        "id": "frame/keyline",
+        "box": [
+          1673,
+          8,
+          227,
+          103
+        ]
+      },
+      {
+        "group": "Pause",
+        "id": "frame/corner",
+        "box": [
+          1677,
+          12,
+          48,
+          38
+        ]
+      },
+      {
+        "group": "Pause",
+        "id": "frame/corner",
+        "box": [
+          1848,
+          65,
+          48,
+          38
+        ],
+        "flip": "xy"
+      },
+      {
+        "group": "Pause",
+        "id": "buttons/menu",
+        "box": [
+          1704,
+          39,
+          40,
+          36
+        ]
+      },
+      {
+        "group": "Pause",
+        "key": "menu",
+        "value": "Меню",
+        "centerX": 1809,
+        "baseline": 68.9,
+        "size": 34,
+        "color": "#fff9df",
+        "stroke": 2.4,
+        "limit": 115
+      }
+    ],
+    "QuestPanel": [
+      {
+        "group": "QuestPanel",
+        "id": "quest/shadow",
+        "box": [
+          1562,
+          141,
+          343,
+          796
+        ]
+      },
+      {
+        "group": "QuestPanel",
+        "id": "quest/rim",
+        "box": [
+          1562,
+          141,
+          343,
+          796
+        ]
+      },
+      {
+        "group": "QuestPanel",
+        "id": "quest/body",
+        "box": [
+          1562,
+          141,
+          343,
+          796
+        ]
+      },
+      {
+        "group": "QuestPanel",
+        "id": "quest/keyline",
+        "box": [
+          1562,
+          141,
+          343,
+          796
+        ]
+      },
+      {
+        "group": "QuestPanel",
+        "id": "quest/rail",
+        "box": [
+          1594,
+          249,
+          279,
+          8
+        ]
+      }
+    ],
+    "Quests": [
+      {
+        "group": "Quests",
+        "id": "frame/shadow",
+        "box": [
+          1579.5,
+          158,
+          308,
+          90
+        ]
+      },
+      {
+        "group": "Quests",
+        "id": "frame/rim-gold",
+        "box": [
+          1579.5,
+          158,
+          308,
+          90
+        ]
+      },
+      {
+        "group": "Quests",
+        "id": "frame/enamel",
+        "box": [
+          1579.5,
+          158,
+          308,
+          90
+        ]
+      },
+      {
+        "group": "Quests",
+        "id": "frame/hatch",
+        "tile": [
+          1591.5,
+          170,
+          284,
+          62
+        ],
+        "cut": 15
+      },
+      {
+        "group": "Quests",
+        "id": "frame/keyline",
+        "box": [
+          1579.5,
+          158,
+          308,
+          90
+        ]
+      },
+      {
+        "group": "Quests",
+        "id": "frame/corner",
+        "box": [
+          1583.5,
+          162,
+          48,
+          38
+        ]
+      },
+      {
+        "group": "Quests",
+        "id": "frame/corner",
+        "box": [
+          1835.5,
+          202,
+          48,
+          38
+        ],
+        "flip": "xy"
+      },
+      {
+        "group": "Quests",
+        "id": "buttons/scroll",
+        "box": [
+          1603,
+          172.02,
+          63,
+          57.96
+        ]
+      },
+      {
+        "group": "Quests",
+        "key": "quests",
+        "value": "Квесты",
+        "centerX": 1741.5,
+        "baseline": 213.3,
+        "size": 38,
+        "color": "#fff9df",
+        "stroke": 3,
+        "limit": 148
+      },
+      {
+        "group": "Quests",
+        "id": "buttons/arrows",
+        "box": [
+          1823.94,
+          188.58,
+          33.12,
+          24.84
+        ]
+      }
+    ],
+    "Goal0": [
+      {
+        "group": "Goal0",
+        "id": "quest/card-shadow",
+        "box": [
+          1578.5,
+          262,
+          310,
+          215
+        ]
+      },
+      {
+        "group": "Goal0",
+        "id": "quest/card-face",
+        "box": [
+          1578.5,
+          262,
+          310,
+          215
+        ]
+      },
+      {
+        "group": "Goal0",
+        "id": "quest/card-jade",
+        "box": [
+          1578.5,
+          262,
+          310,
+          215
+        ]
+      },
+      {
+        "group": "Goal0",
+        "id": "quest/corner",
+        "box": [
+          1582.5,
+          266,
+          56,
+          56
+        ]
+      },
+      {
+        "id": "quest/corner",
+        "group": "Goal0",
+        "box": [
+          1828.5,
+          266,
+          56,
+          56
+        ],
+        "flip": "x"
+      },
+      {
+        "group": "Goal0",
+        "id": "quest/slot-jade",
+        "box": [
+          1595.5,
+          278,
+          88,
+          88
+        ]
+      },
+      {
+        "group": "Goal0",
+        "id": "quest/axe",
+        "box": [
+          1601.5,
+          284,
+          76,
+          76
+        ]
+      },
+      {
+        "group": "Goal0",
+        "id": "frame/spark",
+        "box": [
+          1613.34,
+          297.72,
+          12.32,
+          14.56
+        ]
+      },
+      {
+        "group": "Goal0",
+        "id": "frame/spark",
+        "box": [
+          1657.33,
+          327.89,
+          10.34,
+          12.22
+        ]
+      },
+      {
+        "group": "Goal0",
+        "key": "goal0Line0",
+        "value": "Победи 12",
+        "centerX": 1778.5,
+        "baseline": 302.625,
+        "size": 27.5,
+        "color": "#fff9df",
+        "stroke": 2,
+        "limit": 182
+      },
+      {
+        "group": "Goal0",
+        "key": "goal0Line1",
+        "value": "врагов",
+        "centerX": 1778.5,
+        "baseline": 330.625,
+        "size": 27.5,
+        "color": "#fff9df",
+        "stroke": 2,
+        "limit": 182
+      },
+      {
+        "group": "Goal0",
+        "key": "goal0Line2",
+        "value": "с топором",
+        "centerX": 1778.5,
+        "baseline": 358.625,
+        "size": 27.5,
+        "color": "#fff9df",
+        "stroke": 2,
+        "limit": 182
+      },
+      {
+        "group": "Goal0",
+        "key": "progress0",
+        "value": "0/12",
+        "centerX": 1645.5,
+        "baseline": 399.2,
+        "size": 32,
+        "color": "#59e2b9",
+        "stroke": 2.4,
+        "limit": 92
+      },
+      {
+        "group": "Goal0",
+        "id": "quest/track",
+        "box": [
+          1702.5,
+          377,
+          159,
+          22
+        ]
+      },
+      {
+        "group": "Goal0",
+        "id": "quest/reward",
+        "box": [
+          1605.5,
+          413,
+          256,
+          40
+        ]
+      },
+      {
+        "group": "Goal0",
+        "id": "quest/lock",
+        "box": [
+          1631.75,
+          417,
+          25.5,
+          30
+        ]
+      },
+      {
+        "group": "Goal0",
+        "id": "quest/medal",
+        "box": [
+          1666.5,
+          412,
+          32,
+          40
+        ]
+      },
+      {
+        "group": "Goal0",
+        "key": "reward0",
+        "value": "Медаль",
+        "centerX": 1765.5,
+        "baseline": 440.4,
+        "size": 24,
+        "color": "#ffce57",
+        "stroke": 1.5,
+        "limit": 0
+      }
+    ],
+    "Goal1": [
+      {
+        "group": "Goal1",
+        "id": "quest/card-shadow",
+        "box": [
+          1578.5,
+          478,
+          310,
+          215
+        ]
+      },
+      {
+        "group": "Goal1",
+        "id": "quest/card-face",
+        "box": [
+          1578.5,
+          478,
+          310,
+          215
+        ]
+      },
+      {
+        "group": "Goal1",
+        "id": "quest/card-azure",
+        "box": [
+          1578.5,
+          478,
+          310,
+          215
+        ]
+      },
+      {
+        "group": "Goal1",
+        "id": "quest/corner",
+        "box": [
+          1582.5,
+          482,
+          56,
+          56
+        ]
+      },
+      {
+        "id": "quest/corner",
+        "group": "Goal1",
+        "box": [
+          1828.5,
+          482,
+          56,
+          56
+        ],
+        "flip": "x"
+      },
+      {
+        "group": "Goal1",
+        "id": "quest/slot-azure",
+        "box": [
+          1595.5,
+          494,
+          88,
+          88
+        ]
+      },
+      {
+        "group": "Goal1",
+        "id": "buttons/scroll",
+        "box": [
+          1600,
+          501.66,
+          79,
+          72.68
+        ]
+      },
+      {
+        "group": "Goal1",
+        "key": "goal1Line0",
+        "value": "Выбери 2",
+        "centerX": 1778.5,
+        "baseline": 532.625,
+        "size": 27.5,
+        "color": "#fff9df",
+        "stroke": 2,
+        "limit": 182
+      },
+      {
+        "group": "Goal1",
+        "key": "goal1Line1",
+        "value": "таланта",
+        "centerX": 1778.5,
+        "baseline": 560.625,
+        "size": 27.5,
+        "color": "#fff9df",
+        "stroke": 2,
+        "limit": 182
+      },
+      {
+        "group": "Goal1",
+        "key": "progress1",
+        "value": "0/2",
+        "centerX": 1645.5,
+        "baseline": 615.2,
+        "size": 32,
+        "color": "#7bcbff",
+        "stroke": 2.4,
+        "limit": 92
+      },
+      {
+        "group": "Goal1",
+        "id": "quest/track",
+        "box": [
+          1702.5,
+          593,
+          159,
+          22
+        ]
+      },
+      {
+        "group": "Goal1",
+        "id": "quest/reward",
+        "box": [
+          1605.5,
+          629,
+          256,
+          40
+        ]
+      },
+      {
+        "group": "Goal1",
+        "id": "quest/lock",
+        "box": [
+          1631.75,
+          633,
+          25.5,
+          30
+        ]
+      },
+      {
+        "group": "Goal1",
+        "id": "quest/medal",
+        "box": [
+          1666.5,
+          628,
+          32,
+          40
+        ]
+      },
+      {
+        "group": "Goal1",
+        "key": "reward1",
+        "value": "Медаль",
+        "centerX": 1765.5,
+        "baseline": 656.4,
+        "size": 24,
+        "color": "#ffce57",
+        "stroke": 1.5,
+        "limit": 0
+      }
+    ],
+    "Goal2": [
+      {
+        "group": "Goal2",
+        "id": "quest/card-shadow",
+        "box": [
+          1578.5,
+          694,
+          310,
+          215
+        ]
+      },
+      {
+        "group": "Goal2",
+        "id": "quest/card-face",
+        "box": [
+          1578.5,
+          694,
+          310,
+          215
+        ]
+      },
+      {
+        "group": "Goal2",
+        "id": "quest/card-ember",
+        "box": [
+          1578.5,
+          694,
+          310,
+          215
+        ]
+      },
+      {
+        "group": "Goal2",
+        "id": "quest/corner",
+        "box": [
+          1582.5,
+          698,
+          56,
+          56
+        ]
+      },
+      {
+        "id": "quest/corner",
+        "group": "Goal2",
+        "box": [
+          1828.5,
+          698,
+          56,
+          56
+        ],
+        "flip": "x"
+      },
+      {
+        "group": "Goal2",
+        "id": "quest/slot-ember",
+        "box": [
+          1595.5,
+          710,
+          88,
+          88
+        ]
+      },
+      {
+        "group": "Goal2",
+        "id": "quest/axe",
+        "box": [
+          1601.5,
+          716,
+          76,
+          76
+        ]
+      },
+      {
+        "group": "Goal2",
+        "id": "frame/spark",
+        "box": [
+          1613.34,
+          729.72,
+          12.32,
+          14.56
+        ]
+      },
+      {
+        "group": "Goal2",
+        "id": "frame/spark",
+        "box": [
+          1657.33,
+          759.89,
+          10.34,
+          12.22
+        ]
+      },
+      {
+        "group": "Goal2",
+        "key": "goal2Line0",
+        "value": "Задень",
+        "centerX": 1778.5,
+        "baseline": 734.625,
+        "size": 27.5,
+        "color": "#fff9df",
+        "stroke": 2,
+        "limit": 182
+      },
+      {
+        "group": "Goal2",
+        "key": "goal2Line1",
+        "value": "двоих",
+        "centerX": 1778.5,
+        "baseline": 762.625,
+        "size": 27.5,
+        "color": "#fff9df",
+        "stroke": 2,
+        "limit": 182
+      },
+      {
+        "group": "Goal2",
+        "key": "goal2Line2",
+        "value": "топором",
+        "centerX": 1778.5,
+        "baseline": 790.625,
+        "size": 27.5,
+        "color": "#fff9df",
+        "stroke": 2,
+        "limit": 182
+      },
+      {
+        "group": "Goal2",
+        "key": "progress2",
+        "value": "0/1",
+        "centerX": 1645.5,
+        "baseline": 831.2,
+        "size": 32,
+        "color": "#ff8d64",
+        "stroke": 2.4,
+        "limit": 92
+      },
+      {
+        "group": "Goal2",
+        "id": "quest/track",
+        "box": [
+          1702.5,
+          809,
+          159,
+          22
+        ]
+      },
+      {
+        "group": "Goal2",
+        "id": "quest/reward",
+        "box": [
+          1605.5,
+          845,
+          256,
+          40
+        ]
+      },
+      {
+        "group": "Goal2",
+        "id": "quest/lock",
+        "box": [
+          1631.75,
+          849,
+          25.5,
+          30
+        ]
+      },
+      {
+        "group": "Goal2",
+        "id": "quest/medal",
+        "box": [
+          1666.5,
+          844,
+          32,
+          40
+        ]
+      },
+      {
+        "group": "Goal2",
+        "key": "reward2",
+        "value": "Медаль",
+        "centerX": 1765.5,
+        "baseline": 872.4,
+        "size": 24,
+        "color": "#ffce57",
+        "stroke": 1.5,
+        "limit": 0
+      }
+    ]
+  },
+  "variants": {
+    "ClassName": {
+      "Berserker": [
+        {
+          "group": "ClassName",
+          "id": "frame/shadow",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/rim-gold",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "path/berserker",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/hatch",
+          "tile": [
+            23,
+            158,
+            212,
+            54
+          ],
+          "cut": 15
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/keyline",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/corner",
+          "box": [
+            15,
+            150,
+            48,
+            38
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/corner",
+          "box": [
+            195,
+            182,
+            48,
+            38
+          ],
+          "flip": "xy"
+        },
+        {
+          "group": "ClassName",
+          "id": "path/helmet",
+          "box": [
+            32.443,
+            162.443,
+            45.115,
+            45.115
+          ]
+        },
+        {
+          "group": "ClassName",
+          "key": "path",
+          "value": "Берсерк",
+          "centerX": 152,
+          "baseline": 196.2,
+          "size": 32,
+          "color": "#fff9df",
+          "stroke": 3.4,
+          "limit": 140
+        }
+      ],
+      "Guardian": [
+        {
+          "group": "ClassName",
+          "id": "frame/shadow",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/rim-gold",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "path/guardian",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/hatch",
+          "tile": [
+            23,
+            158,
+            212,
+            54
+          ],
+          "cut": 15
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/keyline",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/corner",
+          "box": [
+            15,
+            150,
+            48,
+            38
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/corner",
+          "box": [
+            195,
+            182,
+            48,
+            38
+          ],
+          "flip": "xy"
+        },
+        {
+          "group": "ClassName",
+          "id": "path/helmet",
+          "box": [
+            32.443,
+            162.443,
+            45.115,
+            45.115
+          ]
+        },
+        {
+          "group": "ClassName",
+          "key": "path",
+          "value": "Страж",
+          "centerX": 152,
+          "baseline": 196.2,
+          "size": 32,
+          "color": "#fff9df",
+          "stroke": 3.4,
+          "limit": 140
+        }
+      ],
+      "Thrower": [
+        {
+          "group": "ClassName",
+          "id": "frame/shadow",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/rim-gold",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "path/thrower",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/hatch",
+          "tile": [
+            23,
+            158,
+            212,
+            54
+          ],
+          "cut": 15
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/keyline",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/corner",
+          "box": [
+            15,
+            150,
+            48,
+            38
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/corner",
+          "box": [
+            195,
+            182,
+            48,
+            38
+          ],
+          "flip": "xy"
+        },
+        {
+          "group": "ClassName",
+          "id": "path/helmet",
+          "box": [
+            32.443,
+            162.443,
+            45.115,
+            45.115
+          ]
+        },
+        {
+          "group": "ClassName",
+          "key": "path",
+          "value": "Метатель",
+          "centerX": 152,
+          "baseline": 195.15,
+          "size": 29,
+          "color": "#fff9df",
+          "stroke": 3.4,
+          "limit": 140
+        }
+      ],
+      "Viking": [
+        {
+          "group": "ClassName",
+          "id": "frame/shadow",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/rim-gold",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/enamel",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/hatch",
+          "tile": [
+            23,
+            158,
+            212,
+            54
+          ],
+          "cut": 15
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/keyline",
+          "box": [
+            11,
+            146,
+            236,
+            82
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/corner",
+          "box": [
+            15,
+            150,
+            48,
+            38
+          ]
+        },
+        {
+          "group": "ClassName",
+          "id": "frame/corner",
+          "box": [
+            195,
+            182,
+            48,
+            38
+          ],
+          "flip": "xy"
+        },
+        {
+          "group": "ClassName",
+          "id": "path/helmet",
+          "box": [
+            32.443,
+            162.443,
+            45.115,
+            45.115
+          ]
+        },
+        {
+          "group": "ClassName",
+          "key": "path",
+          "value": "Викинг",
+          "centerX": 152,
+          "baseline": 196.2,
+          "size": 32,
+          "color": "#fff9df",
+          "stroke": 3.4,
+          "limit": 140
+        }
+      ]
+    },
+    "Floor": {
+      "5": [
+        {
+          "group": "Floor",
+          "id": "frame/shadow",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/rim-gold",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/steel",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/hatch",
+          "tile": [
+            836,
+            20,
+            248,
+            79
+          ],
+          "cut": 15
+        },
+        {
+          "group": "Floor",
+          "id": "frame/keyline",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/corner",
+          "box": [
+            828,
+            12,
+            48,
+            38
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/corner",
+          "box": [
+            1044,
+            69,
+            48,
+            38
+          ],
+          "flip": "xy"
+        },
+        {
+          "group": "Floor",
+          "key": "floorLabel",
+          "value": "Этаж",
+          "centerX": 941,
+          "baseline": 74.5,
+          "size": 36,
+          "color": "#fff9df",
+          "stroke": 3,
+          "limit": 0
+        },
+        {
+          "group": "Floor",
+          "key": "floorNumber",
+          "value": "5",
+          "centerX": 1013.576,
+          "baseline": 74.5,
+          "size": 48,
+          "color": "#ffcf51",
+          "stroke": 3,
+          "limit": 0
+        }
+      ],
+      "21": [
+        {
+          "group": "Floor",
+          "id": "frame/shadow",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/rim-gold",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/steel",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/hatch",
+          "tile": [
+            836,
+            20,
+            248,
+            79
+          ],
+          "cut": 15
+        },
+        {
+          "group": "Floor",
+          "id": "frame/keyline",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/corner",
+          "box": [
+            828,
+            12,
+            48,
+            38
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/corner",
+          "box": [
+            1044,
+            69,
+            48,
+            38
+          ],
+          "flip": "xy"
+        },
+        {
+          "group": "Floor",
+          "key": "floorLabel",
+          "value": "Этаж",
+          "centerX": 925.6,
+          "baseline": 74.5,
+          "size": 36,
+          "color": "#fff9df",
+          "stroke": 3,
+          "limit": 0
+        },
+        {
+          "group": "Floor",
+          "key": "floorNumber",
+          "value": "21",
+          "centerX": 1013.576,
+          "baseline": 74.5,
+          "size": 48,
+          "color": "#ffcf51",
+          "stroke": 3,
+          "limit": 0
+        }
+      ],
+      "100": [
+        {
+          "group": "Floor",
+          "id": "frame/shadow",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/rim-gold",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/steel",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/hatch",
+          "tile": [
+            836,
+            20,
+            248,
+            79
+          ],
+          "cut": 15
+        },
+        {
+          "group": "Floor",
+          "id": "frame/keyline",
+          "box": [
+            824,
+            8,
+            272,
+            107
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/corner",
+          "box": [
+            828,
+            12,
+            48,
+            38
+          ]
+        },
+        {
+          "group": "Floor",
+          "id": "frame/corner",
+          "box": [
+            1044,
+            69,
+            48,
+            38
+          ],
+          "flip": "xy"
+        },
+        {
+          "group": "Floor",
+          "key": "floorLabel",
+          "value": "Этаж",
+          "centerX": 912.7,
+          "baseline": 74.5,
+          "size": 36,
+          "color": "#fff9df",
+          "stroke": 3,
+          "limit": 0
+        },
+        {
+          "group": "Floor",
+          "key": "floorNumber",
+          "value": "100",
+          "centerX": 1013.576,
+          "baseline": 74.5,
+          "size": 48,
+          "color": "#ffcf51",
+          "stroke": 3,
+          "limit": 0
+        }
+      ]
+    },
+    "DoubleTurn": {
+      "waiting": [
+        {
+          "group": "DoubleTurn",
+          "id": "frame/shadow",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/rim-gold",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/enamel",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/hatch",
+          "tile": [
+            1135,
+            19,
+            361,
+            88
+          ],
+          "cut": 15
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/keyline",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/shadow",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/rim-gold",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/face-waiting",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/gloss",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/hourglass",
+          "box": [
+            1149,
+            27,
+            68,
+            68
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "key": "title",
+          "value": "Двойной ход",
+          "centerX": 1358,
+          "baseline": 55.85,
+          "size": 31,
+          "color": "#fff9df",
+          "stroke": 3.75,
+          "limit": 249
+        },
+        {
+          "group": "DoubleTurn",
+          "key": "remainingLabel",
+          "value": "Осталось ходов",
+          "centerX": 1335,
+          "baseline": 87.35,
+          "size": 21,
+          "color": "#ffe393",
+          "stroke": 2.8,
+          "limit": 194
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/counter",
+          "box": [
+            1442,
+            56,
+            46,
+            46
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "key": "remaining",
+          "value": "3",
+          "centerX": 1465,
+          "baseline": 88.15,
+          "size": 29,
+          "color": "#451a0f",
+          "stroke": 0,
+          "limit": 29
+        }
+      ],
+      "ready": [
+        {
+          "group": "DoubleTurn",
+          "id": "frame/shadow",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/rim-gold",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/gold",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/hatch",
+          "tile": [
+            1135,
+            19,
+            361,
+            88
+          ],
+          "cut": 15
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/keyline",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/shadow",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/rim-gold",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/face-ready",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/gloss",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/times-two",
+          "box": [
+            1148,
+            32,
+            70,
+            58
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "key": "action",
+          "value": "Ходи дважды!",
+          "centerX": 1358,
+          "baseline": 73.9,
+          "size": 34,
+          "color": "#221417",
+          "stroke": 0,
+          "limit": 251
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/rule",
+          "box": [
+            1267,
+            88,
+            182,
+            8
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/diamond",
+          "box": [
+            1351,
+            85,
+            14,
+            14
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/spark",
+          "box": [
+            1144,
+            20,
+            22,
+            26
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/spark",
+          "box": [
+            1478.3,
+            17.9,
+            15.4,
+            18.2
+          ]
+        }
+      ],
+      "bonus": [
+        {
+          "group": "DoubleTurn",
+          "id": "frame/shadow",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/rim-cyan",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/mint",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/hatch",
+          "tile": [
+            1135,
+            19,
+            361,
+            88
+          ],
+          "cut": 15
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/keyline",
+          "box": [
+            1123,
+            7,
+            385,
+            116
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/shadow",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/rim-cyan",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/face-bonus",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/gloss",
+          "box": [
+            1133,
+            11,
+            100,
+            102
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/plus-one",
+          "box": [
+            1148,
+            32,
+            70,
+            58
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "key": "action",
+          "value": "Ещё ход!",
+          "centerX": 1358,
+          "baseline": 76.35,
+          "size": 41,
+          "color": "#221417",
+          "stroke": 0,
+          "limit": 251
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/rule",
+          "box": [
+            1267,
+            88,
+            182,
+            8
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "turn/diamond",
+          "box": [
+            1351,
+            85,
+            14,
+            14
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/spark",
+          "box": [
+            1144,
+            20,
+            22,
+            26
+          ]
+        },
+        {
+          "group": "DoubleTurn",
+          "id": "frame/spark",
+          "box": [
+            1478.3,
+            17.9,
+            15.4,
+            18.2
+          ]
+        }
+      ],
+      "off": []
+    }
+  },
+  "optional": {
+    "FieldReport": [
+      {
+        "group": "FieldReport",
+        "id": "frame/shadow",
+        "box": [
+          597,
+          8,
+          212,
+          107
+        ]
+      },
+      {
+        "group": "FieldReport",
+        "id": "frame/rim-gold",
+        "box": [
+          597,
+          8,
+          212,
+          107
+        ]
+      },
+      {
+        "group": "FieldReport",
+        "id": "frame/steel",
+        "box": [
+          597,
+          8,
+          212,
+          107
+        ]
+      },
+      {
+        "group": "FieldReport",
+        "id": "frame/hatch",
+        "tile": [
+          609,
+          20,
+          188,
+          79
+        ],
+        "cut": 15
+      },
+      {
+        "group": "FieldReport",
+        "id": "frame/keyline",
+        "box": [
+          597,
+          8,
+          212,
+          107
+        ]
+      },
+      {
+        "group": "FieldReport",
+        "id": "frame/corner",
+        "box": [
+          601,
+          12,
+          48,
+          38
+        ]
+      },
+      {
+        "group": "FieldReport",
+        "id": "frame/corner",
+        "box": [
+          757,
+          69,
+          48,
+          38
+        ],
+        "flip": "xy"
+      },
+      {
+        "group": "FieldReport",
+        "id": "buttons/crystal",
+        "box": [
+          614.8,
+          35.08,
+          44.4,
+          48.84
+        ]
+      },
+      {
+        "group": "FieldReport",
+        "key": "event1",
+        "value": "Редкий",
+        "centerX": 715,
+        "baseline": 53.4,
+        "size": 24,
+        "color": "#ffcf51",
+        "stroke": 2,
+        "limit": 98
+      },
+      {
+        "group": "FieldReport",
+        "key": "event2",
+        "value": "враг",
+        "centerX": 715,
+        "baseline": 78.4,
+        "size": 24,
+        "color": "#ffcf51",
+        "stroke": 2,
+        "limit": 98
+      },
+      {
+        "group": "FieldReport",
+        "id": "buttons/question",
+        "box": [
+          764.32,
+          37.44,
+          31.36,
+          43.12
+        ]
+      }
+    ],
+    "progress": [
+      {
+        "id": "quest/fill-jade",
+        "group": "Goal0",
+        "box": [
+          1706.5,
+          382,
+          151,
+          12
+        ],
+        "fraction": 0.5
+      },
+      {
+        "id": "quest/fill-azure",
+        "group": "Goal1",
+        "box": [
+          1706.5,
+          598,
+          151,
+          12
+        ],
+        "fraction": 0.5
+      },
+      {
+        "id": "quest/fill-ember",
+        "group": "Goal2",
+        "box": [
+          1706.5,
+          814,
+          151,
+          12
+        ],
+        "fraction": 1
+      }
+    ]
+  }
+}

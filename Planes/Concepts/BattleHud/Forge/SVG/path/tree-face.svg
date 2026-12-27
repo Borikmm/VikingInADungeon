@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="180" viewBox="-44 -45 88 90" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="pine" x2="0" y2="1"><stop offset="0" stop-color="#1f5a53"/><stop offset="0.3333333333333333" stop-color="#0a393c"/><stop offset="0.6666666666666666" stop-color="#05282b"/><stop offset="1" stop-color="#061c22"/></linearGradient></defs>
+<circle cx="0" cy="0" r="34" fill="url(#pine)" stroke="#100e19" stroke-width="2.2"/><circle cx="0" cy="0" r="30.5" fill="none" stroke="#da9a45" stroke-width="1.25"/>
+</svg>
