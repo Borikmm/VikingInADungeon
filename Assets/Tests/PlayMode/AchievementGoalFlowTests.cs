@@ -13,6 +13,46 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         [UnityTest]
+        public IEnumerator ForgeQuestFoldKeepsTheBoardFreeAndRestoresLiveGoalsAfterReload()
+        {
+            yield return LoadTempleFloor(0, 21);
+            var position = Layout();
+            var full = (RectTransform)GameObject.Find("Goals").transform;
+            Assert.AreEqual(new Vector2(335, 784), full.sizeDelta);
+            Assert.AreEqual(-145, full.anchoredPosition.y + full.rect.yMax, .01f);
+            Assert.AreEqual("path_guardian", GameObject.Find("ClassName").GetComponent<Button>().targetGraphic
+                .GetComponent<Image>().sprite.name);
+            string first = TreeText("Goals/Task1/Objective");
+            yield return Snapshot("quest-open");
+            PressVisibleButton("ToggleQuests");
+            yield return null;
+            Assert.AreEqual(new Vector2(335, 112), full.sizeDelta);
+            Assert.IsFalse(GameObject.Find("Goals/Task1"));
+            Assert.IsFalse(GameObject.Find("Image/Scroll View"));
+            Assert.IsTrue((bool)Read(Hero, "CanAction"));
+            Assert.AreEqual(position, Layout());
+            Assert.IsTrue((bool)Read(ExpeditionState(), "QuestsCollapsed"));
+            yield return Snapshot("quest-folded");
+            PressVisibleButton("Goals");
+            yield return null;
+            Assert.IsTrue(GameObject.Find("Image/Scroll View"));
+            Click("Image/Close/Button");
+            yield return Ready();
+            Assert.IsFalse(GameObject.Find("Goals/Task1"));
+            yield return ReopenTurn();
+            yield return Ready();
+            Assert.IsTrue(CanPress("ToggleQuests"));
+            Assert.IsFalse(GameObject.Find("Goals/Task1"));
+            Assert.AreEqual(position, Layout());
+            PressVisibleButton("ToggleQuests");
+            yield return null;
+            Assert.AreEqual(first, TreeText("Goals/Task1/Objective"));
+            Assert.IsFalse((bool)Read(ExpeditionState(), "QuestsCollapsed"));
+            Assert.AreEqual(position, Layout());
+            yield return Snapshot("quest-restored");
+        }
+
+        [UnityTest]
         public IEnumerator GuardianTasksTrackTheChosenTalentAndPersistBetweenRuns()
         {
             SceneManager.LoadScene("Menu");
@@ -59,6 +99,8 @@ namespace Viking.Tests
             Click("Image/Close/Button");
             yield return Ready();
             Assert.IsFalse(GameObject.Find("Image/Scroll View"));
+            PressVisibleButton("ToggleQuests");
+            Assert.IsFalse(GameObject.Find("Goals/Task1"));
             yield return ClearWave();
             Exit();
             yield return Until(() => Find("RewardCard"), "first two talents");
@@ -70,6 +112,12 @@ namespace Viking.Tests
             var build = Read(Hero, "Build");
             Assert.AreEqual(2, Read(build, "ArmorPoints"));
             Assert.AreEqual(1, Read(Goals().Single(goal => (string)Read(goal, "Id") == "GuardianTalent"), "Current"));
+            Assert.IsFalse(GameObject.Find("Goals/Task1"));
+            PressVisibleButton("ToggleQuests");
+            yield return null;
+            Assert.IsTrue(GameObject.Find("Goals/Task1"));
+            Assert.IsTrue(GameObject.Find("Goals").transform.Cast<Transform>().Any(row =>
+                row.gameObject.activeSelf && row.Find("Count") && TreeText("Goals/" + row.name + "/Count") == "1/2"));
             yield return Snapshot("guardian-trained");
             var saved = System.IO.File.ReadAllText(System.IO.Path.Combine(_profile, "achievements.json"));
             StringAssert.IsMatch(@"""GuardianTalent""\s*:\s*1", saved);

@@ -7,6 +7,7 @@ using UnityEngine.UI;
 
 internal static class HubShop
 {
+    internal const string LifeHelp = "LifeHelp";
     private static bool IsArcher => BootStrap.GameInfoManager.PlayerClassNow == PlayerClasses.archer;
 
     internal static string Title(GearItem item) => item.Kind switch
@@ -50,8 +51,16 @@ internal static class HubShop
         HubUi.Text(card, "Effect", Effect(selected), 42, 615, 193, 475, 76, HubUi.Mint, false, true);
         HubUi.Text(card, "Description", selected.Description, 35, 615, 303, 455, 122,
             HubUi.Pale, false, true);
-        HubUi.Text(card, "Life", State(selected), 32, 615, 414, 464, 90,
-            SagaMenu.Gold, false, true);
+        if (selected.IsGear)
+        {
+            HubUi.Text(card, "Life", State(selected), 35, 574, 413, 284, 64, SagaMenu.Gold);
+            AddLifeHelp(page, card, 764, 413, 76);
+        }
+        else
+        {
+            HubUi.Text(card, "Life", State(selected), 32, 615, 414, 464, 90,
+                SagaMenu.Gold, false, true);
+        }
         Controls(card, selected, open, tour);
     }
 
@@ -84,7 +93,8 @@ internal static class HubShop
         else if (owned)
         {
             HubUi.Text(card, "Life", $"{Expedition.Durability(item)}/{item.Life}", 31,
-                510, half, 110, 53, SagaMenu.Gold);
+                480, half, 78, 53, SagaMenu.Gold);
+            AddLifeHelp(parent, card, 552, half, 64);
         }
         if (selected)
         {
@@ -168,7 +178,7 @@ internal static class HubShop
         if (item.IsGear)
         {
             int life = Expedition.Owned(item) == 0 ? item.Life : Expedition.Durability(item);
-            return DataBook.Format("HubShop.24", $"Прочность  {life}/{item.Life}\n−1 за победу, перезапуск или спасение страховкой");
+            return DataBook.Format("HubShop.24", $"Прочность  {life}/{item.Life}");
         }
         if (item.Kind == GearKind.Slot)
         {
@@ -176,6 +186,29 @@ internal static class HubShop
         }
         int packed = Expedition.Packed(item);
         return DataBook.Format("HubShop.26", $"Склад  {Expedition.Owned(item) - packed}     В рюкзаке  {packed}");
+    }
+
+    private static void AddLifeHelp(Transform page, Transform parent, float x, float y, float side)
+    {
+        var icon = HubUi.Art(parent, LifeHelp, HubBanners.Art(BannerArt.Help), x, y, side, side);
+        HubUi.Bind(icon.rectTransform, () => ShowWearRules(page));
+    }
+
+    private static void ShowWearRules(Transform page)
+    {
+        if (page.Find("WearRules"))
+        {
+            return;
+        }
+        var dialog = HubUi.Dialog(page, "WearRules");
+        HubUi.Text(dialog, "Title", DataBook.Text("HubShop.Durability", "Прочность"),
+            55, 485, 84, 700, 84, SagaMenu.Gold, true);
+        HubUi.Cross(dialog, "CloseWearRules", 882, 85, () => HubUi.Dismiss(dialog));
+        HubUi.Text(dialog, "Rules", DataBook.Text("HubShop.WearRules",
+            "После победы на 100-м этаже, перезапуска вылазки или поражения со страховкой оружие и доспехи теряют по 1 единице прочности. При нуле вещь ломается. При поражении без страховки надетые вещи пропадают сразу."),
+            34, 485, 229, 830, 204, SagaMenu.Cream, wrap: true);
+        HubUi.Action(dialog, "AcceptWearRules", 0, DataBook.Text("HubTour.01", "Понятно"),
+            485, 393, 356, 99, () => HubUi.Dismiss(dialog));
     }
 
     private static void Controls(Transform card, GearItem item, Action<GearItem> open, HubTour tour)
@@ -309,7 +342,7 @@ internal static class HubShop
         string name = item?.Name ?? (skin ? DataBook.Text("HubShop.39", "Походная одежда") : IsArcher ? DataBook.Text("HubShop.40", "Простой лук") : DataBook.Text("HubShop.41", "Простой топор"));
         HubBanners.Text(plate, "Category", skin ? DataBook.Text("HubShop.42", "Облик")
             : DataBook.Text("HubShop.43", "Оружие"), 30, 346, 28, 200, 43, HubBanners.Ink);
-        HubBanners.Text(plate, "Name", name, 39, 346, item == null ? 99 : 85, 274, 57, HubBanners.Cream);
+        HubBanners.Text(plate, "Name", name, 39, 346, item == null ? 99 : 81, 274, 57, HubBanners.Cream);
         if (item == null)
         {
             HubBanners.Text(plate, "Life", DataBook.Text("HubShop.48", "Начальное"),
@@ -319,12 +352,13 @@ internal static class HubShop
 
         int life = Expedition.Durability(item);
         HubBanners.Text(plate, "Life", DataBook.Text("HubShop.Durability", "Прочность"),
-            24, 308, 129, 158, 39, HubBanners.Cream);
-        HubBanners.Text(plate, "LifeCount", $"{life}/{item.Life}", 31, 436, 129, 92, 44, HubBanners.Gold);
-        float spacing = Mathf.Min(37, 286f / Mathf.Max(1, item.Life));
+            24, 274, 128, 150, 39, HubBanners.Cream);
+        HubBanners.Text(plate, "LifeCount", $"{life}/{item.Life}", 31, 388, 128, 74, 44, HubBanners.Gold);
+        AddLifeHelp(parent, plate, 461, 143, 66);
+        float spacing = Mathf.Min(37, 224f / Mathf.Max(1, item.Life));
         for (int i = 0; i < item.Life; i++)
         {
-            float center = 346 + (i - (item.Life - 1) * .5f) * spacing;
+            float center = 313 + (i - (item.Life - 1) * .5f) * spacing;
             var diamond = HubBanners.Panel(plate, "Durability-" + i, BannerArt.Diamond,
                 center, 166, spacing / 64f);
             if (i >= life)

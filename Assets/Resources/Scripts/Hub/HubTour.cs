@@ -44,11 +44,12 @@ internal sealed class HubTour
             _ => page.Find("Details/Buy-" + Samples[Stop])
         };
 
-        // Keep only the real action for the current instruction accessible, including for keyboard submit.
+        // Reading the durability rules never advances the tour or changes the highlighted purchase.
         var entrance = Entrance.HasValue ? page.Find(HubGround.Names[Stop]) : null;
         foreach (var button in page.GetComponentsInChildren<Button>())
         {
-            button.enabled = _step != 13 && (button.transform == target || button.transform == entrance);
+            button.enabled = _step != 13 && (button.transform == target || button.transform == entrance ||
+                button.name == HubShop.LifeHelp);
         }
 
         var shade = Shade(page, "TourShade", 173);

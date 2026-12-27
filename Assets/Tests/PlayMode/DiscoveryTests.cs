@@ -98,9 +98,9 @@ namespace Viking.Tests
 
             var floor = GameObject.Find("Canvas/Floor");
             Call(progress, "AddProgress", "Kill20", 20f);
-            Assert.IsFalse(floor.activeSelf);
+            Assert.IsTrue(floor.activeSelf, "Quest alerts leave the floor visible");
             var banner = Find("Notification").transform.Find("Achievement").GetComponent<CanvasGroup>();
-            yield return Until(() => banner.alpha > .99f, "counter appears in place of floor");
+            yield return Until(() => banner.alpha > .99f, "counter appears below the floor");
             var health = GameObject.Find("Canvas/Health").GetComponent<RectTransform>();
             var corners = new Vector3[4];
             health.GetWorldCorners(corners);
@@ -108,7 +108,7 @@ namespace Viking.Tests
             ((RectTransform)banner.transform).GetWorldCorners(corners);
             Assert.Greater(corners[0].x, healthEdge, "counter does not overlap health");
             yield return Snapshot("counter");
-            yield return Until(() => floor.activeSelf && banner.alpha == 0, "floor restored");
+            yield return Until(() => floor.activeSelf && banner.alpha == 0, "counter dismissed");
         }
     }
 }

@@ -144,10 +144,10 @@ public class DungeonBoss : Enemy
         SagaArt.Fit(axe, SagaArt.Item(3), 0.44f, 0.7f, 65);
         _manager = new StagesManager();
         _manager.Init(this, _axe);
-        _healthPanel = Instantiate(_UIPrefub, GameObject.Find("Canvas").transform, false);
+        _healthPanel = Instantiate(_UIPrefub, GameObject.Find("Canvas/BossReport").transform, false);
         _xpSlider = _healthPanel.GetComponentInChildren<Slider>();
-        SagaHud.Place(_healthPanel.transform, 0.5f, 1, 424, 32, 0, -117);
-        SagaHud.Place(_xpSlider.transform, 0.5f, 0.5f, 400, 40);
+        SagaHud.Place(_healthPanel.transform, .5f, .5f, 158, 26, 0, -17);
+        SagaHud.Place(_xpSlider.transform, .5f, .5f, 152, 33);
         var track = _xpSlider.transform.Find("Background").GetComponent<Image>();
         track.color = new Color32(64, 21, 21, 255);
         var border = track.gameObject.AddComponent<Outline>();
@@ -161,11 +161,11 @@ public class DungeonBoss : Enemy
         }
         _xpSlider.interactable = false;
         _xpSlider.normalizedValue = (float)_xp / MaxHealth;
-        _amount = SagaHud.Text(_healthPanel.transform, $"{_xp} / {MaxHealth}", 23);
+        _amount = SagaHud.Text(_healthPanel.transform, $"{_xp} / {MaxHealth}", 20);
         _amount.font = SagaHud.Readable;
         _amount.fontStyle = TMPro.FontStyles.Bold;
         _amount.color = Color.white;
         _amount.raycastTarget = false;
-        SagaHud.Place(_amount.transform, .5f, .5f, 280, 28);
+        SagaHud.Place(_amount.transform, .5f, .5f, 142, 25);
     }
 }

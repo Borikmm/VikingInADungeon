@@ -111,7 +111,7 @@ internal sealed class HallWelcome : MonoBehaviour
         string hint = DataBook.Text("Voyage16.Hint", "После босса ты сам выбираешь путь и награды.\nСнаряжение и припасы отправятся с тобой.");
         if (continuing && (Expedition.Axe != null || Expedition.Skin != null))
         {
-            hint = DataBook.Text("HubLesson.07", "−1 к прочности за победу или перезапуск.");
+            hint = DataBook.Text("HubLesson.07", "При перезапуске вещи теряют 1 ед. прочности.");
         }
         HubUi.Text(page.transform, "Hint", hint, 39, 960, 766, 1540, 120, SagaMenu.Cream, wrap: true);
         if (continuing)

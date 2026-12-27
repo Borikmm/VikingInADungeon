@@ -10,6 +10,8 @@ public sealed class QuestPanel : MonoBehaviour
     private MSManager _game;
     private Player _player;
     private Image _panel;
+    private Image _rail;
+    private Image _arrows;
     private TMP_Text _armor;
     private GuardianCharges _charges;
     private TMP_Text _ammo;
@@ -33,22 +35,35 @@ public sealed class QuestPanel : MonoBehaviour
         _game = FindAnyObjectByType<MSManager>();
         _progress = AchievementsManager.Instance;
         _progress.ProgressChanged += OnProgressChanged;
-        _panel = SagaHud.Image(transform, "Goals", SagaArt.TaskPanel);
-        var tab = SagaHud.Image(_panel.transform, "TaskHeader", SagaArt.Plate(0));
-        SagaHud.Place(tab.transform, .5f, 1, 299, 82, 0, -58);
-        var title = SagaHud.Text(tab.transform, DataBook.Text("QuestPanel.01", "Квесты") + "  ›", 38);
-        title.color = SagaMenu.Cream;
-        title.font = SagaHud.Readable;
-        title.fontStyle = FontStyles.Bold;
-        title.alignment = TextAlignmentOptions.Midline;
-        SagaHud.Place(title.transform, .5f, .5f, 214, 64);
+        _panel = SagaHud.Image(transform, "Goals", null);
+        _panel.color = new Color(0, 0, 0, .01f);
+        foreach (string part in new[] { "shadow", "rim", "body", "keyline" })
+        {
+            ForgeHud.Layer(_panel.transform, "quest/" + part);
+        }
+        _rail = ForgeHud.Part(_panel.transform, "quest/rail", 167.5f, 108, 279, 8);
+        var tab = HubUi.Box(_panel.transform, "TaskHeader", 167.5f, 56, 300, 78);
+        var enamel = ForgeHud.Plate(tab, "frame/enamel");
+        ForgeHud.Part(tab, "buttons/scroll", 51, 39, 63, 58);
+        ForgeHud.Label(tab, DataBook.Text("QuestPanel.01", "Квесты"), 158, 38, 148, 60, 38);
+
+        // Only the chevrons fold the tracker. Everything else still opens the full quest book.
+        var toggle = SagaHud.Image(tab, "ToggleQuests", null);
+        SagaHud.Place(toggle.transform, 1, .5f, 77, 78, -38.5f);
+        toggle.color = _panel.color;
+        toggle.raycastTarget = true;
+        _arrows = ForgeHud.Part(toggle.transform, "buttons/arrows", 34, 39, 33.12f, 24.84f);
+        var fold = toggle.gameObject.AddComponent<Button>();
+        fold.targetGraphic = _arrows;
+        fold.navigation = new Navigation { mode = Navigation.Mode.None };
+        fold.onClick.AddListener(ToggleQuests);
         _panel.raycastTarget = true;
         var inspect = _panel.gameObject.AddComponent<Button>();
-        inspect.targetGraphic = tab;
+        inspect.targetGraphic = enamel;
         inspect.navigation = new Navigation { mode = Navigation.Mode.None };
         inspect.onClick.AddListener(() =>
         {
-            if (!_player || !_player.CanAction || _player.IsBusy || _progress.IsRevealing)
+            if (!CanUseQuests)
             {
                 return;
             }
@@ -62,7 +77,7 @@ public sealed class QuestPanel : MonoBehaviour
             }
             resume.Hero = _player;
         });
-        _panel.gameObject.AddComponent<TaskHover>().Target = tab.rectTransform;
+        _panel.gameObject.AddComponent<TaskHover>().Target = tab;
         for (int i = 0; i < _rows.Length; i++)
         {
             _rows[i] = new GoalRow(_panel.transform, i);
@@ -146,6 +161,38 @@ public sealed class QuestPanel : MonoBehaviour
         }
     }
 
+    private bool CanUseQuests => _player && _player.CanAction && !_player.IsBusy &&
+        !_progress.IsRevealing && Time.timeScale > 0 && !_player.Map.Presenter.ReadingStory;
+
+    private void ToggleQuests()
+    {
+        if (!CanUseQuests) return;
+        var journey = BootStrap.GameInfoManager.Pack.Journey;
+        journey.QuestsCollapsed = !journey.QuestsCollapsed;
+        BootStrap.MusicManager.PlaySound("Button");
+        RefreshQuests();
+        RunCheckpoint.DeferSave();
+    }
+
+    private void RefreshQuests()
+    {
+        var goals = _progress.GetRecommended(_player, _floor);
+        bool show = _floor >= 2 && goals.Count > 0;
+        _panel.gameObject.SetActive(show);
+        if (!show) return;
+
+        bool folded = BootStrap.GameInfoManager.Pack.Journey.QuestsCollapsed;
+        float height = folded ? 112 : 136 + goals.Count * 216;
+        // Shrink the actual input target as well, so the exposed cells remain playable.
+        SagaHud.Place(_panel.transform, 1, 1, 335, height, -186.5f, -145 - height / 2);
+        _rail.gameObject.SetActive(!folded);
+        _arrows.rectTransform.localRotation = Quaternion.Euler(0, 0, folded ? -90 : 0);
+        for (int i = 0; i < _rows.Length; i++)
+        {
+            _rows[i].Show(!folded && i < goals.Count ? goals[i] : default, _floor);
+        }
+    }
+
     private void OnProgressChanged()
     {
         // Several counters can advance during one hit.
@@ -172,13 +219,7 @@ public sealed class QuestPanel : MonoBehaviour
             _refresh = false;
             _floor = _game.Floor;
             _path = build.Path;
-            var goals = _progress.GetRecommended(_player, _floor);
-            _panel.gameObject.SetActive(_floor >= 2 && goals.Count > 0);
-            SagaHud.Place(_panel.transform, 1, .5f, 335, 140 + goals.Count * 217, -187);
-            for (int i = 0; i < _rows.Length; i++)
-            {
-                _rows[i].Show(i < goals.Count ? goals[i] : default, _floor);
-            }
+            RefreshQuests();
         }
 
         int index = 0;
@@ -266,50 +307,44 @@ public sealed class QuestPanel : MonoBehaviour
 
         public GoalRow(Transform parent, int index)
         {
-            _root = SagaHud.Image(parent, "Task" + (index + 1), SagaArt.TaskBanner(index)).rectTransform;
-            SagaHud.Place(_root, .5f, 1, 310, 207, 0, -226 - index * 217);
+            string tone = index switch { 0 => "jade", 1 => "azure", _ => "ember" };
+            _root = HubUi.Box(parent, "Task" + (index + 1), 167.5f, 222.5f + index * 216, 302, 203);
+            ForgeHud.Layer(_root, "quest/card-shadow");
+            ForgeHud.Layer(_root, "quest/card-face");
+            ForgeHud.Layer(_root, "quest/card-" + tone);
+            ForgeHud.Part(_root, "quest/corner", 28, 28);
+            ForgeHud.Part(_root, "quest/corner", 274, 28).transform.localScale = new Vector3(-1, 1, 1);
+            ForgeHud.Part(_root, "quest/slot-" + tone, 57, 56);
             _icon = SagaHud.Image(_root, "Emblem", null);
             _icon.preserveAspect = true;
-            SagaHud.Place(_icon.transform, .5f, .5f, 95, 92, -85, 48);
+            SagaHud.Place(_icon.transform, 0, 1, 76, 76, 57, -56);
 
-            _count = Text("Count", 35, 108, 47, -82, -21);
-            _count.color = SagaMenu.Cream;
-            var track = SagaHud.Image(_root, "Track", null);
-            track.color = new Color32(2, 15, 17, 230);
-            SagaHud.Place(track.transform, .5f, .5f, 125, 16, 60, -21);
-            _fill = SagaHud.Image(track.transform, "Progress", null);
-            _fill.color = index switch
-            {
-                1 => new Color32(102, 204, 255, 255),
-                2 => new Color32(255, 151, 96, 255),
-                _ => new Color32(96, 238, 191, 255)
-            };
-
-            _title = Text("Objective", 30, 170, 95, 48, 49);
+            _title = ForgeHud.Label(_root, "", 196, 55, 182, 94, 27.5f);
+            _title.name = "Objective";
             _title.textWrappingMode = TextWrappingModes.Normal;
-            _title.lineSpacing = -9;
-            var padlock = SagaHud.Image(_root, "Locked", SagaArt.Insignia(2));
-            SagaHud.Place(padlock.transform, .5f, .5f, 24, 24, -107, -60);
+            _title.lineSpacing = -28;
+            _count = ForgeHud.Label(_root, "", 63, 122, 92, 48, 32);
+            _count.name = "Count";
+            _count.color = index switch
+            {
+                1 => new Color32(123, 203, 255, 255),
+                2 => new Color32(255, 141, 100, 255),
+                _ => new Color32(89, 226, 185, 255)
+            };
+            ForgeHud.Part(_root, "quest/track", 199.5f, 122, 159, 22);
+            var clip = HubUi.Box(_root, "Track", 124, 122, 151, 12);
+            clip.pivot = new Vector2(0, .5f);
+            clip.gameObject.AddComponent<RectMask2D>();
+            _fill = ForgeHud.Part(clip, "quest/fill-" + tone, 75.5f, 6, 151, 12);
+            _fill.name = "Progress";
+            ForgeHud.Part(_root, "quest/reward", 151, 167, 256, 40);
+            ForgeHud.Part(_root, "quest/lock", 62, 166, 25.5f, 30).name = "Locked";
             _token = SagaHud.Image(_root, "Unlock", null);
             _token.preserveAspect = true;
-            SagaHud.Place(_token.transform, .5f, .5f, 35, 34, -74, -60);
-            _prize = Text("Prize", 24, 166, 36, 32, -60);
-            _prize.color = SagaMenu.Gold;
-        }
-
-        private TMP_Text Text(string name, int size, int width, int height, int x, int y)
-        {
-            var label = SagaHud.Text(_root, "", size);
-            label.name = name;
-            label.font = SagaHud.Readable;
-            label.fontStyle = FontStyles.Bold;
-            label.fontSizeMin = 21;
-            label.fontSizeMax = size;
-            label.enableAutoSizing = true;
-            label.alignment = TextAlignmentOptions.Midline;
-            label.color = Color.white;
-            SagaHud.Place(label.transform, .5f, .5f, width, height, x, y);
-            return label;
+            SagaHud.Place(_token.transform, 0, 1, 36, 40, 100, -166);
+            _prize = ForgeHud.Label(_root, "", 187, 166, 122, 38, 24);
+            _prize.name = "Prize";
+            _prize.color = new Color32(255, 206, 87, 255);
         }
 
         public void Show(AchievementGoal goal, int floor)
@@ -347,7 +382,9 @@ public sealed class QuestPanel : MonoBehaviour
             {
                 "GuardianBlock" => SagaArt.Symbol(5),
                 "Stage4" or "ThrowerHit" => SagaArt.Symbol(2),
-                "DoubleStrike" or "BerserkerAxe" => SagaArt.Symbol(1),
+                "DoubleStrike" or "BerserkerAxe" or "FirstBlood" => ForgeHud.Get("quest/axe"),
+                "GuardianTalent" or "BerserkerTalent" or "ThrowerTalent" or "ScoutTalent" or "SniperTalent"
+                    => ForgeHud.Get("buttons/scroll"),
                 "ThrowerReturn" => SagaArt.Symbol(3),
                 _ => AchievementUIItem.Emblem(goal.Id)
             };
@@ -358,17 +395,19 @@ public sealed class QuestPanel : MonoBehaviour
                 "FirstLoot" => (DataBook.Text("QuestPanel.25", "Скалы"), SagaArt.Landscape(3)),
                 "FirstBlood" => (DataBook.Text("QuestPanel.26", "Ожидание"), SagaArt.Symbol(3)),
                 "ArcherKnife" => (DataBook.Text("QuestPanel.27", "Нож"), SagaArt.Symbol(6)),
-                "Kill10Range" => (DataBook.Text("QuestPanel.28", "Медаль"), SagaArt.Insignia(1)),
+                "Kill10Range" => (DataBook.Text("QuestPanel.28", "Медаль"), ForgeHud.Get("quest/medal")),
                 "Stage4" => (DataBook.Text("QuestPanel.29", "Бросок"), SagaArt.Symbol(2)),
                 "RewardScroll" => (DataBook.Text("QuestPanel.30", "Выбор пути"), SagaArt.Item(7)),
                 "Stage5" or "Stage10" => (DataBook.Text("QuestPanel.31", "+1 Викингу"), SagaArt.Item(8)),
                 "Stage15" => (DataBook.Text("QuestPanel.32", "Ущелья"), SagaArt.Item(1)),
                 "Stage20" => (DataBook.Text("QuestPanel.33", "Новый враг"), SagaArt.Item(7)),
-                _ => (DataBook.Text("QuestPanel.34", "Медаль"), SagaArt.Insignia(1))
+                _ => (DataBook.Text("QuestPanel.34", "Медаль"), ForgeHud.Get("quest/medal"))
             };
 
             _count.text = $"{current}/{total}";
-            SagaMenu.Place(_fill.transform, 0, 0, Mathf.Clamp01((float)current / total), 1);
+            float progress = total > 0 ? Mathf.Clamp01((float)current / total) : 0;
+            _fill.gameObject.SetActive(progress > 0);
+            ((RectTransform)_fill.transform.parent).sizeDelta = new Vector2(151 * progress, 12);
             if (_previous == goal.Id && current > _amount)
             {
                 _icon.transform.DOKill();

@@ -579,7 +579,8 @@ namespace Viking.Tests
             foreach (Transform row in GameObject.Find("Goals").transform)
             {
                 if (!row.Find("Objective")) continue;
-                StringAssert.StartsWith("Tasks", row.GetComponent<Image>().sprite.name);
+                Assert.AreEqual(new Vector2(302, 203), ((RectTransform)row).sizeDelta);
+                Assert.IsTrue(row.Find("quest_card-face").GetComponent<Image>().sprite);
                 Assert.IsTrue(row.Find("Unlock").GetComponent<Image>().sprite);
                 foreach (string field in new[] { "Objective", "Count", "Prize" })
                 {

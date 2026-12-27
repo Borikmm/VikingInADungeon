@@ -12,6 +12,7 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
     [SerializeField] TMP_Text _stageScoreMain;
 
 
+    private ForgeFloor _floor;
     private int _stage = 1;
     private int _bossStage;
     private GameObject _skipButton;
@@ -22,11 +23,10 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
         DisplayStage();
     }
 
-    private void DisplayStage()
+    private void DisplayStage(bool boss = false)
     {
         _stageScoreEnd.text = DataBook.Text("SagaHud.08", "Этаж") + " " + _stage;
-        _stageScoreMain.text =
-            DataBook.Format("ScoreManager.01", $"ЭТАЖ <color=#FFD279><size=160%><b>{_stage}</b></size></color>");
+        _floor.Display(_stage, boss);
     }
 
     public void Win()
@@ -36,6 +36,7 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
 
     public void Init(GameObject button, int bossStage = 20)
     {
+        _floor = new ForgeFloor(_stageScoreMain);
         _bossStage = bossStage;
         _stage = Campaign.CurrentFloor;
         _skipButton = button;
@@ -51,8 +52,9 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
 
     private void ShowGoal()
     {
-        DisplayStage();
-        if (_stage == _bossStage || Campaign.IsBoss(_stage))
+        bool boss = _stage == _bossStage || Campaign.IsBoss(_stage);
+        DisplayStage(boss);
+        if (boss)
         {
             _stageScoreMain.text = _stage switch
             {
@@ -105,4 +107,3 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
 
     }
 }
-

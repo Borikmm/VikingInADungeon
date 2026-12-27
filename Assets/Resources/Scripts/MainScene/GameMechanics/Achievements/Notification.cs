@@ -26,7 +26,6 @@ public class Notification : MonoBehaviour
     private TMP_Text _bannerLabel;
     private Image _badge;
     private Sequence _bannerTween;
-    private GameObject _floor;
     private EventSystem _events;
     private bool _navigation;
     private int _page;
@@ -252,55 +251,30 @@ public class Notification : MonoBehaviour
         _badge.useSpriteMesh = sprite == GuardianShield.Icon;
         _bannerLabel.text = text;
         _bannerLabel.enableAutoSizing = true;
-        _bannerLabel.fontSizeMax = 45;
         _bannerTween?.Kill();
-        var hud = transform.parent.parent;
-        var plate = hud.Find("Floor");
-        if (plate && plate.gameObject.activeSelf)
-        {
-            _floor = plate.gameObject;
-            _floor.SetActive(false);
-        }
+        PlaceBanner(transform.parent.parent.Find("Floor"));
         _banner.alpha = 0;
         _bannerTween = DOTween.Sequence().SetLink(gameObject)
-            .OnStart(() =>
-            {
-                // A just-earned talent can add a clock during the same turn.
-                PlaceBanner(hud);
-                _banner.transform.localScale = Vector3.one * .72f;
-            })
+            .OnStart(() => _banner.transform.localScale = Vector3.one * .72f)
             .Append(_banner.DOFade(1, .17f))
             .Join(_banner.transform.DOScale(1, .25f).SetEase(Ease.OutBack))
             .AppendInterval(1.7f)
-            .Append(_banner.DOFade(0, .22f))
-            .OnKill(RestoreFloor);
+            .Append(_banner.DOFade(0, .22f));
     }
 
-    private void PlaceBanner(Transform hud)
+    private void PlaceBanner(bool inBattle)
     {
-        // Leave the double-turn clock and ally report readable while a task replaces the floor.
-        var clock = hud.Find("DoubleTurn");
-        var report = hud.Find("FieldReport");
-        bool left = clock && clock.gameObject.activeSelf;
-        bool right = report && report.gameObject.activeSelf;
-        bool compact = left && right;
-        float offset = left == right ? 0 : left ? 86 : -86;
-        float width = compact ? 348 : left || right ? 496 : 540;
-        SagaHud.Place(_banner.transform, .5f, 1, width, 112, offset, -56);
-        _badge.gameObject.SetActive(!compact);
-        SagaHud.Place(_badge.transform, .5f, .5f, 66, 66, -width * .29f);
-        SagaHud.Place(_bannerLabel.transform, .5f, .5f, width * .73f - (compact ? 0 : 80), 88, compact ? 0 : 39);
+        // Keep the entire top row readable even when a talent activates during the announcement.
+        float width = inBattle ? 452 : 540;
+        float height = inBattle ? 80 : 112;
+        SagaHud.Place(_banner.transform, .5f, 1, width, height, 0, inBattle ? -166 : -56);
+        _badge.gameObject.SetActive(_badge.sprite);
+        SagaHud.Place(_badge.transform, .5f, .5f, height * .6f, height * .6f, -width * .3f);
+        float indent = _badge.sprite ? height * .35f : 0;
+        SagaHud.Place(_bannerLabel.transform, .5f, .5f, width * .73f - 2 * indent, height * .74f, indent);
         _bannerLabel.textWrappingMode = TextWrappingModes.Normal;
-        _bannerLabel.fontSizeMin = 21;
-    }
-
-    private void RestoreFloor()
-    {
-        if (_floor)
-        {
-            _floor.SetActive(true);
-            _floor = null;
-        }
+        _bannerLabel.fontSizeMax = inBattle ? 36 : 45;
+        _bannerLabel.fontSizeMin = 19;
     }
 
     public void Clear()

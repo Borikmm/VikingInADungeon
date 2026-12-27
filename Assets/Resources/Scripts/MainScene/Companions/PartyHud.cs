@@ -44,19 +44,22 @@ internal sealed class PartyHud
             return;
         }
 
-        _event = HubUi.Plate(_canvas, "FieldReport", 4, 0, 0, 367, 102);
-        SagaHud.Place(_event, .5f, 1, 367, 102, 370, -58);
-        _event.SetAsFirstSibling();
+        _event = ForgeFloor.Report(_canvas, "FieldReport");
         bool keeper = rare.Any(enemy => enemy.IsKeeper);
-        var icon = id < 0 ? keeper ? RareDrop.Crown : Allies.Gem : Allies.Portrait(id);
-        HubUi.Art(_event, "Who", icon, 65, 50, 81, 80);
+        var icon = id < 0 ? keeper ? RareDrop.Crown : ForgeHud.Get("buttons/crystal") : Allies.Portrait(id);
+        float size = id < 0 && !keeper ? 44.4f : 52;
+        HubUi.Art(_event, "Who", icon, 36, 47.5f, size, size * 1.1f);
         if (id >= 0 && rare.Count > 0)
         {
-            HubUi.Art(_event, "Stone", keeper ? RareDrop.Crown : Allies.Gem, 99, 73, 35, 35);
+            HubUi.Art(_event, "Stone", keeper ? RareDrop.Crown : Allies.Gem, 52, 65, 26, 26);
         }
-        _title = HubUi.Text(_event, "Situation", id < 0 ? RareName(keeper) :
-            Fellowship.Name(id), 36, 205, 51, 171, 65, SagaMenu.Gold);
-        HubUi.Text(_event, "About", "?", 39, 316, 52, 33, 75, HubUi.Frost);
+        _title = ForgeHud.Label(_event, id < 0 ? RareName(keeper) : Fellowship.Name(id), 114, 47.5f, 98, 68, 24);
+        _title.name = "Situation";
+        _title.color = new Color32(255, 207, 81, 255);
+        _title.textWrappingMode = id < 0 && !keeper ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+        _title.lineSpacing = -20;
+        _title.fontSizeMin = 14;
+        ForgeHud.Part(_event, "buttons/question", 179, 47, 31.36f, 43.12f);
         HubUi.Bind(_event, Briefing);
     }
 
@@ -112,6 +115,7 @@ internal sealed class PartyHud
         {
             return;
         }
+        _title.textWrappingMode = TextWrappingModes.NoWrap;
         _title.text = DataBook.Text("PartyHud.07", "Подойди!");
         _title.color = HubUi.Mint;
         SagaFocus.Create(_event);

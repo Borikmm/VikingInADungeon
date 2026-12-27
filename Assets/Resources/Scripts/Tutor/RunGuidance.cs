@@ -14,6 +14,7 @@ public sealed class RunGuidance : MonoBehaviour
     private Transform _canvas;
     private RectTransform _page;
     private TMP_Text _className;
+    private Image _pathFace;
     private TMP_Text _rewardHeading;
     private EventSystem _events;
     private bool _navigation;
@@ -41,24 +42,16 @@ public sealed class RunGuidance : MonoBehaviour
         face.targetGraphic = portrait;
         face.onClick.AddListener(OpenClass);
 
-        var name = SagaHud.Button(_canvas, "ClassName", "", 0, OpenClass);
-        name.image.sprite = SagaArt.Plate(0);
+        var name = ForgeHud.Button(_canvas, "ClassName", "frame/enamel", OpenClass);
         PlaceClassName(name.transform);
+        _pathFace = (Image)name.targetGraphic;
+        ForgeHud.Part(name.transform, "path/helmet", 40, 35, 45, 45);
+        _className = ForgeHud.Label(name.transform, "", 137, 35, 140, 58, 32);
         AddTreeButton(_canvas, OpenTree);
-        _className = name.GetComponentInChildren<TMP_Text>();
-        _className.fontSize = 37;
-        _className.enableAutoSizing = true;
-        _className.fontSizeMin = 26;
-        _className.fontSizeMax = 37;
-        _className.alignment = TextAlignmentOptions.Midline;
-        SagaHud.Place(_className.transform, .5f, .5f, 183, 70);
-        var help = SagaHud.Button(_canvas, "Help", "?", 0, OpenLessons);
-        help.image.sprite = SagaArt.Plate(0);
-        SagaHud.Place(help.transform, 1, 1, 128, 100, -324, -57);
-        var symbol = help.GetComponentInChildren<TMP_Text>();
-        symbol.color = SagaMenu.Gold;
-        LessonCard.Readable(symbol, 68);
-        SagaHud.Place(symbol.transform, .5f, .5f, 90, 81);
+        var help = ForgeHud.Button(_canvas, "Help", "frame/enamel", OpenLessons);
+        SagaHud.Place(help.transform, 1, 1, 108, 94, -324, -57);
+        ForgeHud.Part(help.transform, "buttons/question", 54, 45, 59.52f, 81.84f);
+        ForgeHud.Part(help.transform, "frame/spark", 18, 16, 14.52f, 17.16f);
         RefreshClass();
         if (Campaign.Drafting || Campaign.InProgress && Profile.HasRead("Arrival")) return;
         ShowArrival();
@@ -72,7 +65,7 @@ public sealed class RunGuidance : MonoBehaviour
 
     internal static void PlaceClassName(Transform label)
     {
-        SagaHud.Place(label, 0, 1, 230, 78, 130, -185);
+        SagaHud.Place(label, 0, 1, 228, 70, 129, -185);
     }
 
     internal static Button AddTreeButton(Transform parent, UnityEngine.Events.UnityAction click, bool inspection = false)
@@ -82,14 +75,21 @@ public sealed class RunGuidance : MonoBehaviour
         // Прозрачный прямоугольник с нулевой альфой Unity может исключить из проверки нажатий.
         target.color = new Color(0, 0, 0, .01f);
         target.raycastTarget = true;
-        SagaHud.Place(target.transform, 0, 1, 83, 82, 287, -185);
+        SagaHud.Place(target.transform, 0, 1, 80, 80, 287, -185);
         var button = target.gameObject.AddComponent<Button>();
         button.onClick.AddListener(click);
         button.navigation = new Navigation { mode = Navigation.Mode.None };
-        var tree = SagaHud.Image(target.transform, "TreeIcon", TreeArt.Medallion);
-        SagaHud.Place(tree.transform, .5f, .5f, 81, 81);
-        tree.gameObject.SetActive(!inspection);
-        button.targetGraphic = inspection ? target : tree;
+        button.targetGraphic = target;
+        if (!inspection)
+        {
+            ForgeHud.Part(target.transform, "path/tree-shadow", 40, 40);
+            ForgeHud.Part(target.transform, "path/tree-rim", 40, 40);
+            button.targetGraphic = ForgeHud.Part(target.transform, "path/tree-face", 40, 40);
+            ForgeHud.Part(target.transform, "path/tree-rune", 40, 40);
+            ForgeHud.Part(target.transform, "path/gem-blue", 21, 33);
+            ForgeHud.Part(target.transform, "path/gem-green", 59, 33);
+            ForgeHud.Part(target.transform, "path/gem-red", 40, 21);
+        }
         return button;
     }
 
@@ -157,6 +157,13 @@ public sealed class RunGuidance : MonoBehaviour
     public void RefreshClass()
     {
         _className.text = PathGuide.Title(_player);
+        _pathFace.sprite = ForgeHud.Get(_player.Build.Path switch
+        {
+            HeroPath.Berserker => "path/berserker",
+            HeroPath.Guardian => "path/guardian",
+            HeroPath.Thrower => "path/thrower",
+            _ => "frame/enamel"
+        });
     }
 
     public void EnteredFloor(int floor)

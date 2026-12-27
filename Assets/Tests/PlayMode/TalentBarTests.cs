@@ -121,6 +121,77 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator ForgeTalentSlotsRetainTheirLessonsAndShowTheCorrectChargesAfterDamage()
+        {
+            yield return OpenRouteBoard();
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Berserker"));
+            var build = Read(Hero, "Build");
+            var attack = Enum.Parse(GameType("PathTalent"), "Attack");
+            Call(build, "Upgrade", attack);
+            Call(build, "Upgrade", attack);
+            Call(Hero, "NextStage", false);
+            var plate = (RectTransform)GameObject.Find("TalentBar").transform;
+            Assert.AreEqual(new Vector2(312, 170), plate.sizeDelta);
+            Assert.AreEqual("Ярость II", TalentLabel(plate, "Label"));
+            var fury = plate.Find("Learned-fury2");
+            Assert.IsFalse(fury.Find("Remaining").gameObject.activeSelf);
+            yield return Snapshot("forge-single");
+
+            Call(build, "Upgrade", Enum.Parse(GameType("PathTalent"), "Support"));
+            foreach (var feat in new[] { "Split", "Stock", "Charge", "Grit", "Press" })
+            {
+                Train(feat);
+            }
+            Call(Hero, "AddSpeed", 1);
+            Call(Hero, "NextStage", false);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(new Vector2(312, 354), plate.sizeDelta);
+            Assert.AreEqual("Таланты", TalentLabel(plate, "Label"));
+            Assert.AreSame(fury, plate.Find("Learned-fury2"));
+            string[] keys = { "fury2", "guard1", "feat.Charge", "feat.Split", "feat.Stock", "feat.Grit", "feat.Press", "speed1" };
+            int[] x = { 64, 156, 248, 64, 156, 248, 110, 202 };
+            for (int i = 0; i < keys.Length; i++)
+            {
+                var cell = (RectTransform)plate.Find("Learned-" + keys[i]);
+                Assert.IsNotNull(cell, keys[i]);
+                Assert.AreEqual(new Vector2(x[i], -108 - i / 3 * 92), cell.anchoredPosition, keys[i]);
+                var targets = cell.GetComponentsInChildren<Graphic>().Where(g => g.raycastTarget).ToArray();
+                Assert.AreEqual(1, targets.Length, keys[i]);
+                Assert.AreSame(cell, targets[0].transform);
+                Assert.AreEqual("Talents", cell.Find("Symbol").GetComponent<Image>().sprite.texture.name);
+            }
+            Assert.AreEqual("1", TalentLabel(plate, "Learned-guard1/Remaining/Label"));
+            Assert.IsFalse(plate.Find("Learned-speed1/Remaining").gameObject.activeSelf);
+            yield return Snapshot("forge-eight");
+            Call(build, "AddArmor", 1);
+            Damage(Hero, 2);
+            foreach (var id in new[] { "fury2", "feat.Charge", "feat.Grit" })
+            {
+                var cell = plate.Find("Learned-" + id);
+                Assert.IsTrue(cell.Find("Remaining/Plus").gameObject.activeInHierarchy);
+                Assert.AreEqual("slot_rim_ready", cell.Find("Rim").GetComponent<Image>().sprite.name);
+            }
+            var guard = plate.Find("Learned-guard1");
+            Assert.AreEqual("0", TalentLabel(guard, "Remaining/Label"));
+            Assert.AreEqual("slot_rim_spent", guard.Find("Rim").GetComponent<Image>().sprite.name);
+            Assert.AreEqual(.54f, guard.Find("Symbol").GetComponent<Image>().color.a, .001f);
+            yield return Ready();
+            yield return Snapshot("forge-eight-wounded");
+            var pointer = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(guard.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+            Assert.AreEqual("slot_rim_hover", guard.Find("Rim").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("0", TalentLabel(guard, "Remaining/Label"));
+            Assert.AreEqual("slot_rim_ready", fury.Find("Rim").GetComponent<Image>().sprite.name);
+            var sheet = GameObject.Find("TalentPreview");
+            Assert.IsNotNull(sheet);
+            StringAssert.Contains("Стойкость", TalentLabel(sheet.transform, "Name"));
+            ExecuteEvents.Execute(guard.gameObject, pointer, ExecuteEvents.pointerExitHandler);
+            Assert.IsNull(GameObject.Find("TalentPreview"));
+            Assert.AreEqual("slot_rim_spent", guard.Find("Rim").GetComponent<Image>().sprite.name);
+        }
+
+        [UnityTest]
         public IEnumerator ManyTalentsFitAndOpenTheSameCardFromBookWithoutChangingTheTurn()
         {
             yield return OpenRouteBoard();

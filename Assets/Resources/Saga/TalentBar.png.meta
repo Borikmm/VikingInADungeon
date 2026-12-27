@@ -1,0 +1,1118 @@
+fileFormatVersion: 2
+guid: 47c2f2df0a074579bf56c2c20ef35a14
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 21300000
+    second: frame_shadow
+  - first:
+      213: 21300002
+    second: frame_rim
+  - first:
+      213: 21300004
+    second: frame_body
+  - first:
+      213: 21300006
+    second: frame_keyline
+  - first:
+      213: 21300008
+    second: frame_head
+  - first:
+      213: 21300010
+    second: frame_hatch
+  - first:
+      213: 21300012
+    second: frame_rule
+  - first:
+      213: 21300014
+    second: frame_corner
+  - first:
+      213: 21300016
+    second: frame_knot
+  - first:
+      213: 21300018
+    second: frame_foot
+  - first:
+      213: 21300020
+    second: labels_talents_ru
+  - first:
+      213: 21300022
+    second: slot_shadow
+  - first:
+      213: 21300024
+    second: slot_rim_hover
+  - first:
+      213: 21300026
+    second: slot_shine
+  - first:
+      213: 21300028
+    second: slot_shine_spent
+  - first:
+      213: 21300030
+    second: slot_star
+  - first:
+      213: 21300032
+    second: counter_shadow
+  - first:
+      213: 21300034
+    second: slot_rim_normal
+  - first:
+      213: 21300036
+    second: slot_well_normal
+  - first:
+      213: 21300038
+    second: slot_line_normal
+  - first:
+      213: 21300040
+    second: counter_rim_normal
+  - first:
+      213: 21300042
+    second: counter_face_normal
+  - first:
+      213: 21300044
+    second: slot_rim_ready
+  - first:
+      213: 21300046
+    second: slot_well_ready
+  - first:
+      213: 21300048
+    second: slot_line_ready
+  - first:
+      213: 21300050
+    second: counter_rim_ready
+  - first:
+      213: 21300052
+    second: counter_face_ready
+  - first:
+      213: 21300054
+    second: slot_rim_spent
+  - first:
+      213: 21300056
+    second: slot_well_spent
+  - first:
+      213: 21300058
+    second: slot_line_spent
+  - first:
+      213: 21300060
+    second: counter_rim_spent
+  - first:
+      213: 21300062
+    second: counter_face_spent
+  - first:
+      213: 21300064
+    second: counter_plus
+  - first:
+      213: 21300066
+    second: digits_0
+  - first:
+      213: 21300068
+    second: digits_1
+  - first:
+      213: 21300070
+    second: digits_2
+  - first:
+      213: 21300072
+    second: digits_3
+  - first:
+      213: 21300074
+    second: digits_4
+  - first:
+      213: 21300076
+    second: digits_5
+  - first:
+      213: 21300078
+    second: digits_6
+  - first:
+      213: 21300080
+    second: digits_7
+  - first:
+      213: 21300082
+    second: digits_8
+  - first:
+      213: 21300084
+    second: digits_9
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: frame_shadow
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 508
+        width: 180
+        height: 720
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 64, y: 64, z: 64, w: 64}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 406586d0271f4f7cb118a3d45b5a9200
+      internalID: 21300000
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_rim
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 508
+        width: 180
+        height: 720
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 64, y: 64, z: 64, w: 64}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 914d616677f5467ba57fccb1247f225f
+      internalID: 21300002
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_body
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 508
+        width: 180
+        height: 720
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 64, y: 64, z: 64, w: 64}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5df521ae4fe4693ad7e1d6cf1ffa103
+      internalID: 21300004
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_keyline
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 508
+        width: 180
+        height: 720
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 64, y: 64, z: 64, w: 64}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 312ab7b315d444ff868d7cdb58606190
+      internalID: 21300006
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_head
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 46
+        width: 112
+        height: 86
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 34, y: 0, z: 34, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1a90e0b57694026b4fa299625570b4d
+      internalID: 21300008
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_hatch
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 24
+        width: 24
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f23f3239451d47ff8a0592c3dd45bf18
+      internalID: 21300010
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_rule
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 22
+        width: 64
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 10, y: 0, z: 10, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bae27f3937c47648745bdd07790c29f
+      internalID: 21300012
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_corner
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 392
+        width: 116
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b8e9c7c66b544a3992b61f7e9689cf2
+      internalID: 21300014
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_knot
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 16
+        width: 72
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02f1e5a87e6e4afcaa9132c4f776bf9a
+      internalID: 21300016
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frame_foot
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 120
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df0adcb9bd5d438fa7090c0a09b4cd77
+      internalID: 21300018
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: labels_talents_ru
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 44
+        width: 372
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5cfce770dea48c0b7ee9234bfd6878c
+      internalID: 21300020
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_shadow
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 1052
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f83296b155e4caf88df2b0202f1420d
+      internalID: 21300022
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_rim_hover
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 868
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 150be489d13a45dcbcae332236ed6dd7
+      internalID: 21300024
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_shine
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 684
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21f2415fa5c940a7b643db19704b4b18
+      internalID: 21300026
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_shine_spent
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 500
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0624c820ad624115b85f92e955b0b27e
+      internalID: 21300028
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_star
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 16
+        width: 40
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4a54613e7244a9f9159c0b7746c078c
+      internalID: 21300030
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: counter_shadow
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 296
+        width: 84
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c57768d1062b4bd38f8c2be33980694b
+      internalID: 21300032
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_rim_normal
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 324
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9fe95c86d3f4fdfbd2c30127d4c1305
+      internalID: 21300034
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_well_normal
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 324
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3276a8c77d14a789a125a0dee2df842
+      internalID: 21300036
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_line_normal
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 324
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c628b1b5a80466280aff1b21f69868f
+      internalID: 21300038
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: counter_rim_normal
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 220
+        width: 84
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d736d15eb2e448b8f43aef0f567e453
+      internalID: 21300040
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: counter_face_normal
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 200
+        width: 84
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61bf6f65cc2a47cea8f46835715b8755
+      internalID: 21300042
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_rim_ready
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 324
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3324e76b592947cbbea7858dbd9ddc29
+      internalID: 21300044
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_well_ready
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 316
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 792a43e27cbe486b933685a4b7b6614d
+      internalID: 21300046
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_line_ready
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 140
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8713da3ef1544e6bbe05ac774aa960fc
+      internalID: 21300048
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: counter_rim_ready
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 200
+        width: 84
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30320cbf978c488aaa856af9c7a200fb
+      internalID: 21300050
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: counter_face_ready
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 124
+        width: 84
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8844dad81d943ffbb99fb1da29ec180
+      internalID: 21300052
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_rim_spent
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 140
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 418c785045a5414a94ea774aa4cb5861
+      internalID: 21300054
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_well_spent
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 140
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f8f44e4a68d413aa45dcb09c89b96ca
+      internalID: 21300056
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slot_line_spent
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 140
+        width: 168
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3db7a8a20f554321a9f1502a103f82e8
+      internalID: 21300058
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: counter_rim_spent
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 104
+        width: 84
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 044df4363f3f478fbd92f2ae37f4b761
+      internalID: 21300060
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: counter_face_spent
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 104
+        width: 84
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cc617b4b2a34d22a28e384d098ec028
+      internalID: 21300062
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: counter_plus
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 4
+        width: 44
+        height: 44
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7310bbdca722491daed40e2ba3987a1d
+      internalID: 21300064
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: digits_0
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 72
+        width: 44
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 296da3e7603b40bfbed22d73602883bd
+      internalID: 21300066
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: digits_1
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 72
+        width: 44
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdd1dfbc3ed44ba2911859c2df955ed3
+      internalID: 21300068
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: digits_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 72
+        width: 44
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63c73f526dad43bfaaedfe54b893c3be
+      internalID: 21300070
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: digits_3
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 56
+        width: 44
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f454e19ff8244b3e9b19be3010d160a7
+      internalID: 21300072
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: digits_4
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 56
+        width: 44
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e282e1857d524e77ab3f3231ea56fd11
+      internalID: 21300074
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: digits_5
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 36
+        width: 44
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3a8c8c224ad48a5b4f5423f1a758b73
+      internalID: 21300076
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: digits_6
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 36
+        width: 44
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2b85b6e4e194696912e08ea7df1ac7c
+      internalID: 21300078
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: digits_7
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 36
+        width: 44
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7c27d195ef64f7d89fa1e76af1b9e76
+      internalID: 21300080
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: digits_8
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 36
+        width: 44
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bac5bf3dd148430a92c18de6abfea6f2
+      internalID: 21300082
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: digits_9
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 36
+        width: 44
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f95dae734cd2419ebf72f90802fde6e8
+      internalID: 21300084
+      vertices: []
+      edges: []
+      weights: []
+    nameFileIdTable:
+      frame_shadow: 21300000
+      frame_rim: 21300002
+      frame_body: 21300004
+      frame_keyline: 21300006
+      frame_head: 21300008
+      frame_hatch: 21300010
+      frame_rule: 21300012
+      frame_corner: 21300014
+      frame_knot: 21300016
+      frame_foot: 21300018
+      labels_talents_ru: 21300020
+      slot_shadow: 21300022
+      slot_rim_hover: 21300024
+      slot_shine: 21300026
+      slot_shine_spent: 21300028
+      slot_star: 21300030
+      counter_shadow: 21300032
+      slot_rim_normal: 21300034
+      slot_well_normal: 21300036
+      slot_line_normal: 21300038
+      counter_rim_normal: 21300040
+      counter_face_normal: 21300042
+      slot_rim_ready: 21300044
+      slot_well_ready: 21300046
+      slot_line_ready: 21300048
+      counter_rim_ready: 21300050
+      counter_face_ready: 21300052
+      slot_rim_spent: 21300054
+      slot_well_spent: 21300056
+      slot_line_spent: 21300058
+      counter_rim_spent: 21300060
+      counter_face_spent: 21300062
+      counter_plus: 21300064
+      digits_0: 21300066
+      digits_1: 21300068
+      digits_2: 21300070
+      digits_3: 21300072
+      digits_4: 21300074
+      digits_5: 21300076
+      digits_6: 21300078
+      digits_7: 21300080
+      digits_8: 21300082
+      digits_9: 21300084

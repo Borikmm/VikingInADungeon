@@ -15,6 +15,7 @@ public sealed class CampaignRecord
     public RunIncome Income;
     public bool Revived;
     public bool ValhallaUsed;
+    public bool QuestsCollapsed;
     public bool RerollUsed;
     // The path is pick one. Zero always means ordinary play, including old saves.
     public int DraftStep;
@@ -164,6 +165,7 @@ public sealed class CampaignRecord
         StartingGold = -1;
         Income = default;
         Revived = false;
+        QuestsCollapsed = false;
         RerollUsed = false;
         ValhallaUsed = false;
         DraftStep = 0;

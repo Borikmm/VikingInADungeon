@@ -22,6 +22,7 @@ internal sealed class ForgeHint : MonoBehaviour
     private Image _focus;
     private bool _damage;
     private TMP_Text _gems;
+    internal event System.Action Closed;
 
     internal static Sprite Art(string key)
     {
@@ -58,6 +59,8 @@ internal sealed class ForgeHint : MonoBehaviour
             Destroy(_focus.gameObject);
         }
         if (_open == this) _open = null;
+        Closed?.Invoke();
+        Closed = null;
         gameObject.SetActive(false);
         Destroy(gameObject);
     }
@@ -241,11 +244,6 @@ internal sealed class ForgeHint : MonoBehaviour
         float cx = (w - Mathf.Min(w - 134, status.renderedWidth)) / 2;
         Piece(mark, cx - 32, y + statusHeight / 2 - 14, 28, 28);
         Put(status, 86, y + statusHeight / 2 - 1, w - 134, statusHeight);
-
-        float side = _source.rect.width;
-        _focus = SagaHud.Image(_source, "TalentFocus", Art("focus_talent"));
-        SagaHud.Place(_focus.transform, .5f, .5f, side, side);
-        Piece(_focus.transform, "frame_star", side * .08f, side * .06f, side * .22f, side * .27f);
     }
 
     internal void Wallet(int value)

@@ -10,11 +10,64 @@ namespace Viking.Tests
 {
     public sealed partial class DungeonFlowTests
     {
-        private static string DoubleTurnText()
+        private static string DoubleTurnText() => TreeText("Canvas/DoubleTurn/Action/Label");
+
+        private static void CheckCountdown(int expected)
         {
-            var badge = GameObject.Find("Canvas/DoubleTurn/Label");
-            Assert.IsNotNull(badge);
-            return (string)Read(badge.GetComponent("TextMeshProUGUI"), "text");
+            const string root = "Canvas/DoubleTurn/Countdown/";
+            Assert.AreEqual("Двойной ход", TreeText(root + "Label"));
+            Assert.AreEqual("Осталось ходов", TreeText(root + "Remaining"));
+            Assert.AreEqual(expected.ToString(), TreeText(root + "TurnLeft"));
+            var plate = GameObject.Find("Canvas/DoubleTurn").transform;
+            Assert.IsTrue(plate.Find("Countdown").gameObject.activeInHierarchy);
+            Assert.IsFalse(plate.Find("Action").gameObject.activeInHierarchy);
+        }
+
+        [UnityTest]
+        public IEnumerator ForgeHeaderKeepsFloorCenteredDuringReportClockAndNotification()
+        {
+            yield return PartyBoard();
+            RectTransform Panel(string path) => (RectTransform)GameObject.Find("Canvas/" + path).transform;
+            var floor = Panel("Floor");
+            Assert.IsFalse(GameObject.Find("Canvas/DoubleTurn"));
+            Assert.AreEqual(0, floor.anchoredPosition.x);
+            Assert.AreEqual(new Vector2(264, 95), floor.sizeDelta);
+            var view = Read(Read(Find("MSManager"), "scoreManager"), "_floor");
+            for (int number = 1; number <= 100; number++)
+            {
+                Call(view, "Display", number, false);
+                var word = Panel("Floor/FloorLabel");
+                var digits = Panel("Floor/FloorNumber");
+                Bounds BoundsOf(RectTransform text) => (Bounds)Read(text.GetComponent("TextMeshProUGUI"), "textBounds");
+                float left = word.anchoredPosition.x + BoundsOf(word).min.x;
+                float right = digits.anchoredPosition.x + BoundsOf(digits).max.x;
+                Assert.AreEqual(132, (left + right) / 2, .5f, "floor " + number);
+                Assert.AreEqual(12, digits.anchoredPosition.x + BoundsOf(digits).min.x -
+                    word.anchoredPosition.x - BoundsOf(word).max.x, .5f);
+                Assert.AreEqual(number.ToString(), TreeText("Canvas/Floor/FloorNumber"));
+            }
+            Call(view, "Display", 1, false);
+            yield return Meet(1);
+            Call(Hero, "AddSpeed", 1);
+            CheckCountdown(4);
+            var report = Panel("FieldReport");
+            var clock = Panel("DoubleTurn");
+            Assert.AreEqual(new Vector2(-257, -59.5f), report.anchoredPosition);
+            Assert.AreEqual(new Vector2(355.5f, -63), clock.anchoredPosition);
+            Assert.AreEqual(new Vector2(377, 104), clock.sizeDelta);
+            Assert.AreEqual(new Vector2(0, -59.5f), floor.anchoredPosition);
+            var notices = Find("Notification");
+            Call(notices, "ShowNotification", GameObject.Find("FieldReport/Who").GetComponent<UnityEngine.UI.Image>().sprite, "20 побед!");
+            var banner = notices.transform.Find("Achievement").GetComponent<CanvasGroup>();
+            yield return Until(() => banner.alpha > .99f, "quest notification");
+            Assert.IsTrue(floor.gameObject.activeInHierarchy && clock.gameObject.activeInHierarchy &&
+                report.gameObject.activeInHierarchy);
+            var bounds = (RectTransform)banner.transform;
+            Assert.Greater(-bounds.anchoredPosition.y - bounds.rect.height / 2, 115);
+            yield return Snapshot("forge-header-report");
+            yield return Until(() => banner.alpha == 0, "quest notification dismissed");
+            PressVisibleButton("FieldReport");
+            yield return Until(() => CanPress("CloseFieldReport"), "compact report remains clickable");
         }
 
         [UnityTest]
@@ -32,18 +85,19 @@ namespace Viking.Tests
             yield return Ready();
             Assert.AreSame(At(4, 0), Cell(Hero));
             Assert.AreSame(At(10, 7), Cell(warrior));
-            StringAssert.Contains("Осталось ходов — 4", DoubleTurnText(), "Free steps do not charge a double turn");
+            CheckCountdown(4); // Free steps do not charge a double turn.
             yield return Snapshot("double-turn-countdown");
             Tap(At(3, 0));
             yield return Ready();
             Assert.AreSame(At(3, 0), Cell(Hero));
-            StringAssert.Contains("Осталось ходов — 3", DoubleTurnText());
+            CheckCountdown(3);
             for (int i = 0; i < 2; i++)
             {
                 Click("SkipCycle");
                 yield return Ready();
             }
             Assert.AreEqual("Ходи дважды!", DoubleTurnText());
+            yield return Snapshot("double-turn-ready");
             var types = new[] { GameType("EnemyType"), typeof(int), typeof(int) };
             Map.GetType().GetMethod("SpawnEnemyOnCell", types).Invoke(Map,
                 new[] { Enum.Parse(types[0], "brute"), 3, 1 });
@@ -66,7 +120,7 @@ namespace Viking.Tests
             Assert.AreEqual(false, Read(brute, "IsCharging"));
             Assert.AreNotSame(previousCell, Cell(warrior));
             Assert.AreEqual(before, Read(Hero, "XP"));
-            StringAssert.Contains("Осталось ходов — 4", DoubleTurnText());
+            CheckCountdown(4);
         }
 
         [UnityTest]
@@ -90,7 +144,7 @@ namespace Viking.Tests
             panel.gameObject.SetActive(false);
             Call(Hero, "NextStage", false);
             Assert.IsNotNull(GameObject.Find("Learned-agility4"));
-            StringAssert.Contains("Осталось ходов — 2", DoubleTurnText());
+            CheckCountdown(2);
             var previous = Cell(warrior);
             Tap(Cell(Hero));
             Tap(RouteCell(4, 0));
@@ -105,7 +159,7 @@ namespace Viking.Tests
             Click("SkipCycle");
             yield return Ready();
             Assert.AreNotSame(previous, Cell(warrior));
-            StringAssert.Contains("Осталось ходов — 2", DoubleTurnText());
+            CheckCountdown(2);
             PressVisibleButton("OpenTree");
             yield return null;
             PressVisibleButton("TreeTalents");
@@ -156,7 +210,7 @@ namespace Viking.Tests
                 if (floor < 13)
                 {
                     Call(choices[floor == 7 ? "speed1" : "speed2"], "Action");
-                    StringAssert.Contains(floor == 7 ? "Осталось ходов — 4" : "Осталось ходов — 3", DoubleTurnText());
+                    CheckCountdown(floor == 7 ? 4 : 3);
                 }
             }
             Assert.AreEqual(2, Read(Read(Hero, "Model"), "Speed"));

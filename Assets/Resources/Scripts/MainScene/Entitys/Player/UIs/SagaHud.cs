@@ -87,23 +87,6 @@ public static class SagaHud
     public static void Game(MSManager game, Player player, GameObject result)
     {
         var canvas = GameObject.Find("Canvas").transform;
-        var stage = canvas.Find("Statistic/Stage");
-        var plate = Image(canvas, "Floor", SagaArt.Plate(4));
-        Place(plate.transform, 0.5f, 1, 318, 114, 0, -58);
-        plate.transform.SetAsFirstSibling();
-        stage.SetParent(plate.transform, false);
-        Place(stage, 0.5f, 0.5f, 290, 86);
-        var label = stage.GetComponent<TMP_Text>();
-        label.font = Font;
-        label.fontSize = 56;
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 31;
-        label.fontSizeMax = 56;
-        label.color = Ink;
-        label.alignment = TextAlignmentOptions.Midline;
-        label.textWrappingMode = TextWrappingModes.NoWrap;
-        label.raycastTarget = false;
-
         canvas.Find("Settings").gameObject.SetActive(false);
         var menu = Image(canvas, "PausePanel", null);
         menu.color = new Color32(2, 14, 14, 228);
@@ -112,7 +95,7 @@ public static class SagaHud
         menu.rectTransform.sizeDelta = Vector2.zero;
         menu.raycastTarget = true;
         menu.gameObject.SetActive(false);
-        var settings = Button(canvas, "Pause", DataBook.Text("SagaHud.01", "Меню"), 1, () =>
+        var settings = ForgeHud.Button(canvas, "Pause", "frame/steel", () =>
         {
             if (player.IsBusy || !player.CanAction)
             {
@@ -122,12 +105,9 @@ public static class SagaHud
             menu.transform.SetAsLastSibling();
             menu.gameObject.SetActive(true);
         });
-        settings.image.sprite = SagaArt.Plate(4);
-        var menuTitle = settings.GetComponentInChildren<TMP_Text>();
-        menuTitle.font = Readable;
-        menuTitle.fontStyle = FontStyles.Bold;
-        menuTitle.fontSize = 36;
-        Place(settings.transform, 1, 1, 219, 100, -134, -57);
+        Place(settings.transform, 1, 1, 219, 91, -133.5f, -57.5f);
+        ForgeHud.Part(settings.transform, "buttons/menu", 47, 45);
+        ForgeHud.Label(settings.transform, DataBook.Text("SagaHud.01", "Меню"), 132, 45, 115, 64, 34);
         Place(Button(menu.transform, "Continue", DataBook.Text("SagaHud.02", "Продолжить"), 0, () =>
         {
             menu.gameObject.SetActive(false);
@@ -213,7 +193,7 @@ public static class SagaHud
     {
         var canvas = health.transform.parent;
         bool compact = player.IsTutor;
-        var plate = Image(canvas, "Health", SagaArt.Plate(4));
+        var plate = Image(canvas, "Health", ForgeHud.Get("frame/steel"));
         float width = compact ? 427 : 510;
         Place(plate.transform, 0, 1, width, 144, 68 + width * .5f, -75);
         if (compact)
@@ -225,7 +205,15 @@ public static class SagaHud
         var face = compact ? SagaArt.Portrait(0)
             : HubArt.Portrait(player.Build.Path, player is PlayerArcher, Expedition.Skin?.Tier ?? 0);
         var portrait = Image(plate.transform, "Hero", face);
-        Place(portrait.transform, 0, .5f, 145, 145, 11);
+        Place(portrait.transform, 0, .5f, 134, 134, 10);
+        // Keep XPBar's original local coordinates, including its compact tutorial layout.
+        foreach (var edge in new[] { "outer", "rim", "inset" })
+        {
+            ForgeHud.Part(plate.transform, "health/" + edge, (width + 70) / 2 - 68, 72, width + 70, 150);
+        }
+        ForgeHud.Part(plate.transform, "health/portrait-edge", 10, 72);
+        ForgeHud.Part(plate.transform, "health/portrait-rim", 10, 72);
+        ForgeHud.Part(plate.transform, "frame/spark", -34, 21, 15.4f, 18.2f);
 
         TMP_Text count = null;
         if (!compact)

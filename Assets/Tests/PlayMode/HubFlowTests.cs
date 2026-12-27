@@ -218,6 +218,14 @@ namespace Viking.Tests
                 Assert.IsFalse(GameObject.Find("ShopBack").GetComponent<Button>().enabled);
                 Click("Item-" + sample);
                 yield return Snapshot("hub-trial-" + sample);
+                if (shop == "Axe")
+                {
+                    PressVisibleButton("Details/LifeHelp");
+                    yield return new WaitForSeconds(.3f);
+                    PressVisibleButton("AcceptWearRules");
+                    Assert.IsTrue(GameObject.Find("Tour"));
+                    Assert.IsTrue(CanPress("Buy-" + sample));
+                }
                 Click("Buy-" + sample);
                 Assert.AreEqual(777, ExpeditionValue("Gold"));
                 Assert.IsNull(ExpeditionValue("Skin"));
@@ -237,6 +245,67 @@ namespace Viking.Tests
             yield return null;
             OpenMarketAfterDeath();
             Assert.IsNull(GameObject.Find("Tour"), "The tour is not forced again");
+        }
+
+        [UnityTest]
+        public IEnumerator HubDurabilityHelpLeavesTheSelectionAndInventoryIntact()
+        {
+            Directory.CreateDirectory(_profile);
+            File.WriteAllText(Path.Combine(_profile, "gameInfo.json"), @"{""guide.HubTour"":true}");
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            PrepareBuiltHub();
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 2500 });
+            OpenMarketAfterDeath();
+            yield return null;
+            Assert.IsFalse(GameObject.Find("Inventory-Axe/LifeHelp"));
+            Assert.IsFalse(GameObject.Find("Inventory-Skin/LifeHelp"));
+            foreach (string slot in new[] { "Skin", "Axe" })
+            {
+                string item = slot.ToLowerInvariant() + "1";
+                PressVisibleButton("Inventory-" + slot);
+                yield return Until(() => CanPress("Buy-" + item), "reach the gear shop");
+                int life = ShopSetting($"shop.{item}.life");
+                Assert.AreEqual($"Прочность  {life}/{life}", TreeText("Details/Life"));
+                string saved = JsonUtility.ToJson(HubPack);
+                PressVisibleButton("Details/LifeHelp");
+                yield return new WaitForSeconds(.3f);
+                Assert.AreEqual("Прочность", TreeText("WearRules/Panel/Title"));
+                var rules = TreeText("WearRules/Panel/Rules");
+                foreach (string word in new[] { "100-м этаже", "перезапуска", "со страховкой", "без страховки", "ломается" })
+                {
+                    StringAssert.Contains(word, rules);
+                }
+                DragOutOfHubDialog("AcceptWearRules", "WearRules");
+                if (slot == "Skin")
+                {
+                    yield return Snapshot("hub-durability-rules");
+                }
+                PressVisibleButton("CloseWearRules");
+                Assert.IsFalse(GameObject.Find("WearRules"));
+                Assert.AreEqual(saved, JsonUtility.ToJson(HubPack), "Help must not purchase anything");
+                PressVisibleButton("Buy-" + item);
+                yield return null;
+                Assert.AreEqual(item, Read(ExpeditionValue(slot), "Id"));
+                saved = JsonUtility.ToJson(HubPack);
+                Click("Item-" + slot.ToLowerInvariant() + "2");
+                yield return null;
+                string selection = TreeText("Details/Name");
+                yield return Snapshot("hub-durability-" + slot);
+                PressVisibleButton("Item-" + item + "/LifeHelp");
+                yield return new WaitForSeconds(.3f);
+                PressVisibleButton("AcceptWearRules");
+                Assert.AreEqual(selection, TreeText("Details/Name"), "Help in the row must not select its item");
+                PressVisibleButton("ShopBack");
+                yield return null;
+                var square = GameObject.Find("Square");
+                PressVisibleButton("Inventory-" + slot + "/LifeHelp");
+                yield return new WaitForSeconds(.3f);
+                PressVisibleButton("AcceptWearRules");
+                Assert.AreSame(square, GameObject.Find("Square"));
+                Assert.IsNull(Read(Find("HubView"), "_steps"), "Help on the inventory must not start a walk");
+                Assert.AreEqual(saved, JsonUtility.ToJson(HubPack), "Help preserves gear and currency");
+            }
         }
 
         [UnityTest]
