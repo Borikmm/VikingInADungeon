@@ -149,7 +149,7 @@ internal static class DeveloperMode
     }
 
     internal static void StartFloor(int floor, HeroPath path, bool strong, bool winBoss = false, bool archer = false,
-        RunSkills skills = null)
+        DeveloperRanks ranks = null)
     {
         if (!Enabled)
         {
@@ -200,22 +200,13 @@ internal static class DeveloperMode
                 run.Skills.Learn(Feat.Barrel);
                 run.Skills.Learn(Feat.Gather);
             }
-            else if (skills != null)
-            {
-                run.Skills = skills.Copy();
-            }
             if (strong)
             {
                 run.Health = RunBuild.MaxHealthUpgrades;
                 run.Damage = RunBuild.MaxDamageUpgrades;
                 run.Armor = RunBuild.WardUpgrades;
-                run.Speed = SpeedManager.MaxRank;
-                if (run.Path != HeroPath.None)
-                {
-                    run.Attack = RunBuild.MaxRank(run.Path, PathTalent.Attack);
-                    run.Support = RunBuild.MaxRank(run.Path, PathTalent.Support);
-                }
             }
+            DeveloperRanks.Apply(run, strong, ranks);
             profile.Pack.Stats.Begin(archer);
             if (run.Path != HeroPath.None) profile.Pack.Stats.Choose(run.Path);
             Journey.Passage = run;
@@ -229,7 +220,7 @@ internal static class DeveloperMode
     {
         "Training" => true,
         "FirstBlood" => floor > 1,
-        "Stage4" => floor >= 4,
+        "Stage4" => floor >= RunFloors.ThrowFloor,
         "RewardScroll" or "Stage5" => floor >= 5,
         "FieldBarrel" => floor >= DataBook.Int("ach.FieldBarrel.floor", 7),
         "FieldIce" => floor >= DataBook.Int("ach.FieldIce.floor", 12),

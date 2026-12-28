@@ -6,7 +6,9 @@ internal static class TalentArt
     // Первые 30 клеток идут в порядке Feat, закреплённом в сохранениях.
     internal static Sprite Get(Feat feat) => Slice((int)feat);
 
-    internal static Sprite Get(string id) => Slice(id switch
+    internal static Sprite Get(string id) => Slice(Index(id));
+
+    internal static int Index(string id) => id switch
     {
         "fury" => 30,
         "guard" => 31,
@@ -23,7 +25,7 @@ internal static class TalentArt
         "dash" => 42,
         "strike" => 43,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
-    });
+    };
 
     private static Sprite Slice(int index)
     {

@@ -1,5 +1,7 @@
 public static class RunFloors
 {
+    public static int ThrowFloor => DataBook.Int("throw.floor", 4);
+
     // The warrior columns are counts. A specialist column gives its rank or zero if absent.
     // The first four waves teach movement, upgraded enemies and the new weapon one at a time.
     private static readonly (int Count, int WarriorsII, int WarriorsIII, int Tank, int Archer, int Mage, int Assassin, int Brute)[] Waves =

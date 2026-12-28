@@ -136,11 +136,20 @@ namespace Viking.Tests
         public IEnumerator DeveloperCanCombinePathAndSharedAbilitiesAndReplaceExclusiveChoices()
         {
             yield return OpenDeveloperPanel();
-            foreach (string key in new[] { "DevFloor5", "DevPathThrower", "DevTalents", "DevFeat-Pin", "DevFeat-Pin",
+            foreach (string key in new[] { "DevFloor5", "DevPathThrower", "DevTalents",
+                "DevFeat-swing", "DevRank2", "DevFeat-agility", "DevRank4", "DevFeat-speed",
+                "DevFeat-Split", "DevFeat-Pin", "DevFeat-Pin",
                 "DevFeat-ReturnHit", "DevFeat-Hook", "DevFeat-Pierce" })
             {
                 PressVisibleButton(key);
                 yield return null;
+                if (key == "DevFeat-Split") StringAssert.Contains("Метателя", TreeText("DevRequirement"));
+                if (key == "DevRank4")
+                {
+                    StringAssert.Contains("agility4", TreeText("DevCode"));
+                    StringAssert.Contains("Период", TreeText("DevFormula"));
+                    StringAssert.DoesNotContain("{", TreeText("DevDescription"));
+                }
             }
             yield return Snapshot("dev-talent-ranks");
             PressVisibleButton("DevFeatDone");
@@ -150,6 +159,10 @@ namespace Viking.Tests
             yield return Ready();
             var skills = Read(Read(Hero, "Build"), "Skills");
             int Rank(string name) => (int)Call(skills, "Rank", System.Enum.Parse(GameType("Feat"), name));
+            Assert.AreEqual(2, Read(Read(Hero, "Build"), "AttackRank"));
+            Assert.AreEqual(4, Read(Read(Hero, "Build"), "SupportRank"));
+            Assert.AreEqual(1, Read(Read(Hero, "Model"), "Speed"));
+            Assert.AreEqual(1, Rank("Split"));
             Assert.AreEqual(2, Rank("Pin"));
             Assert.AreEqual(1, Rank("Hook"));
             Assert.AreEqual(0, Rank("ReturnHit"));

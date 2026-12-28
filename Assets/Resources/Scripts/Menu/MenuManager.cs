@@ -52,7 +52,7 @@ public class MenuManager : MonoBehaviour
             marker = SagaMenu.Place(SagaMenu.Create(buttons, "TestProfile"), .36f, .916f, .64f, .991f);
             SagaMenu.Art((RectTransform)marker, SagaArt.Plate(4));
             var text = SagaMenu.Place(SagaMenu.Create(marker, "Label"), .08f, .04f, .92f, .96f);
-            var label = SagaMenu.Label(text, DataBook.Text("MenuManager.Dev", "Тестовый профиль"), 36, SagaMenu.Gold);
+            var label = SagaMenu.Label(text, "Тестовый профиль", 36, SagaMenu.Gold);
             label.font = SagaHud.Readable;
             label.fontStyle = TMPro.FontStyles.Bold;
         }

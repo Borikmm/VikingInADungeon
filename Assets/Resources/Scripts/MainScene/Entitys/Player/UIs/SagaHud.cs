@@ -117,7 +117,7 @@ public static class SagaHud
 
         if (DeveloperMode.Enabled)
         {
-            var clear = Button(menu.transform, "DevClearFloor", DataBook.Text("SagaHud.DevClear", "Зачистить этаж"), 0, () =>
+            var clear = Button(menu.transform, "DevClearFloor", "Зачистить этаж", 0, () =>
             {
                 menu.gameObject.SetActive(false);
                 BootStrap.EventBus.Raise(new CanAction());
