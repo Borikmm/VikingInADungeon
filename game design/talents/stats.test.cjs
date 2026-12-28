@@ -18,7 +18,7 @@ test('Базовые характеристики путей и открытие
   assert.equal(run({floor:3,conditions:{throwUnlocked:true}}).canThrow, true);
   assert.equal(run({floor:4}).canThrow, true);
   assert.deepEqual(stats(run({floor:5,path:'Berserker'})), [6,2,3,1,2,0]);
-  assert.deepEqual(stats(run({floor:5,path:'Guardian'})), [5,2,3,1,2,0]);
+  assert.deepEqual(stats(run({floor:5,path:'Guardian'})), [5,1,2,1,2,0]);
   assert.deepEqual(stats(run({floor:5,path:'Thrower'})), [3,1,3,1,3,0]);
   assert.equal(run({floor:5,path:'Thrower'}).blocks, 0);
 });
@@ -44,7 +44,7 @@ test('Боссы, предельная заточка и лечение в бе�
   for (const floor of [20,50,100]) {
     const s = run({floor,bonuses,path:'Guardian',ranks:{riposte:2}});
     assert.equal(s.boss, true);
-    assert.deepEqual(stats(s), [15,14,16,1,2,6]);
+    assert.deepEqual(stats(s), [15,13,15,1,2,6]);
     assert.equal(s.reflection, 4);
     assert.equal(s.killHeal, 0);
     assert.equal(run({floor:floor+1}).entryHeal, 3);
@@ -137,7 +137,7 @@ test('Каждая копия расходника используется не
 test('Страж. Один блок за удар. Шипы отдельно, Звон заменяет обычный ответ', () => {
   const s = run({path:'Guardian', ranks:{bastion:2,Thorns:4,riposte:2,Dent:3,Chime:4},
     bonuses:{armor:1},conditions:{dent:true}});
-  assert.deepEqual([s.blocks,s.blockPower,s.reflection,s.melee,s.throw], [2,2,3,5,6]);
+  assert.deepEqual([s.blocks,s.blockPower,s.reflection,s.melee,s.throw], [2,2,3,4,5]);
   const hit = s.receive(3,'melee');
   assert.deepEqual([hit.red,hit.blue,hit.blocked,hit.afterBlocks,hit.thorns,hit.counter], [0,1,2,1,2,4]);
   assert.equal(s.receive(4,'ranged').counter, 4);
@@ -211,5 +211,60 @@ test('Каждый ранг карты получает описание и ус
     const active = run({...input,conditions:Object.fromEntries(s.situation.map(e=>[e.id,true]))});
     assert.ok(stats(active).every(Number.isFinite), t.id);
     assert.ok(active.take(5) >= 0);
+  }
+});
+
+test('Оплот III поглощает любой удар за один блок и не защищает без щита', () => {
+  const ranks = {bastion:3,Call:3};
+  const base = {path:'Guardian',floor:1000,ranks,bonuses:{armor:1}};
+  for (const kind of ['melee','ranged','magic']) {
+    const hero = run(base);
+    const hit = hero.receive(100000,kind);
+    assert.equal(hit.blocked,100000);
+    assert.equal(hit.afterBlocks,2);
+    assert.equal(hit.red+hit.blue,0);
+    assert.ok(!hero.details.some(d=>d.value.includes('Infinity')));
+    const dropped = run({...base,conditions:{shieldDown:true}}).receive(7,kind);
+    assert.equal(dropped.blocked,0);
+    assert.equal(dropped.blue,1);
+    const returned = run({...base,conditions:{shieldDown:true,call:true}}).receive(7,kind);
+    assert.equal(returned.blocked,7);
+    assert.equal(returned.afterBlocks,2);
+  }
+});
+
+test('Перекат ограничен за этаж. Оглушение со II ранга не меняет ближний удар', () => {
+  for (const n of [1,2,3]) {
+    const hero = run({ranks:{Roll:n},conditions:{stunned:true}});
+    assert.equal(hero.extras.Roll.uses,n);
+    assert.equal(hero.extras.Roll.power,n===3?2:1);
+    assert.equal(hero.take(2,'melee'),2);
+    for (const kind of ['ranged','magic']) {
+      assert.equal(hero.take(2,kind),n===1?2:0);
+      assert.equal(run({ranks:{Roll:n}}).take(2,kind),2);
+    }
+  }
+});
+
+test('Оглушение действует только рядом и сохраняет заряд «Сбить прицел»', () => {
+  const hero = run({ranks:{Roll:2, Disarm:1},conditions:{stunned:true,disarm:true}});
+  for (const kind of ['ranged','magic']) {
+    assert.equal(hero.receive(2,kind,1).skipsTurn,true);
+    assert.equal(hero.receive(2,kind,1).usedDisarm,false);
+    assert.equal(hero.receive(2,kind,2).skipsTurn,false);
+    assert.equal(hero.receive(2,kind,2).usedDisarm,true);
+  }
+  assert.equal(run({ranks:{Roll:3},conditions:{stunned:true}}).take(2,'magic',2),2);
+});
+
+test('«Зов щита» даёт броню «Стальной кожи» один раз за подбор', () => {
+  const hero = {path:'Guardian',ranks:{Call:1,Skin:1}};
+  const manual = run({...hero,conditions:{Skin:true}});
+  assert.ok(manual.ward > 0);
+  assert.equal(run({...hero,conditions:{call:true}}).ward,0);
+  for (const Skin of [true,false]) {
+    const returned = run({...hero,conditions:{call:true,shieldDown:true,Skin}});
+    assert.equal(returned.ward,manual.ward);
+    assert.equal(returned.blocks,1);
   }
 });

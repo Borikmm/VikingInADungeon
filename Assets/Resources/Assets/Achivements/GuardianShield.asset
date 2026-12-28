@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Стражем подбери упавший щит 2 раза"
   _goalTitle: "Подбери щит 2 раза"
   _path: 2
-  _notice: "2 возврата щита!"
   _priority: 4
   _recommendedFloor: 4
   icon: {fileID: 0}

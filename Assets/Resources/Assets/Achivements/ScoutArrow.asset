@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Верни 4 стрелы за шаги Следопыта"
   _goalTitle: "Верни 4 стрелы шагами"
   _path: 5
-  _notice: "4 стрелы за шаги!"
   _priority: 5
   _recommendedFloor: 4
   icon: {fileID: 0}

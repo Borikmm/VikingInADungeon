@@ -26,7 +26,7 @@ POWER = {
 # Сила в D есть и у этих действий, но её не читает бой.
 NO_POWER = {"Gather", "Chase", "Disarm", "Retreat", "Hook"}
 GROWTH = {"step": "Убийств за шаг", "power": "Прибавка", "cap": "Предел прибавки"}
-ADDITIONS = {
+SPECIAL_FIELDS = {
     "Giant": (3, GROWTH), "Hunger": (2, GROWTH),
     "Lure": (2, {"arrows": "Стрелы лучника", "magic": "Выстрелы мага", "barrier": "Преграда врагам"}),
     "Call": (3, {"power": "Доп. блоки", "uses": "Возвратов за этаж"}),
@@ -63,6 +63,10 @@ def read(book=BOOK):
     card = table(sheets, "Карточки", "Редкость")
     path = table(sheets, "Классы", "Значение")
     economy = table(sheets, "Храм и экономика", "Значение")
+    special = table(sheets, NEW, "Значение")
+    # Шаблоны этих талантов живут в «Текстах». Редактор меняет только «Баланс».
+    texts = xlsx.load(BOOK.with_name("Тексты.xlsx"))[1]["Таланты"]
+    labels = {code: texts.get("C" + addr[1:]) for addr, code in texts.items() if addr.startswith("A")}
     fields, ranks, values = {}, {}, {}
     raw = (HERE / "catalog.js").read_text(encoding="utf-8")
     catalog = json.loads(raw.split("const vikingCatalog = ", 1)[1].strip().rstrip(";"))
@@ -101,8 +105,12 @@ def read(book=BOOK):
     for suffix in ("common", "unusual", "rare", "epic", "legendary"):
         key = "draw." + suffix
         values[key] = number("Храм и экономика", "C"+economy(key), 1, 1000)
-    for key in ("guardian.counter", "guardian.bossCounter"):
-        values[key] = number("Классы", "C"+path(key), 1, 20)
+    for key in ("guardian.counter", "guardian.bossCounter", "guardian.health", "path.weapon",
+                "berserker.health", "berserker.penalty", "berserker.heal"):
+        n = path(key)
+        low = number("Классы", "D"+n, 0, 100000)
+        high = number("Классы", "E"+n, 1, 100000)
+        values[key] = number("Классы", "C"+n, low, high)
 
     for t in catalog["talents"]:
         code = t["id"]
@@ -110,7 +118,15 @@ def read(book=BOOK):
         for i in range(1, len(t["ranks"])+1):
             rank = {"fields": []}
             ranks[code].append(rank)
-            if code in CLASS_FIELDS or code in ("agility", "speed"):
+            if code in SPECIAL_FIELDS:
+                count, knobs = SPECIAL_FIELDS[code]
+                require(len(t["ranks"]) == count, f"Проверьте число рангов {code}.")
+                rank["template"] = labels.get(f"feat.{code}.info{i}")
+                rank["effect"] = labels.get(f"feat.{code}.effect")
+                for kind, label in {**knobs, "rarity": "Редкость"}.items():
+                    key = f"feat.{code}.{kind}{i}"
+                    parameter(NEW, special(key), key, kind, label)
+            elif code in CLASS_FIELDS or code in ("agility", "speed"):
                 name = code + str(i)
                 n = card(name)
                 rank["template"] = sheets["Карточки"].get("K"+n)
@@ -132,26 +148,13 @@ def read(book=BOOK):
                 if code in NO_POWER:
                     rank["power"] = number("Таланты", "D"+n, 0, 999)
                 else:
-                    add(prefix+"power", "power", POWER.get(code, "Урон"), "Таланты", "D"+n,
-                        -1 if code == "Push" else 0, 999)
-                if code == "Roll":
-                    rank["uses"] = number("Таланты", "E"+n, 0, 100)
-                else:
-                    add(prefix+"uses", "uses", "Срабатываний за этаж", "Таланты", "E"+n, 0, 100)
+                    bounds = (1, 2) if code == "Roll" else (-1 if code == "Push" else 0, 999)
+                    add(prefix+"power", "power", POWER.get(code, "Урон"), "Таланты", "D"+n, *bounds)
+                add(prefix+"uses", "uses", "Срабатываний за этаж", "Таланты", "E"+n, 0, 100)
                 quality("Таланты", n, prefix+"rarity")
             require(isinstance(rank["template"], str) and rank["template"].strip(),
                     f"В книге отсутствует описание {code} {i}.")
 
-    if NEW in sheets:
-        proposed = table(sheets, NEW, "Значение")
-        for code, (count, knobs) in ADDITIONS.items():
-            ranks[code] = []
-            for i in range(1, count+1):
-                rank = {"fields": []}
-                ranks[code].append(rank)
-                for kind, label in {**knobs, "rarity": "Редкость"}.items():
-                    key = f"feat.{code}.{kind}{i}"
-                    parameter(NEW, proposed(key), key, kind, label)
     return dict(version=version, busy=xlsx.is_busy(book), fields=fields, ranks=ranks, values=values)
 
 

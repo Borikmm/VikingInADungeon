@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Reflection;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -37,6 +38,9 @@ namespace Viking.Tests
             Assert.IsFalse(((IList)Read(Presenter, "GreenCells")).Contains(RouteCell(3, 3)));
             Train("Roll");
             Tap(Cell(Hero));
+            Assert.IsFalse(((IList)Read(Presenter, "GreenCells")).Contains(RouteCell(3, 3)));
+            Train("Roll");
+            Tap(Cell(Hero));
             Assert.Contains(RouteCell(3, 3), (IList)Read(Presenter, "GreenCells"));
             Assert.IsFalse(((IList)Read(Presenter, "GreenCells")).Contains(RouteCell(3, 4)));
             yield return Until(() => GameObject.Find("Hint.Roll"), "roll marker");
@@ -60,6 +64,187 @@ namespace Viking.Tests
             Tap(RouteCell(3, 3));
             yield return Ready();
             Assert.AreSame(RouteCell(3, 3), Cell(Hero));
+        }
+
+        private static Component SpawnRanged(string type, int x, int y)
+        {
+            var signature = new[] { GameType("EnemyType"), typeof(int), typeof(int) };
+            Map.GetType().GetMethod("SpawnEnemyOnCell", signature).Invoke(Map,
+                new[] { Enum.Parse(signature[0], type), x, y });
+            return (Component)Read(RouteCell(x, y), "EntityInside");
+        }
+
+        [UnityTest]
+        public IEnumerator RollStunsAllAdjacentShootersForOneResponse()
+        {
+            yield return OpenRouteBoard();
+            PutWarrior((Component)Enemies[0], 5);
+            var archer = SpawnRanged("archer", 3, 1);
+            var mage = SpawnRanged("mag", 2, 3);
+            var skills = Train("Roll", 2);
+            Train("Disarm");
+            Call(Hero, "PlusMaxXP", 8);
+            int hp = (int)Read(Hero, "XP");
+            yield return null;
+            Tap(Cell(Hero));
+            Tap(RouteCell(3, 2));
+            yield return Ready();
+            Assert.AreSame(RouteCell(3, 2), Cell(Hero));
+            Assert.AreEqual(hp, Read(Hero, "XP"));
+            Assert.AreEqual(1, Call(skills, "Remaining", Enum.Parse(GameType("Feat"), "Roll")));
+            Assert.AreEqual(1, Call(skills, "Remaining", Enum.Parse(GameType("Feat"), "Disarm")));
+            foreach (var enemy in new[] { archer, mage })
+            {
+                Assert.AreEqual(false, Read(enemy, "Silenced"));
+                Assert.AreEqual(false, Read(enemy, "Stunned"));
+            }
+            Call(Find("MainGameLoopMechanic"), "NewIter");
+            yield return Ready();
+            Assert.AreEqual(hp - (int)Read(archer, "Damage") - (int)Read(mage, "Damage"), Read(Hero, "XP"));
+        }
+
+        [UnityTest]
+        public IEnumerator GiantAndHungerGrowAfterBothTargetsOfASwing()
+        {
+            yield return OpenRouteBoard();
+            var first = (Component)Enemies[0];
+            PutWarrior(first, 1);
+            SpawnWarrior(2, 0);
+            yield return null;
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Berserker"));
+            var skills = Train("Hunger");
+            for (int i = 0; i < 14; i++) Call(skills, "RecordKill");
+            Train("Giant");
+            for (int i = 0; i < 9; i++) Call(skills, "RecordKill");
+            Call(Hero, "RefreshStatus");
+            Assert.IsNotNull(GameObject.Find("GiantProgress"));
+            int max = (int)Read(Hero, "MaxHealth");
+            Assert.AreEqual(1, Read(skills, "UntilHeart"));
+            yield return Snapshot("giant-progress");
+            Click("Meele attack");
+            Tap(Cell(first));
+            yield return Ready();
+            Assert.AreEqual(11, Read(skills, "GiantKills"));
+            Assert.AreEqual(25, Read(skills, "HungerKills"));
+            Assert.AreEqual(1, Read(skills, "HungerDamage"));
+            Assert.AreEqual(max + 1, Read(Hero, "MaxHealth"));
+            Assert.AreEqual(max + 1, Read(Hero, "XP"));
+            Assert.AreEqual(9, Read(skills, "UntilHeart"));
+        }
+
+        private static void DropTwoShields(object near, object far)
+        {
+            var build = Read(Hero, "Build");
+            var cells = ((IDictionary)Read(Model, "NumberDictMapCells")).Values.Cast<object>();
+            var reserved = cells.Where(c => (bool)Read(c, "Hollow") && c != near && c != far).ToList();
+            var hollow = GameType("MapCell").GetField("Hollow");
+            foreach (var cell in reserved) hollow.SetValue(cell, false);
+            Damage(Hero, 1);
+            Assert.AreEqual(1, Read(build, "ArmorPoints"));
+            Damage(Hero, 1);
+            Assert.AreEqual(0, Read(build, "ArmorPoints"));
+            foreach (var cell in reserved) hollow.SetValue(cell, true);
+            Assert.IsNotNull(Read(near, "DroppedShield"));
+            Assert.IsNotNull(Read(far, "DroppedShield"));
+        }
+
+        [UnityTest]
+        public IEnumerator LureStopsTwoActualProjectiles()
+        {
+            yield return OpenRouteBoard();
+            PutWarrior((Component)Enemies[0], 5);
+            var archer = SpawnRanged("archer", 5, 1);
+            var mage = SpawnRanged("mag", 3, 2);
+            yield return null;
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+            var build = Read(Hero, "Build");
+            Train("Lure");
+            Call(build, "Upgrade", Enum.Parse(GameType("PathTalent"), "Support"));
+            Call(Hero, "NextStage", false);
+            var arrowShield = RouteCell(4, 1);
+            var magicShield = RouteCell(3, 1);
+            DropTwoShields(arrowShield, magicShield);
+            Assert.AreEqual(true, Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)));
+            Assert.AreEqual(true, Call(mage, "CanShootPlayer", Cell(mage), Cell(Hero)));
+            int expected = (int)Read(Hero, "XP") - (int)Read(mage, "Damage");
+            var loop = Find("MainGameLoopMechanic");
+            Call(loop, "NewIter");
+            yield return Ready();
+            Assert.AreEqual(expected, Read(Hero, "XP"), "Rank I catches only arrows");
+            Train("Lure");
+            Call(loop, "NewIter");
+            yield return Ready();
+            Assert.AreEqual(expected, Read(Hero, "XP"), "Rank II also catches magic");
+            Assert.IsNotNull(Read(arrowShield, "DroppedShield"));
+            Assert.IsNotNull(Read(magicShield, "DroppedShield"));
+        }
+
+        [UnityTest]
+        public IEnumerator LureDropsTwoShieldsAndInterceptsTheClosestShot()
+        {
+            yield return OpenRouteBoard();
+            PutWarrior((Component)Enemies[0], 5);
+            var archer = SpawnRanged("archer", 3, 3);
+            var mage = SpawnRanged("mag", 3, 4);
+            yield return null;
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+            var build = Read(Hero, "Build");
+            Train("Lure");
+            Call(build, "Upgrade", Enum.Parse(GameType("PathTalent"), "Support"));
+            Call(Hero, "NextStage", false);
+            var near = RouteCell(3, 1);
+            var far = RouteCell(3, 2);
+            DropTwoShields(near, far);
+            Assert.AreEqual(true, Read(near, "CanEnemyEnter"));
+            object Catch(Component enemy) => GameType("GuardianShield")
+                .GetMethod("Intercept", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { enemy, Cell(Hero) });
+            Assert.AreSame(Read(far, "DroppedShield"), Catch(archer));
+            Assert.IsNull(Catch(mage));
+            Train("Lure");
+            Assert.AreSame(Read(far, "DroppedShield"), Catch(mage));
+            Assert.AreEqual(false, Read(near, "CanEnemyEnter"));
+            Assert.AreEqual(false, Read(far, "CanEnemyEnter"));
+            Call(Hero, "RefreshStatus");
+            yield return ReopenTurn();
+            yield return Ready();
+            foreach (int y in new[] { 1, 2 })
+            {
+                Assert.IsNotNull(Read(RouteCell(3, y), "DroppedShield"));
+                Assert.AreEqual(false, Read(RouteCell(3, y), "CanEnemyEnter"));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CallRestoresTheWholeShieldAndActivatesSkin()
+        {
+            yield return OpenRouteBoard();
+            PutWarrior((Component)Enemies[0], 5);
+            var first = SpawnWarrior(2, 0);
+            var second = SpawnWarrior(4, 0);
+            yield return null;
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+            var build = Read(Hero, "Build");
+            var skills = Train("Call", 3);
+            Train("Skin");
+            Call(build, "Upgrade", Enum.Parse(GameType("PathTalent"), "Support"));
+            Call(Hero, "NextStage", false);
+            object Left() => Call(skills, "Remaining", Enum.Parse(GameType("Feat"), "Call"));
+            Damage(first, 100);
+            yield return Until(() => Enemies.Count == 2, "first kill");
+            Assert.AreEqual(2, Left());
+            for (int i = 0; i < 3; i++) Damage(Hero, 1);
+            Assert.AreEqual(0, Read(build, "ArmorPoints"));
+            Assert.IsNotNull(Find("GuardianShield"));
+            Damage(second, 100);
+            yield return Until(() => Enemies.Count == 1 && !Find("GuardianShield"), "shield recalled");
+            Assert.AreEqual(1, Left());
+            Assert.AreEqual(3, Read(build, "ArmorPoints"));
+            Assert.AreEqual(1, Read(build, "Ward"));
+            var progress = (IDictionary)Read(Find("AchievementsManager"), "progress");
+            Assert.AreEqual(1f, progress["GuardianShield"], "Automatic recall counts as one pickup");
+            Call(Hero, "NextStage", false);
+            Assert.AreEqual(2, Left());
         }
 
         [UnityTest]

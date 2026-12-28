@@ -24,10 +24,10 @@ class TalentBookTests(unittest.TestCase):
     def test_schema_and_shared_class_parameters(self):
         ranks = self.data["ranks"]
         sheets = xlsx.load(self.book)[1]
-        planned = "Новые таланты" in sheets
-        self.assertEqual(len(self.fields), 340 if planned else 303)
-        self.assertEqual(sum(map(len, ranks.values())), 123 if planned else 113)
-        self.assertEqual(sum(f["sheet"] == "Новые таланты" for f in self.fields.values()), 37 if planned else 0)
+        self.assertEqual(len(self.fields), 346)
+        self.assertEqual(len(ranks), 41)
+        self.assertEqual(sum(map(len, ranks.values())), 125)
+        self.assertEqual(sum(f["sheet"] == "Новые таланты" for f in self.fields.values()), 37)
         self.assertEqual(len({(f["sheet"], f["cell"]) for f in self.fields.values()}), len(self.fields))
         self.assertEqual({k for rows in ranks.values() for row in rows for k in row["fields"]}, set(self.fields))
         for key, f in self.fields.items():
@@ -52,10 +52,17 @@ class TalentBookTests(unittest.TestCase):
             self.assertIn(f"thrower.interval{i}", rank["fields"])
         for rank, key in zip(ranks["speed"], ("speed.interval", "speed.interval2")):
             self.assertIn(key, rank["fields"])
-        if planned:
-            for name, count in (("Giant", 3), ("Hunger", 2), ("Lure", 2), ("Call", 3)):
-                self.assertEqual(len(ranks[name]), count)
-                self.assertIn(f"feat.{name}.rarity{count}", ranks[name][-1]["fields"])
+        for name, count in (("Giant", 3), ("Hunger", 2), ("Lure", 2), ("Call", 3)):
+            self.assertEqual(len(ranks[name]), count)
+            for i, row in enumerate(ranks[name], 1):
+                self.assertIn(f"feat.{name}.rarity{i}", row["fields"])
+                self.assertTrue(row["template"] and row["effect"])
+        self.assertEqual(len(ranks["bastion"]), 3)
+        self.assertEqual(len(ranks["Roll"]), 3)
+        for i, row in enumerate(ranks["Roll"], 1):
+            self.assertIn(f"feat.Roll.{i}.uses", row["fields"])
+            power = self.fields[f"feat.Roll.{i}.power"]
+            self.assertEqual((power["min"], power["max"]), (1, 2))
 
     def test_bulk_roundtrip_and_unrelated_cells(self):
         expected = xlsx.load(self.book)[1]
@@ -88,7 +95,7 @@ class TalentBookTests(unittest.TestCase):
 
     def test_reject_whole_batch(self):
         valid = {"feat.Pierce.1.power": (self.fields["feat.Pierce.1.power"]["value"]+1) % 1000}
-        invalid = [("feat.Roll.1.uses", 1), ("feat.Gather.1.power", 3), ("draw.rare", 10),
+        invalid = [("feat.Roll.1.power", 0), ("feat.Roll.3.power", 3), ("feat.Roll.2.uses", 101), ("feat.Gather.1.power", 3), ("draw.rare", 10),
                    ("Таланты!D2", 7), ("feat.Push.1.power", -2), ("feat.Split.1.power", -1),
                    ("feat.Split.1.uses", 101), ("card.fury1.rarity", 6), ("feat.Push.1.rarity", 0),
                    ("thrower.interval4", 31), ("guardian.block", self.fields["guardian.block"]["max"]+1)]

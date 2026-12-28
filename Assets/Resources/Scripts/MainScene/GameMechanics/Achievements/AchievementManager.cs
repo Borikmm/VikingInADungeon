@@ -224,16 +224,13 @@ public class AchievementsManager : MonoBehaviour
         if (progress[id] >= achievement.maxProgress)
         {
             // Grant also runs when restoring a profile. Only crossing the goal here earns coins.
-            int earned = achievement.GoldReward > 0
-                ? BootStrap.GameInfoManager.SaveQuestGold(achievement.GoldReward)
-                : 0;
+            if (achievement.GoldReward > 0)
+            {
+                BootStrap.GameInfoManager.SaveQuestGold(achievement.GoldReward);
+            }
             Grant(achievement);
             item.isHidden = false;
-            _notification.Show(achievement, earned);
-        }
-        else if (!item.isHidden && Campaign.CurrentFloor >= 2)
-        {
-            _notification.QuestProgress(achievement, (int)progress[id]);
+            _notification.Show(achievement);
         }
         SaveProgress();
         if (_achievementsViewContentGrid.gameObject.activeInHierarchy)
@@ -288,6 +285,8 @@ public class AchievementsManager : MonoBehaviour
     /// <returns></returns>
     public bool CheckAchievement(string name)
     {
+        // This permanent achievement is stored with the wallet, even after spending the gold.
+        if (name == "HubGold") return Campaign.Unlocked;
         return achievementsDict.TryGetValue(name, out var item) && progress[name] >= item.value.maxProgress;
     }
 

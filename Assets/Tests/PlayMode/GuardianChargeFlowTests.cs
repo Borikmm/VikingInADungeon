@@ -12,6 +12,36 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         [UnityTest]
+        public IEnumerator ShieldlessGuardianUsesARegisteredArmForEveryOutfitAndGuide()
+        {
+            yield return LoadDamageHero(@"{""Stage4"":1,""FirstBlood"":1}", false);
+            var sheet = new GameObject("Outfits", typeof(RectTransform), typeof(Image));
+            var area = (RectTransform)sheet.transform;
+            area.SetParent(GameObject.Find("Canvas").transform, false);
+            area.sizeDelta = new Vector2(1920, 1080);
+            sheet.GetComponent<Image>().color = new Color32(179, 194, 191, 255);
+            var parts = GameType("GuardianShield").GetMethod("Parts",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            for (int i = 0; i < 7; i++)
+            {
+                var (_, body, hand) = ((Sprite, Sprite, Sprite))parts.Invoke(null, new object[] { i - 1 });
+                Assert.AreEqual("Gauntlets" + i, hand.name);
+                Assert.AreEqual(body.pivot / body.rect.size, hand.pivot / hand.rect.size);
+                foreach (var sprite in new[] { body, hand })
+                {
+                    var image = new GameObject(sprite.name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                    image.transform.SetParent(area, false);
+                    image.sprite = sprite;
+                    image.useSpriteMesh = sprite == body;
+                    image.rectTransform.sizeDelta = new Vector2(438 * body.rect.width / body.rect.height, 438);
+                    image.rectTransform.anchoredPosition = new Vector2(i % 4 * 466 - 699, 252 - i / 4 * 508);
+                }
+            }
+            yield return Snapshot("guardian-outfits");
+            UnityEngine.Object.Destroy(sheet);
+        }
+
+        [UnityTest]
         public IEnumerator GuardianShieldsFallIndividuallyAndReturnOnPickup()
         {
             yield return LoadDamageHero(@"{""Stage4"":1,""FirstBlood"":1}", false);
@@ -78,6 +108,12 @@ namespace Viking.Tests
             Assert.Greater(tint.a, .95f, "The shield label must be opaque after the last block");
             Assert.Greater(tint.grayscale, .8f, "Keep the shield label bright on the dark panel");
             Assert.AreEqual(1, Read(build, "ShieldRunes"));
+            var arm = GameObject.Find("Bracer").GetComponent<SpriteRenderer>();
+            var guardian = arm.transform.parent.GetComponent<SpriteRenderer>();
+            Assert.AreEqual("Gauntlets", arm.sprite.texture.name);
+            Assert.AreEqual(guardian.bounds.center, arm.bounds.center);
+            Assert.Greater(arm.sortingOrder, guardian.sortingOrder);
+            Assert.Less((arm.bounds.size - guardian.bounds.size).sqrMagnitude, .001f);
             yield return Snapshot("shields-empty");
             panel = HoverSheet(row.gameObject, "ShieldHint");
             Assert.IsNotNull(panel.Find("status_spent"));
@@ -88,6 +124,7 @@ namespace Viking.Tests
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
                 .Invoke(null, new[] { Read(landing, "DroppedShield") });
             panel = GameObject.Find("GroundShieldHint").transform;
+            CheckWorldHint((RectTransform)panel, (Component)Read(landing, "DroppedShield"));
             CheckForgeDescription(panel);
             Assert.AreEqual("Щит Стража", TalentLabel(panel, "Label"));
             StringAssert.Contains("щит", TalentLabel(panel, "Details"));

@@ -14,6 +14,7 @@ internal readonly struct HitPower
     internal readonly int Edge;
     internal readonly int PathBonus;
     internal readonly int Fury;
+    internal readonly int Hunger;
     internal readonly int Swing;
     internal readonly int Aim;
     internal readonly bool Ambush;
@@ -24,7 +25,7 @@ internal readonly struct HitPower
     internal readonly int Strike;
     internal readonly int Potion;
 
-    internal int Total => Base + Weapon + Edge + PathBonus + Fury + Swing + Aim + MovingShot +
+    internal int Total => Base + Weapon + Edge + PathBonus + Hunger + Fury + Swing + Aim + MovingShot +
         Charge + Grit + Rune + Strike + Potion;
 
     internal HitPower(RunBuild build, HitKind kind, int power)
@@ -46,9 +47,11 @@ internal readonly struct HitPower
             Weapon = build.WeaponPower;
             Edge = build.DamageUpgrades;
             Path = build.Path;
-            bool pathApplies = Path != HeroPath.None && (Path != HeroPath.Thrower || kind == HitKind.Throw);
+            bool pathApplies = Path != HeroPath.None && Path != HeroPath.Guardian &&
+                (Path != HeroPath.Thrower || kind == HitKind.Throw);
             PathBonus = pathApplies ? RunBuild.PathDamage : 0;
             Fury = build.Fury;
+            Hunger = Path == HeroPath.Berserker ? build.Skills.HungerDamage : 0;
         }
         if (kind == HitKind.Throw && Path == HeroPath.Thrower)
         {

@@ -320,11 +320,15 @@ const ExpeditionData = {
     "Roll": [
       {
         "power": 1,
-        "uses": 0
+        "uses": 1
+      },
+      {
+        "power": 1,
+        "uses": 2
       },
       {
         "power": 2,
-        "uses": 0
+        "uses": 3
       }
     ],
     "Wall": [
@@ -611,6 +615,61 @@ const ExpeditionData = {
       {
         "power": 1,
         "uses": 1
+      }
+    ],
+    "Giant": [
+      {
+        "step": 10,
+        "power": 1,
+        "cap": 2
+      },
+      {
+        "step": 8,
+        "power": 1,
+        "cap": 4
+      },
+      {
+        "step": 6,
+        "power": 1,
+        "cap": 6
+      }
+    ],
+    "Hunger": [
+      {
+        "step": 24,
+        "power": 1,
+        "cap": 2
+      },
+      {
+        "step": 18,
+        "power": 1,
+        "cap": 3
+      }
+    ],
+    "Lure": [
+      {
+        "arrows": 1,
+        "magic": 0,
+        "barrier": 0
+      },
+      {
+        "arrows": 1,
+        "magic": 1,
+        "barrier": 1
+      }
+    ],
+    "Call": [
+      {
+        "power": 0,
+        "uses": 1
+      },
+      {
+        "power": 0,
+        "uses": 2
+      },
+      {
+        "power": 1,
+        "uses": 2
       }
     ]
   },

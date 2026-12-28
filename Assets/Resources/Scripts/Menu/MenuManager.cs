@@ -19,6 +19,12 @@ public class MenuManager : MonoBehaviour
         {
             Campaign.LegacyVictory();
         }
+        if (BootStrap.GameInfoManager.Pack.Journey.HubIntroduction)
+        {
+            // Recover a first visit interrupted by closing the page during the tally or tutorial.
+            Campaign.Unlock();
+            ReturnToHub = true;
+        }
         if (ReturnToHub)
         {
             ShowHub();
@@ -73,6 +79,12 @@ public class MenuManager : MonoBehaviour
         if (Campaign.Unlocked && !canvas.Find("Hub"))
         {
             HubView.Show(canvas, RunGame, () => { });
+            var journey = BootStrap.GameInfoManager.Pack.Journey;
+            if (journey.HubIntroduction)
+            {
+                journey.HubIntroduction = false;
+                Expedition.Save();
+            }
         }
     }
 

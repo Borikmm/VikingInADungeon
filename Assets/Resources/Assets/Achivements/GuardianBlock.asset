@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Отбей щитом 4 удара за Стража"
   _goalTitle: "Блокируй 4 удара"
   _path: 2
-  _notice: "4 удара отбито!"
   _priority: 5
   _recommendedFloor: 4
   icon: {fileID: 0}

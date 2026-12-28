@@ -1,0 +1,782 @@
+fileFormatVersion: 2
+guid: 488f1a7e134c4ffb968bfcf75e0b4de5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 21300000
+    second: Armor
+  - first:
+      213: 21300002
+    second: category_axes
+  - first:
+      213: 21300004
+    second: category_heart
+  - first:
+      213: 21300006
+    second: category_shield
+  - first:
+      213: 21300008
+    second: category_wing
+  - first:
+      213: 21300010
+    second: glyph_back
+  - first:
+      213: 21300012
+    second: glyph_check
+  - first:
+      213: 21300014
+    second: glyph_clock
+  - first:
+      213: 21300016
+    second: glyph_eye
+  - first:
+      213: 21300018
+    second: glyph_rank
+  - first:
+      213: 21300020
+    second: glyph_return
+  - first:
+      213: 21300022
+    second: glyph_roll
+  - first:
+      213: 21300024
+    second: glyph_video
+  - first:
+      213: 21300026
+    second: glyph_warn
+  - first:
+      213: 21300028
+    second: Halo
+  - first:
+      213: 21300030
+    second: halo_jade
+  - first:
+      213: 21300032
+    second: halo_red
+  - first:
+      213: 21300034
+    second: halo_violet
+  - first:
+      213: 21300036
+    second: light_bloom
+  - first:
+      213: 21300038
+    second: Medal_jade
+  - first:
+      213: 21300040
+    second: rays_blue
+  - first:
+      213: 21300042
+    second: rays_green
+  - first:
+      213: 21300044
+    second: rays_grey
+  - first:
+      213: 21300046
+    second: rays_jade
+  - first:
+      213: 21300048
+    second: rays_red
+  - first:
+      213: 21300050
+    second: rays_violet
+  - first:
+      213: 21300052
+    second: type_boost
+  - first:
+      213: 21300054
+    second: type_once
+  - first:
+      213: 21300056
+    second: type_talent
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Armor
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 213
+        width: 222
+        height: 222
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63bd041f8b30cb581cbd4246da06d6de
+      internalID: 21300000
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: category_axes
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 131
+        width: 78
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a32a3dc749c1447dc4fe46170925ced9
+      internalID: 21300002
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: category_heart
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 108
+        width: 78
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d27b5785674290562b6ea56bc5d697f8
+      internalID: 21300004
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: category_shield
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 49
+        width: 78
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c8a9c54511bee69212bd278dd18283d
+      internalID: 21300006
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: category_wing
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 38
+        width: 78
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66b86ea3b0ddeb9e90268952071780f4
+      internalID: 21300008
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: glyph_back
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 116
+        width: 89
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3668f8d19f4b60ef41cd8ac066e3f0a4
+      internalID: 21300010
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: glyph_check
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 100
+        width: 89
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d442e9936f96c6b7fc15497bbc74a60
+      internalID: 21300012
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: glyph_clock
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 116
+        width: 89
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37c631c71d7d990f407ce804863eb2fc
+      internalID: 21300014
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: glyph_eye
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 96
+        width: 89
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a742b181a1cba349d6c133993732bc8
+      internalID: 21300016
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: glyph_rank
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 23
+        width: 89
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dff3df4a1877e150772fd7d440d7f509
+      internalID: 21300018
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: glyph_return
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 23
+        width: 89
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aca1a99e817d5660be9cf2050ec2ecd4
+      internalID: 21300020
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: glyph_roll
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 7
+        width: 89
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5273e622c91eebc87f74317b03a2cb0d
+      internalID: 21300022
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: glyph_video
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 3
+        width: 89
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fc6f32157a2869f772a0c4ecbb8cd4b
+      internalID: 21300024
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: glyph_warn
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 120
+        width: 89
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c29d31bb49e248577a46384e586f06dd
+      internalID: 21300026
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Halo
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 314
+        width: 292
+        height: 292
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30a32b8823f831979c463623d363e9f6
+      internalID: 21300028
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: halo_jade
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 213
+        width: 97
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e7c0d4747e8d7a375838b4c30c6d801
+      internalID: 21300030
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: halo_red
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 193
+        width: 97
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28cab33bc6325ff3175fa16dceb57bf9
+      internalID: 21300032
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: halo_violet
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 112
+        width: 97
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 992ec3dc9af98d760a442b6a7eac5636
+      internalID: 21300034
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: light_bloom
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 294
+        width: 312
+        height: 312
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab1c960630c41bf50947b828c6b11658
+      internalID: 21300036
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Medal_jade
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 439
+        width: 228
+        height: 167
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cd8470cef72022771e95bc2415a552f
+      internalID: 21300038
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_blue
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 505
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f40b977ee7121e9b7b00464051edcccc
+      internalID: 21300040
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_green
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 400
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb9e1d5819060d226f9926aa937f974e
+      internalID: 21300042
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_grey
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 295
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9831790ba38286a8170be34da18f998
+      internalID: 21300044
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_jade
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 190
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac8d17a321a8e0559bd351d78b59aaa2
+      internalID: 21300046
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_red
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 209
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02f415c3ab4d22b911949f15db0d21fd
+      internalID: 21300048
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_violet
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 189
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b3f57f904312d6e098d376cecaece5d
+      internalID: 21300050
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: type_boost
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 30
+        width: 78
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3eca4172279e8fc8a083f2bd3353f789
+      internalID: 21300052
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: type_once
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 108
+        width: 78
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca0e72955b694ad5762a3fd39501e34a
+      internalID: 21300054
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: type_talent
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 108
+        width: 78
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8fae7ec17eee3b66b3e1c45df48e56d
+      internalID: 21300056
+      vertices: []
+      edges: []
+      weights: []
+    nameFileIdTable:
+      Armor: 21300000
+      category_axes: 21300002
+      category_heart: 21300004
+      category_shield: 21300006
+      category_wing: 21300008
+      glyph_back: 21300010
+      glyph_check: 21300012
+      glyph_clock: 21300014
+      glyph_eye: 21300016
+      glyph_rank: 21300018
+      glyph_return: 21300020
+      glyph_roll: 21300022
+      glyph_video: 21300024
+      glyph_warn: 21300026
+      Halo: 21300028
+      halo_jade: 21300030
+      halo_red: 21300032
+      halo_violet: 21300034
+      light_bloom: 21300036
+      Medal_jade: 21300038
+      rays_blue: 21300040
+      rays_green: 21300042
+      rays_grey: 21300044
+      rays_jade: 21300046
+      rays_red: 21300048
+      rays_violet: 21300050
+      type_boost: 21300052
+      type_once: 21300054
+      type_talent: 21300056

@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Победи 60 врагов Снайпером"
   _goalTitle: "Победи 60 врагов"
   _path: 4
-  _notice: "60 побед Снайпера!"
   _priority: 3
   _recommendedFloor: 10
   icon: {fileID: 0}

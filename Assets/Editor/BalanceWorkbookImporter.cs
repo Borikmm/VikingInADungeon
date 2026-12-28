@@ -12,7 +12,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-[ScriptedImporter(4, "xlsx")]
+[ScriptedImporter(5, "xlsx")]
 public sealed class BalanceWorkbookImporter : ScriptedImporter
 {
     private const string Folder = "Assets/Resources/Баланс/";
@@ -341,11 +341,22 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
         {
             foreach (var feat in Feats.All)
             {
+                // The four path talents have dedicated parameter sets on «Новые таланты».
+                string[] fields = feat switch
+                {
+                    Feat.Lure => new[] { "arrows", "magic", "barrier", "rarity" },
+                    Feat.Giant or Feat.Hunger => new[] { "step", "power", "cap", "rarity" },
+                    _ => new[] { "power", "uses", "rarity" }
+                };
                 for (int level = 1; level <= Feats.Max(feat); level++)
                 {
-                    if (!rows.ContainsKey(Feats.Id(feat) + ".power" + level))
+                    foreach (string field in fields)
                     {
-                        throw new InvalidDataException($"Нет уровня {level} таланта {Feats.Id(feat)}");
+                        string key = Feats.Id(feat) + "." + field + level;
+                        if (!rows.ContainsKey(key))
+                        {
+                            throw new InvalidDataException("Нет параметра таланта " + key);
+                        }
                     }
                 }
             }

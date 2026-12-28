@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Победи 60 врагов Стражем"
   _goalTitle: "Победи 60 врагов"
   _path: 2
-  _notice: "60 побед Стража!"
   _priority: 3
   _recommendedFloor: 10
   icon: {fileID: 0}

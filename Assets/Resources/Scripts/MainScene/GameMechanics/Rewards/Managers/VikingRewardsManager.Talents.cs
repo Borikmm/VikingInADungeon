@@ -51,9 +51,14 @@ public partial class VikingRewardsManager
 
     private void Learn(RunBuild build, Feat feat)
     {
+        int health = build.Skills.GiantHealth;
         if (!build.Skills.Learn(feat))
         {
             return;
+        }
+        if (build.Skills.GiantHealth > health)
+        {
+            _player.PlusMaxXP(build.Skills.GiantHealth - health);
         }
         if (Feats.Path(feat) != HeroPath.None)
         {

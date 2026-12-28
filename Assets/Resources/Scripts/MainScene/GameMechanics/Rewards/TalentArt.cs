@@ -4,7 +4,16 @@ using UnityEngine;
 internal static class TalentArt
 {
     // Первые 30 клеток идут в порядке Feat, закреплённом в сохранениях.
-    internal static Sprite Get(Feat feat) => Slice((int)feat);
+    internal static Sprite Get(Feat feat) => Slice(Index(feat));
+
+    internal static int Index(Feat feat) => feat switch
+    {
+        Feat.Giant => 44,
+        Feat.Hunger => 45,
+        Feat.Lure => 46,
+        Feat.Call => 47,
+        _ => (int)feat
+    };
 
     internal static Sprite Get(string id) => Slice(Index(id));
 

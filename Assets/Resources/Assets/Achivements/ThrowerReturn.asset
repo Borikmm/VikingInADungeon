@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Метателем верни топор через «Ждать» 5 раз"
   _goalTitle: "Верни топор через «Ждать» 5 раз"
   _path: 3
-  _notice: "5 возвратов топора!"
   _priority: 5
   _recommendedFloor: 4
   icon: {fileID: 0}

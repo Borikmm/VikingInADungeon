@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Накопи 500 монет"
   _goalTitle: "Накопи золото"
   _path: 0
-  _notice: ""
   _priority: 0
   _recommendedFloor: 8
   icon: {fileID: 0}

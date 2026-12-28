@@ -86,7 +86,10 @@ public sealed partial class RunBuild
     public static int ShieldUses => DataBook.Int("guardian.strength", 2);
     public static int ShieldBlock => DataBook.Int("guardian.block", 2);
     public static int AimCharges => DataBook.Int("sniper.shots", 1);
-    public int MaxArmor => Path == HeroPath.Guardian ? (SupportRank > 0 ? ShieldUses : 1) : 0;
+    public int MaxArmor => Path == HeroPath.Guardian
+        ? (SupportRank > 0 ? ShieldUses : 1) + Skills.Power(Feat.Call) : 0;
+    internal bool DropsEachBlock => Skills.Rank(Feat.Lure) > 0;
+    internal bool FullBlock => Path == HeroPath.Guardian && SupportRank >= 3;
     public int BlockPower => Path == HeroPath.Guardian && SupportRank == 2 ? ShieldBlock : 1;
     public bool IsBossFloor { get; private set; }
     public int Steps { get; private set; }
@@ -124,7 +127,7 @@ public sealed partial class RunBuild
         DamageUpgrades = endless ? Math.Max(0, run.Damage) : Math.Clamp(run.Damage, 0, MaxDamageUpgrades);
         HealthUpgrades = endless ? Math.Max(0, run.Health) : Math.Clamp(run.Health, 0, MaxHealthUpgrades);
         BeerWard = Math.Clamp(run.BeerWard, 0, 2);
-        WardCapacity = Math.Clamp(run.Armor, 0, Math.Min(WardLimit + HealthUpgrades, WardUpgrades));
+        WardCapacity = Math.Clamp(run.Armor, 0, Math.Min(WardLimit + HealthUpgrades + Skills.GiantHealth, WardUpgrades));
         StrikeRunes = Math.Clamp(run.PowerRunes, 0, RuneCapacity);
         ShieldRunes = Math.Clamp(run.ShieldRunes, 0, RuneCapacity);
     }
@@ -189,17 +192,22 @@ public sealed partial class RunBuild
 
     public bool RecoverShield()
     {
-        if (Path != HeroPath.Guardian || ArmorPoints != 0)
+        if (Path != HeroPath.Guardian || ArmorPoints >= MaxArmor || (!DropsEachBlock && ArmorPoints != 0))
         {
             return false;
         }
-        ArmorPoints = MaxArmor;
+        ArmorPoints = DropsEachBlock ? ArmorPoints + 1 : MaxArmor;
         SkillUsed?.Invoke("GuardianShield");
         return true;
     }
 
     internal static int MaxRank(HeroPath path, PathTalent talent) =>
-        path == HeroPath.Thrower && talent == PathTalent.Support ? 4 : 2;
+        (path, talent) switch
+        {
+            (HeroPath.Thrower, PathTalent.Support) => 4,
+            (HeroPath.Guardian, PathTalent.Support) => 3,
+            _ => 2
+        };
 
     public bool CanUpgrade(PathTalent talent) => Path != HeroPath.None && (talent switch
     {
@@ -442,7 +450,7 @@ public sealed partial class RunBuild
         if (ArmorPoints > 0)
         {
             ArmorPoints--;
-            damage = Math.Max(0, damage - BlockPower);
+            damage = FullBlock ? 0 : Math.Max(0, damage - BlockPower);
             SkillUsed?.Invoke("GuardianBlock");
         }
         if (damage > 0 && ShieldRunes > 0)

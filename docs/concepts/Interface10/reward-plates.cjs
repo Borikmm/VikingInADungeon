@@ -1,8 +1,6 @@
-// Run from the project root using the same local @resvg/resvg-js as symbols.cjs.
-// The game reads four 488 × 660 rectangles in row order. No baked-in lettering.
+// Historical artwork only. UI-07 still reuses three effects from the original sheet.
 const fs = require("node:fs");
 const path = require("node:path");
-const { Resvg } = require(path.resolve("Logs/SagaGraphics/node_modules/@resvg/resvg-js"));
 const palettes = [
     ["21d683", "068555", "074a32", "031f18"], // Agility and range
     ["ff5933", "c32b16", "7c160f", "2b0b0b"], // Damage
@@ -79,7 +77,6 @@ const sheet = `<svg xmlns="http://www.w3.org/2000/svg" width="976" height="1320"
     <defs>${metal}</defs>
     ${palettes.map(plate).join("")}
 </svg>`;
-fs.writeFileSync("Assets/Resources/Saga/RewardPlates.png", new Resvg(sheet).render().asPng());
 
 // Five rarities for loot. Paths keep their original, non-ranked banners.
 const rarityColors = [
@@ -155,4 +152,9 @@ const loot = `<svg xmlns="http://www.w3.org/2000/svg" width="1464" height="1320"
     ${tiered}
     ${effects}
 </svg>`;
-fs.writeFileSync("Assets/Resources/Saga/RewardStyles.png", new Resvg(loot).render().asPng());
+module.exports = { loot };
+if (require.main === module) {
+    const { Resvg } = require("@resvg/resvg-js");
+    fs.writeFileSync(path.join(__dirname, "RewardPlates.png"), new Resvg(sheet).render().asPng());
+    fs.writeFileSync(path.join(__dirname, "RewardStyles.png"), new Resvg(loot).render().asPng());
+}

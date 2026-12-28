@@ -67,6 +67,7 @@ public class PlayerAttackMode : PlayerMode
 
         if (targets.Length > 1 && _thisPlayer is PlayerViking viking)
         {
+            viking.BeginSwing();
             var centre = (targets[0].transform.position + targets[1].transform.position) / 2f;
             await viking.RadiusAttackAnimation(centre, Hit);
         }
@@ -79,6 +80,7 @@ public class PlayerAttackMode : PlayerMode
         if (targets.Length > 1)
         {
             await BattleSkills.DoubleSwing(_thisPlayer, targets, killedFirst, killedSecond);
+            _thisPlayer.EndSwing();
             AchievementsManager.Instance.AddProgress("DoubleStrike", 1);
         }
     }

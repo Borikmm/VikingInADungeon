@@ -245,6 +245,11 @@ internal sealed partial class FieldEvents
 
     internal static UniTask RespondAsync(Map map, BaseEntity actor)
     {
+        if (actor is Enemy { Stunned: true } stunned)
+        {
+            stunned.SkipStunnedTurn();
+            return UniTask.CompletedTask;
+        }
         if (map.Events?.AttacksBlocked != true || actor is not Enemy enemy)
         {
             return Allies.RespondAsync(map, actor);

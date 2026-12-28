@@ -67,7 +67,7 @@ namespace Viking.Tests
             Assert.AreNotSame(armed, sprite.sprite);
             var landing = LandscapeCells().Single(c => Read(c, "DroppedShield") != null);
             Assert.That(HexDistance(Cell(Hero), landing), Is.InRange(1, 2));
-            Assert.AreEqual(false, Read(landing, "CanEnemyEnter"));
+            Assert.AreEqual(true, Read(landing, "CanEnemyEnter"), "Only Lure II blocks a walkable tile");
             Assert.AreEqual(true, Read(landing, "CanHeroEnter"));
             Assert.IsNull(Read(landing, "Pickup"));
             Assert.AreEqual(false, Call(Map, "IsExit", landing));

@@ -55,7 +55,7 @@ internal sealed class HealthHint : MonoBehaviour, IPointerEnterHandler, IPointer
             HeroPath.Berserker => RunBuild.BerserkerHealth,
             _ => 0
         };
-        int initial = _shown.Max - build.HealthUpgrades - path - Expedition.ExtraHealth;
+        int initial = _shown.Max - build.HealthUpgrades - build.Skills.GiantHealth - path - Expedition.ExtraHealth;
         int basis = Mathf.Min(initial, DataBook.Int(build.IsArcher ? "archer.health" : "viking.health", initial));
         var heart = SagaArt.Item(8);
         var rows = new List<(string, string, int, Sprite)>
@@ -64,6 +64,7 @@ internal sealed class HealthHint : MonoBehaviour, IPointerEnterHandler, IPointer
             ("Quests", DataBook.Text("QuestPanel.01", "Квесты"), initial - basis, ForgeHud.Get("buttons/scroll")),
             ("Armor", Expedition.Skin?.Name, Expedition.ExtraHealth, ForgeHint.Art("combat_helm")),
             ("Path", PathGuide.Title(_hero), path, ForgeHud.Get("path/helmet")),
+            ("Giant", Feats.Name(Feat.Giant), build.Skills.GiantHealth, Feats.Icon(Feat.Giant)),
             ("Temper", DataBook.Text("VikingRewardsManager.61", "Закалка"), build.HealthUpgrades, heart)
         };
         string ward = _shown.Ward == 0 ? null : DataBook.Format("BattleHint.Ward",

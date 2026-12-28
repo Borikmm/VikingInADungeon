@@ -344,9 +344,14 @@ namespace Viking.Tests
             Assert.AreEqual(gold, ExpeditionValue("Gold"));
             Click("HubBack");
             yield return null;
+            var stats = Read(Read(ProfileForParty(), "Pack"), "Stats");
+            for (int i = 0; i < 3; i++)
+            {
+                Call(stats, "Choose", System.Enum.Parse(GameType("HeroPath"), "Scout"));
+            }
             PressVisibleButton("Statistics");
             yield return new WaitForSeconds(.3f);
-            var stats = Read(Read(ProfileForParty(), "Pack"), "Stats");
+            Assert.AreEqual("Следопыт", TreeText("Chronicle/Panel/Hero/Favorite"));
             Assert.AreEqual(1L, Read(stats, "Bosses"));
             Assert.AreEqual(1L, Read(stats, "Victories"));
             Assert.AreEqual(1L, Read(stats, "Floors"));

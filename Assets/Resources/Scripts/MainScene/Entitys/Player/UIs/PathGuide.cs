@@ -43,9 +43,10 @@ public sealed class PathGuide : MonoBehaviour
         {
             HeroPath.Guardian => new[]
             {
-                First(build == null || build.MaxArmor == 1 ? DataBook.Text("PathGuide.08", "Щит смягчает первый удар.") :
-                    DataBook.Format("PathGuide.09", $"Два блока. Каждый снизит урон на {build.BlockPower}."),
-                    DataBook.Text("PathGuide.10", "После последнего блока щит падает."),
+                First(build?.FullBlock == true ? DataBook.Text("PathGuide.Bastion3", "Щит полностью блокирует удар.") :
+                    build == null || build.MaxArmor == 1 ? DataBook.Text("PathGuide.08", "Щит смягчает первый удар.") :
+                    DataBook.Format("PathGuide.09", $"Каждый блок снизит урон на {build.BlockPower}."),
+                    ShieldHint.DropRule(build?.DropsEachBlock == true),
                     DataBook.Text("PathGuide.11", "Шагни на щит, чтобы снова защищаться.")),
                 Second(DataBook.Text("PathGuide.12", "Ответный удар"), DataBook.Text("PathGuide.13", "Если тебя ранили, враг тоже получит урон."),
                     build == null ? DataBook.Text("PathGuide.14", "Талант «Отпор» усиливает ответный удар.") :

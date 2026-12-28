@@ -123,6 +123,9 @@ namespace Viking.Tests
             yield return Until(() => fill.localScale.x == .5f, "halfway to the hub");
             yield return Snapshot("wallet-hub-half");
             collect.Invoke(null, new object[] { 250 });
+            yield return Until(() => fill.localScale.x == 1, "full gauge until defeat");
+            Assert.IsFalse((bool)JourneyValue("Unlocked"));
+            UnlockHub();
             yield return Until(() => !GameObject.Find("Supplies/HubGauge"), "hub gauge removed");
             HubPack.GetType().GetField("Gold").SetValue(HubPack, 1);
             yield return null;
@@ -269,6 +272,9 @@ namespace Viking.Tests
             yield return Until(() => fill.localScale.x == .5f, "halfway to the hub");
             yield return Snapshot("wallet-hub-half");
             collect.Invoke(null, new object[] { 250 });
+            yield return Until(() => fill.localScale.x == 1, "full gauge until defeat");
+            Assert.IsFalse((bool)JourneyValue("Unlocked"));
+            UnlockHub();
             yield return Until(() => !GameObject.Find("Supplies/HubGauge"), "hub gauge removed");
             HubPack.GetType().GetField("Gold").SetValue(HubPack, 1);
             yield return null;

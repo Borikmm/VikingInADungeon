@@ -18,7 +18,7 @@ namespace Viking.Tests
             target.GetType().GetMethod(name, Internal).Invoke(target, args);
 
         [Test]
-        public void RunePaymentCanOpenTheHubWithoutPretendingABossWasDefeated()
+        public void RunePaymentAloneWaitsForDefeatAndDoesNotGrantBossVictory()
         {
             object pack = Activator.CreateInstance(Game("ExpeditionPack"));
             object state = Read(pack, "Journey");
@@ -26,8 +26,10 @@ namespace Viking.Tests
             Assert.AreEqual(false, Read(state, "Hub"));
             Call(pack, "SettleRunes", 1);
             Assert.AreEqual(500, Read(pack, "Gold"));
-            Assert.AreEqual(true, Read(state, "Hub"));
+            Assert.AreEqual(false, Read(state, "Hub"));
             Call(pack, "Restore");
+            Assert.AreEqual(false, Read(state, "Hub"));
+            Assert.AreEqual(false, Read(state, "HubIntroduction"));
             Assert.AreEqual(0, Read(state, "HighestBoss"));
             var boss = JsonUtility.FromJson(@"{""SeparateHubAccess"":true,""HighestBoss"":20,""Passage"":{""Floor"":21}}",
                 Game("CampaignRecord"));
@@ -78,6 +80,9 @@ namespace Viking.Tests
             bool Raise(int level) => (bool)Game("Temple").GetMethod("TryRaise", Static)
                 .Invoke(null, new object[] { pack, level });
             Call(pack, "Credit", 800);
+            Assert.IsFalse((bool)Game("HubConstruction").GetMethod("TryBuild", Static)
+                .Invoke(null, new object[] { pack, 4 }), "A full wallet alone does not grant access");
+            state.GetType().GetField("Hub").SetValue(state, true);
             Assert.IsFalse(Raise(1));
             Assert.IsTrue((bool)Game("HubConstruction").GetMethod("TryBuild", Static)
                 .Invoke(null, new object[] { pack, 4 }));

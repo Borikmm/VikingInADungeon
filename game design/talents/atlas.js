@@ -26,7 +26,7 @@ function makeMap(){
     position.set(id,{x,y});
     holes+='<circle cx="'+x+'" cy="'+y+'" r="41"/>';
     nodes+=`<button class="node ${t.path}" data-id="${id}" ${coords(x,y)}>
-      <span class="coin">${glyph(t)}${t.planned?'<i class="gem"></i>':''}<em></em></span>
+      <span class="coin">${glyph(t)}<em></em></span>
       <span class="label">${esc(t.name)}</span></button>`;
   }
   function split(x,y){
@@ -88,7 +88,7 @@ function drawMap(){
     if(t){
       const current=t.ranks[(window.balance?.editing&&id===focus&&!showBuild?preview:rank||1)-1];
       btn.dataset.tier=tier(current);
-      btn.title=label+' · '+current.rarity+(t.planned?' (проект)':'');
+      btn.title=label+' · '+current.rarity;
       btn.setAttribute('aria-label',btn.title);
     }else btn.title=label;
     const mark=blocker?icon('lock'):chosen?icon('check'):'';
@@ -109,14 +109,14 @@ const button=(what,text,symbol,cls='primary')=>`<button data-act="${what}" class
 function panelHead(id){
   const t=byId[id], path=t?t.path:id;
   const label=t?(path==='None'?'Общий талант':title(path)):'Путь викинга';
-  return `${category(label+(t?.planned?' · Новый талант':''))}
+  return `${category(label)}
     <div class="halo">${t?'<div class="coin">'+glyph(t)+'</div>':face(path)}</div>
     <h2>${esc(title(id))}</h2>`;
 }
 function growthLine(id){
   const {bonus,left}=forecast(id,preview,samples[id]);
   const noun=left%10===1 && left%100!==11?'враг':left%10>=2 && left%10<=4 && (left%100<12||left%100>14)?'врага':'врагов';
-  return `<b>+${bonus} ${growth[id].unit}</b><span>${left?'Ещё '+left+' '+noun:'Предел'}</span>`;
+  return `<b>+${bonus} ${growth[id]}</b><span>${left?'Ещё '+left+' '+noun:'Предел'}</span>`;
 }
 function buildPanel(){
   const rows=[...build.ranks].map(([id,n])=>`<button class="choice" data-goto="${id}">${glyph(byId[id])}
@@ -151,7 +151,7 @@ function detail(t){
   if (growth[id]){
     info=`<div class="sample">
       <label for="kills">Убийств после выбора <output id="number">${samples[id]}</output></label>
-      <input id="kills" type="range" min="0" max="${Math.max(60,samples[id],growth[id].step[preview-1]*Math.ceil(growth[id].cap[preview-1]/growth[id].power[preview-1]))}" value="${samples[id]}">
+      <input id="kills" type="range" min="0" max="${growthLimit(id,preview-1,samples[id])}" value="${samples[id]}">
       <div id="result">${growthLine(id)}</div>
     </div>`;
   }
@@ -167,7 +167,7 @@ function detail(t){
     action=selected?button('remove','Снять талант','minus','secondary'):button('take','Выбрать талант','plus');
   }
   const ranks=t.ranks.map((rr,i)=>`<button data-rank="${i+1}" data-tier="${tier(rr)}" title="${rr.rarity}" aria-pressed="${preview===i+1}" ${locked&&selected&&!window.balance?.editing?'disabled':''}>${roman[i]}</button>`).join('');
-  return panelHead(id)+`<div class="rarity" data-tier="${tier(r)}"><i></i>${r.rarity}${t.planned?' · проект':''} <span>Вес ${r.weight}</span></div>
+  return panelHead(id)+`<div class="rarity" data-tier="${tier(r)}"><i></i>${r.rarity} <span>Вес ${r.weight}</span></div>
     <div class="rank-line"><span>Ранг</span><div>${ranks}</div></div>
     ${window.balance?.settings(t,preview-1)||''}
     <div class="description">${description(t,r)}</div>
@@ -383,7 +383,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='0')resetCamera();
 });
 $('#land').innerHTML=landscape();
-document.body.insertAdjacentHTML('afterbegin',artDefs());
 document.querySelectorAll('[data-icon]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.icon)));
 makeMap();
 render(false);

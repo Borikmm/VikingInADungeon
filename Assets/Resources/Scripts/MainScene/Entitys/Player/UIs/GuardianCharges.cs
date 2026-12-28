@@ -86,12 +86,16 @@ internal sealed class GuardianCharges
 internal sealed class ShieldHint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     internal static string Title => DataBook.Text("BattleHint.Guardian", "Щит Стража");
-    private (int Ready, int Capacity, int Power) _state;
+    internal static string DropRule(bool eachBlock) => eachBlock
+        ? DataBook.Text("PathGuide.Lure", "После каждого блока падает отдельный щит.")
+        : DataBook.Text("PathGuide.10", "После последнего блока щит падает.");
+
+    private (int Ready, int Capacity, int Power, bool Full, bool Lure) _state;
     private ForgeHint _note;
 
     internal void Refresh(RunBuild build)
     {
-        var state = (build.ArmorPoints, build.MaxArmor, build.BlockPower);
+        var state = (build.ArmorPoints, build.MaxArmor, build.BlockPower, build.FullBlock, build.DropsEachBlock);
         if (state == _state) return;
         _state = state;
         if (_note)
@@ -106,8 +110,9 @@ internal sealed class ShieldHint : MonoBehaviour, IPointerEnterHandler, IPointer
         if (_note) return;
         _note = ForgeHint.Open(transform, "ShieldHint", ForgeHint.Anchor.Status);
         _note.Closed += () => _note = null;
-        string details = DataBook.Format("BattleHint.Block", $"Каждый блок снижает урон от одного удара на {_state.Power}.") +
-            " " + DataBook.Text("PathGuide.10", "После последнего блока щит падает.");
+        string details = _state.Full ? DataBook.Text("PathGuide.Bastion3", "Щит полностью блокирует удар.") :
+            DataBook.Format("BattleHint.Block", $"Каждый блок снижает урон от одного удара на {_state.Power}.");
+        details += " " + DropRule(_state.Lure);
         string status = DataBook.Format("BattleHint.Blocks", $"Осталось блоков — {_state.Ready} из {_state.Capacity}");
         _note.Describe(Title, GuardianShield.Icon, TalentText.Emphasize(details), status, disabled: _state.Ready == 0);
     }

@@ -5,24 +5,27 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const {execFileSync} = require('node:child_process');
 const read = file=>fs.readFileSync(path.join(__dirname,file),'utf8');
-const files=['catalog.js','design.js','art.js'];
-const {byId,layouts,paths,allTalents,forecast,buildState,artwork,growth} =
+const files=['catalog.js','design.js','equipment.js','art.js'];
+const {byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData} =
   vm.runInNewContext(files.map(read).join('\n')+
-    '\n;({byId,layouts,paths,allTalents,forecast,buildState,artwork,growth})');
+    '\n;({byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData})');
 const ids=Object.keys(byId);
 
 test('Каждый талант встречается один раз, с описаниями рангов и иконкой',()=>{
   assert.equal(ids.length,allTalents.length);
   assert.equal(Object.keys(paths).length,3);
   assert.equal(ids.length,41);
+  assert.deepEqual(['Giant','Hunger','Lure','Call'].map(id=>byId[id].icon),[44,45,46,47]);
+  for(const id of ['bastion','Roll'])assert.equal(byId[id].ranks.length,3);
   assert.deepEqual([...Object.values(layouts).flat(2)].sort(),[...ids].sort());
   for(const [key,rows] of Object.entries(layouts)){
     assert.equal(rows.flat().length,key==='None'?17:8);
     for(const id of rows.flat()){
       const t=byId[id];
       assert.equal(t.path,key);
-      assert.ok(artwork[id] || (Number.isInteger(t.icon) && t.icon>=0 && t.icon<48));
+      assert.ok(Number.isInteger(t.icon) && t.icon>=0 && t.icon<48);
       assert.ok(t.ranks.length);
       t.ranks.forEach(r=>assert.ok(r.effect && r.description && r.duration,id));
     }
@@ -89,7 +92,7 @@ test('Пороги, перенос убийств и пределы. Два та
   const run=buildState();
   assert.ok(run.set('Giant',3) && run.set('Hunger',2));
   for (const [id,rows] of Object.entries({Giant:[[10,2],[8,4],[6,6]],Hunger:[[24,2],[18,3]]})){
-    assert.equal(growth[id].step.length,rows.length);
+    assert.equal(ExpeditionData.feats[id].length,rows.length);
     rows.forEach(([step,cap],i)=>{
       for(let k=0;k<=820;k++){
         const {bonus,left}=forecast(id,i+1,k);
@@ -108,4 +111,25 @@ test('Пороги, перенос убийств и пределы. Два та
   const unlock=(id,offset,n)=>6+cumulative.findIndex(k=>forecast(id,1,k-offset).bonus>=n);
   assert.deepEqual([1,2].map(n=>unlock('Giant',0,n)),[7,9]);
   assert.deepEqual([1,2].map(n=>unlock('Hunger',5,n)),[11,14]);
+});
+
+test('Обновление из Excel не меняет ни один ранг в свежей выгрузке Unity',()=>{
+  const windows=process.platform==='win32';
+  const inspect='import json,talent_book;print(json.dumps(talent_book.read(),ensure_ascii=True))';
+  const book=JSON.parse(execFileSync(windows?'py':'python3',[...(windows?['-3']:[]),'-B','-c',inspect],
+    {cwd:__dirname,encoding:'utf8'}));
+  const scripts=['catalog.js','equipment.js','design.js','rank-text.js','tuning.js'];
+  const refreshed=vm.runInNewContext(scripts.map(read).join('\n')+'\n;Tuning.apply(book,{});allTalents',{book});
+  assert.equal(refreshed.length,allTalents.length);
+  const mismatches=[];
+  for(const t of refreshed){
+    assert.equal(book.ranks[t.id].length,t.ranks.length,t.id);
+    t.ranks.forEach((row,i)=>{
+      const expected=byId[t.id].ranks[i];
+      for(const field of ['effect','description','duration','rarity','weight']){
+        if (row[field]!==expected[field]) mismatches.push({id:t.id,rank:i+1,field,game:expected[field],excel:row[field]});
+      }
+    });
+  }
+  assert.deepEqual(mismatches,[]);
 });

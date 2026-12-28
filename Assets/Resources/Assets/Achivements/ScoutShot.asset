@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Следопытом 8 раз выстрели сразу после шага"
   _goalTitle: "Выстрели после шага 8 раз"
   _path: 5
-  _notice: "8 выстрелов с ходу!"
   _priority: 4
   _recommendedFloor: 4
   icon: {fileID: 0}

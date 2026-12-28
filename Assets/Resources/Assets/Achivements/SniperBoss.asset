@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Одолей босса Снайпером"
   _goalTitle: "Одолей босса"
   _path: 4
-  _notice: "Босс повержен!"
   _priority: 2
   _recommendedFloor: 19
   icon: {fileID: 0}

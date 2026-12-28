@@ -15,7 +15,7 @@ internal sealed class EnemySnapshot
     public bool Keeper;
     public bool Spent;
     public bool Rooted;
-    public bool Silenced;
+    public bool Silenced, Stunned;
     public bool Dented;
     public bool Intercepted;
     public bool Charging;
@@ -54,6 +54,7 @@ internal sealed class EnemySnapshot
             Spent = enemy.SpecialSpent,
             Rooted = enemy.Rooted,
             Silenced = enemy.Silenced,
+            Stunned = enemy.Stunned,
             Dented = enemy.Dented,
             Intercepted = enemy.Intercepted,
             Charging = enemy is Brute { IsCharging: true },

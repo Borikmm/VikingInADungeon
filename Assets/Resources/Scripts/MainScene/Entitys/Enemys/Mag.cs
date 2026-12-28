@@ -87,11 +87,16 @@ public class Mag : Enemy, IShowRangeAttack
             {
                 return;
             }
-            await CastAsync(playerCell.transform);
+            var shield = GuardianShield.Intercept(this, playerCell);
+            await CastAsync(shield ? shield.transform : playerCell.transform);
             if (this)
             {
                 Destroy(_fireball);
-                if (player && player.IsAlife)
+                if (shield)
+                {
+                    shield.AbsorbShot();
+                }
+                else if (player && player.IsAlife)
                 {
                     int before = player.XP;
                     await player.GetDamage(_damage, this);

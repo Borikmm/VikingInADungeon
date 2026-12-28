@@ -4949,6 +4949,38 @@
         160,
         156
       ]
+    },
+    "talents/Giant": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "docs/concepts/TalentTree/Ash/PNG/talents/Giant.png"
+      }
+    },
+    "talents/Hunger": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "docs/concepts/TalentTree/Ash/PNG/talents/Hunger.png"
+      }
+    },
+    "talents/Lure": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "docs/concepts/TalentTree/Ash/PNG/talents/Lure.png"
+      }
+    },
+    "talents/Call": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "docs/concepts/TalentTree/Ash/PNG/talents/Call.png"
+      }
     }
   }
 }

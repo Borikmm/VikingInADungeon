@@ -130,7 +130,7 @@ await viewport(1440,930);await open();page.setDefaultTimeout(7500);
  const b=s=>page.locator(s),click=s=>b(s).first().click(),current=()=>page.evaluate(()=>({...state,items:hand().map(t=>t.id)}));
  assert.equal(await b('#game svg').count(),0);
  await click('#before');assert(await b('#filters').isVisible());
- assert.equal(await b('#swap option').count(),134);
+ assert.equal(await b('#swap option').count(),1+layout.offers.filter(o=>o.type!=='path').length);
  await b('#swap').selectOption({label:'Заточка'});assert.equal((await current()).items[0],'edge');
  await click('#parts input[value="icons"]');assert.equal(await b('.art').first().isVisible(),false);
  await click('#restore');assert(await b('.art').first().isVisible());

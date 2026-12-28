@@ -40,9 +40,9 @@ window.balance=(()=>{
   }
   function advice(id,i){
     if(['fury','guard','swing','riposte'].includes(id))return 'Оба ранга связаны. Бонус I равен указанному числу, II — вдвое больше.';
-    if(id==='bastion')return 'Запас блоков общий для обоих рангов. Защита за блок меняется на II ранге.';
+    if(id==='bastion')return 'Запас блоков общий для трёх рангов. На II ранге меняется сила блока, на III щит поглощает весь удар.';
     if(id==='Push')return '−1 означает половину текущего здоровья с округлением вниз, минимум 1.';
-    if(id==='Roll')return 'В бою нет расхода за этаж. 0 отключает перекат. Число врагов в тексте игры задано словами.';
+    if(id==='Roll')return 'Сила задаёт число врагов в ряд. Начиная со II ранга соседние лучники и маги пропускают ход после приземления.';
     if(id==='Pin')return 'При силе 0–1 задерживается цель, от 2 — ещё один сосед. В тексте игры число целей задано словами.';
     if(id==='Chime'&&i<2)return 'Описание в книге не содержит подстановки бонуса. Число учтено в расчёте.';
     if(id==='agility'||id==='speed')return 'Интервал 1 даёт дополнительное действие каждый ход.';
@@ -61,7 +61,7 @@ window.balance=(()=>{
       if(keys.length){
         controls=`<fieldset ${loading?'disabled':''}>${keys.map(field).join('')}</fieldset>
           ${hint?`<small>${hint}</small>`:''}`;
-      }else controls=`<small>${offline?startHelp():draft?'В книге нет листа «Новые таланты».':esc(error)||'Читаю книгу…'}</small>`;
+      }else controls=`<small>${offline?startHelp():draft?'Для этого ранга не найдены числовые параметры.':esc(error)||'Читаю книгу…'}</small>`;
     }
     return `<div class="settings">
       <button id="tune" aria-expanded="${editing}">${icon('tune')} Настройки <span>${editing?'Свернуть':'Ранг '+roman[i]}</span></button>
@@ -139,8 +139,7 @@ window.balance=(()=>{
       const t=byId[focus],r=t.ranks[preview-1];
       inside.querySelector('.description').innerHTML=description(t,r);
       if(growth[focus]){
-        const g=growth[focus],i=preview-1;
-        $('#kills').max=Math.max(60,samples[focus],g.step[i]*Math.ceil(g.cap[i]/g.power[i]));
+        $('#kills').max=growthLimit(focus,preview-1,samples[focus]);
         $('#result').innerHTML=growthLine(focus);
       }
       mark();

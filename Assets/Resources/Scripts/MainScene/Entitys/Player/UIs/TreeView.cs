@@ -1,35 +1,28 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DG.Tweening;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using static AshArt;
 
 internal sealed class TreeView : MonoBehaviour
 {
-    private const float Width = 1920;
-    private const float Height = 1080;
-    private const float MapWidth = 1200;
-    private const float Center = MapWidth / 2;
-    private const float Page = 765;
-    private static readonly Vector2 Root = new(Center, 98);
-
-    private static readonly Color Gold = new Color32(255, 206, 117, 255);
-    private static readonly Color Cream = new Color32(255, 242, 208, 255);
-    private static readonly Color Mint = new Color32(116, 255, 208, 255);
+    private enum Section { Paths, Shared, Boosts, Run }
 
     private RectTransform _layout;
+    private RectTransform _page;
     private RectTransform _map;
-    private TreeLinks _links;
-    private TreeScroll _scroll;
-    private readonly List<(Image Button, float Position)> _sections = new();
-    private float _commonY;
-    private float _baseY;
-    private RectTransform _thumb;
     private RectTransform _details;
-    private RectTransform _focus;
+    private List<TreeEntry> _entries;
+    private TreeEntry[] _paths;
+    private TreeEntry _path;
+    private TreeEntry _selected;
+    private readonly Dictionary<TreeEntry, Action<bool>> _highlight = new();
+    private Section _section;
     private Action _close;
-    private bool _closing;
+    private Button _back;
 
     public static void Show(Transform canvas, Player player, Action close)
     {
@@ -37,51 +30,52 @@ internal sealed class TreeView : MonoBehaviour
         SagaMenu.Art(window, null, true).color = new Color32(1, 13, 16, 255);
         var view = window.gameObject.AddComponent<TreeView>();
         view._close = close;
-        view.Build(player);
+        view.Build(TalentTree.For(player));
     }
 
-    private void Build(Player player)
+    private void Build(IReadOnlyList<TalentNode> nodes)
     {
-        var nodes = TalentTree.For(player);
-        _layout = HubUi.Box(transform, "TreeLayout", 0, 0, Width, Height);
+        _entries = TreeEntry.Group(nodes);
+        _paths = _entries.Where(n => n.IsBranch).ToArray();
+        _path = _paths.FirstOrDefault(b => b.Shown.Active) ?? _paths.FirstOrDefault(b => b.Shown.Known) ?? _paths[0];
+        _layout = HubUi.Box(transform, "TreeLayout", 0, 0, 1600, 900);
         _layout.anchorMin = _layout.anchorMax = Vector2.one * .5f;
         OnRectTransformDimensionsChange();
 
-        HubUi.Art(_layout, "Hall", SagaArt.Background(false), 960, 540, Width, Height, false)
-            .color = new Color32(123, 142, 151, 255);
-        var title = HubUi.Art(_layout, "Title", SagaArt.Trim(1), 960, 78, 890, 139);
-        HubUi.Text(title.transform, "Caption", DataBook.Text("TreeView.01", "Древо умений"),
-            65, 445, 67, 510, 93, Cream, true);
-        Control("TreeClose", DataBook.Text("TreeView.02", "Назад"), 188, 79, 300, Close);
-        var progress = HubUi.Plate(_layout, "TreeProgress", 4, 1660, 79, 443, 102);
-        HubUi.Art(progress, "Tree", TreeArt.Icon, 63, 51, 74, 74);
-        int discovered = nodes.Count(n => n.Known && n.ParentId != null);
-        HubUi.Text(progress, "Counter", DataBook.Format("TreeView.03", $"Открыто {discovered} / {nodes.Count - 1}"),
-            35, 253, 51, 308, 67, Gold);
-        CreateMap(nodes);
-        var card = HubUi.Art(_layout, "TreeCard", SagaArt.Card(true), 1573, 597, 613, 873, false);
-        _details = card.rectTransform;
+        HubUi.Art(_layout, "Hall", SagaArt.Background(false), 800, 450, 1600, 900, false);
+        Part(_layout, "field/veil", 800, 450, 1600, 900);
+        Part(_layout, "ornament/title", 525, 59, 158, 36);
+        Part(_layout, "ornament/title", 1075, 59, 158, 36, true);
+        HubUi.Text(_layout, "Title", DataBook.Text("TreeView.01", "Древо умений"),
+            62, 800, 59, 384, 95, Cream, true);
+        var back = Plate(_layout, "TreeClose", 146.5f, 59, 221, 73);
+        Part(back, "glyph/back-gold", 48, 36, 34, 34);
+        Label(back, "Caption", DataBook.Text("TreeView.02", "Назад"), 30, 133, 36, 115, 52, Cream);
+        _back = TreeTouch.Bind(back, Close);
 
-        var root = nodes[0];
-        var paths = nodes.Where(n => n.ParentId == root.Id && n.Path != HeroPath.None).ToArray();
-        var hero = AddNode(root, Root, 146);
-        var selected = root;
-        for (int i = 0; i < paths.Length; i++)
+        int discovered = nodes.Count(n => n.Known && n.ParentId != null);
+        var progress = Plate(_layout, "TreeProgress", 1398.5f, 59, 331, 82);
+        Part(progress, "glyph/tree", 51, 41, 59, 59);
+        Label(progress, "Counter", DataBook.Format("TreeView.03", $"Открыто {discovered} / {nodes.Count - 1}"),
+            25, 197, 33, 225, 40, Cream);
+        Part(progress, "badge/progress-track", 197, 57, 207, 11);
+        float fill = 205f * discovered / (nodes.Count - 1);
+        if (fill > 0)
         {
-            var path = paths[i];
-            float offset = (i - (paths.Length - 1) * .5f) * (paths.Length == 3 ? 389 : 560);
-            var position = new Vector2(Center + offset, 287);
-            Connect(Root, position, path);
-            var seal = AddNode(path, position, 136);
-            if (path.Active)
-            {
-                selected = path;
-                hero = seal;
-            }
-            AddTalents(nodes, path, position);
+            Part(progress, "badge/progress-fill", 94.5f + fill / 2, 57, fill, 9);
         }
-        AddCommon(nodes, root);
-        Select(selected, hero);
+        TreeTouch.Bind(progress, () => Select(_entries[0]));
+        Part(_layout, "field/background", 551, 487, 1038, 558);
+        _details = HubUi.Box(_layout, "TreeCard", 1325, 494, 478, 742);
+        Part(_details, "panel/background", 239, 371, 478, 742);
+        foreach (bool right in new[] { false, true })
+        {
+            foreach (bool bottom in new[] { false, true })
+            {
+                Part(_details, "panel/corner", right ? 445 : 33, bottom ? 711.5f : 30.5f, 54, 49, right, bottom);
+            }
+        }
+        Open(Section.Paths);
     }
 
     private void OnRectTransformDimensionsChange()
@@ -89,316 +83,274 @@ internal sealed class TreeView : MonoBehaviour
         if (_layout)
         {
             var size = ((RectTransform)transform).rect.size;
-            _layout.localScale = Vector3.one * Mathf.Min(size.x / Width, size.y / Height);
+            _layout.localScale = Vector3.one * Mathf.Min(size.x / 1600, size.y / 900);
         }
     }
 
-    private void CreateMap(IReadOnlyList<TalentNode> nodes)
+    // The owner suspends navigation on the board. Keep keyboard focus inside this modal only.
+    private void Update()
     {
-        int extra = nodes.Where(n => n.Path != HeroPath.None && (n.MaxRank > 0 || n.Rank > 2))
-            .GroupBy(n => n.Path).Select(g => (g.Count() + 1) / 2).DefaultIfEmpty(0).Max();
-        int shared = (nodes.Count(n => n.MaxRank > 0 && n.Path == HeroPath.None) + 3) / 4;
-        _commonY = Page + 111 + extra * 180;
-        _baseY = _commonY + 242 + shared * 183;
-        float height = _baseY + 380;
-        var viewport = HubUi.Box(_layout, "TreeScroll", 647, 538, MapWidth, Page);
-        SagaMenu.Art(viewport, null, true).color = new Color32(0, 17, 23, 190);
-        viewport.gameObject.AddComponent<RectMask2D>();
-        _map = HubUi.Box(viewport, "Branches", Center, 0, MapWidth, height);
-        _map.pivot = new Vector2(.5f, 1);
-        _links = SagaMenu.Place(SagaMenu.Create(_map, "Links")).gameObject.AddComponent<TreeLinks>();
-        _links.raycastTarget = false;
-        _scroll = viewport.gameObject.AddComponent<TreeScroll>();
-        _scroll.horizontal = false;
-        _scroll.movementType = ScrollRect.MovementType.Clamped;
-        _scroll.scrollSensitivity = 68;
-        _scroll.decelerationRate = .075f;
-        _scroll.viewport = viewport;
-        _scroll.content = _map;
-
-        var track = HubUi.Art(_layout, "Track", null, 1253, 538, 6, Page);
-        track.color = new Color32(135, 101, 51, 255);
-        var thumb = HubUi.Art(track.transform, "ScrollPosition", null, 3, 0, 12, 208);
-        thumb.color = Gold;
-        _thumb = thumb.rectTransform;
-        HubUi.Art(_thumb, "Knot", SagaArt.Insignia(0), 6, 104, 35, 35);
-        float step = 921f / (extra > 0 ? 4 : 3);
-        void Section(string key, string title, float offset)
-        {
-            float position = 1 - offset / (height - Page);
-            float x = 47 + step * (_sections.Count + .5f);
-            var button = Control(key, title, x, 993, step - 6, () => _scroll.Jump(position));
-            _sections.Add((button, position));
-        }
-        Section("TreePaths", DataBook.Text("TreeView.18", "Пути"), 0);
-        if (extra > 0)
-        {
-            Section("TreeTalents", DataBook.Text("TreeView.19", "Таланты"), 560);
-        }
-        Section("TreeShared", DataBook.Text("TreeView.20", "Общие"), _commonY + 112);
-        Section("TreeCommon", DataBook.Text("TreeView.21", "Усиления"), height - Page);
-        HubUi.Art(_layout, "Chosen", SagaArt.Insignia(3), 1007, 994, 60, 60);
-        HubUi.Text(_layout, "Legend", DataBook.Text("TreeView.06", "В этой вылазке"), 27, 1138, 993, 193, 81, Mint, false, true);
-        _scroll.onValueChanged.AddListener(value => SetScroll(value.y));
-        SetScroll(1);
-    }
-
-    private void SetScroll(float position)
-    {
-        _thumb.anchoredPosition = new Vector2(3, -Mathf.Lerp(Page - 104, 104, position));
-        int index = 0;
-        while (index + 1 < _sections.Count && position < (_sections[index].Position + _sections[index + 1].Position) / 2)
-        {
-            index++;
-        }
-        for (int i = 0; i < _sections.Count; i++)
-        {
-            _sections[i].Button.sprite = SagaArt.Plate(i == index ? 0 : 4);
-        }
-    }
-
-    private Image Control(string key, string caption, float x, float y, float width, UnityEngine.Events.UnityAction click)
-    {
-        var plate = HubUi.Plate(_layout, key, 4, x, y, width, 107);
-        HubUi.Text(plate, "Caption", caption, 37, width / 2, 53, width * .85f, 67, Cream);
-        return HubUi.Bind(plate, click).image;
-    }
-
-    private void AddTalents(IReadOnlyList<TalentNode> nodes, TalentNode path, Vector2 start)
-    {
-        // Two vertical chains of path upgrades. Keep the shorter column available
-        // for independent abilities beside Agility III and IV.
-        float[] nextRow = { 483, 483 };
-        int column = 0;
-        foreach (var first in nodes.Where(n => n.ParentId == path.Id && n.MaxRank == 0))
-        {
-            var previous = start;
-            var rank = first;
-            while (rank != null)
-            {
-                var position = new Vector2(start.x + (column == 0 ? -94 : 94), nextRow[column]);
-                Connect(previous, position, rank);
-                AddNode(rank, position, 104);
-                previous = position;
-                nextRow[column] += rank.Rank == 1 ? 176 : 180;
-                rank = nodes.FirstOrDefault(n => n.ParentId == rank.Id);
-            }
-            column++;
-        }
-        foreach (var node in nodes.Where(n => n.ParentId == path.Id && n.MaxRank > 0))
-        {
-            column = nextRow[0] <= nextRow[1] ? 0 : 1;
-            var position = new Vector2(start.x + (column == 0 ? -94 : 94), nextRow[column]);
-            _links.Add(node.Known, node.Active, start, new Vector2(start.x, position.y - 39), position);
-            AddNode(node, position, 104);
-            nextRow[column] += 180;
-        }
-    }
-
-    private void AddCommon(IReadOnlyList<TalentNode> nodes, TalentNode root)
-    {
-        // Bring the common branch down the margin instead of sharing the line
-        // through the centre path. It can light up before choosing a class.
-        var common = nodes.Where(n => n.ParentId == root.Id && n.Path == HeroPath.None).ToArray();
-        var start = new Vector2(Center, _commonY);
-        _links.Add(common.Any(n => n.Known), common.Any(n => n.Active),
-            Root, new Vector2(1148, Root.y), new Vector2(1179, Root.y + 31),
-            new Vector2(1179, start.y - 31), new Vector2(1148, start.y), start);
-        var crest = HubUi.Art(_map, "Shared", TreeArt.Medallion, Center, start.y, 147, 147);
-        Caption(crest.rectTransform, DataBook.Text("TreeView.05", "Общие умения"), 320, 38, Gold);
-        int index = 0;
-        foreach (var node in common.Where(n => n.MaxRank > 0))
-        {
-            var position = new Vector2(Center + (index % 4 - 1.5f) * 285, _commonY + 222 + index / 4 * 183);
-            var fork = new Vector2(Center, position.y - 72);
-            _links.Add(node.Known, node.Active, start, fork, new Vector2(position.x, fork.y), position);
-            AddNode(node, position, 114);
-            index++;
-        }
-        var bonuses = common.Where(n => n.MaxRank == 0).ToArray();
-        var split = new Vector2(Center, _baseY - 146);
-        _links.Add(bonuses.Any(n => n.Known), bonuses.Any(n => n.Active), start, split);
-        for (int i = 0; i < bonuses.Length; i++)
-        {
-            var first = bonuses[i];
-            var position = new Vector2(Center + (i - (bonuses.Length - 1) * .5f) * 230, _baseY);
-            Connect(split, position, first);
-            AddNode(first, position, 141);
-            var second = nodes.FirstOrDefault(n => n.ParentId == first.Id);
-            if (second != null)
-            {
-                var end = new Vector2(position.x, _baseY + 248);
-                Connect(position, end, second);
-                AddNode(second, end, 141);
-            }
-        }
-    }
-
-    private void Connect(Vector2 from, Vector2 to, TalentNode node)
-    {
-        float distance = to.x - from.x;
-        if (Mathf.Abs(distance) < 225)
-        {
-            _links.Add(node.Known, node.Active, from, to);
-        }
-        else
-        {
-            float y = from.y + (to.y - from.y) * .5f;
-            float dx = Mathf.Sign(distance) * 92;
-            _links.Add(node.Known, node.Active, from, new Vector2(from.x + dx, y), new Vector2(to.x - 75 * Mathf.Sign(dx), y), to);
-        }
-        if (node.Active)
-        {
-            var point = (from + to) / 2;
-            var glint = HubUi.Art(_links.transform, "Star", HubArt.Star, point.x, point.y, 36, 36).rectTransform;
-            glint.DOScale(.28f, .86f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
-        }
-    }
-
-    private RectTransform AddNode(TalentNode node, Vector2 center, float size)
-    {
-        if (node.Active)
-        {
-            float diameter = size * (node.ParentId == null ? 1.32f : 1.56f);
-            var halo = HubUi.Art(_map, "Aura-" + node.Id, RewardArt.Halo,
-                center.x, center.y, diameter, diameter);
-            halo.color = new Color32(116, 255, 208, 212);
-            halo.DOFade(.40f, .96f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
-        }
-
-        var face = Medal(_map, "TreeNode-" + node.Id, node, center.x, center.y, size);
-        bool large = size > 120;
-        if (node.Known)
-        {
-            float width = large ? node.Path == HeroPath.None && node.ParentId != null ? 218 : 261
-                : node.Path == HeroPath.None ? 248 : 185;
-            Caption(face, node.Name, width, large ? 36 : 29, node.Active ? Mint : Cream);
-        }
-        if (node.Active)
-        {
-            var check = HubUi.Art(face, "TreeActive", SagaArt.Insignia(3),
-                size * .87f, size * .17f, size * .46f, size * .46f);
-            check.transform.localRotation = Quaternion.Euler(0, 0, -6);
-        }
-        if (node.Count > 1)
-        {
-            var count = HubUi.Plate(face, "Stacks", 0, 12, 16, 93, 51);
-            string value = node.MaxRank > 0 ? $"{node.Count}/{node.MaxRank}" : "×" + node.Count;
-            HubUi.Text(count, "Value", value, 32, 46, 26, 72, 39, Cream);
-        }
-
-        HubUi.Bind(face, () => Select(node, face));
-        return face;
-    }
-
-    private static RectTransform Medal(Transform parent, string key, TalentNode node, float x, float y, float size)
-    {
-        var face = HubUi.Art(parent, key, TreeArt.Ring(node.Known, node.Active), x, y, size, size).rectTransform;
-        if (node.Known)
-        {
-            float diameter = size * .77f;
-            HubUi.Art(face, "Icon", node.Icon, size / 2, size / 2, diameter, diameter);
-        }
-        else
-        {
-            HubUi.Text(face, "Unknown", "?", size * .64f, size / 2, size / 2, size * .77f, size * .76f,
-                new Color32(209, 229, 223, 255));
-        }
-        return face;
-    }
-
-    private static void Caption(RectTransform face, string name, float width, float size, Color color)
-    {
-        var ribbon = HubUi.Plate(face, "Name", 4, face.sizeDelta.x / 2, face.sizeDelta.y + 11, width, size + 27);
-        var plate = ribbon.GetComponent<Image>();
-        plate.raycastTarget = true;
-        plate.pixelsPerUnitMultiplier = 1.35f;
-        var caption = HubUi.Text(ribbon, "Caption", name, size, width / 2, (size + 27) / 2,
-            width - 44, size + 10, color);
-        caption.fontSizeMin = 18;
-        caption.characterWidthAdjustment = 10;
-    }
-
-    private void Select(TalentNode node, RectTransform face)
-    {
-        if (_focus && _focus.parent == face)
+        var keys = Keyboard.current;
+        var events = EventSystem.current;
+        if (!events || keys == null || Time.timeScale <= 0)
         {
             return;
         }
-
-        if (!_focus)
+        var current = events.currentSelectedGameObject?.GetComponent<Button>();
+        if (keys.enterKey.wasPressedThisFrame && current && current.transform.IsChildOf(transform))
         {
-            _focus = SagaMenu.Create(face, "TreeFocus");
-            for (int i = 0; i < 2; i++)
+            current.OnSubmit(new BaseEventData(events));
+            return;
+        }
+        var direction = keys.rightArrowKey.wasPressedThisFrame || keys.tabKey.wasPressedThisFrame ? Vector3.right
+            : keys.leftArrowKey.wasPressedThisFrame ? Vector3.left : keys.upArrowKey.wasPressedThisFrame ? Vector3.up
+            : keys.downArrowKey.wasPressedThisFrame ? Vector3.down : Vector3.zero;
+        if (direction == Vector3.zero)
+        {
+            return;
+        }
+        if (!current || !current.transform.IsChildOf(transform))
+        {
+            _back.Select();
+            return;
+        }
+
+        // Ignore controls behind the overlay, including the still active inspection buttons.
+        Button next = null;
+        float best = 0;
+        foreach (var candidate in GetComponentsInChildren<Button>())
+        {
+            if (candidate == current || !candidate.IsInteractable())
             {
-                var spark = SagaHud.Image(_focus, "Pointer", HubArt.Star);
-                SagaHud.Place(spark.transform, i, .5f, 35, 45);
-                spark.color = new Color32(255, 227, 119, 255);
-                spark.transform.DOScale(.69f, .62f).SetEase(Ease.InOutSine)
-                    .SetLoops(-1, LoopType.Yoyo).SetLink(spark.gameObject);
+                continue;
+            }
+            Vector3 offset = candidate.transform.position - current.transform.position;
+            float score = Vector3.Dot(direction, offset) / Mathf.Max(.001f, offset.sqrMagnitude);
+            if (score > best)
+            {
+                best = score;
+                next = candidate;
             }
         }
-        _focus.SetParent(face, false);
-        SagaHud.Place(_focus, .5f, .5f, face.sizeDelta.x + 30, 60);
-        face.DOKill();
-        face.localScale = Vector3.one * .91f;
-        face.DOScale(1, .2f).SetEase(Ease.OutBack).SetLink(face.gameObject);
-        Describe(node);
+        if (next)
+        {
+            next.Select();
+        }
     }
 
-    private void Describe(TalentNode node)
+    private static RectTransform Plate(Transform parent, string id, float x, float y, float w, float h,
+        string fill = "button/teal", string rim = "gold")
     {
-        var previous = _details.Find("Detail");
-        if (previous)
-        {
-            previous.name = "Previous";
-            previous.gameObject.SetActive(false);
-            Destroy(previous.gameObject);
-        }
-        var card = SagaMenu.Place(SagaMenu.Create(_details, "Detail"));
-        const float middle = 306;
-        Medal(card, "Preview", node, middle, 149, 191);
-        HubUi.Text(card, "TreeTitle", node.Known ? node.Name : DataBook.Text("TreeView.07", "Ещё закрыто"),
-            58, middle, 294, 485, 84, Gold, true);
+        var rect = HubUi.Box(parent, id, x, y, w, h);
+        Part(rect, fill, w / 2, h / 2, w, h);
+        Part(rect, "button/rim-" + rim, w / 2, h / 2, w, h);
+        return rect;
+    }
 
-        string status = node.Active
-            ? node.Count > 1 ? DataBook.Format("TreeView.08", $"В этой вылазке ×{node.Count}") : DataBook.Text("TreeView.09", "В этой вылазке")
-            : node.Known ? DataBook.Text("TreeView.10", "Открыто ранее") : DataBook.Text("TreeView.11", "Неизвестно");
-        if (node.Active && node.MaxRank > 1)
+    private void Open(Section section)
+    {
+        if (_page)
         {
-            status = DataBook.Format("TreeView.22", $"В вылазке · Ур. {node.Rank}/{node.MaxRank}");
+            _page.gameObject.SetActive(false);
+            Destroy(_page.gameObject);
         }
-        var plate = HubUi.Plate(card, "Status", node.Active ? 0 : 4, middle, 379, 455, 83);
-        HubUi.Text(plate, "TreeStatus", status, 35, 227, 41, 394, 58, node.Active ? Mint : Cream);
+        _section = section;
+        _selected = null;
+        _highlight.Clear();
+        _page = SagaMenu.Place(SagaMenu.Create(_layout, "Page"));
+        _map = HubUi.Box(_page, "Branches", 553, 489, 1030, 550);
+        Tab(Section.Paths, "TreePaths", "paths", DataBook.Text("TreeView.Paths", "Таланты пути"), 36, 282.19f);
+        Tab(Section.Shared, "TreeShared", "shared", DataBook.Text("TreeView.20", "Общие"), 331.19f, 199.97f);
+        Tab(Section.Boosts, "TreeCommon", "boosts", DataBook.Text("TreeView.Boosts", "Усиления"), 544.16f, 222.2f);
+        Tab(Section.Run, "TreeRun", "active", DataBook.Text("TreeView.Active", "В вылазке"), 779.36f, 286.64f);
 
-        string effect = node.Effect;
-        string description = node.Description;
-        string footer = node.Warning ?? node.Duration;
-        if (!node.Known)
+        float width = 1043f / _paths.Length - 13;
+        for (int i = 0; i < _paths.Length; i++)
         {
-            effect = node.Path != HeroPath.None && node.Rank == 0
-                ? DataBook.Text("TreeView.12", "Путь героя") : DataBook.Text("TreeView.13", "Новое умение");
-            description = node.Path != HeroPath.None && node.Rank == 0
-                ? DataBook.Text("TreeView.14", "Выбери этот путь перед пятым этажом, чтобы узнать его особенности.")
-                : DataBook.Text("TreeView.15", "Выбери эту карту после боя. Тогда здесь появится её описание.");
-            footer = DataBook.Text("TreeView.16", "Открытия сохраняются");
+            var entry = _paths[i];
+            var node = entry.Shown;
+            bool chosen = entry == _path && section == Section.Paths;
+            string face = "path/" + Tone(node) + (chosen ? "-selected" : "-idle");
+            var tab = Plate(_page, "TreeNode-" + node.Id, 36 + width / 2 + i * (width + 13),
+                821.5f, width, 87, face, chosen ? "selected" : "gold");
+            Icon(tab, node, width / 2 - 99, 43.5f, 58, true);
+            Label(tab, "Name", DisplayName(node), 30, width / 2 + 19, 43.5f, 175, 55, Cream);
+            if (node.Active)
+            {
+                Check(tab, width - 36, 43.5f);
+            }
+            TreeTouch.Bind(tab, () =>
+            {
+                _path = entry;
+                Open(Section.Paths);
+            });
         }
-        HubUi.Text(card, "TreeEffect", effect, 40, middle, 491, 513, 105, Mint, false, true);
-        HubUi.Text(card, "TreeDescription", description, 35, middle, 624, 516, 158, Cream, false, true);
-        HubUi.Text(card, "TreeFooter", footer ?? DataBook.Text("TreeView.17", "Нажми на точку в древе"),
-            32, middle, 752, 506, 79, node.Warning == null ? Gold : HubUi.Ember, false, true);
-        var group = card.gameObject.AddComponent<CanvasGroup>();
-        group.alpha = .55f;
-        group.DOFade(1, .17f).SetLink(card.gameObject);
+
+        var entries = _entries.Where(n => section switch
+        {
+            Section.Paths => !n.IsBranch && n.Shown.Path == _path.Shown.Path,
+            Section.Shared => n.Shown.Path == HeroPath.None && n.Shown.MaxRank > 0,
+            Section.Boosts => n.IsBoost,
+            _ => n.InRun
+        }).ToArray();
+
+        if (section == Section.Paths)
+        {
+            Landscape(entries);
+            Select(_path);
+        }
+        else
+        {
+            Collection(entries);
+            Select(entries.FirstOrDefault(n => n.Shown.Active) ?? entries.FirstOrDefault() ?? _entries[0]);
+        }
+    }
+
+    private void Tab(Section section, string id, string glyph, string title, float left, float width)
+    {
+        bool selected = section == _section;
+        bool run = section == Section.Run;
+        var tab = Plate(_page, id, left + width / 2, 160, width, 74,
+            selected ? "button/amber" : "button/teal", selected ? "amber" : "gold");
+        Part(tab, "glyph/" + glyph + (selected ? "-dark" : "-gold"), 43, 37, 36, 36);
+        Label(tab, "Caption", title, 26, width / 2 + (run ? 0 : 20), 37, width - (run ? 116 : 81),
+            52, selected ? Ink : Cream);
+        if (run)
+        {
+            Part(tab, "badge/counter", width - 42, 37, 42, 36);
+            Label(tab, "Count", _entries.Count(e => e.InRun).ToString(), 22, width - 42, 37, 35, 29, Gold);
+        }
+        TreeTouch.Bind(tab, () => Open(section));
+    }
+
+    private static string DisplayName(TalentNode node) => node.Known
+        ? node.Name : DataBook.Text("TreeView.Locked", "Закрыто");
+
+    private static string Tone(TalentNode node) => !node.Known ? "sealed" : node.Path switch
+    {
+        HeroPath.Berserker => "red",
+        HeroPath.Guardian => "blue",
+        HeroPath.Thrower => "green",
+        HeroPath.Sniper => "indigo",
+        _ => "pine"
+    };
+
+    private void Landscape(TreeEntry[] entries)
+    {
+        Part(_map, "tree/wood", 515, 275, 1030, 550);
+        if (!TreeBranches.TryDraw(_map, entries, out var positions))
+        {
+            Collection(entries);
+            return;
+        }
+        var path = _path.Shown;
+        var medal = HubUi.Box(_map, "TreePortrait", 515, 250, 147, 135);
+        Part(medal, "portrait/halo", 73.5f, 67.5f, 242, 242);
+        Part(medal, "portrait/band", 73.5f, 67.5f, 154, 154);
+        Icon(medal, path, 73.5f, 67.5f, 135, true);
+        var name = Part(medal, "name/path-" + Tone(path), 73.5f, 137, 171, 45);
+        name.raycastTarget = true;
+        Label(medal, "PathName", DisplayName(path), 24, 73.5f, 137, 147, 38, Cream);
+        TreeTouch.Bind(medal, () => Select(_path));
+        for (int i = 0; i < entries.Length; i++)
+        {
+            Node(_map, entries[i], positions[i].x, positions[i].y, "orb", 98);
+        }
+    }
+
+    private void Collection(TreeEntry[] entries)
+    {
+        int count = entries.Length;
+        if (count == 0)
+        {
+            Part(_map, "glyph/active-gold", 515, 176, 79, 79);
+            Label(_map, "Empty", DataBook.Text("TreeView.Empty", "Пока нет талантов"), 36, 515, 260, 470, 76, Cream);
+            var button = Part(_map, "button/empty-return", 515, 359, 203, 65);
+            button.name = "TreeToPaths";
+            Label(button.transform, "Caption", DataBook.Text("TreeView.ToPaths", "К путям"), 27, 101.5f, 32.5f, 180, 51, Ink);
+            TreeTouch.Bind(button.rectTransform, () => Open(Section.Paths));
+            return;
+        }
+
+        int columns = count > 6 ? 4 : count > 4 ? 3 : count;
+        int rows = (count + columns - 1) / columns;
+        var area = TreeScroll.Create(_map, rows);
+        float step = Mathf.Min(215, 497f / Mathf.Min(rows, 4));
+        for (int i = 0; i < count; i++)
+        {
+            int row = i / columns;
+            int rowSize = Mathf.Min(columns, count - row * columns);
+            float x = 508 + (i % columns - (rowSize - 1) * .5f) * 1016f / columns;
+            float y = 248.5f + (row - (Mathf.Min(4, rows) - 1) * .5f) * step - (rows > 2 ? 21 : 15);
+            Node(area, entries[i], x, y, count > 8 ? "small" : "socket", count > 8 ? 70 : 100);
+        }
+    }
+
+    private void Node(RectTransform parent, TreeEntry entry, float x, float y, string shape, int size)
+    {
+        var node = entry.Shown;
+        bool small = shape == "small";
+        var face = HubUi.Box(parent, "TreeNode-" + node.Id, x, y, size, size);
+        float mid = size / 2f;
+        var glow = Part(face, "orb/glow", mid, mid, size * 1.5f, size * 1.5f);
+        var left = Part(face, "orb/pointer", -size * .1f, mid, size * .16f, size * .26f);
+        var right = Part(face, "orb/pointer", size * 1.1f, mid, size * .16f, size * .26f, true);
+        string state = node.Active ? "active" : node.Known ? "known" : "locked";
+        Medal(face, node, shape, state, mid, mid, size);
+        if (node.Active)
+        {
+            Check(face, size - 11, 10, small ? 27 : 34);
+        }
+        float h = small ? 26 : 32;
+        float w = Mathf.Clamp(DisplayName(node).Length * (small ? 11 : 13) + 35, 111, shape == "orb" ? 197 : 239);
+        string plate = shape == "orb" ? "name/standard" : "name/grid";
+        var ribbon = Part(face, plate, mid, size + 6 + h / 2, w, h);
+        ribbon.name = "Name";
+        ribbon.raycastTarget = true;
+        var label = Label(ribbon.transform, "Caption", DisplayName(node), small ? 19 : 22, w / 2, h / 2, w - 16, h, Cream);
+        if (node.Known && entry.Limit > 1)
+        {
+            for (int i = 0; i < entry.Limit; i++)
+            {
+                Part(face, i < entry.Rank ? "rank/filled" : "rank/empty",
+                    mid + (i - (entry.Limit - 1) * .5f) * (small ? 16 : 19),
+                    size + h + (small ? 16 : 21), small ? 16 : 21, small ? 16 : 21);
+            }
+        }
+        else if (node.Active && entry.IsBoost)
+        {
+            Label(face, "Count", "×" + node.Count, 19, mid, size + h + 18, 110, 22, Mint);
+        }
+        var fill = face.Find(shape + "_face-" + state).GetComponent<Image>();
+        var ring = face.Find(shape + "_ring-" + state).GetComponent<Image>();
+        _highlight.Add(entry, selected =>
+        {
+            glow.enabled = left.enabled = right.enabled = selected;
+            fill.sprite = Get(shape + "/face-" + (selected ? "selected" : state));
+            ring.sprite = Get(shape + "/ring-" + (selected ? "selected" : state));
+            ribbon.sprite = Get(selected ? "name/selected" : plate);
+            label.color = selected ? Gold : node.Known ? Cream : new Color32(180, 195, 216, 255);
+        });
+        _highlight[entry](false);
+        TreeTouch.Bind(face, () => Select(entry));
+    }
+
+    private void Select(TreeEntry entry, TalentNode rank = null)
+    {
+        if (_selected != null && _highlight.TryGetValue(_selected, out var old))
+        {
+            old(false);
+        }
+        _selected = entry;
+        if (_highlight.TryGetValue(entry, out var mark))
+        {
+            mark(true);
+        }
+        TreeDetail.Show(_details, entry, rank ?? entry.Shown, node => Select(entry, node));
     }
 
     private void Close()
     {
-        if (_closing)
-        {
-            return;
-        }
-        _closing = true;
         gameObject.SetActive(false);
         Destroy(gameObject);
         _close?.Invoke();

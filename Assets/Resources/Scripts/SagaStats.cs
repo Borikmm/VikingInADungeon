@@ -10,6 +10,21 @@ public sealed class SagaStats
     public long[] Paths = new long[6];
     public long[] Kills = new long[8];
     public bool LastArcher;
+    public HeroPath LastPath;
+    internal HeroPath FavoritePath
+    {
+        get
+        {
+            int best = (int)LastPath;
+            if (best <= 0 || best >= Paths.Length || Paths[best] == 0) best = 0;
+            for (int i = 1; i < Paths.Length; i++)
+            {
+                if (Paths[i] > (best == 0 ? 0 : Paths[best])) best = i;
+            }
+            return (HeroPath)best;
+        }
+    }
+
     internal bool FavoriteArcher => Archers > Vikings || Archers == Vikings && LastArcher;
 
     internal void Restore()
@@ -25,7 +40,12 @@ public sealed class SagaStats
         else Vikings++;
     }
 
-    internal void Choose(HeroPath path) => Paths[(int)path]++;
+    internal void Choose(HeroPath path)
+    {
+        if (path == HeroPath.None) return;
+        LastPath = path;
+        Paths[(int)path]++;
+    }
 
     internal void Kill(Enemy enemy)
     {

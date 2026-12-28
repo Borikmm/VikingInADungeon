@@ -31,6 +31,15 @@ namespace Viking.Tests
             GameType("FieldEvents").GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)
                 .Invoke(null, args);
 
+        private static void CheckWorldHint(RectTransform panel, Component source)
+        {
+            float centre = Camera.main.WorldToViewportPoint(source.transform.position).x
+                * ((RectTransform)panel.parent).rect.width;
+            float offset = panel.anchoredPosition.x - centre;
+            if (offset < 0) offset += panel.rect.width * panel.localScale.x;
+            Assert.That(Mathf.Abs(offset), Is.InRange(78f, 88f));
+        }
+
         [UnityTest]
         public IEnumerator HornStopsTwoWholeResponsesIncludingMagicAndArrowsButLetsEnemiesApproach()
         {
@@ -58,7 +67,7 @@ namespace Viking.Tests
                     new[] { Enum.Parse(signature[0], type), x, y });
                 return (Component)Read(RouteCell(x, y), "EntityInside");
             }
-            var archer = Spawn("archer", 6, 3);
+            var archer = Spawn("archer", 5, 2);
             var mage = Spawn("mag", 2, 1);
             yield return null;
             Assert.IsTrue((bool)Call(archer, "CanShootPlayer", Cell(archer), horn));
@@ -69,6 +78,8 @@ namespace Viking.Tests
             Assert.AreSame(horn, Cell(Hero));
             Assert.IsNull(Read(field, "_horn"));
             Assert.AreEqual(1, Read(field, "_hornResponses"));
+            yield return Until(() => warrior.transform.Find("Disarmed") && mage.transform.Find("Disarmed") &&
+                archer.transform.Find("Disarmed"), "horn markers on all enemies");
             Assert.AreEqual(1, HexDistance(Cell(warrior), horn));
             Assert.AreEqual(health, Read(Hero, "XP"));
             Click("Meele attack");
@@ -215,15 +226,7 @@ namespace Viking.Tests
                 runeHint.Invoke(null, new[] { rune });
                 var side = GameObject.Find("GroundRuneHint").GetComponent<RectTransform>();
                 CheckForgeDescription(side);
-                if (rune == red) Assert.Less(side.anchoredPosition.x + side.rect.width, 340);
-                else
-                {
-                    float centre = Camera.main.WorldToViewportPoint(((Component)blue).transform.position).x
-                        * ((RectTransform)side.parent).rect.width;
-                    float offset = side.anchoredPosition.x - centre;
-                    if (offset < 0) offset += side.rect.width * side.localScale.x;
-                    Assert.That(Mathf.Abs(offset), Is.InRange(78f, 88f));
-                }
+                CheckWorldHint(side, (Component)rune);
                 Assert.AreEqual(rune == red ? "Руна удара" : "Руна щита", TalentLabel(side, "Label"));
                 StringAssert.Contains("урона", TalentLabel(side, "Details"));
                 StringAssert.Contains("руна", TalentLabel(side, "Status"));

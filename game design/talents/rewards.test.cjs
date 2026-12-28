@@ -41,9 +41,9 @@ test('Тот же номер варианта сохраняет префикс 
 
 test('Все предложения имеют актуальный ранг, вес и редкость, выбор совместим с картой',()=>{
   const chosen = new Set();
-  for (const path of Object.keys(paths)) for (const planned of [false,true]) {
+  for (const path of Object.keys(paths)) {
     for (let seed=1;seed<=12;seed++) {
-      const run = Rewards.generate(114,seed,{path,planned,gear:{skin:1,quests:1}});
+      const run = Rewards.generate(114,seed,{path,gear:{skin:1,quests:1}});
       const build = buildState();
       const prior = {};
       for (const row of run.history) {
@@ -64,7 +64,6 @@ test('Все предложения имеют актуальный ранг, в
         for (const c of opts) {
           if (c.kind==='talent') {
             const t = byId[c.id];
-            assert.ok(planned || !t.planned);
             assert.ok(!build.blocker(t));
             assert.ok(t.path==='None' || t.path===build.path);
             assert.equal(c.rank,(build.ranks.get(c.id)||0)+1);
@@ -145,14 +144,14 @@ test('Бонусы храма и прошлого босса, шестая ка�
 test('Счёт каждого таланта идёт с этажа после первого ранга и не сбрасывается боссом',()=>{
   const seen = new Set();
   for (let seed=0;seed<12;seed++) {
-    const run = Rewards.generate(121,seed,{path:'Berserker',planned:true});
+    const run = Rewards.generate(121,seed,{path:'Berserker'});
     for (const id of ['Giant','Hunger']) {
       const first = run.history.find(c=>c.id===id);
       let total = 0;
       if (first) {
         seen.add(id);
         for (let f=first.floor+1; f<run.floor; f++) total += Floors.enemyCount(f);
-        assert.equal(Rewards.generate(first.floor+1,seed,{path:'Berserker',planned:true}).kills[id],0);
+        assert.equal(Rewards.generate(first.floor+1,seed,{path:'Berserker'}).kills[id],0);
       }
       assert.equal(run.kills[id],total);
     }
@@ -179,7 +178,7 @@ test('Одноэтажные бонусы истекают. На глубине 
 test('Применение истории сохраняет здоровье, урон, броню и здоровье Роджера из предпросмотра',()=>{
   const gear = {quests:2,skin:3,axe:4,ally:'roger',allyLevel:3,temple:3};
   for (const path of Object.keys(paths)) {
-    const options = {path,planned:true,gear,barrelUnlocked:true,bossReward:true};
+    const options = {path,gear,barrelUnlocked:true,bossReward:true};
     const r = Rewards.generate(60,1,options);
     const build = Rewards.apply(r,buildState());
     const snapshot = Stats.compute({...r,gear});

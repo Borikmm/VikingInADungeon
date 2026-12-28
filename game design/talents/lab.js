@@ -4,7 +4,7 @@
   const seed=()=>Math.floor(1+Math.random()*999999);
   const controlDefaults=Object.fromEntries(Floors.options.map(o=>[o.id,o.default]));
   const state={
-    gear:Stats.defaults(),conditions:{},bonuses:{},floor:60,layout:seed(),roll:seed(),planned:false,forced:'',remaining:0,find:'',
+    gear:Stats.defaults(),conditions:{},bonuses:{},floor:60,layout:seed(),roll:seed(),forced:'',remaining:0,find:'',
     objects:{...controlDefaults,fresh:false},display:{threats:false,steps:false,labels:true,coords:false,exit:false}
   };
   let mode='tree',sectionView='map',selected='',previewRun,model,undo,historyPage=0,requestId=0,
@@ -114,7 +114,7 @@
       :numeric('bonuses.'+id,subNames[id],state.bonuses[id],0,
         id==='armor'?values['reward.armorCap']:id==='roger'||state.floor>100?1000000:values['reward.'+id+'Cap'],true)).join('');
     const kills=Object.keys(growth).filter(id=>build.ranks.has(id))
-      .map(id=>numeric('kills.'+id,growth[id].name,samples[id],0,100000000,true)).join('');
+      .map(id=>numeric('kills.'+id,byId[id].name,samples[id],0,100000000,true)).join('');
     return `${s.warnings.map(x=>'<p class="caution">'+esc(x)+'</p>').join('')}
       ${disclosure('ordinary','Усиления и награды',bonus)}
       ${kills?disclosure('kills','Убийства с выбора',kills,true):''}
@@ -174,15 +174,15 @@
   }
 
   function rollHistory(){
-    const {gear,forced,roll,floor,planned,objects}=state;
-    const key=JSON.stringify([gear,forced,roll,floor,planned,objects.fresh]);
+    const {gear,forced,roll,floor,objects}=state;
+    const key=JSON.stringify([gear,forced,roll,floor,objects.fresh]);
     const large=floor>10000;
     if(!previewKey.startsWith(key))historyPage=0;
     const token=large?key+'-'+historyPage+'-'+historyFilter:key;
     if(token===previewKey)return;
     previewKey=token;
     const request=++requestId;
-    const config={path:forced||null,gear:loadout(),planned,bossReward:!objects.fresh,barrelUnlocked:!objects.fresh};
+    const config={path:forced||null,gear:loadout(),bossReward:!objects.fresh,barrelUnlocked:!objects.fresh};
     if(!large){
       previewRun=Rewards.generate(floor,roll,config);
       return;
@@ -266,9 +266,7 @@
       ${undo?button('undo','Вернуть предыдущую','bare wide','undo'):''}
       ${disclosure('draft','Настроить раздачу',
         select('forced','Путь',[['','Случайный'],...list.map(k=>[k,title(k)])],state.forced)+
-        numeric('roll','Код раздачи',state.roll,1,2147483647)+
-        check('planned','Четыре таланта из плана',state.planned)+
-        '<p>По умолчанию разыгрываются игровые таланты. Для четырёх проектов использованы пробные редкости.</p>')}
+        numeric('roll','Код раздачи',state.roll,1,2147483647))}
     </div>`;
   }
   function historyView(){
@@ -277,7 +275,7 @@
     const perPage=30, last=Math.max(0,Math.ceil((r.rows??rows.length)/perPage)-1);
     historyPage=Math.min(last,Math.max(0,historyPage));
     function caption(c){
-      return esc(c.name)+(c.kind==='talent'?' '+roman[c.rank-1]:c.rank>1?' ×'+c.rank:'')+(c.planned?' ◇':'');
+      return esc(c.name)+(c.kind==='talent'?' '+roman[c.rank-1]:c.rank>1?' ×'+c.rank:'');
     }
     function offer(o){
       return `<span class="offer" data-tier="${tier(o)}" title="${o.rarity||'Путь'}">${caption(o)}</span>`;

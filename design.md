@@ -15,8 +15,8 @@
 | UI-03 · Подсказки в бою | **№ 1 «Кузница»** · в игре с YG-21 | [Интерактивный макет](docs/concepts/Tooltips/Forge/index.html) · [Самоцветы в бою](docs/concepts/Tooltips/Forge/Wallet.png) | [Спрайты](docs/concepts/Tooltips/Forge/PNG/) · [Атлас](docs/concepts/Tooltips/Forge/Forge.png) · [Разметка](docs/concepts/Tooltips/Forge/Forge.json) |
 | [UI-04 · Панель талантов](#ui-04) | **№ 1 «Кузница»** · внедрена в YG-22 | [В бою](docs/concepts/TalentBar/Scenes/01-forge.png) · [Сборка](docs/concepts/TalentBar/Forge/index.html) | [87 деталей](docs/concepts/TalentBar/Forge/Sprites.png) · [PNG](docs/concepts/TalentBar/Forge/PNG/) · [SVG](docs/concepts/TalentBar/Forge/SVG/) · [Атлас](docs/concepts/TalentBar/Forge/TalentBar.png) · [Разметка](docs/concepts/TalentBar/Forge/TalentBar.json) |
 | [UI-05 · Двойной ход, путь, справочник и квесты](#ui-05) | **№ 1 «Кузница» с расположением из № 3** · внедрено в YG-22 | [Примерка](docs/concepts/BattleHud/index.html) · [В бою](docs/concepts/BattleHud/Forge/Battle.png) | [Исходный лист деталей](docs/concepts/BattleHud/Forge/Sprites.png) · [Комплект](docs/concepts/BattleHud/Forge/README.md) · [Разметка](docs/concepts/BattleHud/Forge/Layout.json) |
-| [UI-06 · Древо умений](#ui-06) | **№ 2 «Иггдрасиль»** · подготовлено к переносу | [Сборка](docs/concepts/TalentTree/Ash/index.html) · [Состояния](docs/concepts/TalentTree/Ash/States.png) | [215 деталей](docs/concepts/TalentTree/Ash/Sprites.png) · [Комплект](docs/concepts/TalentTree/Ash/README.md) · [Разметка](docs/concepts/TalentTree/Ash/Layout.json) |
-| [UI-07 · Награда за этаж](#ui-07) | **№ 3 «Знамёна» · № 1 «Тип сверху»** · подготовлено к переносу | [Сборка](docs/concepts/FloorRewards/Banners/Top/index.html) · [По слоям](docs/concepts/FloorRewards/Banners/Top/Layers.png) · [Состояния](docs/concepts/FloorRewards/Banners/Top/States.png) | [272 детали](docs/concepts/FloorRewards/Banners/Top/Sprites.png) · [Комплект](docs/concepts/FloorRewards/Banners/Top/README.md) · [Разметка](docs/concepts/FloorRewards/Banners/Top/Layout.json) |
+| [UI-06 · Древо умений](#ui-06) | **№ 2 «Иггдрасиль»** · внедрено в YG-27 | [Сборка](docs/concepts/TalentTree/Ash/index.html) · [Состояния](docs/concepts/TalentTree/Ash/States.png) | [219 деталей](docs/concepts/TalentTree/Ash/Sprites.png) · [Комплект](docs/concepts/TalentTree/Ash/README.md) · [Разметка](docs/concepts/TalentTree/Ash/Layout.json) |
+| [UI-07 · Награда за этаж](#ui-07) | **№ 3 «Знамёна» · № 1 «Тип сверху»** · внедрено в YG-27 | [Сборка](docs/concepts/FloorRewards/Banners/Top/index.html) · [По слоям](docs/concepts/FloorRewards/Banners/Top/Layers.png) · [Состояния](docs/concepts/FloorRewards/Banners/Top/States.png) | [276 деталей](docs/concepts/FloorRewards/Banners/Top/Sprites.png) · [Комплект](docs/concepts/FloorRewards/Banners/Top/README.md) · [Разметка](docs/concepts/FloorRewards/Banners/Top/Layout.json) |
 
 В Photoshop открыть «Окно → Композиции слоёв». В файле панели можно переключать снаряжение и значения атаки. В файлах со снимками боя и хаба сохранены варианты оформления для сравнения.
 
@@ -161,7 +161,7 @@
 
 ## UI-04 · Левая панель талантов № 1 «Кузница»
 
-**Панель внедрена в Unity.** [Сетка](docs/technical/rewards.md) использует 43 детали оформления и 44 существующих значка талантов. Здесь описана постоянно видимая панель под атакой. Для всплывающей подсказки при наведении уже используется [UI-03](#ui-03).
+**Панель внедрена в Unity.** [Сетка](docs/technical/rewards.md) использует 43 детали оформления и 48 значков талантов и усилений. Здесь описана постоянно видимая панель под атакой. Для всплывающей подсказки при наведении уже используется [UI-03](#ui-03).
 
 [Эталон в бою](docs/concepts/TalentBar/Scenes/01-forge.png) · [Пример сборки из отдельных PNG](docs/concepts/TalentBar/Forge/index.html) · [Лист всех деталей](docs/concepts/TalentBar/Forge/Sprites.png) · [Папка комплекта](docs/concepts/TalentBar/Forge/README.md)
 
@@ -324,7 +324,7 @@ y = 62 + (r + 0.5) × dy
 
 ## UI-06 · Древо умений «Иггдрасиль»
 
-**Выбран вариант № 2. Комплект подготовлен, перенос в Unity отложен.** Это полноэкранное древо из боя и осмотра наград. Левую панель взятых талантов описывает [UI-04](#ui-04).
+**Вариант № 2 внедрён в Unity в [YG-27](docs/history/YG-27.md).** Это полноэкранное древо из боя и осмотра наград. Левую панель взятых талантов описывает [UI-04](#ui-04).
 
 [Сборка из спрайтов](docs/concepts/TalentTree/Ash/index.html) · [Кадр 1920 × 1080](docs/concepts/TalentTree/Ash/Assembly.png) · [Состояния](docs/concepts/TalentTree/Ash/States.png) · [Все детали](docs/concepts/TalentTree/Ash/Sprites.png) · [Исходный эскиз № 2](docs/concepts/TalentTree/Scenes/02-ash.png)
 
@@ -388,7 +388,7 @@ y = 62 + (r + 0.5) × dy
 
 У исходных талантов пути и «Двойного хода» несколько отдельных открытий объединяются в один медальон. В карточке дать кнопки 64 × 43 с шагом 74, у «Ловкости» четыре ранга, у остальных исходных талантов два. Просмотр разрешён для тех ключей, которые открыты. Взятый ранг и просматриваемый ранг хранить раздельно. Для умений с одним ключом `feat.*` показывать текущий уровень либо знакомый базовый вариант.
 
-Счётчик в шапке считать по открытым ключам до объединения, исключая корень. Всего у Викинга 53, у Лучника 32. Шкала 205 × 9 заполняется слева направо по отношению открытых ключей к общему числу. Подсветка или чтение не открывают талант и не меняют вылазку.
+Счётчик в шапке считать по открытым ключам до объединения, исключая корень. Всего у Викинга 58, у Лучника 32. Шкала 205 × 9 заполняется слева направо по отношению открытых ключей к общему числу. Подсветка или чтение не открывают талант и не меняют вылазку.
 
 Сохранить [условия входа и возврата](docs/technical/tree.md) и владельца окна [TreeView](Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/TreeView.cs). Во время просмотра поле заблокировано. «Назад» возвращает в бой либо к тому же набору предложенных наград. Фон окно не закрывает. Веб-переключатели профиля и героя нужны только для проверки. В [комплекте](docs/concepts/TalentTree/Ash/README.md) перечислены проверки и границы готовности.
 
@@ -398,7 +398,7 @@ y = 62 + (r + 0.5) × dy
 
 ## UI-07 · Выбор награды после этажа
 
-**Утверждены оформление № 3 «Знамёна» и размещение № 1 «Тип сверху».** Верхняя метка показывает тип награды. Под медальоном всегда видны путь, принадлежность к общим талантам или категория. Перенос в Unity отложен.
+**Утверждены оформление № 3 «Знамёна» и размещение № 1 «Тип сверху».** Верхняя метка показывает тип награды. Под медальоном всегда видны путь, принадлежность к общим талантам или категория. Внедрено в Unity в [YG-27](docs/history/YG-27.md).
 
 [Сборка из PNG](docs/concepts/FloorRewards/Banners/Top/index.html) · [Порядок слоёв](docs/concepts/FloorRewards/Banners/Top/Layers.png) · [Состояния](docs/concepts/FloorRewards/Banners/Top/States.png) · [Комплект и проверки](docs/concepts/FloorRewards/Banners/Top/README.md)
 
@@ -406,7 +406,7 @@ y = 62 + (r + 0.5) × dy
 
 ### Источники и сборка окна
 
-В [папке Top](docs/concepts/FloorRewards/Banners/Top/) лежат [272 отдельных PNG](docs/concepts/FloorRewards/Banners/Top/PNG/), [257 SVG](docs/concepts/FloorRewards/Banners/Top/SVG/), [49 заготовок без текста](docs/concepts/FloorRewards/Banners/Top/Blanks/) и [каталог](docs/concepts/FloorRewards/Banners/Top/Sprites.png). [Layout.json](docs/concepts/FloorRewards/Banners/Top/Layout.json) хранит размеры, порядок деталей, их положение, привязки значков к наградам и геометрию линий. [Atlas.json](docs/concepts/FloorRewards/Banners/Top/Atlas.json) содержит размеры оригиналов, границы нарезки и координаты на [семи листах](docs/concepts/FloorRewards/Banners/Top/Atlas/).
+В [папке Top](docs/concepts/FloorRewards/Banners/Top/) лежат [276 отдельных PNG](docs/concepts/FloorRewards/Banners/Top/PNG/), [257 SVG](docs/concepts/FloorRewards/Banners/Top/SVG/), [49 заготовок без текста](docs/concepts/FloorRewards/Banners/Top/Blanks/) и [каталог](docs/concepts/FloorRewards/Banners/Top/Sprites.png). [Layout.json](docs/concepts/FloorRewards/Banners/Top/Layout.json) хранит размеры, порядок деталей, их положение, привязки значков к наградам и геометрию линий. [Atlas.json](docs/concepts/FloorRewards/Banners/Top/Atlas.json) содержит размеры оригиналов, границы нарезки и координаты на [семи листах](docs/concepts/FloorRewards/Banners/Top/Atlas/).
 
 1. Сохранить игровое поле. Поверх него положить отдельное затемнение `window/shade`. В осмотре вернуть видимость поля, кнопку «К наградам» и доступные в игре области просмотра.
 2. Собрать заголовок из отражённых хвостов, полотна, узора, обода и двух топоров. Заголовок набрать Ponomar Regular 56, подзаголовок Nunito 900 размером 27, для длинной строки 17. Подставить номер пройденного этажа либо подсказку выбора пути. Значок галочки отдельный.
@@ -438,7 +438,7 @@ y = 62 + (r + 0.5) × dy
 | `dash`, `strike`, `ward`, `heal2`, `heal3`, `heal4`, `gold`, `power` | Молния и «Разовая» | Категория. Внизу отдельно указать момент действия |
 | `heart`, `edge`, `armor`, `roger` | Две стрелки и «Усиление» | Здоровье, урон, защита или помощник. Срок до конца вылазки |
 
-Проверять путь и владельца таланта до категории награды. «Двойной ход» остаётся общим талантом. Для «Заточки» выбирать значок топора или лука по герою. Цвет портрета и ленты пути независим от редкости. Берсерк отмечен красным, Страж синим, Метатель зелёным, Снайпер фиолетовым, Следопыт бирюзовым. В `offers` приведены 138 сочетаний. Для повторяющихся кодов умений учитывать ранг. Баланс и игровые тексты брать из текущих данных игры.
+Проверять путь и владельца таланта до категории награды. «Двойной ход» остаётся общим талантом. Для «Заточки» выбирать значок топора или лука по герою. Цвет портрета и ленты пути независим от редкости. Берсерк отмечен красным, Страж синим, Метатель зелёным, Снайпер фиолетовым, Следопыт бирюзовым. В `offers` приведены 150 сочетаний. Для повторяющихся кодов умений учитывать ранг. Баланс и игровые тексты брать из текущих данных игры.
 
 ### Выбор и связи
 

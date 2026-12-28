@@ -50,13 +50,13 @@ const Rewards = (() => {
     const pool = [];
     for (const t of allTalents) {
       const {id,path,group} = t;
-      if (t.planned && !options.planned || path !== 'None' && path !== build.path) continue;
+      if (path !== 'None' && path !== build.path) continue;
       const current = build.ranks.get(id) || 0;
       if (current >= t.ranks.length || build.blocker(t)) continue;
       if (id === 'speed' && f < 5 || group === 1 && f < 9 || group === 2 && f < 17) continue;
       if (id === 'Barrel' && !options.barrelUnlocked && f < values['ach.FieldBarrel.floor']) continue;
       const {rarity,weight} = t.ranks[current];
-      pool.push({id,name:t.name,kind:'talent',rank:current+1,rarity,weight,planned:!!t.planned});
+      pool.push({id,name:t.name,kind:'talent',rank:current+1,rarity,weight});
     }
     return pool;
   }

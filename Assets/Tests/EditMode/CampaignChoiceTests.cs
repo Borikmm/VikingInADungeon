@@ -65,6 +65,28 @@ namespace Viking.Tests
         }
 
         [Test]
+        public void FavoritePathCountsOnlyExplicitChoicesAcrossBothHeroes()
+        {
+            var type = Type.GetType("SagaStats, Assembly-CSharp", true);
+            var path = Type.GetType("HeroPath, Assembly-CSharp", true);
+            var stats = Activator.CreateInstance(type);
+            string Favorite() => type.GetProperty("FavoritePath", Internal).GetValue(stats).ToString();
+            void Choose(string name) => type.GetMethod("Choose", Internal).Invoke(stats, new[] { Enum.Parse(path, name) });
+            for (int i = 0; i < 10; i++) type.GetMethod("Begin", Internal).Invoke(stats, new object[] { false });
+            Choose("None");
+            Assert.AreEqual("None", Favorite());
+            Choose("Guardian");
+            Choose("Scout");
+            Assert.AreEqual("Scout", Favorite());
+            Choose("Scout");
+            Choose("Thrower");
+            stats = JsonUtility.FromJson(JsonUtility.ToJson(stats), type);
+            Assert.AreEqual("Scout", Favorite());
+            Choose("Guardian");
+            Assert.AreEqual("Guardian", Favorite());
+        }
+
+        [Test]
         public void FavoriteUsesMostRunsThenLatestClassAndSurvivesSaving()
         {
             var type = Type.GetType("SagaStats, Assembly-CSharp", true);

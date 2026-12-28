@@ -26,7 +26,10 @@ namespace VikingInADungeon.Tests
         [TestCase("Split", "2/1 2/2 3/2 4/3")]
         [TestCase("Charge", "1/0 2/0 3/0 4/0")]
         [TestCase("Wall", "2/0 3/0 4/0 5/0")]
-        [TestCase("Roll", "1/0 2/0")]
+        [TestCase("Roll", "1/1 1/2 2/3")]
+        [TestCase("Call", "0/1 0/2 1/2")]
+        [TestCase("Giant", "1/0 1/0 1/0")]
+        [TestCase("Hunger", "1/0 1/0")]
         [TestCase("Rest", "1/1 2/1 3/1")]
         [TestCase("Chase", "1/1 1/2 1/3 1/4")]
         [TestCase("Stock", "1/1 2/1 3/1")]
@@ -53,6 +56,150 @@ namespace VikingInADungeon.Tests
                 Assert.AreEqual(uses == 0 ? int.MaxValue : uses, Call(copy, "Remaining", feat));
             }
             Assert.IsFalse((bool)Call(_skills, "Learn", feat));
+        }
+
+        [TestCase("Guardian", 2, 2)]
+        [TestCase("Thrower", 2, 3)]
+        [TestCase("Berserker", 3, 3)]
+        public void WeaponBonusIsSpecificToPathAndKind(string path, int melee, int thrown)
+        {
+            Call(_hero, "Choose", Enum.Parse(Game("HeroPath"), path));
+            Assert.AreEqual(melee, Call(_hero, "PreviewAttack", 2, true));
+            Assert.AreEqual(thrown, Call(_hero, "PreviewThrow", 2));
+            Assert.AreEqual(melee, Call(_hero, "Attack", 2, true));
+            Assert.AreEqual(thrown, Call(_hero, "Throw", 2));
+        }
+
+        [TestCase("Call", "Lure")]
+        [TestCase("Lure", "Call")]
+        public void ShieldBranchesExcludeEachOtherInBothOrders(string taken, string other)
+        {
+            Assert.AreEqual(true, Call(_skills, "Learn", Feat(taken)));
+            Assert.AreEqual(false, Call(_skills, "CanLearn", Feat(other)));
+            Assert.AreEqual(false, Call(_skills, "Learn", Feat(other)));
+            Assert.AreEqual(true, Call(_skills, "Learn", Feat(taken)));
+            Assert.AreEqual(0, Call(_skills, "Rank", Feat(other)));
+        }
+
+        [TestCase("Guardian", 2)]
+        [TestCase("Berserker", 2)]
+        [TestCase("Thrower", 4)]
+        public void LegacyPassageKeepsPathSupportAndExistingSkillRanks(string path, int support)
+        {
+            var choice = Enum.Parse(Game("HeroPath"), path);
+            var oldRanks = new int[30];
+            oldRanks[10] = 2;  // Roll in the old append-only enum.
+            oldRanks[7] = 1;   // Split can predate Thrower.
+            string data = "{\"Passage\":{\"Floor\":21,\"Path\":" +
+                Convert.ToInt32(choice) + ",\"Support\":" + support + ",\"Skills\":{\"Ranks\":[" +
+                string.Join(",", oldRanks) + "]}}}";
+            var profile = JsonUtility.FromJson(data, Game("CampaignRecord"));
+            Call(profile, "Restore");
+            var run = profile.GetType().GetField("Passage").GetValue(profile);
+            Call(_hero, "Choose", run.GetType().GetField("Path").GetValue(run));
+            Call(_hero, "Restore", run);
+            _skills = Game("RunBuild").GetProperty("Skills").GetValue(_hero);
+            Assert.AreEqual(choice, Game("RunBuild").GetProperty("Path").GetValue(_hero));
+            Assert.AreEqual(support, Game("RunBuild").GetProperty("SupportRank").GetValue(_hero));
+            Assert.AreEqual(2, Call(_skills, "Rank", Feat("Roll")));
+            Assert.AreEqual(1, Call(_skills, "Rank", Feat("Split")));
+            foreach (string added in new[] { "Giant", "Hunger", "Lure", "Call" })
+            {
+                Assert.AreEqual(0, Call(_skills, "Rank", Feat(added)));
+            }
+            Assert.AreEqual(path == "Guardian", Call(_hero, "CanUpgrade", Enum.Parse(Game("PathTalent"), "Support")));
+        }
+
+        [Test]
+        public void GrowthCountsFromAcquisitionCarriesPastCapAndRecalculatesAfterSave()
+        {
+            int Amount(string field) => (int)_skills.GetType().GetField(field, Instance).GetValue(_skills);
+            int Left() => (int)_skills.GetType().GetProperty("UntilHeart", Instance).GetValue(_skills);
+            void Kill(int count)
+            {
+                for (int i = 0; i < count; i++) Call(_skills, "RecordKill");
+            }
+
+            Call(_hero, "Choose", Enum.Parse(Game("HeroPath"), "Berserker"));
+            Kill(17);
+            Call(_skills, "Learn", Feat("Giant"));
+            Kill(3);
+            Call(_skills, "Learn", Feat("Hunger"));
+            Kill(24);
+            Assert.AreEqual(2, Amount("GiantHealth"));
+            Assert.AreEqual(0, Left());
+            Assert.AreEqual(1, Amount("HungerDamage"));
+            Assert.AreEqual(27, Amount("GiantKills"));
+            Assert.AreEqual(24, Amount("HungerKills"));
+
+            object saved = JsonUtility.FromJson(JsonUtility.ToJson(Call(_skills, "Copy")), Game("RunSkills"));
+            var passage = Activator.CreateInstance(Game("Descent"), true);
+            passage.GetType().GetField("Skills").SetValue(passage, saved);
+            passage.GetType().GetField("Floor").SetValue(passage, 101);
+            Call(_hero, "Restore", passage);
+            _skills = Game("RunBuild").GetProperty("Skills").GetValue(_hero);
+            Call(_skills, "Learn", Feat("Giant"));
+            Assert.AreEqual(3, Amount("GiantHealth"));
+            Assert.AreEqual(5, Left());
+            Assert.AreEqual(4, Call(_hero, "PreviewAttack", 2, true));
+            Assert.AreEqual(4, Call(_hero, "PreviewThrow", 2));
+            Assert.AreEqual(1, Call(_hero, "PreviewAttack", 2, false));
+            Call(_skills, "OnFloor");
+            Kill(12);
+            Call(_skills, "Learn", Feat("Hunger"));
+            Assert.AreEqual(2, Amount("HungerDamage"));
+            Assert.AreEqual(4, Amount("GiantHealth"));
+            Call(_skills, "Learn", Feat("Giant"));
+            Assert.AreEqual(6, Amount("GiantHealth"));
+            Kill(66);
+            Assert.AreEqual(6, Amount("GiantHealth"));
+            Assert.AreEqual(3, Amount("HungerDamage"));
+            Assert.AreEqual(6, Call(_hero, "PreviewThrow", 2));
+        }
+
+        [Test]
+        public void BastionStopsAsManyHitsAsBeforeAndCallAddsItsOwnExtraBlock()
+        {
+            Call(_hero, "Choose", Enum.Parse(Game("HeroPath"), "Guardian"));
+            var slot = Enum.Parse(Game("PathTalent"), "Support");
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.AreEqual(true, Call(_hero, "CanUpgrade", slot));
+                Call(_hero, "Upgrade", slot);
+            }
+            Assert.AreEqual(false, Call(_hero, "CanUpgrade", slot));
+            var empty = Enum.Parse(Game("FloorBonus"), "None");
+            Call(_hero, "Descend", false, empty);
+            Assert.AreEqual(0, Call(_hero, "TakeHit", 200));
+            Assert.AreEqual(0, Call(_hero, "TakeHit", 70));
+            Assert.AreEqual(70, Call(_hero, "TakeHit", 70));
+            for (int i = 0; i < 3; i++) Call(_skills, "Learn", Feat("Call"));
+            Call(_hero, "Descend", false, empty);
+            Call(_hero, "TryStoreRune", Enum.Parse(Game("FloorObject"), "Shield"));
+            for (int i = 0; i < 3; i++) Assert.AreEqual(0, Call(_hero, "TakeHit", 50));
+            Assert.AreEqual(49, Call(_hero, "TakeHit", 50), "The shield rune survived all three full blocks.");
+        }
+
+        [Test]
+        public void LureRecoversOneBlockPerShieldAndOlderRanksRemainCompatible()
+        {
+            var old = JsonUtility.FromJson("{\"Ranks\":[1,0,0]}", Game("RunSkills"));
+            Assert.AreEqual(1, Call(old, "Rank", Feat("Pierce")));
+            Assert.AreEqual(0, Call(old, "Rank", Feat("Lure")));
+            Assert.AreEqual(true, Call(old, "Learn", Feat("Lure")));
+            Assert.AreEqual(1, Call(old, "Rank", Feat("Pierce")));
+            Call(_hero, "Choose", Enum.Parse(Game("HeroPath"), "Guardian"));
+            Call(_hero, "Upgrade", Enum.Parse(Game("PathTalent"), "Support"));
+            Call(_skills, "Learn", Feat("Lure"));
+            Call(_hero, "Descend", false, Enum.Parse(Game("FloorBonus"), "None"));
+            Assert.AreEqual(0, Call(_hero, "TakeHit", 1));
+            Assert.AreEqual(true, Call(_hero, "RecoverShield"));
+            Assert.AreEqual(false, Call(_hero, "RecoverShield"));
+            Call(_hero, "TakeHit", 1);
+            Call(_hero, "TakeHit", 1);
+            Assert.AreEqual(true, Call(_hero, "RecoverShield"));
+            Assert.AreEqual(true, Call(_hero, "RecoverShield"));
+            Assert.AreEqual(false, Call(_hero, "RecoverShield"));
         }
 
         [Test]

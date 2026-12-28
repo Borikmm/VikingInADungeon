@@ -88,7 +88,6 @@ public sealed class ExpeditionPack
             Journey.Income.Other = Math.Max(0, Gold - Journey.StartingGold);
         }
         Journey.StartingGold = -1;
-        Journey.Hub |= Gold >= Expedition.HubThreshold;
         PurchaseReceipts ??= new List<string>();
         Buildings &= 15;
         Slots = Math.Clamp(Slots, 1, 3);
@@ -127,7 +126,6 @@ public sealed class ExpeditionPack
         int before = Gold;
         Gold = (int)Math.Min(int.MaxValue, (long)Gold + Math.Max(0, amount));
         Journey.SeparateHubAccess = true;
-        Journey.Hub |= Gold >= Expedition.HubThreshold;
         return Gold - before;
     }
 

@@ -44,7 +44,7 @@ internal sealed class DeveloperTalent
 
     internal string Id => Skill.HasValue ? Skill.Value.ToString() : Card(1).Id[..^1];
     internal string Title => Skill.HasValue ? Feats.Name(Skill.Value) : Card(1).Name[..^2];
-    internal int Icon => Skill.HasValue ? (int)Skill.Value : TalentArt.Index(Id);
+    internal int Icon => Skill.HasValue ? TalentArt.Index(Skill.Value) : TalentArt.Index(Id);
 
     internal bool Excluded(HeroPath path) => Skill.HasValue && Feats.ExcludedFor(Skill.Value, path);
 
@@ -55,7 +55,7 @@ internal sealed class DeveloperTalent
             if (Skill == Feat.Barrel) return "После открытия бочек";
             if (Group == 1) return "С награды за 9-й этаж · один из трёх";
             if (Group == 2) return "С награды за 17-й этаж · один из трёх";
-            if (Group == 3) return "После выбора пути · один из двух";
+            if (Group == 3 || Group == 4) return "После выбора пути · один из двух";
             if (Path != HeroPath.None) return "После выбора пути";
             if (!Skill.HasValue) return "С награды за 5-й этаж";
             return "В обычном выборе наград";

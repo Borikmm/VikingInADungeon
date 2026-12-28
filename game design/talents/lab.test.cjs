@@ -6,24 +6,24 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
-const scripts=['catalog','design','waves','floors','equipment','stats','rewards','board'];
+const scripts=['catalog','equipment','design','waves','floors','stats','rewards','board'];
 const source=scripts.map(n=>read(n+'.js')).join('\n');
 const {BattleBoard:B,Stats,Rewards,Floors,buildState,allTalents,classes,ExpeditionData,waveData} =
   vm.runInNewContext(source+'\n;({BattleBoard,Stats,Rewards,Floors,buildState,allTalents,classes,ExpeditionData,waveData})');
 
-test('Порядок загрузки, все реальные веса и редкости, отдельно ранги из плана',()=>{
+test('Порядок загрузки, веса и редкости всех рангов из игры',()=>{
   const included=[...read('index.html').matchAll(/<script defer src="(.+?)\.js"/g)].map(m=>m[1]);
   assert.deepEqual(included.filter(n=>scripts.includes(n)),scripts);
   for(const name of included)new vm.Script(read(name+'.js'));
   const keys=['common','unusual','rare','epic','legendary'];
-  let real=0,proposed=0;
+  let ranks=0;
   for(const card of allTalents)for(const r of card.ranks){
     const i=classes.indexOf(r.rarity);
     assert.ok(i>=0);
     assert.equal(r.weight,ExpeditionData.values['draw.'+keys[i]]);
-    if(card.planned)proposed++;else real++;
+    ranks++;
   }
-  assert.deepEqual([real,proposed],[113,10]);
+  assert.equal(ranks,125);
 });
 
 test('Отображение волн, расстановка без объектов, цели и характеристики на любом обычном этаже',()=>{
@@ -50,10 +50,10 @@ test('Отображение волн, расстановка без объек�
 });
 
 test('Постраничный расчёт воспроизводит полную историю и ту же сборку',()=>{
-  const full=Rewards.generate(4213,8,{planned:true});
+  const full=Rewards.generate(4213,8);
   for(const filter of ['all','regular','talent']){
     const subset=full.history.filter(row=>filter==='all'||row.kind===filter);
-    const part=Rewards.generate(4213,8,{planned:true,page:{filter,start:30,size:30}});
+    const part=Rewards.generate(4213,8,{page:{filter,start:30,size:30}});
     assert.deepEqual(part.history,subset.slice(30,60));
     assert.equal(part.rows,subset.length);
     assert.deepEqual(part.bonuses,full.bonuses);

@@ -91,12 +91,13 @@ const BattleBoard=(()=>{
     let text='';
     if(p?.enemy){
       const kind=p.type==='mage'?'magic':p.type==='archer'?'ranged':'melee';
-      const hit=stats.receive(p.damage,kind);
+      const hit=stats.receive(p.damage,kind,Floors.distance(c,model.hero));
       const actual=Math.max(0,stats.melee-(p.armor||0));
       const spill=stats.splitDamage(p.hp+(p.armor||0));
       text=`ОЗ ${p.hp} · до героя ${Floors.distance(c,model.hero)} кл. · первый удар топором −${actual}`;
       if(spill)text+=' · «Раскол» до '+spill;
       text+=`. Удар врага на ${p.damage} → −${hit.red} ОЗ`+(hit.blue?', −'+hit.blue+' брони':'');
+      if(hit.skipsTurn)text+=' · оглушён, пропускает ход';
       if(hit.blocked)text+=' · блок '+hit.blocked;
       if(hit.counter||hit.thorns)text+=' · в ответ '+(hit.counter+hit.thorns);
       if(hit.saved)text+=' · спасение храмом';

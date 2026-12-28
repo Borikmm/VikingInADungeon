@@ -180,14 +180,19 @@ namespace Viking.Tests
             }
             Assert.IsTrue((bool)Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)));
             yield return Snapshot("archer-approach");
-            if (!ReferenceEquals(Cell(archer), At(6, 2)))
+            int range = (int)Read(archer, "attackRange");
+            int distance = Math.Min(3, range);
+            int laneX = 3 + distance;
+            int laneY = (distance + 1) / 2;
+            if (!ReferenceEquals(Cell(archer), At(laneX, laneY)))
             {
-                Place(archer, 6, 2);
+                Place(archer, laneX, laneY);
             }
+            Assert.AreEqual(distance, HexDistance(Cell(archer), Cell(Hero)));
             Assert.AreEqual(true, Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)));
             yield return AwaitBoss(Call(archer, "Action"));
-            Assert.AreSame(At(6, 2), Cell(archer));
-            Assert.AreEqual(--health, Read(Hero, "XP"), "A three-cell diagonal shot");
+            Assert.AreSame(At(laneX, laneY), Cell(archer));
+            Assert.AreEqual(--health, Read(Hero, "XP"), $"Diagonal shot from {distance} cells");
 
             Place(archer, 4, 2);
             yield return AwaitBoss(Call(archer, "Action"));

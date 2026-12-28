@@ -4751,6 +4751,66 @@
         627,
         627
       ]
+    },
+    "talents/Giant": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          768,
+          960,
+          192,
+          192
+        ]
+      },
+      "group": "talents"
+    },
+    "talents/Hunger": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          960,
+          960,
+          192,
+          192
+        ]
+      },
+      "group": "talents"
+    },
+    "talents/Lure": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1152,
+          960,
+          192,
+          192
+        ]
+      },
+      "group": "talents"
+    },
+    "talents/Call": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1344,
+          960,
+          192,
+          192
+        ]
+      },
+      "group": "talents"
     }
   }
 }

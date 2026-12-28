@@ -48,7 +48,7 @@ internal static class DeveloperTree
                 HubUi.Plate(button, "DevFrame", focused ? 1 : active ? 0 : 4, mid, 48, 101, 91);
                 HubUi.Art(button, "Icon", talent.Card(1).Icon(), mid, 46, 75, 75);
                 var color = focused ? SagaMenu.Gold : active ? HubUi.Mint : HubUi.Pale;
-                string state = talent.Excluded(path) ? "вне пула" : talent.Group == 3 ? "выбор" : "";
+                string state = talent.Excluded(path) ? "вне пула" : talent.Group is 3 or 4 ? "выбор" : "";
                 Chronicle.Text(button, "Name", talent.Title, 23, mid, 107, gap - 8, color);
                 Chronicle.Text(button, "Rank", $"{state}  {rank}/{talent.Max}".Trim(), 22, mid, 133, gap - 8,
                     talent.Excluded(path) ? HubUi.Ember : active ? HubUi.Mint : HubUi.Frost);

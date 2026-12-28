@@ -567,7 +567,7 @@ namespace VikingInADungeon.Tests
                 Assert.That(Read<int>("ProtectedTurns"), Is.EqualTo(turn));
                 Assert.That(TakeHit(1), Is.Zero);
                 Assert.That(TakeHit(3), Is.Zero);
-                Assert.That(Call("Attack", 1, true), Is.EqualTo(6));
+                Assert.That(Call("Attack", 1, true), Is.EqualTo(5));
                 Assert.That(Call("Attack", 1, false), Is.EqualTo(1));
                 Call("EndTurn");
             }
@@ -575,7 +575,7 @@ namespace VikingInADungeon.Tests
             Assert.That(Read<int>("ProtectedTurns"), Is.Zero);
             Assert.That(Read<int>("EmpoweredTurns"), Is.Zero);
             Assert.That(TakeHit(3), Is.EqualTo(2));
-            Assert.That(Call("Attack", 1, true), Is.EqualTo(4));
+            Assert.That(Call("Attack", 1, true), Is.EqualTo(3));
         }
 
         private void Choose(string path)

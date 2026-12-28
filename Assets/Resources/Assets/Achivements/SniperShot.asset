@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Сделай 20 выстрелов за Снайпера"
   _goalTitle: "Выстрели 20 раз"
   _path: 4
-  _notice: "20 выстрелов!"
   _priority: 4
   _recommendedFloor: 4
   icon: {fileID: 0}

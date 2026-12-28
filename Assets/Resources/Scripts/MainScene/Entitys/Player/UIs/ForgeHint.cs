@@ -16,7 +16,7 @@ internal sealed class ForgeHint : MonoBehaviour
 
     internal enum Anchor
     {
-        Sidebar, Status, Ground, ShieldRune, Marker, Choice, Backpack, Lock, Health
+        Sidebar, Status, Ground, Marker, Choice, Backpack, Lock, Health
     }
 
     private Anchor _anchor;
@@ -47,13 +47,13 @@ internal sealed class ForgeHint : MonoBehaviour
     internal static ForgeHint Open(Transform source, string id, Anchor anchor = Anchor.Sidebar)
     {
         if (_open) _open.Hide();
-        var root = anchor is Anchor.Ground or Anchor.ShieldRune ? (RectTransform)GameObject.Find("Canvas").transform
+        var root = anchor == Anchor.Ground ? (RectTransform)GameObject.Find("Canvas").transform
             : (RectTransform)source.GetComponentInParent<Canvas>().rootCanvas.transform;
         var sheet = SagaMenu.Create(root, id);
         sheet.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
         var window = sheet.gameObject.AddComponent<ForgeHint>();
         window._source = source;
-        if (anchor is Anchor.Ground or Anchor.ShieldRune) window._worldCamera = Camera.main;
+        if (anchor == Anchor.Ground) window._worldCamera = Camera.main;
         window._anchor = anchor;
         window._root = root;
         window._sheet = sheet;
@@ -148,14 +148,6 @@ internal sealed class ForgeHint : MonoBehaviour
         switch (_anchor)
         {
             case Anchor.Ground:
-                // Keep all seven hexes around a pickup visible. Its root is a world transform.
-                start = left + 17;
-                end = start + 309;
-                mirrored = true;
-                upper = top + Mathf.Clamp(bottom - top - 727, 185, 353);
-                lower = bottom - Mathf.Clamp(bottom - top - 812, 172, 268);
-                break;
-            case Anchor.ShieldRune:
                 // Position in canvas space, keeping the hovered world cell clear on either side.
                 mirrored = cx > (start + end) * .5f;
                 if (mirrored) end = cx - 83;
@@ -343,17 +335,16 @@ internal sealed class ForgeHint : MonoBehaviour
         string effectText = null, bool disabled = false, string mark = "status_count",
         string titleId = "Label", string bodyId = "Details")
     {
-        bool narrow = _anchor == Anchor.Ground;
         bool choice = _anchor == Anchor.Choice;
-        float w = narrow ? 309 : choice ? 880 : 564;
-        float margin = narrow ? 23 : 39;
+        float w = choice ? 880 : 564;
+        const float margin = 39;
         float textWidth = w - margin * 2;
-        float side = narrow ? 16 : 27;
+        const float side = 27;
         float statusWidth = w - side * 2 - 80;
-        int pitch = narrow ? 30 : choice ? 32 : 37;
+        int pitch = choice ? 32 : 37;
         var effect = string.IsNullOrEmpty(effectText) ? null : Text("Effect", effectText, 32, Gold);
-        var details = Text(bodyId, description, narrow ? 24 : choice ? 27 : 29, Ink);
-        var status = string.IsNullOrEmpty(statusText) ? null : Text("Status", statusText, narrow ? 22 : 25,
+        var details = Text(bodyId, description, choice ? 27 : 29, Ink);
+        var status = string.IsNullOrEmpty(statusText) ? null : Text("Status", statusText, 25,
             disabled ? Muted : Bonus, TextAlignmentOptions.Midline);
         float start = choice ? 103 : 115;
         float effectHeight, detailHeight, statusHeight, height;
@@ -363,7 +354,7 @@ internal sealed class ForgeHint : MonoBehaviour
             detailHeight = WrappedHeight(details, textWidth, pitch);
             statusHeight = status ? 24 + WrappedHeight(status, statusWidth, 30) : 0;
             height = start + effectHeight + detailHeight + (status ? 16 : 0) + statusHeight + (choice ? 15 : 26);
-            if (narrow || height <= 760 || w >= 760) break;
+            if (height <= 760 || w >= 760) break;
             w = Mathf.Min(w + 64, 760);
             textWidth = w - margin * 2;
             statusWidth = w - side * 2 - 80;

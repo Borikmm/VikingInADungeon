@@ -29,6 +29,9 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     public bool IsKeeper { get; private set; }
 
     internal bool Rooted, Silenced, Dented, Intercepted;
+    internal bool Stunned { get; private set; }
+    private Transform _stars;
+    private Transform _hornMark;
     internal int FullHealth { get; private set; }
 
     public EnemyType Type => _enemyType;
@@ -51,6 +54,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         _spent = saved.Spent;
         Rooted = saved.Rooted;
         Silenced = saved.Silenced;
+        Stunned = saved.Stunned;
         Dented = saved.Dented;
         Intercepted = saved.Intercepted;
     }
@@ -58,6 +62,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     protected override void Start()
     {
         base.Start();
+        if (Stunned) Stun();
         SavedState = null;
     }
 
@@ -132,6 +137,33 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     {
         // A neighbour can arrive or leave while this enemy stands still.
         _badge?.PlaceAboveNeighbour(this);
+        bool disarmed = IsAlife && Map && Map.Events?.AttacksBlocked == true;
+        if (disarmed && !_hornMark)
+        {
+            _hornMark = EnemyEffects.Disarm(transform);
+        }
+        else if (!disarmed && _hornMark)
+        {
+            Destroy(_hornMark.gameObject);
+            _hornMark = null;
+        }
+    }
+
+    internal void Stun()
+    {
+        Stunned = true;
+        if (!_stars) _stars = EnemyEffects.Stars(transform);
+    }
+
+    internal void SkipStunnedTurn()
+    {
+        Stunned = false;
+        // A whole response can take just one frame. Leave the stars visible through the skipped action.
+        if (_stars)
+        {
+            Destroy(_stars.gameObject, .54f);
+            _stars = null;
+        }
     }
 
     protected override UniTask GetDamageAnimation(float duration)
@@ -215,6 +247,8 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         _xp = 0;
         enabled = false;
         _badge?.Hide();
+        if (_hornMark) _hornMark.gameObject.SetActive(false);
+        if (_stars) _stars.gameObject.SetActive(false);
         if (_crystal)
         {
             RareDrop.Finish(_crystal, IsKeeper);

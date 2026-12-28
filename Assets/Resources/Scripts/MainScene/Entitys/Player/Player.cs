@@ -57,7 +57,8 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
     public int MaxHealth => _playerXPBar.StartXP;
     public FloorBonus NextBonus { get; set; }
     private bool _healOnKill;
-    private bool _shieldPending;
+    private int _shieldsPending;
+    private GiantProgress _giantProgress;
     public bool IsBusy { get; private set; }
     internal bool ReadyForSave => _modsManager != null && _portrait;
     public bool CanUseItem => CanAction && !IsBusy && !Build.Skills.BonusStep && !IsTutor && _xp > 0 && !MSManager.MapHollow &&
@@ -123,10 +124,15 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
 
     public void RefreshStatus()
     {
-        if (_shieldPending && _xp > 0)
+        while (_shieldsPending > 0 && _xp > 0 && GuardianShield.TryDrop(this, _spriteRenderer))
         {
-            _shieldPending = !GuardianShield.TryDrop(this, _spriteRenderer);
+            _shieldsPending--;
         }
+        if (!IsTutor && Build.Skills.Rank(Feat.Giant) > 0)
+        {
+            _giantProgress ??= new GiantProgress(_canvas);
+        }
+        _giantProgress?.Display(Build.Skills);
         _playerXPBar.DisplayWard(Build.Ward, Build.WardCapacity);
         _UIManager.Refresh(this);
         _doubleTurnBadge?.Refresh(_speedManager);
@@ -242,9 +248,9 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         await _modsManager.ModeNowAction(to);
         if (moving && this && !IsTutor && MainGameLoopMechanic.CanIter)
         {
-            if (roll)
+            if (roll && Build.Skills.Spend(Feat.Roll))
             {
-                SkillFX.Signal(this, Feat.Roll);
+                BattleSkills.Roll(this);
             }
             await FieldEvents.AfterStepAsync(this);
             if (this && _xp > 0)
@@ -351,7 +357,7 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
 
     public virtual void ResetPlayer()
     {
-        _shieldPending = false;
+        _shieldsPending = 0;
         Build = new RunBuild { IsArcher = this is PlayerArcher };
         NextBonus = FloorBonus.None;
         _model.ResetModel();
@@ -374,11 +380,60 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         _doubleTurnBadge?.Refresh(_speedManager);
     }
 
+    private bool _swinging;
+    private int _swingKills;
+
+    internal void BeginSwing()
+    {
+        _swinging = true;
+        _swingKills = 0;
+    }
+
+    internal void EndSwing()
+    {
+        _swinging = false;
+        if (_swingKills > 0 && _xp > 0)
+        {
+            ApplyGrowth(_swingKills);
+        }
+        _swingKills = 0;
+    }
+
+    private void ApplyGrowth(int kills)
+    {
+        var skills = Build.Skills;
+        int health = skills.GiantHealth;
+        int damage = skills.HungerDamage;
+        for (int i = 0; i < kills; i++)
+        {
+            skills.RecordKill();
+        }
+        if (skills.GiantHealth > health)
+        {
+            PlusMaxXP(skills.GiantHealth - health);
+            SkillFX.Signal(this, Feat.Giant, "+" + (skills.GiantHealth - health));
+        }
+        if (skills.HungerDamage > damage)
+        {
+            SkillFX.Signal(this, Feat.Hunger, "+" + (skills.HungerDamage - damage));
+        }
+        RefreshStatus();
+    }
+
     public void OnEvent(EnemyDead @event)
     {
         AchievementsManager.Instance.PathKill(Build.Path, HasAxe, Build.IsBossFloor);
         if (_xp > 0)
         {
+            if (Build.Path == HeroPath.Berserker && (Build.Skills.Rank(Feat.Giant) > 0 || Build.Skills.Rank(Feat.Hunger) > 0))
+            {
+                if (_swinging) _swingKills++;
+                else ApplyGrowth(1);
+            }
+            if (Build.Path == HeroPath.Guardian)
+            {
+                GuardianShield.Recall(this);
+            }
             int heal = _healOnKill ? RunBuild.StrikeHeal : 0;
             _healOnKill = false;
             if (!IsTutor)
@@ -401,7 +456,7 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
     public void NextStage(bool boss)
     {
         _healOnKill = NextBonus == FloorBonus.Strike;
-        _shieldPending = false;
+        _shieldsPending = 0;
         Build.Descend(boss, NextBonus);
         if (!IsTutor && _xp > 0 && _xp < MaxHealth)
         {
@@ -530,9 +585,9 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         {
             SkillFX.Signal(this, Feat.Grit);
         }
-        if (block > 0 && Build.ArmorPoints == 0 && _xp > 0 && Build.Path == HeroPath.Guardian)
+        if (block > Build.ArmorPoints && (Build.ArmorPoints == 0 || Build.DropsEachBlock))
         {
-            _shieldPending = true;
+            _shieldsPending++;
         }
         RefreshStatus();
         if (loss == 0)

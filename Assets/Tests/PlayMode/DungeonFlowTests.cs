@@ -250,7 +250,7 @@ namespace Viking.Tests
                 foreach (Transform card in grid)
                 {
                     if (!card.gameObject.activeInHierarchy) continue;
-                    var seal = (RectTransform)card.Find("TalentSeal");
+                    var seal = (RectTransform)card.Find("TalentLabel");
                     var corners = new Vector3[4];
                     seal.GetWorldCorners(corners);
                     Assert.Less(outline.InverseTransformPoint(corners[1]).y, outline.rect.yMax - 10);
@@ -373,6 +373,11 @@ namespace Viking.Tests
             Assert.IsNotNull(GameObject.Find("Guide-Guardian"));
             Assert.IsNotNull(GameObject.Find("Armor"));
             yield return Snapshot("first-guardian");
+            yield return Until(() => GameObject.Find("Fighter/Arm"), "left arm after the block");
+            var arm = GameObject.Find("Fighter/Arm").GetComponent<Image>();
+            Assert.AreEqual("Gauntlets", arm.sprite.texture.name);
+            Assert.AreEqual(Vector2.zero, arm.rectTransform.anchoredPosition);
+            yield return Snapshot("guide-guardian-after-block");
             Tap(Cell(Hero));
             Assert.AreEqual(false, Read(Hero, "CanAction"));
             yield return ConfirmGuide();
@@ -590,8 +595,8 @@ namespace Viking.Tests
             var border = choice.transform.Find("FocusFrame").GetComponent<Graphic>();
             Assert.IsTrue(border.enabled);
             Assert.AreEqual(true, Read(border, "Banner"));
-            Assert.AreEqual("Trim1", grid.transform.parent.Find("Heading").GetComponent<Image>().sprite.name);
-            Assert.IsTrue(cards.All(button => button.GetComponent<Image>().sprite.name == "RewardStyles0"));
+            Assert.AreEqual("Header", grid.transform.parent.Find("Heading").GetComponent<Image>().sprite.name);
+            Assert.IsTrue(cards.All(button => button.GetComponent<Image>().sprite.name == "Flag_grey"));
             Assert.AreEqual(3, cards.Select(button =>
                 ((Image)Read(button.GetComponent(GameType("RewardCard")), "_image")).sprite).Distinct().Count());
             Assert.IsFalse(border.raycastTarget);

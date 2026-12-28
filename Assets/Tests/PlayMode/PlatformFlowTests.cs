@@ -11,7 +11,7 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         [UnityTest]
-        public IEnumerator DecliningRevivalSettlesWithoutOfferingExtraLoot()
+        public IEnumerator DecliningRevivalStillOffersExtraLoot()
         {
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
             var hook = GameType("YandexGameBridge").GetField("TestVideo", BindingFlags.Static | BindingFlags.NonPublic);
@@ -23,9 +23,38 @@ namespace Viking.Tests
                 yield return Until(() => CanPress("EndRun"), "end without video");
                 Click("EndRun");
                 yield return Until(() => CanPress("GameOverPanel/Return"), "result after decline");
-                Assert.IsNull(GameObject.Find("DoubleLoot"));
+                Assert.IsTrue(CanPress("DoubleLoot"));
+                yield return Snapshot("decline-offer");
+                hook.SetValue(null, (Action<Action<bool>>)(callback => callback(true)));
+                PressVisibleButton("DoubleLoot");
+                Assert.IsFalse(CanPress("GameOverPanel/Return"));
+                yield return Until(() => CanPress("GameOverPanel/Return"), "tally repeated");
+                StringAssert.EndsWith("+140", TreeText("LootSummary"));
                 Assert.IsFalse((bool)Read(ExpeditionState(), "Revived"));
-                Assert.AreEqual(70, ExpeditionValue("Gold"));
+                Assert.AreEqual(140, ExpeditionValue("Gold"));
+            }
+            finally
+            {
+                hook.SetValue(null, null);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FirstDefeatAtThresholdShowsOnlyTheHubAfterTheTally()
+        {
+            yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
+            var hook = GameType("YandexGameBridge").GetField("TestVideo", BindingFlags.Static | BindingFlags.NonPublic);
+            hook.SetValue(null, (Action<Action<bool>>)(_ => Assert.Fail("Unrequested video")));
+            try
+            {
+                GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 500 });
+                Damage(Hero, 999);
+                yield return Until(() => CanPress("EndRun"), "decline revival");
+                Click("EndRun");
+                yield return Until(() => CanPress("HubContinue"), "achievement after tally");
+                Assert.IsNull(GameObject.Find("DoubleLoot"));
+                Assert.IsTrue((bool)JourneyValue("Unlocked"));
+                Assert.IsFalse(CanPress("GameOverPanel/Button") || CanPress("GameOverPanel/Return"));
             }
             finally
             {
@@ -91,14 +120,20 @@ namespace Viking.Tests
                 Click("DoubleLoot");
                 reply(true);
                 reply(true);
-                yield return null;
+                // Check before yielding. At 8× speed a slow frame can finish the whole tally.
                 Assert.AreEqual(510, ExpeditionValue("Gold"));
                 Assert.AreEqual(18, Read(journey, "Gems"));
+                Assert.IsFalse(CanPress("VisitHub") || CanPress("DoubleLoot") || CanPress("GameOverPanel/Return"));
+                Assert.IsFalse((bool)JourneyValue("Unlocked"));
+                StringAssert.EndsWith("+0", TreeText("LootSummary"));
+                yield return Until(() => CanPress("HubContinue"), "second tally unlocks hub");
+                Assert.IsTrue((bool)JourneyValue("Unlocked"));
                 Assert.AreEqual("+6", TreeText("GemSummary"));
-                Assert.IsTrue(CanPress("VisitHub"));
-                Assert.IsNull(GameObject.Find("HubUnlock"));
-                Assert.IsFalse(CanPress("DoubleLoot"));
+                StringAssert.EndsWith("+210", TreeText("LootSummary"));
+                Assert.IsFalse(CanPress("VisitHub") || CanPress("DoubleLoot"));
                 yield return Snapshot("defeat-doubled");
+                Click("HubContinue");
+                Assert.IsTrue(CanPress("VisitHub"));
             }
             finally
             {

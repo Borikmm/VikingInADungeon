@@ -7,6 +7,8 @@ internal sealed class PlayerSnapshot
 {
     public int Cell, Health, MaxHealth, Axe, Shield;
     public bool HealOnKill, ShieldPending;
+    public int ShieldsPending;
+    public System.Collections.Generic.List<int> DroppedShields;
     public int SpeedRemaining, AgilityPeriod, AgilityRemaining;
     public bool BonusTurn;
     public int Ward, ProtectedTurns, EmpoweredTurns, ExtraDamage, Arrows, FreeSteps;
@@ -106,7 +108,7 @@ public abstract partial class Player
             MaxHealth = MaxHealth,
             Axe = axe ? axe.Number : 0,
             HealOnKill = _healOnKill,
-            ShieldPending = _shieldPending
+            ShieldsPending = _shieldsPending
         };
         Build.CaptureTurn(state);
         _speedManager.CaptureTurn(state);
@@ -128,7 +130,7 @@ public abstract partial class Player
         Build.WardLimit = MaxHealth;
         Build.RestoreTurn(state);
         _healOnKill = state.HealOnKill;
-        _shieldPending = state.ShieldPending;
+        _shieldsPending = state.ShieldPending ? 1 : state.ShieldsPending;
         _speedManager.RestoreTurn(state);
         if (_speedManager.Remaining > 0 || _speedManager.BonusTurn)
         {
@@ -146,7 +148,14 @@ public abstract partial class Player
             axe.transform.rotation = Quaternion.Euler(0, 0, -21);
             if (cell.Pickup) axe.transform.position += new Vector3(.26f, -.06f);
         }
-        if (state.Shield > 0)
+        if (state.DroppedShields != null && state.DroppedShields.Count > 0)
+        {
+            foreach (int number in state.DroppedShields)
+            {
+                GuardianShield.Place(this, _spriteRenderer, Map.GetCellWithNumber(number));
+            }
+        }
+        else if (state.Shield > 0)
         {
             GuardianShield.Place(this, _spriteRenderer, Map.GetCellWithNumber(state.Shield));
         }

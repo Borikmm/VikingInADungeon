@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Попади по врагам 10 бросками Метателя"
   _goalTitle: "Попади топором издали 10 раз"
   _path: 3
-  _notice: "10 попаданий!"
   _priority: 4
   _recommendedFloor: 4
   icon: {fileID: 0}

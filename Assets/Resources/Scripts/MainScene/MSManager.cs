@@ -221,10 +221,9 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     private void Settle()
     {
-        bool revived = BootStrap.GameInfoManager.Pack.Journey.Revived;
         _checkpoint?.Stop();
-        var income = Campaign.End();
         bool won = _player.XP > 0;
+        var income = Campaign.End(!won);
         var stats = BootStrap.GameInfoManager.Pack.Stats;
         if (!won) stats.Defeats++;
         bool insured = Expedition.Finish(won);
@@ -237,18 +236,18 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             {
                 if (!this || !music || music != BootStrap.MusicManager) return;
                 music.PlaySound("DefeatSong", oneSound: true);
-                ShowResult(insured, won, income, revived);
+                ShowResult(insured, won, income);
             });
             return;
         }
-        ShowResult(insured, won, income, revived);
+        ShowResult(insured, won, income);
     }
 
-    private void ShowResult(bool insured, bool won, RunIncome income, bool revived)
+    private void ShowResult(bool insured, bool won, RunIncome income)
     {
         _gameOverPanel.transform.SetAsLastSibling();
         _gameOverPanel.SetActive(true);
-        _bag.Finish(insured, won, income, revived);
+        _bag.Finish(insured, won, income);
         var group = _gameOverPanel.GetComponent<CanvasGroup>();
         group.DOFade(1, 0.25f).SetLink(_gameOverPanel);
     }
@@ -451,7 +450,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         {
             _bag.gameObject.SetActive(false);
             _changingFloor = false;
-            ShowResult(false, true, income, false);
+            ShowResult(false, true, income);
             return;
         }
         ExitInMenu();

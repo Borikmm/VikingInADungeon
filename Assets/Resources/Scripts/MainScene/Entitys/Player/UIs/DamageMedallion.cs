@@ -208,6 +208,7 @@ internal sealed class DamageHint : MonoBehaviour, IPointerEnterHandler, IPointer
         Row("Weapon", DataBook.Text("HubShop.43", "Оружие"), _hit.Weapon, _weapon);
         Row("Edge", DataBook.Text("VikingRewardsManager.57", "Заточка"), _hit.Edge, ForgeHint.Art("combat_blade"));
         Row("Path", PathGuide.PathName(_hit.Path, _hit.Kind == HitKind.Shot), _hit.PathBonus, ForgeHint.Art("combat_helm"));
+        Row("Hunger", Feats.Name(Feat.Hunger), _hit.Hunger, Feats.Icon(Feat.Hunger));
         Row("Fury", DataBook.Text("VikingRewardsManager.24", "Ярость"), _hit.Fury, ForgeHint.Art("talents_fury"));
         Row("Swing", DataBook.Text("VikingRewardsManager.30", "Размах"), _hit.Swing, ForgeHint.Art("talents_swing"));
         Row("Aim", _hit.Ambush ? DataBook.Text("VikingRewardsManager.33", "Засада") :

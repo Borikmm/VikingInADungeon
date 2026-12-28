@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Одолей босса Следопытом"
   _goalTitle: "Одолей босса"
   _path: 5
-  _notice: "Босс повержен!"
   _priority: 2
   _recommendedFloor: 19
   icon: {fileID: 0}

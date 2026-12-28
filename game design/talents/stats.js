@@ -139,7 +139,7 @@ const Stats = (() => {
     const fury = wounded ? (rank.fury || 0) * v['berserker.fury'] : 0;
     const grit = wounded ? power('Grit') : 0;
     const charge = flag('charge', 'Готов «Заряд» после потери синего сердца', !!rank.Charge) ? power('Charge') : 0;
-    const pathPower = path ? v['path.weapon'] : 0;
+    const pathPower = berserker || thrower ? v['path.weapon'] : 0;
     const swing = (rank.swing || 0) * v['thrower.throw'];
     const baseHit = v[boss ? 'viking.bossMelee' : 'viking.melee'];
     const baseThrow = v[boss ? 'viking.bossThrow' : 'viking.throw'];
@@ -175,25 +175,32 @@ const Stats = (() => {
     for (let i=0; i<armor; i++) addWard('Броня', supplies.armor.bonus);
     for (const [id, label] of Object.entries({
       Stock:'Разбит ящик', Breath:'Получена броня после раны', Overflow:'Лишнее лечение за двойное убийство',
-      Skin:'Поднят щит', Rest:'Ожидание без врага рядом'
+      Rest:'Ожидание без врага рядом'
     })) {
       if (flag(id, label + ' · ' + byId[id].name, !!rank[id])) addWard(byId[id].name, power(id));
     }
     if (b.armor > wardCapacity) warnings.push('Постоянная броня ограничена здоровьем и пределом карты «Доспех».');
 
-    const lureRule = shieldRules.Lure[rank.Lure-1], callRule = shieldRules.Call[rank.Call-1];
+    const lureRule = feats.Lure[rank.Lure-1], callRule = feats.Call[rank.Call-1];
     const maxBlocks = guardian ? (rank.bastion ? v['guardian.strength'] : 1) + (callRule?.power || 0) : 0;
     const dropped = flag('shieldDown', 'Все блоки потрачены, щит на земле', guardian);
-    const spentOne = flag('blockUsed', 'Первый блок потрачен', !dropped && maxBlocks > 1);
-    const spentTwo = flag('secondBlockUsed', 'Второй блок потрачен', spentOne && maxBlocks > 2);
+    let spent = 0;
+    for (let i=1; !dropped && i<maxBlocks; i++) {
+      const key = i===1 ? 'blockUsed' : i===2 ? 'secondBlockUsed' : 'blockUsed'+i;
+      if (!flag(key, 'Потрачен блок №' + i)) break;
+      spent++;
+    }
     const called = flag('call', 'Убийство вернуло щит · Зов щита', dropped && !!rank.Call);
-    const blocks = dropped && !called ? 0 : maxBlocks - Number(spentOne) - Number(spentTwo);
+    const pickedUp = flag('Skin', 'Поднят щит · Стальная кожа', !!rank.Skin && !called);
+    if (rank.Skin && (called || pickedUp)) addWard(byId.Skin.name, power('Skin'));
+    const blocks = dropped && !called ? 0 : maxBlocks - spent;
     const groundShields = rank.Lure ? maxBlocks - blocks : Number(guardian && !blocks);
-    const blockPower = !guardian ? 0 : rank.bastion === 2 ? v['guardian.block'] : 1;
+    const blockPower = !guardian ? 0 : rank.bastion === 3 ? Infinity : rank.bastion === 2 ? v['guardian.block'] : 1;
     const reflection = guardian ? v[boss ? 'guardian.bossCounter' : 'guardian.counter'] +
       (rank.riposte || 0) * v['guardian.riposte'] : 0;
     const lure = flag('lure', 'Снаряд проходит через упавший щит', !!rank.Lure && blocks < maxBlocks);
     const silence = flag('disarm', 'Выстрел уже сбит', !!rank.Disarm);
+    const stunned = flag('stunned', 'Лучник или маг оглушён рядом с героем после переката', rank.Roll >= 2);
     const guard = rank.guard && !flag('spentGuard', 'Стойкость уже сработала') ? rank.guard*v['berserker.guard'] : 0;
     const crowd = flag('crowd', 'Рядом два врага или больше', !!rank.Crowd) ? power('Crowd') : 0;
     const cover = flag('cover', 'После потери брони готов «Заслон»', !!rank.Cover) ? power('Cover') : 0;
@@ -201,9 +208,11 @@ const Stats = (() => {
 
     // RunBuild.ApplyDefense и Player.ReceiveAsync. «Второе дыхание»
     // выдаёт броню только после раны, «Звон стали» заменяет обычный ответ.
-    function receive(damage, kind='melee') {
+    function receive(damage, kind='melee', distance=1) {
       const ranged = kind === 'ranged' || kind === 'magic';
-      const stopped = ranged && (silence || (lure && !!(kind === 'ranged' ? lureRule.arrows : lureRule.magic)));
+      const skipsTurn = stunned && ranged && distance === 1;
+      const usedDisarm = ranged && silence && !skipsTurn;
+      const stopped = skipsTurn || usedDisarm || (ranged && lure && !!(kind === 'ranged' ? lureRule.arrows : lureRule.magic));
       const incoming = immuneTurns || stopped ? 0 : count(damage) * (berserker ? v['berserker.penalty'] : 1);
       let left = Math.max(0, incoming - guard - crowd);
       const blocked = blocks ? Math.min(left, blockPower) : 0;
@@ -217,11 +226,11 @@ const Stats = (() => {
       const counter = afterHp && chime ? reflection + power('Chime') : afterHp && red ? reflection : 0;
       const thorns = afterHp && blocked && !ranged ? power('Thorns') : 0;
       const afterWard = red && afterHp ? Math.min(hp, power('Breath')) : ward-blue;
-      return {incoming, red, blue, blocked, counter, thorns, saved, afterHp, afterWard,
+      return {incoming, red, blue, blocked, counter, thorns, saved, afterHp, afterWard, skipsTurn, usedDisarm,
         afterBlocks:blocks - Number(blocked > 0), dent:!!(blocked && rank.Dent),
         cover:!!(broke && rank.Cover), charge:!!(blue && rank.Charge)};
     }
-    const take = (damage, kind) => receive(damage, kind).red;
+    const take = (damage, kind, distance) => receive(damage, kind, distance).red;
 
     // Отдельные попадания не усиливают прямой урон оружия.
     // Для «Раскола» предполагается, что за целью есть живой враг и удар не заблокирован.
@@ -240,6 +249,8 @@ const Stats = (() => {
       effects.push(t.name + ' ' + ['I','II','III','IV'][n-1] + ' · ' + r.effect + '. ' + summary + ' ' + r.duration);
     }
     if (speed && agility) effects.push('Оба счётчика ходов работают вместе. Совпадение даёт одно добавочное действие.');
+    if (rank.Roll >= 2 && rank.Disarm) effects.push('Оглушённый лучник или маг пропускает ход. Заряд «Сбить прицел» сохраняется.');
+    if (called) effects.push('«Зов щита» засчитывается как подбор для «Стальной кожи» и квеста сбора двух щитов.');
     if (rank.Chase && rank.Retreat) effects.push('При одновременном убийстве и сборе руны приоритет у «Погони».');
     if (rank.Split && thrower) effects.push('Ранний «Раскол» сохраняется без новых рангов. Он срабатывает до «Отскока».');
     if (rank.Chips && rank.Bounce) effects.push('После разрушения ящика сначала летят щепки, затем срабатывает «Отскок».');
@@ -279,8 +290,18 @@ const Stats = (() => {
     if (rank.Push) info('Толчок', 'Урон ' + push + (power('Push') < 0 ? ' при здоровье ' + currentHp : ''));
     if (startWard || ward) info('Синие сердца', [parts([['Доспех',wardCapacity],
       ['Оберег',startWard-beer-wardCapacity], ['Пиво',beer]]), exhausted ? 'запас потрачен' : '', ...added].filter(Boolean).join(' · '));
-    if (guardian) info('Щит', 'Блоки ' + blocks + '/' + maxBlocks + ' · поглощение за блок ' + blockPower + ' · ответ ' + reflection);
-    if (rank.Lure) info('Щитов на земле', groundShields + (lureRule.barrier ? ' · преграждают путь' : ' · проход открыт'));
+    if (rank.Roll) {
+      const {uses, power} = feats.Roll[rank.Roll-1];
+      info('Перекат', 'Врагов в ряд · ' + power + ' · за этаж ' + (uses || 'без ограничений') +
+        (rank.Roll >= 2 ? ' · оглушение соседних лучников и магов на 1 ход' : ''));
+    }
+    if (guardian) info('Щит', 'Блоки ' + blocks + '/' + maxBlocks +
+      (blockPower === Infinity ? ' · полное поглощение' : ' · поглощение за блок ' + blockPower) + ' · ответ ' + reflection);
+    if (rank.Lure) {
+      const shots = [lureRule.arrows && 'стрелы', lureRule.magic && 'магию'].filter(Boolean).join(' и ');
+      info('Щитов на земле', groundShields + (lureRule.barrier ? ' · преграждают путь' : ' · проход открыт'));
+      info('Приманка', shots ? 'Перехватывает ' + shots : 'Пропускает снаряды');
+    }
     if (rank.Call) info('Зов щита', callRule.uses ? 'Возвратов за этаж ' + callRule.uses : 'Возврат без ограничений');
     if (rank.Thorns) info('Шипы', power('Thorns') + ' соседу при блоке');
     if (rank.Chime) info('Звон стали', 'Ответ при потере последнего синего сердца ' + (reflection + power('Chime')));

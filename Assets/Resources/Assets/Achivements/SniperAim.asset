@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Снайпером сделай 6 прицельных выстрелов"
   _goalTitle: "Стреляй с прицелом 6 раз"
   _path: 4
-  _notice: "6 точных выстрелов!"
   _priority: 5
   _recommendedFloor: 4
   icon: {fileID: 0}

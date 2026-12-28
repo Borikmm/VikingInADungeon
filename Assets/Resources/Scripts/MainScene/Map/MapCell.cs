@@ -40,7 +40,7 @@ public class MapCell : MonoBehaviour
     public bool CanHeroEnter => !IsBlocked && (!HasAlly || Helper.CanSwap) && (!EntityInside || !EntityInside.IsAlife);
     internal GuardianShield DroppedShield { get; set; }
     internal bool AvoidIce { get; set; }
-    internal bool IsEnemyTerrain => !AvoidIce && !HasAlly && !IsBlocked && !Pickup && !DroppedShield;
+    internal bool IsEnemyTerrain => !AvoidIce && !HasAlly && !IsBlocked && !Pickup && (!DroppedShield || !DroppedShield.IsBarrier);
     public bool CanEnemyEnter => IsEnemyTerrain && (!EntityInside || !EntityInside.IsAlife);
 
 

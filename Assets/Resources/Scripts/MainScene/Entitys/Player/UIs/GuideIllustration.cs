@@ -139,12 +139,10 @@ internal static class GuideIllustration
         var target = foe.GetComponent<Image>();
         body.useSpriteMesh = true;
         var armed = body.sprite;
-        var (bare, bracer, mail) = GuardianShield.Illustration;
-        var hip = Picture(fighter, "Mail", mail, new Vector2(-14, -24), 81);
-        hip.localScale = new Vector3(-1, 1, 1);
-        var hand = Picture(fighter, "Arm", bracer, new Vector2(-34, -13), 43);
-        hand.GetComponent<Image>().useSpriteMesh = true;
-        hand.localRotation = Quaternion.Euler(0, 0, -69);
+        var (bare, arm) = GuardianShield.Illustration;
+        var hand = Picture(fighter, "Arm", arm, Vector2.zero, fighter.rect.height);
+        hand.GetComponent<Image>().preserveAspect = false;
+        hand.sizeDelta = new Vector2(fighter.rect.height * bare.rect.width / bare.rect.height, fighter.rect.height);
         var disc = Picture(board, "Block", GuardianShield.Icon, drop, 88);
         disc.GetComponent<Image>().useSpriteMesh = true;
 
@@ -174,7 +172,6 @@ internal static class GuideIllustration
                 : Vector2.Lerp(stance, drop + Vector2.up * 29, travel);
             bool unarmed = counter || time >= .78f && time < 2.78f;
             body.sprite = unarmed ? bare : armed;
-            hip.gameObject.SetActive(unarmed);
             hand.gameObject.SetActive(unarmed);
             flash.anchoredPosition = counter && reply > 0 ? start : stance;
             flash.localScale = Vector3.one * (counter ? Mathf.Max(reply, hit) : hit);

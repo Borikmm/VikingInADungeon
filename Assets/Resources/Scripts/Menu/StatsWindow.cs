@@ -25,11 +25,13 @@ internal static class StatsWindow
         var stats = pack.Stats;
         var page = Open(parent, "Chronicle", DataBook.Text("Stats.Title", "Статистика"));
         var hero = Frame(page, "Hero", 374, 252, 625, 156, "frame/enamel");
-        bool archer = stats.FavoriteArcher;
-        Portrait(hero, 94, 78, 124, archer);
-        Text(hero, "Label", DataBook.Text("Stats.Favorite", "Любимый класс"), 31, 394, 46, 410, HubUi.Frost);
-        Text(hero, "Favorite", stats.Vikings + stats.Archers > 0 ? PathGuide.PathName(HeroPath.None, archer) :
-            DataBook.Text("Stats.Fresh", "Нет вылазок"), 47, 394, 103, 422, HubBanners.Gold);
+        HeroPath favorite = stats.FavoritePath;
+        bool archer = favorite is HeroPath.Sniper or HeroPath.Scout;
+        if (favorite != HeroPath.None) Portrait(hero, 94, 78, 124, archer, favorite);
+        else HubUi.Art(hero, "Unknown", HubArt.Trophy, 94, 78, 100, 100);
+        Text(hero, "Label", DataBook.Text("Stats.Favorite", "Любимый путь"), 31, 394, 46, 410, HubUi.Frost);
+        Text(hero, "Favorite", favorite != HeroPath.None ? PathGuide.PathName(favorite, archer) :
+            DataBook.Text("Stats.Fresh", "Путь не выбран"), 47, 394, 103, 422, HubBanners.Gold);
         Highlight(922, HubArt.Trophy, DataBook.Text("Stats.Best", "Рекорд этажей"), pack.Journey.BestFloor);
         Highlight(1360, HubArt.Coin, DataBook.Text("Stats.Gold", "Золото за всё время"), stats.Gold);
         void Highlight(float x, Sprite icon, string label, long value)

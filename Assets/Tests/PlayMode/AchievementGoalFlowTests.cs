@@ -59,7 +59,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator QuestGoldAndHubAccessAreSavedBeforeTheNextTurn()
+        public IEnumerator QuestGoldIsSavedWithoutUnlockingHubMidRun()
         {
             yield return LoadDamageHero(@"{""FirstBlood"":1,""Kill20"":19}", false);
             var bridge = GameType("YandexGameBridge");
@@ -73,11 +73,9 @@ namespace Viking.Tests
             Call(loaded, "Init");
             var pack = Read(loaded, "Pack");
             Assert.AreEqual(500, Read(pack, "Gold"));
-            Assert.AreEqual(true, Read(Read(pack, "Journey"), "Hub"));
+            Assert.AreEqual(false, Read(Read(pack, "Journey"), "Hub"));
             Assert.AreEqual(10L, Read(Read(pack, "Stats"), "Gold"));
-            var notice = Find("Notification").transform.Find("Achievement");
-            yield return Until(() => notice.GetComponent<CanvasGroup>().alpha > .99f, "gold banner");
-            StringAssert.Contains("+10 золота", TalentLabel(notice, "QuestNotice"));
+            Assert.IsNull(Find("Notification").transform.Find("Achievement"));
             yield return Snapshot("quest-paid");
             Call(manager, "AddProgress", "Kill20", 1f);
             Assert.AreEqual(500, ExpeditionValue("Gold"));
@@ -166,19 +164,13 @@ namespace Viking.Tests
             Assert.AreEqual("+50 золота", TreeText("Goals/Task2/Prize"));
             Assert.AreEqual("+50 золота", TreeText("Goals/Task3/Prize"));
             yield return Snapshot("guardian-goals");
-            float noticeSpeed = Time.timeScale;
-            Time.timeScale = 1;
             Call(progress, "AddProgress", "GuardianBlock", 1f);
-            var notice = Find("Notification").transform.Find("Achievement");
-            yield return Until(() => notice.GetComponent<CanvasGroup>().alpha > .99f, "quest banner");
-            string status = TalentLabel(notice, "QuestNotice");
+            yield return null;
+            Assert.IsNull(Find("Notification").transform.Find("Achievement"));
             var row = GameObject.Find("Goals/Task1").transform;
-            StringAssert.Contains($"Квест «{TalentLabel(row, "Objective")}»", status);
             Assert.AreEqual("1/4", TalentLabel(row, "Count"));
-            StringAssert.Contains(TalentLabel(row, "Count"), status);
             Assert.AreEqual(1, Read(Goals().Single(goal => (string)Read(goal, "Id") == "GuardianBlock"), "Current"));
-            yield return Snapshot("quest-notice");
-            Time.timeScale = noticeSpeed;
+            yield return Snapshot("quest-progress");
             PressVisibleButton("Goals");
             yield return null;
             Assert.IsTrue(GameObject.Find("Image/Scroll View"));
@@ -191,7 +183,7 @@ namespace Viking.Tests
             Exit();
             yield return Until(() => Find("RewardCard"), "first two talents");
             DrawContaining(5, "riposte1", "bastion1");
-            Assert.AreEqual("СТРАЖ", TalentLabel(Card("Отпор I").transform, "Category"));
+            Assert.AreEqual("Путь Стража", TalentLabel(Card("Отпор I").transform, "Category"));
             yield return Snapshot("guardian-talents");
             Card("Оплот I").onClick.Invoke();
             yield return Ready();

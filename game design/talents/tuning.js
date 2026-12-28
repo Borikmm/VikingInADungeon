@@ -3,38 +3,6 @@
 // Повторное применение к исходным строкам делает откат таким же, как загрузку книги.
 const Tuning=(()=>{
   const weights=['common','unusual','rare','epic','legendary'];
-  function proposed(id,index,row,v){
-    if(growth[id]){
-      const {step,cap,power}=row;
-      growth[id].step[index]=step;
-      growth[id].cap[index]=cap;
-      growth[id].power[index]=power;
-      const noun={one:'убийство',few:'убийства',many:'убийств'}[new Intl.PluralRules('ru').select(step)];
-      return {
-        effect:`+${power} ${growth[id].unit} за ${step} ${noun}`,
-        description:id==='Giant'?'Растут максимум и текущее здоровье. Счётчик работает с момента выбора таланта до конца вылазки.':
-          'До конца вылазки растёт урон удара и броска топора. Бонус действует на обе цели взмаха.',
-        duration:'Предел на этом ранге +'+cap
-      };
-    }
-    Object.assign(shieldRules[id][index],row);
-    if(id==='Call'){
-      return {
-        effect:row.power?'Дополнительные блоки · +'+row.power:'Возврат за убийство',
-        description:'Когда убиваешь врага, упавший щит возвращается к тебе.'+
-          (row.power?' С «Оплотом» запас блоков вырастет до '+(v['guardian.strength']+row.power)+'.':''),
-        duration:row.uses?'Возвратов за этаж · '+row.uses:'Без ограничений'
-      };
-    }
-    const shots=[row.arrows&&'стрелы лучников',row.magic&&'выстрелы магов'].filter(Boolean).join(' и ');
-    return {
-      effect:row.barrier?'Щит перекрывает путь':'Щит после каждого блока',
-      description:'Каждый блок оставляет на земле отдельный щит. '+
-        (shots?'Каждый щит перехватывает '+shots+'. ':'Снаряды пролетают мимо. ')+
-        (row.barrier?'Враги обходят щиты.':'Враги могут пройти по ним.'),
-      duration:'До конца вылазки'
-    };
-  }
   function apply(book,changes){
     const values=ExpeditionData.values;
     Object.assign(values,book.values);
@@ -46,10 +14,11 @@ const Tuning=(()=>{
         for(const key of base.fields){
           if(Object.hasOwn(changes,key))row[book.fields[key].kind]=changes[key];
         }
-        if(ExpeditionData.feats[id]){
-          Object.assign(ExpeditionData.feats[id][i],{power:row.power,uses:row.uses});
+        const parameters=ExpeditionData.feats[id]?.[i];
+        if(parameters){
+          for(const key of Object.keys(parameters))parameters[key]=row[key];
         }
-        const text=talent.planned?proposed(id,i,row,values):RankText.format(talent,i,row,values);
+        const text=RankText.format(talent,i,row,values);
         Object.assign(talent.ranks[i],text,{rarity:classes[row.rarity-1],weight:values['draw.'+weights[row.rarity-1]]});
       });
     }

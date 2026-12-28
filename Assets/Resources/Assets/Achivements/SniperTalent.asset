@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Выбери 2 таланта Снайпера"
   _goalTitle: "Выбери 2 таланта"
   _path: 4
-  _notice: "Два таланта!"
   _priority: 4
   _recommendedFloor: 5
   icon: {fileID: 0}

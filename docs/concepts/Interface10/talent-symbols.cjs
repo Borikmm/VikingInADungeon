@@ -83,6 +83,15 @@ const arc = p("M12 96C-1 4 93 -10 107 57L123 47 106 104 64 66 86 65Q62 7 12 96Z"
 const fire = p("M55 121Q-2 108 19 43L38 59Q34 27 68 5Q59 26 86 48L102 30Q132 108 78 121Z",ruby,6)
   +mark("M59 112Q29 94 48 63L62 82Q83 63 63 32Q104 68 78 112Z","#ffdb42");
 const motion = mark("M5 42 63 34 51 47ZM15 66 67 56 56 70ZM6 91 56 80 46 94Z","#ffe789");
+// The four emblems from the GD-04 mockup use a 100 × 100 view box.
+const heartShape='M50 32C24 -2 -9 36 16 61L50 90 84 61C109 36 76 -2 50 32Z';
+const shieldShape='M50 10 87 23Q87 72 50 92 13 72 13 23Z';
+const additions = {
+  Giant:'<path fill="url(#ruby)" d="'+heartShape+'"/><path d="M15 44q1-18 17-17" stroke="white" fill="none" stroke-linecap="round"/><path fill="url(#gold)" d="m18 72 32-19 32 19v13L50 68 18 85Z"/><path fill="#fff5c3" d="M69 4h13v11h12v13H82v12H69V28H57V15h12Z"/>',
+  Hunger:'<path fill="url(#ruby)" d="M74 14Q96 33 82 59L72 74 40 87Q54 69 40 49L22 27Q46 40 48 7L61 29Z"/><path fill="#ad4e2f" d="m9 83 51-65 11 8-50 67Z"/><path fill="url(#gold)" d="m40 14 37 31 16-1q-5 25-32 31l-4-17-31-27Z"/><path fill="url(#steel)" d="M89 47Q80 66 59 69l-6-21 7-14Z"/><path fill="#ffef98" d="m85 4 4 12 9 4-9 4-4 12-4-12-10-4 10-4Z" stroke="none"/>',
+  Lure:'<path fill="url(#gold)" d="'+shieldShape+'"/><path fill="url(#ice)" d="M50 23 76 31Q73 62 50 78 27 62 24 31Z"/><path fill="#ffe59a" d="m7 17 13 1L35 33 24 44 8 30Z"/><path fill="#fff" d="M17 25 43 47l2-10 15 29-31-10 9-4-26-21Z"/><path fill="white" stroke="none" d="m64 27 3 16 13-6-9 12 15 6-17 1 4 17-12-16-4-11Z"/>',
+  Call:'<path d="M47 48Q26 25 3 27q1 23 24 34L8 59q5 14 29 16M55 48q20-23 42-21Q95 50 73 61l19-2Q86 73 63 75" fill="url(#steel)"/><path fill="url(#gold)" d="m50 16 25 12q-1 35-25 51Q26 63 25 28Z"/><path fill="url(#ice)" d="M50 28 65 34Q64 53 50 66 36 53 35 34Z"/><path fill="#ffcb46" d="M8 66Q32 95 69 76l-7-9 30-2-12 29-5-10Q28 104 8 66Z"/>'
+};
 const pictures = {
   // Common talents
   Pierce: at(shield(ruby),54,73,.83,-18) + at(spark,84,44,.68)
@@ -236,6 +245,9 @@ const pictures = {
   strike: at(spark,67,56,.94) + at(blade,63,64,.91,-11)
     + p("M7 59Q27 11 68 10L48 31Q25 32 7 59Z M62 118Q105 103 118 58Q122 117 62 118Z",ruby,4)
 };
+for (const [id, art] of Object.entries(additions)) {
+  pictures[id] = `<g transform="scale(1.28)" stroke="#29100e" stroke-width="4.3">${art}</g>`;
+}
 
 const cols = 8, rows = 6, size = 192;
 const grid = Object.values(pictures).map((art,i) =>

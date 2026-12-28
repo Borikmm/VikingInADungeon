@@ -22,12 +22,6 @@ public class Notification : MonoBehaviour
     private Button _open;
     private TreasureLock _lock;
     private Sequence _current;
-    private CanvasGroup _banner;
-    private TMP_Text _bannerLabel;
-    private Image _badge;
-    private int _noticeFrame = -1;
-    private int _noticePriority;
-    private Sequence _bannerTween;
     private EventSystem _events;
     private bool _navigation;
     private int _page;
@@ -84,24 +78,13 @@ public class Notification : MonoBehaviour
         _nextLabel.fontSize = 52;
         _next.transition = Selectable.Transition.None;
 
-        var strip = SagaHud.Image(transform, "Achievement", SagaArt.Frame(1));
-        _banner = strip.gameObject.AddComponent<CanvasGroup>();
-        _banner.blocksRaycasts = false;
-        _badge = SagaHud.Image(strip.transform, "Badge", null);
-        _badge.preserveAspect = true;
-        _bannerLabel = SagaHud.Text(strip.transform, "", 45);
-        _bannerLabel.name = "QuestNotice";
-        _bannerLabel.font = SagaHud.Readable;
-        _bannerLabel.fontStyle = FontStyles.Bold;
-        _bannerLabel.richText = true;
         Clear();
     }
 
-    public void Show(AchievementData achievement, int earned = 0)
+    public void Show(AchievementData achievement)
     {
         if (achievement.unlockPages == null || achievement.unlockPages.Length == 0)
         {
-            QuestProgress(achievement, (int)achievement.maxProgress, earned);
             return;
         }
 
@@ -110,8 +93,6 @@ public class Notification : MonoBehaviour
         {
             return;
         }
-        _bannerTween?.Kill();
-        _banner.alpha = 0;
         _events = EventSystem.current;
         if (_events)
         {
@@ -227,68 +208,9 @@ public class Notification : MonoBehaviour
             });
     }
 
-    internal void QuestProgress(AchievementData quest, int current, int earned = 0)
-    {
-        if (IsRevealing || quest.id == "Training" || quest.hiddenArchivement || current <= 0) return;
-        string name = AchievementGoal.QuestTitle(quest.id, quest.GoalTitle);
-        if (string.IsNullOrEmpty(name)) name = quest.description;
-        if (string.IsNullOrEmpty(name)) return;
-
-        // A single kill can update several nested counters. Prefer a completed or class-specific quest.
-        int priority = quest.Priority + (quest.Path != HeroPath.None ? 10 : 0) +
-            (current >= quest.maxProgress ? 20 : 0);
-        if (_noticeFrame == Time.frameCount && priority < _noticePriority) return;
-        _noticeFrame = Time.frameCount;
-        _noticePriority = priority;
-        var (done, total) = AchievementGoal.Count(quest.id, current, (int)quest.maxProgress, Campaign.CurrentFloor);
-        string title = DataBook.Format("Notice.Quest", $"Квест «{name}»");
-        string prize = earned > 0 ? "  " + TaskDetails.GoldLabel(earned) : "";
-        ShowNotification(earned > 0 ? HubArt.Coin : AchievementUIItem.Emblem(quest.id),
-            $"{title}  <color=#FFCE64>{done}/{total}{prize}</color>");
-    }
-
-    public void ShowNotification(Sprite sprite, string text)
-    {
-        if (IsRevealing)
-        {
-            return;
-        }
-        transform.parent.SetAsLastSibling();
-        _badge.sprite = sprite;
-        _badge.useSpriteMesh = sprite == GuardianShield.Icon;
-        _bannerLabel.text = text;
-        _bannerLabel.enableAutoSizing = true;
-        _bannerTween?.Kill();
-        PlaceBanner(transform.parent.parent.Find("Floor"));
-        _banner.alpha = 0;
-        _bannerTween = DOTween.Sequence().SetLink(gameObject)
-            .OnStart(() => _banner.transform.localScale = Vector3.one * .72f)
-            .Append(_banner.DOFade(1, .17f))
-            .Join(_banner.transform.DOScale(1, .25f).SetEase(Ease.OutBack))
-            .AppendInterval(1.7f)
-            .Append(_banner.DOFade(0, .22f));
-    }
-
-    private void PlaceBanner(bool inBattle)
-    {
-        // Keep the entire top row readable even when a talent activates during the announcement.
-        float width = inBattle ? 688 : 732;
-        float height = inBattle ? 94 : 112;
-        SagaHud.Place(_banner.transform, .5f, 1, width, height, 0, inBattle ? -180 : -62);
-        _badge.gameObject.SetActive(_badge.sprite);
-        SagaHud.Place(_badge.transform, .5f, .5f, height * .6f, height * .6f, -width * .3f);
-        float indent = _badge.sprite ? height * .35f : 0;
-        SagaHud.Place(_bannerLabel.transform, .5f, .5f, width * .73f - 2 * indent, height * .74f, indent);
-        _bannerLabel.textWrappingMode = TextWrappingModes.Normal;
-        _bannerLabel.fontSizeMax = inBattle ? 36 : 45;
-        _bannerLabel.fontSizeMin = 19;
-    }
-
     public void Clear()
     {
         _current?.Kill();
-        _bannerTween?.Kill();
-        _banner.alpha = 0;
         _pending.Clear();
         Hide();
     }

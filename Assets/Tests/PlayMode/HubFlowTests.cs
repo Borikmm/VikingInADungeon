@@ -67,6 +67,7 @@ namespace Viking.Tests
                 @"{""newGame"":false,""guide.SkipBasics"":true,""guide.HubTour"":true}");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
+            UnlockHub();
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 500 });
             OpenMarketAfterDeath();
             yield return null;
@@ -258,6 +259,7 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             PrepareBuiltHub();
+            UnlockHub();
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 2500 });
             OpenMarketAfterDeath();
             yield return null;

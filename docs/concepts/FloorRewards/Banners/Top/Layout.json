@@ -1779,6 +1779,15 @@
       "material": "blue"
     },
     {
+      "id": "bastion3",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/bastion",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
       "id": "swing1",
       "rank": 1,
       "type": "talent",
@@ -2213,6 +2222,15 @@
     {
       "id": "feat.Roll",
       "rank": 2,
+      "type": "talent",
+      "icon": "talents/Roll",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Roll",
+      "rank": 3,
       "type": "talent",
       "icon": "talents/Roll",
       "scope": "portraits/Common",
@@ -2776,6 +2794,96 @@
       "scope": "portraits/Thrower",
       "badge": "Путь Метателя",
       "material": "green"
+    },
+    {
+      "id": "feat.Giant",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Giant",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Giant",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Giant",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Giant",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Giant",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Hunger",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Hunger",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Hunger",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Hunger",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Lure",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Lure",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Lure",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Lure",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Call",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Call",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Call",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Call",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Call",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Call",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
     },
     {
       "id": "speed1",

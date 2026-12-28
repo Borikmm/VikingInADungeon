@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -51,44 +52,32 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
         _player = player;
         var shade = transform.Find("BG").GetComponent<Image>();
-        shade.sprite = null;
-        shade.color = new Color32(4, 17, 18, 252);
+        shade.sprite = RewardArt.Get("window/shade");
+        shade.type = Image.Type.Simple;
+        shade.color = Color.white;
         shade.raycastTarget = true;
         shade.rectTransform.anchorMin = Vector2.zero;
         shade.rectTransform.anchorMax = Vector2.one;
         shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
-        _rewardsGrid.cellSize = new Vector2(488, 660);
-        Cards.anchoredPosition = new Vector2(0, -35);
-        var banner = SagaHud.Image(transform, "Heading", SagaArt.Trim(1));
-        SagaHud.Place(banner.transform, .5f, .5f, 1280, 184, 0, 427);
-        _heading = SagaHud.Text(banner.transform, "", 58);
-        SagaHud.Place(_heading.transform, .5f, .5f, 744, 94, 0, 31);
-        _subtitle = SagaHud.Text(banner.transform, "", 34);
-        _subtitle.font = SagaHud.Readable;
-        _subtitle.fontStyle = FontStyles.Bold;
-        _subtitle.enableAutoSizing = true;
-        _subtitle.fontSizeMin = 22;
-        _subtitle.fontSizeMax = 34;
-        _subtitle.color = Color.white;
-        SagaHud.Place(_subtitle.transform, .5f, .5f, 714, 48, 0, -36);
-        _adButton = SagaHud.Button(transform, "HealAd", DataBook.Text("BaseRewardsManager.01", "+1 сердце за рекламу"), 0, RequestHeal);
-        SagaHud.Place(_adButton.transform, 0.5f, 0.5f, 680, 122, 0, -442);
+        _rewardsGrid.enabled = false;
+        var banner = RewardArt.Part(transform, "Heading", "Header");
+        _heading = HubUi.Text(banner.transform, "Title", "", 56, 452, 60, 565, 71, AshArt.Cream, true);
+        _subtitle = AshArt.Label(banner.transform, "Subtitle", "", 27, 452, 111, 611, 41, AshArt.Gold, true);
+        _tick = RewardArt.Part(banner.transform, "Completed", "glyph/check", 277, 111, 29, 29);
+        _adButton = ActionButton("HealAd", DataBook.Text("BaseRewardsManager.01", "+1 сердце за рекламу"),
+            "video", 426, 70, RequestHeal);
         _adButton.gameObject.SetActive(false);
-        _reroll = SagaHud.Button(transform, "Reroll", DataBook.Text("Temple.Reroll", "Перебросить"), 0, Reroll);
-        _reroll.image.sprite = SagaArt.Plate(4);
-        SagaHud.Place(_reroll.transform, 0, 1, 299, 112, 160, -65);
-        var rerollText = _reroll.GetComponentInChildren<TMP_Text>();
-        rerollText.font = SagaHud.Readable;
-        rerollText.fontStyle = FontStyles.Bold;
-        rerollText.fontSize = 32;
-        SagaHud.Place(rerollText.transform, .5f, .5f, 256, 70);
+        _reroll = ActionButton("Reroll", DataBook.Text("Temple.Reroll", "Перебросить"),
+            "roll", 294, 80, Reroll);
         _reroll.gameObject.SetActive(false);
         CreateInspectButtons(shade);
         InitHandlers();
         BootStrap.EventBus.Register(this as IEventReceiver<PlayerChouseReward>);
     }
 
+    private Image _tick;
     private Button _eye;
+    private bool _confirming;
     private Button _back;
     private Button _inspectClass;
     private Button _inspectTree;
@@ -130,22 +119,26 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     private Button InspectButton(string id, string label, bool back)
     {
-        var button = SagaHud.Button(transform, id, label, 0, () => SetInspection(!back));
-        button.image.sprite = SagaArt.Plate(back ? 0 : 4);
-        SagaHud.Place(button.transform, 1, 1, back ? 375 : 290, 115, back ? -195 : -160, -65);
-        var icon = SagaHud.Image(button.transform, "Eye", RewardArt.Eye);
-        SagaHud.Place(icon.transform, .5f, .5f, 91, 91, back ? -117 : -75);
-        var text = button.GetComponentInChildren<TMP_Text>();
-        text.font = SagaHud.Readable;
-        text.fontStyle = FontStyles.Bold;
-        text.fontSize = 34;
-        SagaHud.Place(text.transform, .5f, .5f, back ? 206 : 149, 70, 43);
+        return ActionButton(id, label, back ? "return" : "eye", 318, 97, () => SetInspection(!back));
+    }
+
+    private Button ActionButton(string id, string label, string icon, float w, float h,
+        UnityEngine.Events.UnityAction click)
+    {
+        var background = RewardArt.Part(transform, id, icon == "eye" ? "Action/dark" : "Action/teal");
+        background.raycastTarget = true;
+        var button = background.gameObject.AddComponent<Button>();
+        button.targetGraphic = background;
+        button.onClick.AddListener(click);
+        RewardArt.Part(background.transform, "Icon", "glyph/" + icon, 56, h / 2, 44, 44);
+        AshArt.Label(background.transform, "Label", label, h > 90 ? 29 : 26, w / 2 + 26, h / 2,
+            w - 117, h - 24, AshArt.Cream);
         return button;
     }
 
     private void SetInspection(bool inspect)
     {
-        if (_showingAd || Inspecting == inspect || _lesson || !gameObject.activeInHierarchy ||
+        if (_confirming || _showingAd || Inspecting == inspect || _lesson || !gameObject.activeInHierarchy ||
             _player.Map.Presenter.ReadingStory)
         {
             return;
@@ -216,6 +209,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     private void OnDisable()
     {
+        _confirming = false;
         if (Inspecting && EventSystem.current)
         {
             EventSystem.current.sendNavigationEvents = _canNavigate;
@@ -233,7 +227,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     private void Reroll()
     {
-        if (!CanReroll || Inspecting || _showingAd || !isActiveAndEnabled || Time.timeScale <= 0 ||
+        if (_confirming || !CanReroll || Inspecting || _showingAd || !isActiveAndEnabled || Time.timeScale <= 0 ||
             _player.Map.Presenter.ReadingStory)
         {
             return;
@@ -250,7 +244,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     private void RequestHeal()
     {
-        if (Inspecting || _showingAd || HealUsed || !NeedsHealing(Floor))
+        if (_confirming || Inspecting || _showingAd || HealUsed || !NeedsHealing(Floor))
         {
             return;
         }
@@ -270,6 +264,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
                 _player.Heal(1);
                 RunCheckpoint.DeferSave();
                 _adButton.gameObject.SetActive(false);
+                Layout();
             }
             SetButtons(true);
         });
@@ -294,6 +289,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     {
         _heading.text = title;
         _subtitle.text = subtitle;
+        _subtitle.fontSizeMax = subtitle.Length > 42 ? 17 : 27;
     }
 
     internal bool WoundedAtRoll { get; private set; }
@@ -326,7 +322,10 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     protected void Display(IReadOnlyList<BaseReward> rewards)
     {
-        FitRow(rewards.Count);
+        _tick.enabled = rewards[0] is RunReward cardInfo && !cardInfo.IsPath;
+        _subtitle.rectTransform.anchoredPosition = new Vector2(_tick.enabled && _subtitle.text.Length < 36 ? 470 : 452, -111);
+        _tick.enabled &= _subtitle.text.Length < 36;
+        Arrange(rewards.Count);
         foreach (var previous in _accessCardsList)
         {
             previous.SetActive(false);
@@ -351,9 +350,10 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
             _spawnedCardsList.Enqueue(image);
             // Меняем данные на карточке
             var card = image.GetComponent<RewardCard>();
-            card.SetReward(rewards[i]);
             image.transform.SetParent(_rewardsGrid.transform, false);
             image.transform.SetAsLastSibling();
+            PlaceCard(image.transform, i, rewards.Count);
+            card.SetReward(rewards[i], i);
 
         }
 
@@ -365,16 +365,75 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         SetNavigation();
     }
 
-    private void FitRow(int count)
+    private static (float Width, float Gap) CardSize(int count) =>
+        count > 4 ? (487, 17) : count == 4 ? (368, 16) : (433, 28);
+
+    private void Arrange(int count)
     {
-        _rewardsGrid.constraint = GridLayoutGroup.Constraint.FixedRowCount;
-        _rewardsGrid.constraintCount = 1;
-        _rewardsGrid.padding = new RectOffset();
-        _rewardsGrid.spacing = new Vector2(count > 3 ? 18 : 42, 0);
-        float width = count * _rewardsGrid.cellSize.x + (count - 1) * _rewardsGrid.spacing.x;
-        Cards.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-        float available = ((RectTransform)transform).rect.width - 72;
-        Cards.localScale = Vector3.one * Mathf.Min(1, available / width);
+        var (width, gap) = CardSize(count);
+        int columns = count > 4 ? 3 : count;
+        Cards.sizeDelta = new Vector2(columns * width + (columns - 1) * gap, count > 4 ? 657 : 670);
+        Layout();
+    }
+
+    private void OnRectTransformDimensionsChange()
+    {
+        if (_heading && _back && _heading.transform.parent.gameObject.activeSelf)
+        {
+            Layout();
+        }
+    }
+
+    private void Layout()
+    {
+        var bounds = ((RectTransform)transform).rect.size;
+        float scale = Mathf.Min(bounds.x / 1600, bounds.y / 900);
+        bool heal = _adButton.gameObject.activeSelf || Inspecting && _hadAd;
+        void At(Transform target, float x, float y, float w, float h, float factor = 1)
+        {
+            SagaHud.Place(target, .5f, .5f, w, h, (x - 800) * scale, (450 - y) * scale);
+            target.localScale = Vector3.one * (scale * factor);
+        }
+        At(Cards, 800, heal ? 481 : 507, Cards.sizeDelta.x, Cards.sizeDelta.y);
+        At(_heading.transform.parent, 800, heal ? 70 : 78.5f, 904, 155, heal ? .92f : 1);
+        At(_eye.transform, 1437, 52.5f, 318, 97);
+        At(_back.transform, 1437, 52.5f, 318, 97);
+        At(_reroll.transform, 170, 61, 294, 80);
+        At(_adButton.transform, 800, 856, 426, 70);
+    }
+
+    private static void PlaceCard(Transform target, int index, int count)
+    {
+        var (width, gap) = CardSize(count);
+        bool compact = count > 4;
+        bool lower = compact && index >= 3;
+        int columns = compact ? lower ? count - 3 : 3 : count;
+        float x = ((lower ? index - 3 : index) - (columns - 1) * .5f) * (width + gap);
+        float y = !compact ? 0 : lower ? -168.5f : 168.5f;
+        SagaHud.Place(target, .5f, .5f, width, compact ? 320 : 670, x, y);
+    }
+
+    internal void ConfirmChoice(BaseReward reward)
+    {
+        if (_confirming || _showingAd || Inspecting || !isActiveAndEnabled || Time.timeScale <= 0 ||
+            _player.Map.Presenter.ReadingStory)
+        {
+            return;
+        }
+        _confirming = true;
+        SetButtons(false);
+        foreach (var card in _cards)
+        {
+            card.GetComponent<RewardCard>().Confirm(reward);
+        }
+        StartCoroutine(CommitChoice(reward));
+    }
+
+    private IEnumerator CommitChoice(BaseReward reward)
+    {
+        yield return new WaitForSeconds(.16f);
+        SetButtons(true);
+        BootStrap.EventBus.Raise(new PlayerChouseReward(reward));
     }
 
     private void SetNavigation()
@@ -388,20 +447,29 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         var heal = _adButton.gameObject.activeSelf ? _adButton : null;
         for (int i = 0; i < _cards.Length; i++)
         {
+            bool compact = _cards.Length > 4;
+            int column = i % 3;
             _cards[i].navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
                 selectOnLeft = i > 0 ? _cards[i - 1] : null,
                 selectOnRight = i + 1 < _cards.Length ? _cards[i + 1] : null,
-                selectOnUp = _reroll.gameObject.activeSelf ? _reroll : null,
-                selectOnDown = heal
+                selectOnUp = compact && i > 2 ? _cards[column] : _reroll.gameObject.activeSelf ? _reroll : _eye,
+                selectOnDown = compact && i < 3 ? _cards[Mathf.Min(column + 3, _cards.Length - 1)] : heal
             };
         }
         if (_cards.Length > 0)
         {
+            _eye.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = _reroll.gameObject.activeSelf ? _reroll : null,
+                selectOnDown = _cards[Mathf.Min(2, _cards.Length - 1)]
+            };
             _reroll.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
+                selectOnRight = _eye,
                 selectOnDown = _cards[0]
             };
             _adButton.navigation = new Navigation
@@ -416,7 +484,12 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     {
         var events = EventSystem.current;
         var keys = Keyboard.current;
-        if (Inspecting || !events || !events.sendNavigationEvents || _showingAd || keys == null || _cards == null ||
+        if (Inspecting && !_lesson && keys != null && keys.escapeKey.wasPressedThisFrame)
+        {
+            SetInspection(false);
+            return;
+        }
+        if (_confirming || Inspecting || !events || !events.sendNavigationEvents || _showingAd || keys == null || _cards == null ||
             _cards.Length == 0 || (events.currentSelectedGameObject && events.currentSelectedGameObject.activeInHierarchy))
         {
             return;

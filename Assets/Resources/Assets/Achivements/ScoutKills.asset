@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Победи 60 врагов Следопытом"
   _goalTitle: "Победи 60 врагов"
   _path: 5
-  _notice: "60 побед Следопыта!"
   _priority: 3
   _recommendedFloor: 10
   icon: {fileID: 0}

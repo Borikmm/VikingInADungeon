@@ -44,7 +44,7 @@ namespace Viking.Tests
             Campaign.GetMethod("Restore", Internal).Invoke(_history, null);
         }
 
-        [TestCase(false, "viking", 54)]
+        [TestCase(false, "viking", 59)]
         [TestCase(true, "archer", 33)]
         public void PreviewShowsOnlyTheHeroAndDoesNotSaveAnything(bool archer, string hero, int total)
         {
@@ -89,7 +89,7 @@ namespace Viking.Tests
                     }
                 }
             }
-            Assert.AreEqual(41, icons.Count);
+            Assert.AreEqual(45, icons.Count);
         }
 
         [Test]
@@ -158,7 +158,7 @@ namespace Viking.Tests
                 Assert.IsTrue(nodes.Values.All(Known));
                 Assert.AreEqual(1, nodes.Values.Count(Active));
             }
-            Assert.AreEqual(63, Field<List<string>>("Talents").Count);
+            Assert.AreEqual(68, Field<List<string>>("Talents").Count);
             SetUp();
             Assert.AreEqual(1, Nodes(Blank()).Values.Count(Known));
         }
@@ -239,8 +239,13 @@ namespace Viking.Tests
             CollectionAssert.IsSubsetOf(new[] { "Pierce", "Breath", "Gather" }, Choices(9));
             CollectionAssert.DoesNotContain(Choices(16), "Finish");
             CollectionAssert.IsSubsetOf(new[] { "Finish", "Cover", "Retreat" }, Choices(17));
-            CollectionAssert.AreEquivalent(new[] { "Thorns", "Dent", "Skin", "Chime" }, Choices(5, "Guardian"));
-            Assert.AreEqual(4, Choices(5, "Berserker").Length);
+            CollectionAssert.AreEquivalent(new[] { "Thorns", "Dent", "Skin", "Chime", "Call", "Lure" }, Choices(5, "Guardian"));
+            Assert.AreEqual(6, Choices(5, "Berserker").Length);
+            Pick("Giant");
+            CollectionAssert.IsSubsetOf(new[] { "Giant", "Hunger" }, Choices(5, "Berserker"));
+            Pick("Lure");
+            CollectionAssert.DoesNotContain(Choices(5, "Guardian"), "Call");
+            CollectionAssert.Contains(Choices(5, "Guardian"), "Lure");
             Assert.AreEqual(6, Choices(5, "Thrower").Length);
             Assert.IsEmpty(Choices(5, "Scout"));
             Assert.IsEmpty(Choices(5, "Sniper"));

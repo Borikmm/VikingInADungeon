@@ -61,9 +61,24 @@ namespace Viking.Tests
             // Each path starts a separate run. Recruitment is covered in the encounter tests.
             foreach (var path in new[] { "Thrower", "Berserker", "Guardian", "Sniper", "Scout" })
             {
-                yield return Until(() => GameObject.Find("Canvas/GameOverPanel") || CanPress("NewRun"), "End of act");
+                yield return Until(() => CanPress("Canvas/GameOverPanel/Return") || CanPress("HubContinue") ||
+                    CanPress("NewRun"), "Tally completed");
                 bool atBoss = CanPress("NewRun");
-                if (!atBoss)
+                if (CanPress("HubContinue"))
+                {
+                    Click("HubContinue");
+                    Click("VisitHub");
+                    yield return Loaded("Menu");
+                    if (CanPress("SkipTour"))
+                    {
+                        Click("SkipTour");
+                        Click("ConfirmSkip");
+                    }
+                    yield return Until(() => CanPress("HubBack"), "first hub visit");
+                    Click("HubBack");
+                    yield return null;
+                }
+                else if (!atBoss)
                 {
                     Click("Canvas/GameOverPanel/Return");
                     yield return Loaded("Menu");

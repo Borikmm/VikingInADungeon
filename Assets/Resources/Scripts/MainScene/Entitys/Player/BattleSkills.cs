@@ -51,7 +51,7 @@ internal static class BattleSkills
     internal static void ShowRoll(Player player)
     {
         int count = player.Build.Skills.Power(Feat.Roll);
-        if (count < 1)
+        if (count < 1 || !player.Build.Skills.Ready(Feat.Roll))
         {
             return;
         }
@@ -67,6 +67,16 @@ internal static class BattleSkills
                     break;
                 }
             }
+        }
+    }
+
+    internal static void Roll(Player player)
+    {
+        SkillFX.Signal(player, Feat.Roll);
+        if (player.Build.Skills.Rank(Feat.Roll) < 2) return;
+        foreach (var enemy in Neighbors(player, player.ThisMapSell))
+        {
+            if (enemy is Archer or Mag) enemy.Stun();
         }
     }
 
@@ -104,7 +114,7 @@ internal static class BattleSkills
         {
             foreach (var enemy in Neighbors(player, player.ThisMapSell))
             {
-                if ((enemy is Mag || enemy is Archer) && !enemy.Silenced && skills.Spend(Feat.Disarm))
+                if ((enemy is Mag || enemy is Archer) && !enemy.Stunned && !enemy.Silenced && skills.Spend(Feat.Disarm))
                 {
                     enemy.Silenced = true;
                     SkillFX.Signal(enemy, Feat.Disarm);

@@ -14,10 +14,9 @@ const {values, feats} = ExpeditionData;
 const render = (id, index, row, overrides) =>
   ({...RankText.format(byId[id], index, row, {...values, ...overrides})});
 
-test('Без книги и для проектных талантов остаётся утверждённая подпись', () => {
+test('Без книги остаётся утверждённая подпись', () => {
   for (const t of allTalents) t.ranks.forEach(({effect, description, duration}, i) => {
-    const row = t.planned ? {power:12, uses:1, template:'{0}'} : undefined;
-    assert.deepEqual(render(t.id, i, row), {effect, description, duration});
+    assert.deepEqual(render(t.id, i), {effect, description, duration});
   });
   assert.throws(() => render('guard', 2, {}), /Отсутствует ранг/);
 });
@@ -30,7 +29,7 @@ test('Для каждого ранга совпадают подписи, пер
     Stock:'Разбив ящик, ты получишь {3}.',
     Push:'Ты можешь оттолкнуть соседнего врага на {2}. В бездне он погибнет.\nУрон — {0}.'
   };
-  for (const t of allTalents.filter(t => !t.planned)) t.ranks.forEach(({effect, description, duration}, i) => {
+  for (const t of allTalents) t.ranks.forEach(({effect, description, duration}, i) => {
     const template = t.id === 'bastion' && i === 1
       ? 'Щит поглотит до {0} урона от каждого удара. Упавший щит можно поднять снова.' : templates[t.id];
     const row = {...feats[t.id]?.[i], template};
@@ -89,7 +88,7 @@ test('Изменения общих параметров применяются 
   });
   assert.equal(render('bastion', 0, {template:'Щит поглотит 1.'}, v).description, 'Щит поглотит 1.');
   assert.deepEqual(render('bastion', 1, {template:'До {0}.'}, v), {
-    effect:'Блоков щитом — 6', description:'До 4.', duration:'Уровень 2/2'
+    effect:'Блоков щитом — 6', description:'До 4.', duration:'Уровень 2/3 · До конца вылазки'
   });
 });
 
@@ -110,4 +109,18 @@ test('Форматируемые строки используют порядо�
     const text = render('guard', 1, {template}, {'berserker.guard':3});
     assert.equal(text.description, 'На каждом этаже первый удар врага нанесёт тебе на 6 урона меньше.');
   }
+});
+
+test('Числа из разных схем Excel подставляются в нужном порядке', () => {
+  for (const id of ['Giant', 'Hunger']) {
+    const row = {power:2, step:8, cap:12, template:'За {1} убийств +{0}, всего до {2}.'};
+    assert.equal(render(id, 1, row).description, 'За 8 убийств +2, всего до 12.');
+    assert.equal(render(id, 1, row).duration, 'Без ограничений');
+  }
+  for (const id of ['Call', 'Roll']) {
+    const row = {power:2, uses:3, template:'Сила {0}, применений {1}.'};
+    assert.equal(render(id, 2, row).description, 'Сила 2, применений 3.');
+    assert.equal(render(id, 2, row).duration, '3 раза за этаж');
+  }
+  assert.equal(render('bastion', 2, {template:'Весь урон.'}).description, 'Весь урон.');
 });

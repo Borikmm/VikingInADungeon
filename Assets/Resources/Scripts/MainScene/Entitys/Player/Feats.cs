@@ -73,7 +73,7 @@ public static class Feats
         // Roll
         new("Перекат", "За спину врагу",
             "«Шаг» позволяет перепрыгнуть через соседнего врага на свободную клетку за ним.",
-            RewardCategory.Agility, Rarity.Rare, new[] { 1, 2 }, new[] { 0, 0 }),
+            RewardCategory.Agility, Rarity.Rare, new[] { 1, 1, 2 }, new[] { 1, 2, 3 }),
         // Wall
         new("Удар о стену", "Враг у преграды",
             "Если прямо за врагом скала или ящик, твоё оружие нанесёт ему на {0} урона больше.",
@@ -150,6 +150,22 @@ public static class Feats
         new("Крюк", "Руна на топоре",
             "При выборе «Ждать» топор подхватит руну на своей или соседней клетке и вернётся.",
             RewardCategory.Range, Rarity.Rare, new[] { 1 }, new[] { 1 }),
+        // Giant
+        new("Кровь великана", "Здоровье за убийства",
+            "За каждые {1} убийств текущее и максимальное здоровье вырастут на {0}. Предел прибавки — {2}.",
+            RewardCategory.Protection, Rarity.Rare, new[] { 1, 1, 1 }, new[] { 0, 0, 0 }),
+        // Hunger
+        new("Голод секиры", "Сила за убийства",
+            "За каждые {1} убийств урон оружия вырастет на {0}. Предел прибавки — {2}.",
+            RewardCategory.Damage, Rarity.Rare, new[] { 1, 1 }, new[] { 0, 0 }),
+        // Lure
+        new("Приманка", "Щиты на земле",
+            "После каждого блока падает щит. Лежащие щиты перехватывают стрелы.",
+            RewardCategory.Protection, Rarity.Rare, new[] { 0, 0 }, new[] { 0, 0 }),
+        // Call
+        new("Зов щита", "Возврат щита",
+            "Когда ты убиваешь врага, упавший щит возвращается в руку.",
+            RewardCategory.Protection, Rarity.Rare, new[] { 0, 0, 1 }, new[] { 1, 2, 2 }),
     };
 
     internal static int Group(Feat feat) => feat switch
@@ -157,13 +173,14 @@ public static class Feats
         Feat.Pierce or Feat.Gather or Feat.Breath => 1,
         Feat.Finish or Feat.Cover or Feat.Retreat => 2,
         Feat.ReturnHit or Feat.Hook => 3,
+        Feat.Lure or Feat.Call => 4,
         _ => 0
     };
 
     public static HeroPath Path(Feat feat) => feat switch
     {
-        Feat.Thorns or Feat.Dent or Feat.Skin or Feat.Chime => HeroPath.Guardian,
-        Feat.Crowd or Feat.Grit or Feat.Press or Feat.Overflow => HeroPath.Berserker,
+        Feat.Thorns or Feat.Dent or Feat.Skin or Feat.Chime or Feat.Lure or Feat.Call => HeroPath.Guardian,
+        Feat.Crowd or Feat.Grit or Feat.Press or Feat.Overflow or Feat.Giant or Feat.Hunger => HeroPath.Berserker,
         Feat.Pin or Feat.Rest or Feat.Chips or Feat.Bounce or Feat.ReturnHit or Feat.Hook => HeroPath.Thrower,
         _ => HeroPath.None
     };
@@ -179,12 +196,31 @@ public static class Feats
     public static int Uses(Feat feat, int rank) => Math.Clamp(DataBook.Int(Id(feat) + ".uses" + rank,
         Rules[(int)feat].Uses[rank - 1]), 0, 100);
 
-    public static int Power(Feat feat, int rank) => Math.Clamp(DataBook.Int(Id(feat) + ".power" + rank,
-        Rules[(int)feat].Power[rank - 1]), feat == Feat.Push ? -1 : 0, 999);
+    public static int Power(Feat feat, int rank)
+    {
+        int min = feat switch
+        {
+            Feat.Push => -1,
+            Feat.Giant or Feat.Hunger or Feat.Roll => 1,
+            _ => 0
+        };
+        int max = feat switch { Feat.Call => 4, Feat.Roll => 2, _ => 999 };
+        return Math.Clamp(DataBook.Int(Id(feat) + ".power" + rank, Rules[(int)feat].Power[rank - 1]), min, max);
+    }
+
+    internal static int Step(Feat feat, int rank) => Math.Clamp(DataBook.Int(Id(feat) + ".step" + rank,
+        feat == Feat.Giant ? 12 - 2 * rank : 30 - 6 * rank), 1, 999);
+
+    internal static int Cap(Feat feat, int rank) => Math.Clamp(DataBook.Int(Id(feat) + ".cap" + rank,
+        feat == Feat.Giant ? 2 * rank : 1 + rank), 1, 999);
+
+    internal static bool Lure(int rank, string property) => rank > 0 &&
+        DataBook.Int("feat.Lure." + property + rank, property == "arrows" || rank == 2 ? 1 : 0) > 0;
 
     public static Rarity RarityOf(Feat feat, int rank)
     {
-        var rarity = feat == Feat.Roll && rank == 2 ? Rarity.Epic : Rules[(int)feat].Rarity;
+        var rarity = feat is Feat.Roll or Feat.Giant or Feat.Hunger or Feat.Lure or Feat.Call
+            ? (Rarity)((int)Rarity.Rare + rank - 1) : Rules[(int)feat].Rarity;
         return (Rarity)Math.Clamp(DataBook.Int(Id(feat) + ".rarity" + rank, (int)rarity + 1) - 1, 0, 4);
     }
 
@@ -201,7 +237,17 @@ public static class Feats
         }
         if (rank > 1 && feat == Feat.Roll)
         {
-            pattern = "«Шаг» позволяет перепрыгнуть через одного или двух врагов в ряд на свободную клетку за ними.";
+            pattern = (power > 1 ? "Можно перепрыгнуть через одного или двух врагов подряд." :
+                "Можно перепрыгнуть через одного врага.") +
+                " После приземления все соседние лучники и маги пропустят один ход.";
+        }
+        if (feat == Feat.Lure && rank == 2)
+        {
+            pattern = "После каждого блока падает щит. Он преграждает путь врагам и перехватывает стрелы и магию.";
+        }
+        if (feat == Feat.Call && rank == 3)
+        {
+            pattern += " Щит выдержит ещё {0} удар.";
         }
         if (feat == Feat.Chime && power == 0)
         {
@@ -210,7 +256,12 @@ public static class Feats
         pattern = DataBook.Text(Id(feat) + ".info" + rank, pattern);
         string strength = power == -1 ? DataBook.Text("feat.half", "половина твоего здоровья, минимум 1") : power.ToString();
         string text = pattern.Replace("{0}", strength).Replace("{1}", uses.ToString());
-        if (text.Contains("{2}"))
+        if (feat == Feat.Giant || feat == Feat.Hunger)
+        {
+            text = pattern.Replace("{0}", strength).Replace("{1}", Step(feat, rank).ToString())
+                .Replace("{2}", Cap(feat, rank).ToString());
+        }
+        else if (text.Contains("{2}"))
         {
             string distance = rank >= 3 ? DataBook.Text("feat.pushTwo", "1–2 клетки")
                 : DataBook.Text("feat.pushOne", "1 клетку");

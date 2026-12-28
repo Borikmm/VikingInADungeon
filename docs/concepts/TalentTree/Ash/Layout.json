@@ -86,7 +86,9 @@
         "Crowd",
         "Grit",
         "Press",
-        "Overflow"
+        "Overflow",
+        "Giant",
+        "Hunger"
       ]
     },
     "Guardian": {
@@ -98,7 +100,9 @@
         "Thorns",
         "Dent",
         "Skin",
-        "Chime"
+        "Chime",
+        "Lure",
+        "Call"
       ]
     },
     "Thrower": {
@@ -834,7 +838,11 @@
     "edge": {
       "viking": "upgrades/edge-axe",
       "archer": "upgrades/edge-bow"
-    }
+    },
+    "Giant": "talents/Giant",
+    "Hunger": "talents/Hunger",
+    "Lure": "talents/Lure",
+    "Call": "talents/Call"
   },
   "unlocks": [
     {
@@ -866,10 +874,11 @@
     },
     {
       "id": "bastion",
-      "levelCount": 2,
+      "levelCount": 3,
       "keys": [
         "bastion1",
-        "bastion2"
+        "bastion2",
+        "bastion3"
       ],
       "view": "rankTabs"
     },
@@ -1011,7 +1020,7 @@
     },
     {
       "id": "Roll",
-      "levelCount": 2,
+      "levelCount": 3,
       "keys": [
         "feat.Roll"
       ],
@@ -1166,6 +1175,38 @@
       "levelCount": 1,
       "keys": [
         "feat.Hook"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Giant",
+      "levelCount": 3,
+      "keys": [
+        "feat.Giant"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Hunger",
+      "levelCount": 2,
+      "keys": [
+        "feat.Hunger"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Lure",
+      "levelCount": 2,
+      "keys": [
+        "feat.Lure"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Call",
+      "levelCount": 3,
+      "keys": [
+        "feat.Call"
       ],
       "view": "oneEntry"
     },

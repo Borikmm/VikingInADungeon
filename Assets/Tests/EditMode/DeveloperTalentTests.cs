@@ -46,9 +46,9 @@ namespace Viking.Tests
             var catalog = JsonUtility.FromJson<Catalog>(json);
             var talents = catalog.talents;
             Assert.AreEqual(5, catalog.paths.Length);
-            Assert.AreEqual(41, talents.Length);
-            Assert.AreEqual(41, talents.Select(t => t.id).Distinct().Count());
-            CollectionAssert.AreEquivalent(Enumerable.Range(0, 41), talents.Select(t => t.icon));
+            Assert.AreEqual(45, talents.Length);
+            Assert.AreEqual(45, talents.Select(t => t.id).Distinct().Count());
+            CollectionAssert.AreEquivalent(Enumerable.Range(0, 41).Concat(Enumerable.Range(44, 4)), talents.Select(t => t.icon));
             Assert.AreEqual(17, talents.Count(t => t.path == "None"));
             Assert.AreEqual("Thrower", talents.Single(t => t.id == "Bounce").path);
             CollectionAssert.AreEqual(new[] { "Thrower" }, talents.Single(t => t.id == "Split").excluded);

@@ -56,18 +56,13 @@ namespace Viking.Tests
             Assert.AreEqual(new Vector2(355.5f, -63), clock.anchoredPosition);
             Assert.AreEqual(new Vector2(377, 104), clock.sizeDelta);
             Assert.AreEqual(new Vector2(0, -59.5f), floor.anchoredPosition);
-            // Observe the entire fade at gameplay speed even on a busy test machine.
-            Time.timeScale = 1;
-            var notices = Find("Notification");
-            Call(notices, "ShowNotification", GameObject.Find("FieldReport/Who").GetComponent<UnityEngine.UI.Image>().sprite, "20 побед!");
-            var banner = notices.transform.Find("Achievement").GetComponent<CanvasGroup>();
-            yield return Until(() => banner.alpha > .99f, "quest notification");
+            Call(Find("AchievementsManager"), "AddProgress", "Kill20", 1f);
+            yield return null;
+            Assert.IsNull(Find("Notification").transform.Find("Achievement"));
             Assert.IsTrue(floor.gameObject.activeInHierarchy && clock.gameObject.activeInHierarchy &&
                 report.gameObject.activeInHierarchy);
-            var bounds = (RectTransform)banner.transform;
-            Assert.Greater(-bounds.anchoredPosition.y - bounds.rect.height / 2, 115);
+            Assert.AreEqual(0, floor.anchoredPosition.x);
             yield return Snapshot("forge-header-report");
-            yield return Until(() => banner.alpha == 0, "quest notification dismissed");
             PressVisibleButton("FieldReport");
             yield return Until(() => CanPress("CloseFieldReport"), "compact report remains clickable");
         }
@@ -164,18 +159,19 @@ namespace Viking.Tests
             CheckCountdown(2);
             PressVisibleButton("OpenTree");
             yield return null;
-            PressVisibleButton("TreeTalents");
+            PressVisibleButton("TreePaths");
             yield return new WaitForSeconds(.45f);
             CheckTreeNode("agility4", true, true);
             Canvas.ForceUpdateCanvases();
+            PressVisibleButton("TreeNode-agility4");
+            yield return null;
             for (int rank = 1; rank <= 4; rank++)
             {
-                var ribbon = (RectTransform)GameObject.Find("TreeNode-agility" + rank + "/Name").transform;
-                var label = ribbon.Find("Caption").GetComponent("TextMeshProUGUI");
-                Assert.LessOrEqual((float)Read(label, "renderedWidth"), ribbon.rect.width - 38,
-                    "Leave space for the two ornaments on rank " + rank);
+                PressVisibleButton("TreeRank-agility" + rank);
+                yield return null;
+                Assert.AreEqual(4, Read(Read(Hero, "Build"), "SupportRank"));
+                Assert.IsTrue(GameObject.Find("TreeNode-agility4/TreeActive"));
             }
-            PressVisibleButton("TreeNode-agility4");
             StringAssert.Contains("IV", TreeText("TreeTitle"));
             yield return Snapshot("agility-four");
         }

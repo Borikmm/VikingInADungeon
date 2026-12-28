@@ -19,7 +19,6 @@ MonoBehaviour:
   description: "Победи 12 врагов Берсерком с топором в руках"
   _goalTitle: "Победи 12 с топором"
   _path: 1
-  _notice: "12 побед с топором!"
   _priority: 5
   _recommendedFloor: 4
   icon: {fileID: 0}

@@ -9,62 +9,21 @@ const layouts = {
          ['Push','Barrel','speed'], ['Pierce','Breath','Gather'], ['Finish','Cover','Retreat']]
 };
 
-const growth = {
-  Giant: {name:'Кровь великана', step:[10,8,6], power:[1,1,1], cap:[2,4,6], unit:'к здоровью'},
-  Hunger: {name:'Голод секиры', step:[24,18], power:[1,1], cap:[2,3], unit:'к урону'}
-};
+const classes = ['Обычный','Необычный','Редкий','Эпический','Легендарный'];
+const allTalents = vikingCatalog.talents;
+const growth = {Giant:'к здоровью', Hunger:'к урону'};
 
 function forecast(id, rank, kills) {
-  const {step, cap} = growth[id];
-  const limit = cap[rank-1], every = step[rank-1];
-  const bonus = Math.min(limit, Math.floor(kills/every)*growth[id].power[rank-1]);
-  return {bonus, left: bonus === limit ? 0 : every - kills % every};
+  const {step, cap, power} = ExpeditionData.feats[id][rank-1];
+  const bonus = Math.min(cap, Math.floor(kills/step)*power);
+  return {bonus, left: bonus === cap ? 0 : step - kills % step};
 }
 
-function growthTalent(id) {
-  const {name, step, cap} = growth[id];
-  return {id, name, path:'Berserker', group:0, excluded:[], planned:true,
-    requirement:'После выбора пути', ranks:step.map((n,i) => ({
-      effect:(id==='Giant'?'+1 сердце':'+1 к урону') + ' за каждые ' + n + ' убийств' + (n===24?'а':''),
-      description: id === 'Giant'
-        ? 'Получаешь полное красное сердце. Максимум здоровья растёт до конца вылазки.'
-        : 'Удар и бросок топора становятся сильнее до конца вылазки. Бонус действует на обе цели взмаха.',
-      duration:'Предел на этом ранге +' + cap[i]
-    }))};
+function growthLimit(id, index, kills) {
+  const {step, cap, power} = ExpeditionData.feats[id][index];
+  return Math.max(60, kills, step * Math.ceil(cap/power));
 }
 
-function shieldTalent(id, name, levels) {
-  return {id, name, path:'Guardian', group:4, excluded:[], planned:true,
-    requirement:'После выбора пути', ranks:levels.map(([effect, description, duration]) =>
-      ({effect,description,duration}))};
-}
-
-const additions = [
-  growthTalent('Giant'), growthTalent('Hunger'),
-  shieldTalent('Lure', 'Приманка', [
-    ['Щит ловит стрелы', 'После каждого блока падает щит. С «Оплотом» первый падает после первого блока, второй после второго. Оба ловят стрелы лучников. Враги могут пройти по ним.', 'До конца вылазки'],
-    ['Щит перекрывает путь', 'После каждого блока падает отдельный щит. Каждый из них перехватывает стрелы лучников и выстрелы магов. Враг не может пройти через его клетку.', 'До конца вылазки']
-  ]),
-  shieldTalent('Call', 'Зов щита', [
-    ['Возврат за убийство','Убей врага, пока щит лежит на земле, и щит вернётся к тебе.', '1 раз за этаж'],
-    ['Два возврата','Когда убиваешь врага, упавший щит возвращается к тебе.', '2 раза за этаж'],
-    ['Ещё один блок','Убийство возвращает упавший щит. Теперь у щита на один блок больше. Вместе с «Оплотом» он выдержит три удара.', '2 возврата за этаж']
-  ])
-];
-
-// Числа для автономного просмотра. В редакторе их заменяют данные из книги.
-const shieldRules = {
-  Lure:[{arrows:1,magic:0,barrier:0},{arrows:1,magic:1,barrier:1}],
-  Call:[{power:0,uses:1},{power:0,uses:2},{power:1,uses:2}]
-};
-
-// Временная редкость только для четырёх предложений GD. У остальных значения из наград.
-const classes = ['Обычный','Необычный','Редкий','Эпический','Легендарный'];
-for (const t of additions) t.ranks.forEach((r,i)=>{
-  r.rarity=classes[2+i];
-  r.weight=[32,7,1][i];
-});
-const allTalents = [...vikingCatalog.talents, ...additions];
 const byId = Object.fromEntries(allTalents.map(t=>[t.id,t]));
 const paths = Object.fromEntries(vikingCatalog.paths.map(t=>[t.id,t]));
 

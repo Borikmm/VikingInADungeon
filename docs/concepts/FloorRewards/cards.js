@@ -16,7 +16,7 @@ const traits={Berserker:'red',Guardian:'blue',Thrower:'green',Sniper:'violet',Sc
 const roman=['','I','II','III','IV'];
 const skills=Object.fromEntries(window.TALENTS.talents.map(s=>[s.id,s]));
 function talent(id,n=1){
- const t=skills[id],rank=t.ranks[n-1],basic=t.icon>=30;
+ const t=skills[id],rank=t.ranks[n-1],basic=t.ranks.some(r=>r.id!==rank.id);
  const owner=t.path==='None'?'Общие':paths[t.path].name;
  const badge=t.path==='None'?'../../../Assets/Resources/Saga/CommonTalent.png':asset+'portraits/'+t.path+'.png';
  const duration=rank.duration?.replace(/^Уровень \d\/\d\s*·?\s*/,'');

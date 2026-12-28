@@ -107,7 +107,7 @@ namespace Viking.Tests
             {
                 Assert.IsTrue(card.transform.Find("TalentLabel").gameObject.activeInHierarchy);
                 Assert.IsFalse(card.transform.Find("TalentSeal").gameObject.activeSelf);
-                Assert.AreEqual("Разовые", TalentLabel(card.transform, "TalentLabel/Caption"));
+                Assert.AreEqual("Разовая", TalentLabel(card.transform, "TalentLabel/Caption"));
                 string text = RenderedRewardText(card);
                 if ((string)Read(RewardOf(card), "Id") == "strike")
                 {
@@ -118,7 +118,7 @@ namespace Viking.Tests
             }
             yield return Snapshot("rewards-one-floor");
             Assert.AreEqual(3, cards.Select(button => button.transform.Find("TypeBand")
-                .GetComponent<Image>().color).Distinct().Count());
+                .GetComponent<Image>().sprite).Distinct().Count());
 
             bool navigation = EventSystem.current.sendNavigationEvents;
             Click("InspectBoard");
@@ -257,6 +257,9 @@ namespace Viking.Tests
             Click("BackToRewards");
             CollectionAssert.AreEqual(cards, RewardButtons());
             cards[3].onClick.Invoke();
+            Assert.IsTrue(cards.All(card => !card.IsInteractable()));
+            Assert.AreEqual("Выбрано", TalentLabel(cards[3].transform, "Select/Choose"));
+            Assert.IsTrue(cards[3].transform.Find("Select/Taken").gameObject.activeInHierarchy);
             cards[3].onClick.Invoke();
             yield return Ready();
             Assert.AreEqual(1, Read(state, "Roger"));
@@ -268,8 +271,14 @@ namespace Viking.Tests
         {
             var bounds = ((RectTransform)panel.transform).rect;
             float left = bounds.xMin;
-            foreach (var card in cards)
+            float upperRow = bounds.yMax;
+            for (int i = 0; i < cards.Length; i++)
             {
+                var card = cards[i];
+                if (cards.Length > 4 && i == 3)
+                {
+                    left = bounds.xMin;
+                }
                 var corners = new Vector3[4];
                 ((RectTransform)card.transform).GetWorldCorners(corners);
                 var start = panel.transform.InverseTransformPoint(corners[0]);
@@ -278,6 +287,15 @@ namespace Viking.Tests
                 Assert.Less(end.x, bounds.xMax);
                 Assert.Greater(start.y, bounds.yMin);
                 Assert.Less(end.y, bounds.yMax);
+                if (i < 3)
+                {
+                    upperRow = Mathf.Min(start.y, upperRow);
+                }
+                else if (cards.Length > 4)
+                {
+                    Assert.Less(end.y, upperRow, "Space between rows");
+                }
+                Assert.AreEqual(cards.Length > 4 ? 320 : 670, ((RectTransform)card.transform).rect.height);
                 left = end.x;
             }
         }
@@ -311,7 +329,7 @@ namespace Viking.Tests
             {
                 var reward = RewardOf(choice);
                 Assert.AreEqual((string)Read(reward, "Id") == "armor" ? "Epic" : "Unusual", Read(reward, "Rarity").ToString());
-                Assert.IsFalse(choice.transform.Find("TalentLabel").gameObject.activeSelf);
+                Assert.AreEqual("Усиление", TalentLabel(choice.transform, "TalentLabel/Caption"));
             }
             foreach (int floor in new[] { 6, 8 })
             {

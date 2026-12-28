@@ -7,6 +7,8 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from talent_book import NEW, SPECIAL_FIELDS
+
 
 HERE = Path(__file__).resolve().parent
 BOOKS = HERE.parents[1] / "Assets" / "Resources" / "Баланс"
@@ -53,7 +55,7 @@ def workbook(name, sheets):
 
 def export():
     params = ["Герои", "Классы", "Находки", "Лавка", "Храм и экономика", "Поле боя"]
-    balance = workbook("Баланс", params + ["Помощники", "Таланты", "Карточки"])
+    balance = workbook("Баланс", params + ["Помощники", "Таланты", "Карточки", NEW])
     labels = workbook("Тексты", ["Хаб", "Помощники", "Храм и вылазка", "Вылазка"])
     texts = {r["A"]: r["C"] for rows in labels.values() for r in rows if "C" in r}
     values = {r["A"]: int(r["C"]) for sheet in params for r in balance[sheet]
@@ -73,6 +75,11 @@ def export():
         if int(row["C"]) != len(ranks) + 1:
             raise ValueError(f"Bad rank sequence for {row['A']}")
         ranks.append(dict(power=int(row["D"]), uses=int(row["E"])))
+
+    special = {r["A"]: int(r["C"]) for r in balance[NEW]}
+    for code, (count, knobs) in SPECIAL_FIELDS.items():
+        feats[code] = [{key: special[f"feat.{code}.{key}{i}"] for key in knobs}
+                       for i in range(1, count+1)]
 
     def item(code, key, tier=None):
         prefix = "shop." + code

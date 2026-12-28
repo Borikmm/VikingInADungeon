@@ -32,6 +32,7 @@ namespace Viking.Tests
         {
             var enemy = Enemies.Cast<object>().First(actor => actor.GetType().Name == enemyType);
             var origin = Cell(enemy);
+            int range = (int)Read(enemy, "attackRange");
             int x = (int)Read(origin, "X");
             int y = (int)Read(origin, "Y");
             Tap(origin);
@@ -44,9 +45,10 @@ namespace Viking.Tests
                 int targetY = (int)Read(cell, "Y");
                 int dx = Math.Abs(targetX - x);
                 int dy = Math.Abs(2 * (targetY - y) + (targetX & 1) - (x & 1));
-                bool expected = enemyType == "Archer"
-                    ? (dx == dy && dx is 1 or 2 or 3) || (dx == 0 && dy is 2 or 4 or 6)
-                    : (dx == 1 && dy == 1) || (dx == 0 && dy is 2 or 4) || (dx == 2 && dy == 0);
+                bool vertical = dx == 0 && dy > 0 && dy <= 2 * range;
+                bool expected = vertical || (enemyType == "Archer"
+                    ? dx == dy && dx > 0 && dx <= range
+                    : (dx == 1 && dy == 1) || (dy == 0 && dx > 0 && dx <= range));
                 expected &= !(bool)Read(cell, "IsBlocked");
                 string where = $"{enemyType} ({x}, {y}) → ({targetX}, {targetY})";
                 Assert.AreEqual(expected, previews.Contains(cell), where);

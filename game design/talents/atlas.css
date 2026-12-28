@@ -60,8 +60,6 @@ main,.field{display:flex;position:relative;min-width:0;min-height:0;flex:1}
 .glyph{display:block;width:74%;height:74%;aspect-ratio:1;filter:drop-shadow(0 2px 1px #040911b0);flex:none}
 i.glyph{background-image:url("../../Assets/Resources/Saga/Talents.png");background-size:800% 600%}
 .node .label{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);font-size:16px;line-height:1.2;color:#fff4dc;text-shadow:0 1.5px 2px #000,0 0 7px #020713,-1px -1px 1px #0b1521}
-.gem{display:inline-block;width:12px;height:12px;transform:rotate(45deg);background:#ffd359;border:2px solid #fff0a7;box-shadow:0 0 0 2px #55320e,0 0 9px #ffa72b}
-.coin .gem{position:absolute;right:3px;top:3px;width:14px;height:14px}
 .node em,.banner em{position:absolute;display:flex;align-items:center;justify-content:center;font:900 13px Nunito;gap:1px;border-radius:20px}
 .node em{right:-11px;bottom:-1px}
 em:empty{display:none}
@@ -88,7 +86,6 @@ footer{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:sp
 .guide,.key{gap:16px}
 .key span,.guide span{gap:8px}
 .guide .symbol{width:16px;color:#8aa3bd}
-.key .gem{width:9px;height:9px}
 .key b{border-radius:4px;border:1px solid #937952;padding:2px 5px;color:#f7c486;font-size:11px}
 
 aside{position:relative;flex:none;width:clamp(314px,25.3vw,407px);background:radial-gradient(ellipse at 50% 12%,#1a2e47,transparent 58%),linear-gradient(#111e32,#0b1524);border-left:1px solid #987f54;box-shadow:-8px 0 18px #0005,inset 4px 0 #111b27,inset 5px 0 #c9ab673f;overflow:auto;scrollbar-width:thin;scrollbar-color:#586683 transparent}

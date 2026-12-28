@@ -217,6 +217,7 @@ internal readonly struct TalentLesson
                 Feat.Stock => DataBook.Format("Trial.Stock", $"Ящик разбит\nБроня +{power}"),
                 Feat.Charge => DataBook.Format("Trial.Charge", $"Потрачена броня\nУрон оружием +{power}"),
                 Feat.Roll => power > 1 ? DataBook.Text("Trial.Roll2", "Два врага в ряд\nТы прыгаешь за спину обоим") :
+                    Rank >= 2 ? DataBook.Text("Trial.RollStun", "Перекат к стрелку\nСтрелок пропустит один ход") :
                     DataBook.Text("Trial.Roll", "Враг рядом\nТы прыгаешь ему за спину"),
                 Feat.Wall => DataBook.Format("Trial.Wall", $"За врагом скала\nУрон оружием +{power}"),
                 Feat.Chase => DataBook.Text("Trial.Chase", "Ты убил врага оружием\nДо хода врагов есть ещё шаг"),
@@ -238,6 +239,10 @@ internal readonly struct TalentLesson
                     DataBook.Format("Trial.Push", $"Толчок врага\nНа { (Rank >= 3 ? 2 : 1) } кл. Урон {power}"),
                 Feat.Barrel => DataBook.Format("Trial.Barrel", $"Удар по бочке\nВраг на пути получит {power} урона"),
                 Feat.ReturnHit => DataBook.Format("Trial.ReturnHit", $"Топор летит назад\nБлижайший враг получит {power} урона"),
+                Feat.Giant => DataBook.Format("Trial.Giant", $"Убийств после изучения — {Feats.Step(Feat.Giant, Rank)}\nЗдоровье и его предел +{Math.Min(power, Feats.Cap(Feat.Giant, Rank))}"),
+                Feat.Hunger => DataBook.Format("Trial.Hunger", $"Убийств после изучения — {Feats.Step(Feat.Hunger, Rank)}\nУрон оружием +{Math.Min(power, Feats.Cap(Feat.Hunger, Rank))}"),
+                Feat.Lure => DataBook.Text("Trial.Lure", "Щит упал\nСтрела не долетит до Стража"),
+                Feat.Call => DataBook.Text("Trial.Call", "Враг убит\nЩит возвращается в руку"),
                 Feat.Hook => DataBook.Text("Trial.Hook", "Руна рядом с топором\nТопор принесёт руну"),
                 _ => throw new ArgumentOutOfRangeException()
             };
@@ -246,6 +251,7 @@ internal readonly struct TalentLesson
         {
             (HeroPath.Berserker, PathTalent.Support) => DataBook.Format("Trial.Guard", $"Удар на 1 удвоится до {incoming}\nБроня примет {Math.Max(0, incoming - Rank * RunBuild.GuardBonus)} вместо {incoming}"),
             (HeroPath.Berserker, PathTalent.Attack) => DataBook.Format("Trial.Fury", $"Берсерк ранен\nУрон топором +{Rank * RunBuild.FuryBonus}"),
+            (HeroPath.Guardian, PathTalent.Support) when Rank == 3 => DataBook.Format("Trial.Bastion3", $"Щит в руке\nБлоков {RunBuild.ShieldUses}, каждый сдержит весь удар"),
             (HeroPath.Guardian, PathTalent.Support) => DataBook.Format("Trial.Bastion", $"Щит в руке\nБлоков {RunBuild.ShieldUses}, каждый сдержит до {(Rank == 2 ? RunBuild.ShieldBlock : 1)} урона"),
             (HeroPath.Guardian, PathTalent.Attack) => DataBook.Format("Trial.Riposte", $"Страж ранен\nВраг получит {RunBuild.Counter + Rank * RunBuild.ReturnBonus} урона"),
             (HeroPath.Thrower, PathTalent.Attack) => DataBook.Format("Trial.Swing", $"Бросок топора\nУрон +{Rank * RunBuild.ThrowBonus}"),

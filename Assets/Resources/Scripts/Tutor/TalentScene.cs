@@ -242,12 +242,50 @@ internal sealed class TalentScene
     {
         switch (feat)
         {
+            case Feat.Giant:
+            case Feat.Hunger:
+                Swing(2.1f);
+                Hit(Enemy(1), 2.1f, true);
+                Mark(0, "+" + Math.Min(_power, Feats.Cap(feat, _rank)), 2.42f,
+                    feat == Feat.Giant ? SagaArt.Item(8) : SagaArt.Symbol(1));
+                Command(1, At(1));
+                break;
+            case Feat.Call:
+                var disc = Picture(_board, "Shield", GuardianShield.Icon, Cell(2), 75);
+                Swing(2.1f);
+                Hit(Enemy(1), 2.1f, true);
+                _animate += t =>
+                {
+                    float lift = Phase(t, 2.25f, .8f);
+                    disc.anchoredPosition = Vector2.Lerp(Cell(2), At(0), lift) + Vector2.up * (200 * lift * (1 - lift));
+                    disc.localScale = Vector3.one * (1 - Phase(t, 3.03f, .16f));
+                };
+                Mark(0, "+" + (1 + _power), 3.08f, GuardianShield.Icon);
+                Command(1, At(1));
+                break;
+            case Feat.Lure:
+                Enemy(2, true);
+                var lure = Picture(_board, "Shield", GuardianShield.Icon, At(1), 80);
+                var arrow = Picture(_board, "Arrow", SagaArt.Item(6), At(2), 86);
+                arrow.localRotation = Quaternion.Euler(0, 0, 161);
+                _animate += t =>
+                {
+                    float drop = Phase(t, .35f, .77f);
+                    lure.anchoredPosition = Vector2.Lerp(At(0), At(1), drop) + Vector2.up * (168 * drop * (1 - drop));
+                    float shot = Phase(t, 1.73f, .74f);
+                    arrow.gameObject.SetActive(shot > 0 && shot < 1);
+                    arrow.anchoredPosition = Vector2.Lerp(At(2), At(1), shot);
+                };
+                Hit(lure, 2.47f);
+                Mark(0, "−0", 2.6f, SagaArt.Item(8));
+                break;
             case Feat.Roll:
                 int landing = _tiles.Length - 1;
                 for (int i = 1; i < landing; i++)
                 {
-                    Enemy(i);
+                    Enemy(i, _rank >= 2 && i == landing - 1);
                 }
+                if (_rank >= 2) Mark(landing - 1, "−1", 2.61f, HubArt.Star);
                 Walk(landing, 1.83f, true);
                 _hero.SetAsLastSibling();
                 Command(0, Cell(landing));

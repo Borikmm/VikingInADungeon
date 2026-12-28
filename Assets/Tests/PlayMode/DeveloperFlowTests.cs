@@ -85,7 +85,7 @@ namespace Viking.Tests
             Assert.AreEqual(10000, DeveloperGold);
             Assert.AreEqual(30, TeamValue("Stones"));
             CollectionAssert.AreEqual(new[] { 1, 1, 1 }, (int[])Read(ExpeditionState(), "Levels"));
-            Assert.AreEqual(63, KnownTalents.Count);
+            Assert.AreEqual(68, KnownTalents.Count);
             yield return Snapshot("dev-late");
 
             string developer = CurrentSaveDirectory;
@@ -107,7 +107,7 @@ namespace Viking.Tests
             yield return null;
             Assert.AreEqual(developer, CurrentSaveDirectory);
             Assert.AreEqual(10000, DeveloperGold);
-            Assert.AreEqual(63, KnownTalents.Count);
+            Assert.AreEqual(68, KnownTalents.Count);
             Assert.IsTrue((bool)Call(progress, "CheckAchievement", "Stage4"));
             Assert.IsTrue((bool)Call(progress, "CheckReward", "PlayerArcher"));
             PressVisibleButton("DeveloperClose");
@@ -153,11 +153,11 @@ namespace Viking.Tests
             var build = Read(Hero, "Build");
             Assert.AreEqual("Guardian", Read(build, "Path").ToString());
             Assert.AreEqual(2, Read(build, "AttackRank"));
-            Assert.AreEqual(2, Read(build, "SupportRank"));
+            Assert.AreEqual(3, Read(build, "SupportRank"));
             Assert.Greater((int)Read(build, "WardCapacity"), 0);
             Assert.Greater((int)Read(build, "HealthUpgrades"), 0);
             Assert.Greater((int)Read(build, "DamageUpgrades"), 0);
-            CollectionAssert.IsSubsetOf(new[] { "guardian", "riposte2", "bastion2", "speed2", "armor" }, KnownTalents);
+            CollectionAssert.IsSubsetOf(new[] { "guardian", "riposte2", "bastion3", "speed2", "armor" }, KnownTalents);
             Assert.IsNotEmpty(Enemies);
             yield return Snapshot("dev-guardian");
             PressVisibleButton("Canvas/Pause");

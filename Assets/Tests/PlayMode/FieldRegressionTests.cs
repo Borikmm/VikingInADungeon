@@ -24,29 +24,40 @@ namespace Viking.Tests
             Call(Hero, "PlusMaxXP", 6);
             Call(Hero, "FullHeal");
             int health = (int)Read(Hero, "XP");
-            foreach (int side in new[] { -1, 1 })
+            // Two consecutive pits require a three-cell shot regardless of the live balance.
+            var range = archer.GetType().GetField("attackRange", Members);
+            int previous = (int)range.GetValue(archer);
+            try
             {
-                if (side > 0)
+                range.SetValue(archer, 3);
+                foreach (int side in new[] { -1, 1 })
                 {
-                    PlaceForField(RouteCell(3, 6));
+                    if (side > 0)
+                    {
+                        PlaceForField(RouteCell(3, 6));
+                    }
+                    var first = RouteCell(3, 3 + side);
+                    var second = RouteCell(3, 3 + 2 * side);
+                    Call(first, "MakeAbyss");
+                    Call(second, "MakeAbyss");
+                    Tap(Cell(archer));
+                    var preview = (IList)Read(Presenter, "GreenCells");
+                    CollectionAssert.DoesNotContain(preview, first);
+                    CollectionAssert.DoesNotContain(preview, second);
+                    CollectionAssert.Contains(preview, Cell(Hero));
+                    CollectionAssert.DoesNotContain(preview, RouteCell(3, 7));
+                    Assert.IsTrue((bool)Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)));
+                    yield return Snapshot(side > 0 ? "archer-up" : "archer-down");
+                    Call(Presenter, "ClearPlayerMove");
+                    yield return AwaitBoss(FieldCall("RespondAsync", Map, archer));
+                    Assert.AreSame(RouteCell(3, 3), Cell(archer));
+                    health -= (int)Read(archer, "Damage");
+                    Assert.AreEqual(health, Read(Hero, "XP"));
                 }
-                var first = RouteCell(3, 3 + side);
-                var second = RouteCell(3, 3 + 2 * side);
-                Call(first, "MakeAbyss");
-                Call(second, "MakeAbyss");
-                Tap(Cell(archer));
-                var preview = (IList)Read(Presenter, "GreenCells");
-                CollectionAssert.DoesNotContain(preview, first);
-                CollectionAssert.DoesNotContain(preview, second);
-                CollectionAssert.Contains(preview, Cell(Hero));
-                CollectionAssert.DoesNotContain(preview, RouteCell(3, 7));
-                Assert.IsTrue((bool)Call(archer, "CanShootPlayer", Cell(archer), Cell(Hero)));
-                yield return Snapshot(side > 0 ? "archer-up" : "archer-down");
-                Call(Presenter, "ClearPlayerMove");
-                yield return AwaitBoss(FieldCall("RespondAsync", Map, archer));
-                Assert.AreSame(RouteCell(3, 3), Cell(archer));
-                health -= (int)Read(archer, "Damage");
-                Assert.AreEqual(health, Read(Hero, "XP"));
+            }
+            finally
+            {
+                if (archer) range.SetValue(archer, previous);
             }
         }
 

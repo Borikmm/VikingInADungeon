@@ -52,32 +52,31 @@ public class Archer : Enemy, IShowRangeAttack
             {
                 return;
             }
-            await ShoutAnimation(hero.transform);
-            if (this)
+            await ShootAsync(hero, player);
+            if (this && IsAlife && player && player.IsAlife && UseSpecial())
             {
-                Destroy(_arrow);
-                if (player && player.IsAlife)
-                {
-                    await player.GetDamage(_damage, this);
-                    if (this && IsAlife && player && player.IsAlife && UseSpecial())
-                    {
-                        await ShoutAnimation(hero.transform);
-                        if (!this)
-                        {
-                            return;
-                        }
-                        Destroy(_arrow);
-                        if (player && player.IsAlife)
-                        {
-                            await player.GetDamage(_damage, this);
-                        }
-                    }
-                }
+                await ShootAsync(hero, player);
             }
             return;
         }
 
         await MoveToOpenCell(FindFiringStep(hero));
+    }
+
+    private async UniTask ShootAsync(MapCell hero, BaseEntity player)
+    {
+        var shield = GuardianShield.Intercept(this, hero);
+        await ShoutAnimation(shield ? shield.transform : hero.transform);
+        if (!this) return;
+        Destroy(_arrow);
+        if (shield)
+        {
+            shield.AbsorbShot();
+        }
+        else if (player && player.IsAlife)
+        {
+            await player.GetDamage(_damage, this);
+        }
     }
 
     private MapCell FindFiringStep(MapCell hero)

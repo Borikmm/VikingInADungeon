@@ -46,7 +46,7 @@ internal sealed class FloorSnapshot
         {
             if (cell.IsAbyss) Pits.Add(cell.Number);
             if (cell.IsRock) Rocks.Add(cell.Number);
-            if (cell.DroppedShield) Hero.Shield = cell.Number;
+            if (cell.DroppedShield) (Hero.DroppedShields ??= new List<int>()).Add(cell.Number);
             if (cell.Pickup)
             {
                 var other = cell.Pickup.PartnerCell;

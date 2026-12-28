@@ -6,6 +6,8 @@ using UnityEngine;
 public sealed class CampaignRecord
 {
     public bool Hub;
+    public bool HubIntroduction;
+
     public bool SeparateHubAccess;
     public int TempleLevel;
     public int RunesGathered;
@@ -190,9 +192,10 @@ public sealed class Descent
             hero.ChoosePath(Path);
         }
         hero.Build.Restore(this);
-        if (hero.Build.HealthUpgrades > 0)
+        int extraHealth = hero.Build.HealthUpgrades + hero.Build.Skills.GiantHealth;
+        if (extraHealth > 0)
         {
-            hero.PlusMaxXP(hero.Build.HealthUpgrades);
+            hero.PlusMaxXP(extraHealth);
         }
         if (Speed > 0)
         {
@@ -334,9 +337,17 @@ public static class Campaign
     internal static string RuneSummary => DataBook.Format("Temple.Runes",
         $"Собрано рун — {Record.LastRuneCount}. За них ты получаешь ещё {Record.LastRuneGold} золота.");
 
-    internal static RunIncome End()
+    // A grant can be interrupted between the first tally and the trip to the hub.
+    // Keep this separate from Hub so a restart or a reload mid-run cannot skip the result.
+    internal static void CheckHubGoal()
+    {
+        if (!Unlocked && Expedition.Gold >= Expedition.HubThreshold) Record.HubIntroduction = true;
+    }
+
+    internal static RunIncome End(bool defeated = false)
     {
         BootStrap.GameInfoManager.Pack.SettleRunes(Record.RunesGathered);
+        if (defeated) CheckHubGoal();
         var income = Record.Income;
         Record.ClearRun();
         Expedition.Save();

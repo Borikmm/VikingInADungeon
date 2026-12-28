@@ -14,6 +14,7 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         private static IList KnownTalents => (IList)Read(ExpeditionState(), "Talents");
+        private static string StripMarkup(string text) => System.Text.RegularExpressions.Regex.Replace(text, "<[^>]*>", "");
         private static string TreeText(string key) =>
             (string)Read(GameObject.Find(key).GetComponent("TextMeshProUGUI"), "text");
 
@@ -42,7 +43,7 @@ namespace Viking.Tests
             var node = GameObject.Find("TreeNode-" + id);
             Assert.IsNotNull(node, id);
             Assert.AreEqual(!known, node.transform.Find("Unknown") != null, id);
-            var icon = node.transform.Find("Icon") ?? node.transform.Find("ShieldClip/Icon");
+            var icon = node.transform.Find("Icon") ?? node.transform.Find("portrait_underlay/Icon");
             Assert.AreEqual(known, icon != null, id);
             Assert.AreEqual(active, node.transform.Find("TreeActive") != null, id);
             if (known)
@@ -51,17 +52,19 @@ namespace Viking.Tests
             }
             else
             {
-                Assert.IsNull(node.transform.Find("Name"), id);
+                Assert.AreEqual("Закрыто", TalentLabel(node.transform, node.transform.Find("Name/Caption") ? "Name/Caption" : "Name"));
             }
         }
 
-        private static ScrollRect CheckTreeMap(int count)
+        private static void CheckTreeMap(int open, int count, int visible)
         {
-            var scroll = GameObject.Find("TreeWindow/TreeLayout/TreeScroll").GetComponent<ScrollRect>();
-            Assert.AreEqual("Branches", scroll.content.name);
-            Assert.AreEqual(count, scroll.content.GetComponentsInChildren<Button>().Length);
-            Assert.Greater(scroll.content.rect.height, scroll.viewport.rect.height);
-            return scroll;
+            var panel = GameObject.Find("TreeWindow/TreeLayout").transform;
+            Assert.AreEqual($"Открыто {open} / {count}", TalentLabel(panel, "TreeProgress/Counter"));
+            var map = panel.Find("Page/Branches");
+            Assert.IsNotNull(map.Find("tree_wood"));
+            Assert.AreEqual(visible, map.GetComponentsInChildren<Button>().Length - 1);
+            Assert.AreEqual(visible, map.Cast<Transform>().Count(t => t.name.EndsWith("-wood")));
+            Assert.IsNull(map.GetComponentInChildren<ScrollRect>());
         }
 
         private static void OfferTreeCards(int floor)
@@ -170,7 +173,7 @@ namespace Viking.Tests
             CollectionAssert.IsSubsetOf(new[] { "feat.Pin", "feat.Hook", "feat.Pierce" }, KnownTalents);
             PressVisibleButton("OpenTree");
             yield return null;
-            PressVisibleButton("TreeTalents");
+            PressVisibleButton("TreePaths");
             yield return new WaitForSeconds(.45f);
             PressVisibleButton("TreeNode-feat.Pin");
             StringAssert.Contains("2/2", TreeText("TreeStatus"));
@@ -200,12 +203,18 @@ namespace Viking.Tests
             yield return Snapshot("tree-hud");
             PressVisibleButton("OpenTree");
             yield return new WaitForSeconds(.4f);
-            var scroll = CheckTreeMap(54);
+            CheckTreeMap(0, 58, 8);
             Assert.IsTrue((bool)Read(Presenter, "ReadingStory"));
             Assert.IsFalse((bool)Read(Hero, "CanAction"));
             Assert.IsFalse(EventSystem.current.sendNavigationEvents);
             Assert.IsEmpty(KnownTalents);
-            CheckTreeNode("viking", true, true);
+            PressVisibleButton("TreeProgress");
+            Assert.AreEqual("Викинг", TreeText("TreeTitle"));
+            PressVisibleButton("TreeRun");
+            yield return null;
+            Assert.AreEqual("Пока нет талантов", TreeText("Empty"));
+            PressVisibleButton("TreeToPaths");
+            yield return null;
             CheckTreeNode("guardian", false, false);
             yield return Snapshot("tree-viking");
             PressVisibleButton("TreeNode-guardian");
@@ -216,13 +225,15 @@ namespace Viking.Tests
             CheckTreeNode("guardian", false, false);
             yield return Snapshot("tree-unknown");
             PressVisibleButton("TreeCommon");
-            yield return Until(() => scroll.verticalNormalizedPosition < .01f, "scroll to shared upgrades");
+            yield return null;
+            Assert.AreEqual(5, GameObject.Find("TreeScroll").GetComponentsInChildren<Button>().Length);
             CheckTreeNode("speed1", false, false);
             PressVisibleButton("TreeNode-speed1");
             yield return new WaitForSeconds(.3f);
             Assert.AreEqual("Новое умение", TreeText("TreeEffect"));
             PressVisibleButton("TreePaths");
-            yield return Until(() => scroll.verticalNormalizedPosition > .99f, "return to hero paths");
+            yield return null;
+            CheckTreeMap(0, 58, 8);
             Assert.IsEmpty(KnownTalents);
             PressVisibleButton("TreeClose");
             yield return Ready();
@@ -247,6 +258,7 @@ namespace Viking.Tests
             yield return new WaitForSeconds(.3f);
             CheckTreeNode("guardian", false, false);
             PressVisibleButton("TreeNode-guardian");
+            yield return null;
             Click("BackToRewards");
             Assert.IsNotNull(GameObject.Find("InspectTalentTree"));
             Assert.IsNull(Find("RewardCard"));
@@ -271,12 +283,15 @@ namespace Viking.Tests
             yield return new WaitForSeconds(.35f);
             CheckTreeNode("guardian", true, true);
             CheckTreeNode("bastion1", true, true);
-            CheckTreeNode("bastion2", false, false);
+            Assert.IsNull(GameObject.Find("TreeNode-bastion2"));
             CheckTreeNode("riposte1", false, false);
             PressVisibleButton("TreeNode-bastion1");
+            yield return null;
+            Assert.IsFalse(CanPress("TreeRank-bastion2"));
+            Assert.IsFalse(CanPress("TreeRank-bastion3"));
             yield return new WaitForSeconds(.35f);
             Assert.AreEqual(title, TreeText("TreeTitle"));
-            Assert.AreEqual(effect, TreeText("TreeEffect"));
+            Assert.AreEqual(StripMarkup(effect), StripMarkup(TreeText("TreeEffect")));
             Assert.AreEqual("В этой вылазке", TreeText("TreeStatus"));
             yield return Snapshot("tree-guardian");
             PressVisibleButton("TreeClose");
@@ -307,10 +322,50 @@ namespace Viking.Tests
             CheckTreeNode("bastion1", true, false);
             PressVisibleButton("TreeNode-bastion1");
             yield return new WaitForSeconds(.35f);
-            Assert.AreEqual(effect, TreeText("TreeEffect"));
+            Assert.AreEqual(StripMarkup(effect), StripMarkup(TreeText("TreeEffect")));
             Assert.AreEqual("Открыто ранее", TreeText("TreeStatus"));
             yield return Snapshot("tree-remembered");
             PressVisibleButton("TreeClose");
+        }
+
+        [UnityTest]
+        public IEnumerator TalentTreeKeepsLongRunScrolledAndGroupsTakenRanks()
+        {
+            yield return OpenRouteBoard();
+            Call(Hero, "ChoosePath", System.Enum.Parse(GameType("HeroPath"), "Thrower"));
+            var build = Read(Hero, "Build");
+            foreach (var slot in new[] { "Attack", "Support" })
+            {
+                Call(build, "Upgrade", System.Enum.Parse(GameType("PathTalent"), slot));
+            }
+            foreach (var feat in new[] { "Pierce", "Cover", "Intercept", "Split", "Stock", "Charge", "Roll",
+                "Wall", "Chase", "Disarm", "Pin", "Rest", "Chips", "Bounce", "Push", "Barrel", "Hook" })
+            {
+                Train(feat);
+            }
+            Call(Hero, "AddSpeed", 1);
+            Call(Hero, "AddSpeed", 1);
+            Call(Hero, "NextStage", false);
+            yield return null;
+            PressVisibleButton("OpenTree");
+            yield return null;
+            PressVisibleButton("TreeRun");
+            yield return null;
+            var scroll = GameObject.Find("TreeScroll").GetComponent<ScrollRect>();
+            Assert.AreEqual(20, scroll.content.GetComponentsInChildren<Button>().Length);
+            Assert.AreEqual("20", TalentLabel(GameObject.Find("TreeRun").transform, "Count"));
+            scroll.OnScroll(new PointerEventData(EventSystem.current) { scrollDelta = Vector2.down * 5 });
+            yield return null;
+            Assert.Less(scroll.verticalNormalizedPosition, .01f);
+            var end = scroll.content.GetComponentsInChildren<Button>().Last();
+            var position = scroll.content.anchoredPosition;
+            PressVisibleButton(end.name);
+            yield return null;
+            Assert.AreEqual(position, scroll.content.anchoredPosition);
+            Assert.IsNotEmpty(TreeText("TreeDescription"));
+            yield return Snapshot("tree-active-scroll");
+            PressVisibleButton("TreeClose");
+            yield return Ready();
         }
 
         [UnityTest]
@@ -329,27 +384,41 @@ namespace Viking.Tests
             var build = Read(Hero, "Build");
             var strength = Read(build, "DamageUpgrades");
             GameType("TalentTree").GetMethod("RevealAll", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
-            Assert.AreEqual(63, KnownTalents.Count);
+            Assert.AreEqual(68, KnownTalents.Count);
             Assert.AreEqual(strength, Read(build, "DamageUpgrades"));
             Assert.AreEqual("Scout", Read(build, "Path").ToString());
             PressVisibleButton("OpenTree");
             yield return new WaitForSeconds(.4f);
-            var scroll = CheckTreeMap(33);
+            CheckTreeMap(32, 32, 2);
             Assert.IsNull(GameObject.Find("TreeNode-guardian"));
-            CheckTreeNode("archer", true, true);
+            PressVisibleButton("TreeProgress");
+            Assert.AreEqual("Лучник", TreeText("TreeTitle"));
             CheckTreeNode("scout", true, true);
             CheckTreeNode("sniper", true, false);
-            PressVisibleButton("TreeNode-movingShot2");
+            PressVisibleButton("TreeNode-movingShot1");
+            yield return null;
+            PressVisibleButton("TreeRank-movingShot2");
             yield return new WaitForSeconds(.3f);
             yield return Snapshot("tree-archer");
-            scroll.OnScroll(new PointerEventData(EventSystem.current) { scrollDelta = Vector2.down });
-            Assert.Less(scroll.verticalNormalizedPosition, .99f);
-            PressVisibleButton("TreeCommon");
-            yield return Until(() => scroll.verticalNormalizedPosition < .01f, "archer's shared upgrades");
+            PressVisibleButton("TreeShared");
+            yield return null;
+            Assert.AreEqual(16, GameObject.Find("TreeScroll").GetComponentsInChildren<Button>().Length);
+            PressVisibleButton("TreeRun");
+            yield return null;
+            Assert.AreEqual(1, GameObject.Find("TreeScroll").GetComponentsInChildren<Button>().Length);
             CheckTreeNode("speed1", true, true);
-            CheckTreeNode("speed2", true, false);
+            PressVisibleButton("TreeCommon");
+            yield return null;
+            CheckTreeNode("speed1", true, true);
+            Assert.IsNull(GameObject.Find("TreeNode-speed2"));
             CheckTreeNode("roger", true, false);
             PressVisibleButton("TreeNode-speed1");
+            yield return null;
+            PressVisibleButton("TreeRank-speed2");
+            yield return null;
+            Assert.AreEqual("Открыто ранее", TreeText("TreeStatus"));
+            Assert.AreEqual(1, Read(Read(Hero, "Model"), "Speed"));
+            PressVisibleButton("TreeRank-speed1");
             yield return new WaitForSeconds(.35f);
             yield return Snapshot("tree-common");
             PressVisibleButton("TreeClose");

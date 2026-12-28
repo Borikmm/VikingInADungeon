@@ -19,7 +19,7 @@ namespace Viking.Tests
         {
             yield return OpenRouteBoard();
             Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Thrower"));
-            Train("Roll", 2);
+            Train("Roll", 3);
             Train("Pin", 2);
             Call(Hero, "NextStage", false);
             var position = Cell(Hero);
@@ -272,7 +272,7 @@ namespace Viking.Tests
             var type = GameType("TalentLesson");
             var all = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(type));
             type.GetMethod("Collect", statics).Invoke(null, new object[] { all, null, true });
-            Assert.AreEqual(41, all.Count);
+            Assert.AreEqual(45, all.Count);
             foreach (var lesson in all)
             {
                 var line = (string)Call(lesson, "Example");
