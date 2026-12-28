@@ -2,6 +2,8 @@
 
 [Указатель](README.md) · [Бой и таланты](combat.md) · [Обучение](tutorial.md) · [Проверки](checks.md)
 
+Для [UI-07](../Дизайн.md#ui-07) подготовлены [пять браузерных макетов](../Concepts/FloorRewards/README.md) выбора награды после этажа. Они используют примеры раздач и не подключены к игре. Ниже описана действующая реализация.
+
 ## Когда появляются карты
 
 [MSManager](../../Assets/Resources/Scripts/MainScene/MSManager.cs) передаёт в [VikingRewardsManager](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/Managers/VikingRewardsManager.cs) номер зачищенного этажа. После победы над боссом на 20-м или 50-м этаже герой продолжает вылазку, на 100-м решает, идти ли дальше. После третьего этажа Викинг сначала узнаёт про бросок. После четвёртого этажа предлагается только путь. Для Викинга есть три пути, для Лучника два. Прибавка `path.weapon` у Метателя действует только при броске. Это условие указано в заголовке выбора пути, на карте Метателя и в [памятке](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/PathGuide.cs).

@@ -1,0 +1,196 @@
+/* Three upright hands */
+.deck{display:flex;justify-content:center;align-items:center;width:100%;gap:28px;filter:drop-shadow(0 10px 7px #0007)}
+.tall{width:433px;height:670px;display:block;--body:84%;--type:19px}
+.tall>*:not(.frame){position:absolute;left:50%;transform:translateX(-50%)}
+.tall .illustration{top:12px;width:95%;height:265px;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;clip-path:polygon(5% 0,95% 0,100% 9%,100% 100%,0 100%,0 9%)}
+.tall .crest{margin-top:5px;width:246px}
+.tall .quality{top:21px;height:31px;background:#060f20bf;padding:0 15px;border-radius:20px;box-shadow:0 0 0 1px #ffdb7966;font-size:21px}
+.tall .origin{top:235px;max-width:85%;font-size:var(--type)}
+.tall .name{width:88%;height:55px;top:284px;font-size:41px}
+.tall .effect,.tall .description{width:var(--body);display:block;text-wrap:balance;align-content:center}
+.tall .effect{height:74px;top:342px;line-height:1.08;font-size:29px;color:var(--mint)}
+.tall .description{height:113px;top:418px;font-size:25px;line-height:1.18}
+.tall .notes{width:88%;top:539px;height:34px}
+.tall .cta{top:584px}
+.tall.path .quality{background:transparent;box-shadow:none}
+.tall.path .effect{top:338px;height:63px}
+.tall.path .description{top:406px;height:129px}
+.tall .name:after{content:"";position:absolute;bottom:-4px;left:10%;width:80%;height:2px;background:linear-gradient(90deg,transparent,var(--bright),transparent)}
+.count4 .deck{gap:16px}
+.count4 .tall{width:368px;--type:18px}
+.count4 .tall .name{font-size:35px}
+.count4 .tall .effect{font-size:27px}
+.count4 .tall .description{font-size:23px}
+.count4 .tall .notes{font-size:18px}
+.count4 .tall .quality{font-size:19px}
+.count4 .tall .stars{height:20px}
+.count4 .tall .crest{width:225px}
+/* I. Forged enamel */
+.forge .tall .illustration{top:10px;width:95%;height:267px}
+.forge .tall .illustration:after{content:"";inset:0;position:absolute;box-shadow:inset 0 8px 18px #090e2330}
+.forge .tall .name{color:#fff4d7}
+.forge .tall .notes{background:linear-gradient(90deg,transparent,#040e1ab0 17%,#040e1ab0 83%,transparent)}
+.forge .tall .quality{top:23px}
+/* II. Boughs, brass and parchment */
+.ash .shade{background:radial-gradient(ellipse at 50% 62%,#143a2fcb,#031b19de 67%,#021217e0)}
+.crown{position:absolute;top:48px;left:0;width:1600px;height:370px;filter:drop-shadow(0 4px 5px #020f0b)}
+.ash .banner h2,.flags .banner h2,.ledger .banner h2{font:400 56px/1 Ponomar,sans-serif;letter-spacing:0}
+.ash .banner h2{font-size:53px}
+.ash .banner p,.flags .banner p,.ledger .banner p{margin-top:0}
+.ash .tall .illustration{width:98%;top:5px;clip-path:none}
+.ash .tall .crest{width:230px;margin-top:27px}
+.ash .tall .quality{top:31px;outline:2px solid #d59d4e;background:var(--deep);font-size:19px}
+.ash .tall .quality .stars{height:20px}
+.ash .tall .origin{top:230px}
+.ash .cta,.ledger .cta{color:#fff5c8;text-shadow:0 2px #062619}
+.ash .tall .name,.ash .compact .name,.ledger .name{color:#431e10;text-shadow:0 2px #fff3c7}
+.ash .tall .name{font-size:40px;top:279px}
+.ash .tall .name:after{background:linear-gradient(90deg,transparent,#976121,transparent)}
+.ash .effect,.ledger .effect{color:#065947}
+.ash .tall .effect{color:#065947;top:337px}
+.ash .description,.ledger .description{color:#462f21}
+.ash .tall .description{top:411px;width:81%;font-size:24px}
+.ash .tall.path .description{top:405px;height:120px}
+.ash .tall.path .effect{height:62px}
+.ash .description b,.ash .effect b,.ledger .description b,.ledger .effect b{color:#9e291c}
+.ash .notes,.ledger .notes{color:#694022}
+.ash .rank,.ledger .rank{color:#045c52}
+.ash .notes.warn,.ledger .notes.warn{color:#b4271a}
+.ash .tall .cta{top:576px}
+.ash .tall .notes{top:529px}
+.ash .count4 .tall .name{font-size:34px}
+.ash .count4 .tall .description{font-size:22.5px}
+.ash .count4 .tall .crest{width:208px}
+/* III. Woven standards */
+.flags .shade{background:radial-gradient(ellipse at 50% 46%,#31191dcf,#110d19dc 80%)}
+.flags .tall{--body:79%}
+.flags .tall .illustration{top:24px;width:92%}
+.flags .tall .quality{top:43px;background:#07081487;border-radius:7px;box-shadow:none;color:#fff4c9;font-size:22px}
+.flags .tall .crest{width:240px;margin-top:10px}
+.flags .tall .origin{top:236px}
+.flags .tall .name{height:61px;top:277px;color:#fff4ce;font-size:40px;width:92%;background:linear-gradient(90deg,#090e23b3,var(--shade) 32%,var(--shade) 68%,#090e23b3);border-top:3px solid #ffc965;border-bottom:3px solid #ffc965;clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%)}
+.flags .tall .effect{top:342px;height:63px;font-size:28px;color:var(--light)}
+.flags .tall .description{top:411px;font-size:23.5px;height:106px}
+.flags .tall .notes{top:520px;width:82%;font-size:19px}
+.flags .tall .cta{top:564px}
+.flags .count4 .tall .name{font-size:33px}
+.flags .count4 .tall .description{font-size:22px}
+.flags .count4 .tall .quality{font-size:19px}
+.flags .tall.path .description{top:404px;height:116px}
+/* Five or six cards occupy two rows. */
+.many .deck{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:17px;width:1510px}
+.compact{width:487px;height:320px;display:block}
+.compact .rail{position:absolute;left:11px;width:168px;top:18px;height:138px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.compact .crest{width:148px;height:109px}
+.compact .quality{background:var(--deep);border-radius:8px;gap:4px;padding:4px 7px;font-size:15px;height:27px;max-width:164px}
+.compact .stars{height:13px}
+.compact .origin{position:absolute;left:318px;transform:translateX(-50%);top:22px;max-width:274px;min-height:31px;font-size:17px}
+.compact .seal{width:35px;height:35px}
+.compact .name,.compact .effect{position:absolute;left:175px;width:287px;text-align:center;align-content:center;text-wrap:balance}
+.compact .name{top:59px;font-size:31px;height:40px}
+.compact .effect{top:98px;height:55px;font-size:23px}
+.compact .description{position:absolute;left:27px;top:157px;width:433px;height:83px;line-height:1.13;font-size:21.5px;align-content:center;text-wrap:balance;border-top:1px solid #bc965c8c}
+.compact .notes{position:absolute;left:23px;top:241px;min-width:220px;width:220px;height:58px;flex-direction:column;font-size:18px;gap:3px}
+.compact .notes .sigil{width:18px;height:18px}
+.compact .cta{position:absolute;right:26px;bottom:26px;width:207px;height:51px;font-size:23px}
+.heal-visible{top:145px;height:672px}
+.ash .compact .description{border-color:#a66b30}
+.flags .compact:before{content:"";position:absolute;inset:13px;border:2px dashed #ffe0ad88;border-radius:16px}
+.flags .compact .effect{color:var(--light)}
+
+/* IV. A single illuminated page with horizontal entries. */
+.ledger .banner{text-shadow:none}
+.ledger .banner h2{color:#502413}
+.ledger .banner p{color:#803a16}
+.ledger .banner .check{color:#045546}
+.ledger .shade{background:linear-gradient(#130f16cb,#1b1111ac 65%,#0a1422d8)}
+.book{height:662px;position:relative;width:1500px;display:grid;align-items:stretch;padding:35px 75px;isolation:isolate;filter:drop-shadow(0 11px 6px #000a)}
+.sheet{display:grid;grid-auto-rows:1fr}
+.entry{display:grid;grid-template-columns:211px 348px minmax(0,1fr) 276px;align-items:center;text-align:left}
+.entry+.entry{border-top:2px solid #95522b88}
+.entry:before{content:"";position:absolute;inset:5px -5px;z-index:-1;background:linear-gradient(90deg,transparent 0%,var(--light) 17%,transparent 90%);border-radius:8px;opacity:.29}
+.entry .ledger-icon{display:grid;place-items:center;position:relative}
+.entry .crest{width:205px}
+.ledger .entry:enabled:hover,.ledger .entry:focus-visible,.ledger .entry.picked{transform:none;filter:none;background:#fff2ba80;box-shadow:inset 0 0 0 3px #905224;border-radius:12px}
+.entry .identity,.entry .ledger-detail,.entry .actions{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}
+.entry .quality{font-size:20px;gap:7px;line-height:1;height:28px;color:var(--ink);text-shadow:none}
+.entry .stars{height:24px}
+.entry .name{max-width:333px;font-size:37px;line-height:1.04}
+.entry .origin{font-size:18px;min-height:32px}
+.entry .seal{width:39px;height:39px}
+.entry .ledger-detail{padding:0 25px 0 28px;border-left:2px solid #99623455;gap:9px}
+.entry .effect{font-size:28px;text-wrap:pretty;max-height:58px}
+.entry .description{font-size:23px;line-height:1.18;max-height:90px}
+.entry .actions{align-items:center;gap:11px}
+.entry .notes{flex-direction:column;font-size:19px;gap:6px;min-height:0}
+.entry .notes:empty,.entry.path .quality{display:none}
+.entry .cta{width:221px;height:56px;font-size:26px}
+.count2 .book{height:568px}
+.count2 .entry .description{max-height:116px;font-size:24px}
+.count4 .entry .crest{width:175px}
+.count4 .entry .identity,.many .entry .identity{gap:7px}
+.count4 .entry .name{font-size:32px}
+.count4 .entry .description{font-size:21px;max-height:78px}
+.count4 .entry .effect{font-size:24px}
+.count4 .entry .ledger-detail{gap:5px}
+.many .book{height:692px;padding:31px 70px}
+.many.heal-visible .book{height:657px}
+.many .entry{grid-template-columns:159px 330px minmax(0,1fr) 280px}
+.many .entry .crest{width:126px}
+.many .entry .name{font-size:29px;max-width:298px}
+.many .entry .origin{font-size:15px;min-height:22px;border-width:1px;padding:1px 10px;gap:6px}
+.many .entry .seal{width:26px;height:26px;margin:-4px 0 -4px -13px}
+.many .entry .quality{font-size:16px;height:18px}
+.many .entry .stars{height:17px}
+.many .entry .description{font-size:19px;max-height:65px;line-height:1.12}
+.many .entry .effect{font-size:22px;max-height:26px}
+.many .entry .ledger-detail{padding:0 22px;gap:4px}
+.many .entry .actions{gap:6px}
+.many .entry .notes{flex-direction:row;gap:7px;font-size:16px;max-width:274px}
+.many .entry .notes .sigil{width:16px;height:16px}
+.many .entry .cta{width:182px;height:46px;font-size:21px}
+/* V. A list and a persistent inspection card. */
+.aurora .shade{background:radial-gradient(ellipse at 68% 28%,#063346da,#0b1936dd 58%,#070b1fcb)}
+.aurora .banner h2{font-size:46px;color:#dcfffa}
+.aurora .banner p{color:#affffa}
+.northern{width:1482px;display:grid;grid-template-columns:643px 810px;gap:29px;justify-content:center;align-items:center}
+.roster{height:660px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px}
+.choice{width:100%;height:187px;flex:none;display:flex;justify-content:flex-start;padding:12px 57px 12px 16px;gap:6px;text-align:left}
+.choice .crest{width:184px}
+.choice[aria-pressed=true]{filter:drop-shadow(0 0 8px #61e9e2);transform:translateX(6px)}
+.choice:enabled:hover{filter:brightness(1.23)}
+.choice .arrow{position:absolute;right:19px;top:calc(50% - 19px);width:38px;height:38px;color:#b9fffd}
+.choice-text{display:flex;flex-direction:column;align-items:flex-start;gap:9px;width:386px}
+.choice .quality{font-size:20px;height:28px;max-width:100%}
+.choice .stars{height:21px}
+.choice .name{line-height:1.07;font-size:35px;max-width:100%}
+.choice .effect{font-size:24px;color:#b9dbe9;max-width:100%;line-height:1.12;max-height:56px}
+.choice.path .quality{display:none}
+.feature{width:810px;height:664px;filter:drop-shadow(0 9px 10px #02071988);text-align:center}
+.feature .illustration{position:absolute;left:36px;top:30px;width:738px;height:253px;display:flex;justify-content:center;align-items:center;overflow:hidden;border-radius:19px 19px 7px 7px;border:2px solid #73d5ff70}
+.feature .crest{width:288px}
+.feature>.quality,.feature>.origin,.feature>.effect,.feature>.description,.feature>.name,.feature>.notes,.affirm{position:absolute;left:50%;transform:translateX(-50%)}
+.feature>.quality{top:43px;left:55px;transform:none;font-size:19px;background:#051932bd;border-radius:12px;padding:3px 12px;gap:6px}
+.feature>.quality .stars{height:19px}
+.feature>.origin{top:258px}
+.feature>.name{top:309px;width:720px;font-size:45px}
+.feature>.effect{top:376px;color:#89ffdf;font-size:32px;height:42px;width:723px}
+.feature>.description{top:427px;height:92px;align-content:center;font-size:26px;line-height:1.19;width:677px;text-wrap:balance}
+.feature>.notes{top:528px;max-width:736px;font-size:21px}
+.affirm{bottom:38px}
+.affirm .cta{width:319px;height:65px;font-size:32px;color:#0a2141;text-shadow:0 1px #d4fffc}
+.affirm:enabled:hover{transform:translate(-50%,-4px);filter:brightness(1.18)}
+#game .affirm:enabled:active{transform:translate(-50%,1px)}
+.count4 .choice{height:150px}
+.count4 .choice .crest{width:154px}
+.count4 .choice-text{gap:5px;width:405px}
+.many .roster{gap:10px}
+.many .choice{height:119px;padding-left:22px;gap:12px}
+.count6 .choice{height:101px}
+.many .choice .crest{width:114px}
+.count6 .choice .crest{width:100px}
+.many .choice .quality{font-size:15.5px;height:21px}
+.many .choice .stars{height:16px}
+.many .choice .effect{font-size:20px;height:25px}
+.many .choice .name{font-size:26px}
+.many .choice-text{gap:1px;width:430px}

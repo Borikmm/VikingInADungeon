@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Награда за этаж · Викинг в подземелье</title>
+<link rel="stylesheet" href="screen.css">
+<link rel="stylesheet" href="looks.css">
+</head>
+<body>
+<main>
+<header>
+ <h1>Награда за этаж</h1>
+ <div class="tools">
+  <select id="deal" aria-label="Раздача"></select>
+  <button id="gallery">Все пять</button>
+  <button id="before">В игре сейчас</button>
+ </div>
+</header>
+<nav id="styles" aria-label="Варианты оформления"></nav>
+<section id="stage" aria-label="Игровой кадр">
+ <div id="game"></div>
+</section>
+<section id="grid" hidden aria-label="Сравнить все пять"></section>
+<section id="old" hidden><img src="Reference/Original.png" alt="Исходный выбор награды за этаж"></section>
+<footer><span id="hint"></span><div class="links"><button id="reset">Сбросить пример</button><a id="large" target="_blank">Кадр 1920 × 1080</a></div></footer>
+</main>
+<script src="../../Talents24/talents.js"></script>
+<script src="cards.js"></script>
+<script src="art.js"></script>
+<script src="screen.js"></script>
+</body>
+</html>
