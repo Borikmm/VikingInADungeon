@@ -1,0 +1,112 @@
+/* I · dark steel and gold */
+.forge .branch[aria-pressed=true]:before{background:linear-gradient(#fff9ae,#ffbb24,#ffec7a)}
+.forge .map:after{content:"";position:absolute;z-index:-1;inset:20px;background:radial-gradient(ellipse at 50% 0%,#3e5a9455,transparent 70%)}
+.forge .node[aria-pressed=true] .node-info>span:first-child{background:linear-gradient(#ffec91,#fbb136);border:2px solid #ffeaa4;color:#351707;text-shadow:none}
+.forge .node-info{font-size:23px}
+.forge .node{--dim:126px}
+.forge .collection .small{--dim:70px}
+.forge .collection .socket{--dim:96px}
+/* II · branches of the ash */
+.ash .map{top:89px;background:radial-gradient(ellipse,#163927ab,#051e21df);border:2px solid #895728;box-shadow:0 0 0 3px #051514,inset 0 0 80px #011714;border-radius:78px 12px;overflow:hidden}
+.ash .branches{top:auto;bottom:0}
+.ash .sections{top:0;bottom:auto}
+.ash .sections button:not([aria-pressed=true]),.ash .back,.ash .discovered{--bg:linear-gradient(#276452,#0a382c 60%,#072d27)}
+.ash .game-title h1,.book .game-title h1,.banners .game-title h1{font:400 62px/1 Ponomar,sans-serif;letter-spacing:0}
+.orb{--dim:98px;--name:22px}
+.orb .coin:before,.orb .disk,.ash .details .coin:before,.ash .details .disk{border-radius:50%}
+.orb .disk,.ash .details .disk{border:3px solid #061412;box-shadow:inset 0 1px 5px #30361f,inset 0 0 0 2px #f8df8844}
+.orb .node-info>span:first-child{background:linear-gradient(#2c5132,#08281e);border:1.5px solid #c3924a}
+.orb[aria-pressed=true] .node-info>span:first-child{background:#572b10;border:2px solid #ffe683}
+.ash .focus-medal>span{box-shadow:0 0 0 5px #17200c,0 0 0 9px #fece5b,0 0 38px #ebce4d88}
+.ash .details{--accent:#a9f6a1;--rule:#d8aa6a}
+.ash .relic .coin:before{box-shadow:0 0 0 5px #321d0a,0 0 0 7px #c88d34}
+.ash .details:before{content:"";position:absolute;inset:21px;z-index:-1;background:repeating-radial-gradient(ellipse at center,#ffe56305 0px,transparent 3px,transparent 10px);opacity:.7}
+/* III · parchment pages */
+#game.book,#game.banners{background-image:url("../../../Assets/Resources/Saga/Tavern.png")}
+#game.book:before,#game.banners:before{background:#170d07a3}
+.book .book-bg{position:absolute;left:28px;top:113px;width:1544px;height:766px;filter:drop-shadow(0 10px 12px #100400aa)}
+.book .back,.book .discovered,.book .sections button:not([aria-pressed=true]){--bg:linear-gradient(#ab5433,#72251c 70%,#471316)}
+.book .left-pane{left:74px;top:156px;width:954px;height:664px}
+.book .map{width:954px;height:501px;top:82px}
+.book .branches{top:0;height:72px}
+.book .branch{font-size:26px;gap:10px}
+.book .portrait-frame{width:55px;height:55px}
+.book .sections{height:63px}
+.book .sections button{font-size:23px;gap:6px}
+.book .sections .glyph{width:28px;height:28px}
+.book .focus-medal{width:120px}
+.book .focus-medal>span{width:112px;height:112px}
+.book .focus-medal b{font-size:21px;top:98px}
+.book .details{top:152px;left:1090px;width:438px;height:678px;--dim:130px;--gold:#833819;--text:#402014;--accent:#03604c;--rule:#914823}
+.book .detail-body{inset:15px}
+.book .details h2{text-shadow:0 2px #fff3bb}
+.book .details .status{background:#bd884e59;color:#462205;font-size:20px}
+.book .details .status.live{background:#17554a;color:#c2ffd0}
+.book .details .reading p{font-size:23px}
+.book .details.long .reading p{font-size:21px}
+.book .details .relic{height:170px}
+.book .details .footnote{border-color:#9946207d}
+.book .details .footnote.warn{color:#9e1d0f}
+.book .details .coin:before,.book .disk,.book .coin:before{border-radius:50%}
+.book .entry{width:352px;--dim:85px;height:105px;flex-direction:row;align-items:center;justify-content:start;padding:0 10px;gap:12px;text-align:left;background:linear-gradient(90deg,#d09a50aa,#fff2ce55);border:2px solid #bc8446;border-radius:55px 11px 11px 55px;color:#422416}
+.book .entry .node-info{position:static;transform:none;align-items:start;gap:9px;text-shadow:none;white-space:normal;font-size:23px}
+.book .entry .node-info>span:first-child{background:transparent;padding:0}
+.book .entry .pips{margin-left:3px}
+.book .entry .pips i{background:#a87945;box-shadow:0 0 0 1px #784510;border-color:#77431e}
+.book .entry .pips .full{background:#099d78;border-color:#88f5cb;box-shadow:0 0 0 2px #034130}
+.book .entry[aria-pressed=true]{background:linear-gradient(100deg,#802416,#b0301e);color:#fff7ce;border-color:#ffeb95;box-shadow:0 0 0 3px #7f3319,0 5px 8px #5026114a}
+.book .entry[aria-pressed=true] .coin:after{display:none}
+.book .entry .coin .claim{width:28px;height:28px;right:-3px;top:-2px}
+.book .node.locked.entry{color:#865d3b;border-style:dashed}
+.book .node.locked.entry[aria-pressed=true]{color:#fff4db}
+.book .empty{color:#723b17;text-shadow:none}.book .empty .glyph{color:#98442a}
+.book .empty button{color:white}
+.book .small{width:198px}
+.book .collection .node-info{color:#341809;text-shadow:none}
+.book .collection .node-info>span:first-child{background:#ffe5a7b3}
+.book .collection .node[aria-pressed=true] .node-info>span:first-child{background:#83271a;color:white}
+/* IV · stars above the mountains */
+#game.stars{background:#091839}
+.stars .backart{z-index:-1}
+.stars .game-title h1{color:#defaff;-webkit-text-stroke-color:#162142;filter:drop-shadow(0 0 15px #8fe2fa66)}
+.stars .game-title .deco{filter:hue-rotate(134deg)}
+.stars .branches{width:170px;height:604px;flex-direction:column;top:15px;gap:12px}
+.stars .branch{flex-direction:column;font-size:23px;gap:7px;--mask:polygon(50% 0,100% 12%,100% 88%,50% 100%,0 88%,0 12%)}
+.stars .portrait-frame{width:105px;height:105px}
+.stars .branch .claim{position:absolute;top:11%;right:12px}
+.stars .map{left:184px;top:-5px;width:850px;height:653px}
+.stars .sections button:not([aria-pressed=true]),.stars .back,.stars .discovered{--bg:linear-gradient(#3a517c,#15224c,#0d193c);--trim:linear-gradient(#c0ffff,#7fb9e5,#486699,#bdefff)}
+.stars .sections button[aria-pressed=true]{--trim:linear-gradient(#c3fbff,#5594bc);--bg:linear-gradient(#cfffff,#6de1ff);color:#082143}
+.stars .sections button .glyph{color:#aff7ff}.stars .sections button[aria-pressed=true] .glyph{color:#183462}
+.stars .details{--accent:#8af5ff;--rule:#75a9d8;--gold:#ffda8b}
+.stars .crystal,.stars .details .coin{--cut:polygon(50% 0,95% 23%,95% 77%,50% 100%,5% 77%,5% 23%)}
+.crystal{--dim:112px;--name:22px;--outer:linear-gradient(#c9f8ff,#638fd2,#abffff);--face:linear-gradient(#3e5a89,#1b2358)}
+.crystal .disk{inset:6px}
+.crystal .coin .claim{right:1px;top:2px}
+.crystal .node-info{top:calc(100% - 3px);gap:5px}
+.crystal .node-info>span:first-child{background:#081735e8;border:1px solid #83caffaa}
+.crystal[aria-pressed=true] .node-info>span:first-child{border:2px solid #ffd662}
+.stars .focus-medal>span{box-shadow:0 0 0 6px #13254d,0 0 0 8px #aeebfe,0 0 32px #8cffff}
+.stars .collection{background:#101f3da6;border-radius:26px}
+/* V · three embroidered standards */
+.banners .back,.banners .discovered,.banners .sections button:not([aria-pressed=true]){--bg:linear-gradient(#976035,#4f2817,#341911)}
+.tapestries{display:flex;justify-content:space-between;width:100%;height:678px;position:absolute;top:-14px}
+.fabric{position:relative;isolation:isolate;filter:drop-shadow(0 6px 6px #1e0d04)}
+.fabric:not(.read) .banner-bg{filter:saturate(.88) brightness(.78)}
+.fabric.read .banner-bg{filter:drop-shadow(0 0 8px #ffdb4099)}
+.fabric .branch-art{opacity:.52}
+.fabric .standard{position:absolute;top:33px;height:96px;width:92%;left:4%;gap:8px;font-size:28px}
+.fabric .standard:before,.fabric .standard:after{display:none}
+.fabric .portrait-frame{width:86px;height:86px}
+.medal{--dim:77px;--name:17px;width:154px}
+.medal .disk,.medal .coin:before,.banners .details .disk,.banners .details .coin:before{border-radius:50%}
+.medal .node-info{top:calc(100% + 1px);gap:3px}
+.medal .node-info>span:first-child{background:#170d13d9;padding:3px 6px}
+.medal .pips i{width:8px;height:8px}
+.medal .unknown-mark{font-size:37px}
+.medal .coin .claim{width:25px;height:25px;right:-4px;top:-3px}
+.medal[aria-pressed=true] .node-info>span:first-child{color:#341409;background:#ffdd68;text-shadow:none}
+.banners .collection{background:linear-gradient(#2c180feb,#180e0ec9);border-radius:26px;border:2px solid #a17335}
+.banners .details{--accent:#91f5ca;--rule:#db9851;--gold:#ffe790}
+.banners .details .plate{filter:drop-shadow(0 5px 0 #200e06)}
+.banners .details .footnote{border-color:#efb46f66}

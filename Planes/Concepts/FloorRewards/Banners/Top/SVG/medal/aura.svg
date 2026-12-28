@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="424" viewBox="44 4 212 212" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><radialGradient id="reward-fire"><stop stop-color="#ffbb43" stop-opacity=".85"/><stop offset=".34" stop-color="#ffbb43" stop-opacity=".35"/><stop offset="1" stop-color="#ffbb43" stop-opacity="0"/></radialGradient></defs>
+<circle cx="150" cy="110" r="104" fill="url(#reward-fire)" stroke="none" stroke-width="0"/>
+</svg>

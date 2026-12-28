@@ -1,0 +1,1468 @@
+{
+  "canvas": [
+    1600,
+    900
+  ],
+  "origin": "top-left",
+  "unit": "layout px",
+  "target": [
+    1920,
+    1080
+  ],
+  "back": [
+    36,
+    22.5,
+    221,
+    73
+  ],
+  "titleCenter": [
+    800,
+    59
+  ],
+  "discoveries": [
+    1233,
+    18,
+    331,
+    82
+  ],
+  "meterSize": [
+    205,
+    9
+  ],
+  "tabs": [
+    36,
+    123,
+    1030,
+    74
+  ],
+  "tabWeights": [
+    1.27,
+    0.9,
+    1,
+    1.29
+  ],
+  "gap": 13,
+  "map": [
+    36,
+    212,
+    1030,
+    550
+  ],
+  "mapInset": 2,
+  "mapRadius": [
+    78,
+    12,
+    78,
+    12
+  ],
+  "mapAnchorSpace": [
+    38,
+    214,
+    1030,
+    550
+  ],
+  "pathButtons": [
+    36,
+    778,
+    1030,
+    87
+  ],
+  "pathButtonCount": [
+    3,
+    2
+  ],
+  "focusMedal": [
+    515,
+    250
+  ],
+  "focusSize": 135,
+  "paths": {
+    "Berserker": {
+      "hero": "Викинг",
+      "theme": "red",
+      "slots": [
+        "fury",
+        "guard",
+        "Crowd",
+        "Grit",
+        "Press",
+        "Overflow"
+      ]
+    },
+    "Guardian": {
+      "hero": "Викинг",
+      "theme": "blue",
+      "slots": [
+        "riposte",
+        "bastion",
+        "Thorns",
+        "Dent",
+        "Skin",
+        "Chime"
+      ]
+    },
+    "Thrower": {
+      "hero": "Викинг",
+      "theme": "green",
+      "slots": [
+        "swing",
+        "agility",
+        "Pin",
+        "Rest",
+        "Chips",
+        "Bounce",
+        "ReturnHit",
+        "Hook"
+      ]
+    },
+    "Sniper": {
+      "hero": "Лучник",
+      "theme": "indigo",
+      "slots": [
+        "ambush",
+        "quiver"
+      ]
+    },
+    "Scout": {
+      "hero": "Лучник",
+      "theme": "pine",
+      "slots": [
+        "movingShot",
+        "haste"
+      ]
+    }
+  },
+  "common": [
+    "Pierce",
+    "Breath",
+    "Gather",
+    "Finish",
+    "Cover",
+    "Retreat",
+    "Intercept",
+    "Split",
+    "Stock",
+    "Charge",
+    "Roll",
+    "Wall",
+    "Chase",
+    "Disarm",
+    "Push",
+    "Barrel"
+  ],
+  "boosts": [
+    "edge",
+    "heart",
+    "armor",
+    "speed",
+    "roger"
+  ],
+  "grid": {
+    "size": [
+      1016,
+      497
+    ],
+    "maxColumns": 4,
+    "large": 100,
+    "small": 70,
+    "smallFrom": 9,
+    "cellMaxHeight": 215,
+    "maxRowsInView": 4,
+    "overflow": "vertical",
+    "preserveScrollOnRead": true
+  },
+  "node": {
+    "circle": 98,
+    "labelBelow": 6,
+    "check": 34,
+    "checkRight": -6,
+    "checkTop": -7,
+    "scaleIcon": 0.87,
+    "scalePortrait": 1.08
+  },
+  "details": {
+    "bounds": [
+      1086,
+      123,
+      478,
+      742
+    ],
+    "paddingLTRB": [
+      32,
+      30,
+      32,
+      32
+    ],
+    "cornerDistance": 6,
+    "contentWidth": 414,
+    "medal": 150,
+    "rays": 242,
+    "rankButton": [
+      64,
+      43
+    ],
+    "rankGap": 10
+  },
+  "variants": {
+    "locked": {
+      "face": "locked",
+      "icon": "glyph/question",
+      "text": "Закрыто",
+      "link": "amber",
+      "check": false,
+      "rank": false
+    },
+    "known": {
+      "face": "known",
+      "icon": "byId",
+      "link": "amber",
+      "check": false,
+      "rank": true
+    },
+    "active": {
+      "face": "active",
+      "icon": "byId",
+      "link": "mint",
+      "check": true,
+      "rank": true
+    },
+    "selected": {
+      "face": "selected",
+      "decor": [
+        "orb/glow",
+        "orb/pointer"
+      ],
+      "inherit": [
+        "icon",
+        "link",
+        "check",
+        "rank"
+      ]
+    },
+    "hover": {
+      "brightness": 1.16
+    },
+    "press": {
+      "brightness": 1.35
+    },
+    "focus": {
+      "outline": "#ffd16b",
+      "outlineWidth": 3,
+      "offset": 4
+    }
+  },
+  "zOrder": [
+    "Dungeon",
+    "field/veil",
+    "field/surface",
+    "field/inset",
+    "field/edge",
+    "tree/halo",
+    "tree/trunk",
+    "tree/boughs",
+    "tree/roots",
+    "tree/leaves-left",
+    "tree/boughs mirrored",
+    "tree/roots mirrored",
+    "tree/leaves-right",
+    "tree/lights",
+    "links/wood + amber|mint",
+    "portrait",
+    "nodes",
+    "panel",
+    "labels"
+  ],
+  "links": {
+    "2": [
+      {
+        "anchor": [
+          221,
+          249
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            403.28,
+            366
+          ],
+          [
+            221,
+            165
+          ],
+          [
+            221,
+            249
+          ]
+        ],
+        "rect": [
+          213,
+          157,
+          310,
+          217
+        ],
+        "prefix": "links/2/01"
+      },
+      {
+        "anchor": [
+          809,
+          249
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            626.72,
+            366
+          ],
+          [
+            809,
+            165
+          ],
+          [
+            809,
+            249
+          ]
+        ],
+        "rect": [
+          507,
+          157,
+          310,
+          217
+        ],
+        "prefix": "links/2/02"
+      }
+    ],
+    "6": [
+      {
+        "anchor": [
+          176,
+          169
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            386.18,
+            174
+          ],
+          [
+            176,
+            258
+          ],
+          [
+            176,
+            169
+          ]
+        ],
+        "rect": [
+          168,
+          161,
+          355,
+          113
+        ],
+        "prefix": "links/6/01"
+      },
+      {
+        "anchor": [
+          372,
+          86
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            460.66,
+            174
+          ],
+          [
+            372,
+            175
+          ],
+          [
+            372,
+            86
+          ]
+        ],
+        "rect": [
+          364,
+          78,
+          159,
+          196
+        ],
+        "prefix": "links/6/02"
+      },
+      {
+        "anchor": [
+          658,
+          86
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            569.34,
+            174
+          ],
+          [
+            658,
+            175
+          ],
+          [
+            658,
+            86
+          ]
+        ],
+        "rect": [
+          507,
+          78,
+          159,
+          196
+        ],
+        "prefix": "links/6/03"
+      },
+      {
+        "anchor": [
+          854,
+          169
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            643.82,
+            174
+          ],
+          [
+            854,
+            258
+          ],
+          [
+            854,
+            169
+          ]
+        ],
+        "rect": [
+          507,
+          161,
+          355,
+          113
+        ],
+        "prefix": "links/6/04"
+      },
+      {
+        "anchor": [
+          228,
+          383
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            405.94,
+            366
+          ],
+          [
+            228,
+            299
+          ],
+          [
+            228,
+            383
+          ]
+        ],
+        "rect": [
+          220,
+          258,
+          303,
+          133
+        ],
+        "prefix": "links/6/05"
+      },
+      {
+        "anchor": [
+          802,
+          383
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            624.06,
+            366
+          ],
+          [
+            802,
+            299
+          ],
+          [
+            802,
+            383
+          ]
+        ],
+        "rect": [
+          507,
+          258,
+          303,
+          133
+        ],
+        "prefix": "links/6/06"
+      }
+    ],
+    "8": [
+      {
+        "anchor": [
+          109,
+          141
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            360.72,
+            174
+          ],
+          [
+            109,
+            230
+          ],
+          [
+            109,
+            141
+          ]
+        ],
+        "rect": [
+          101,
+          133,
+          422,
+          141
+        ],
+        "prefix": "links/8/01"
+      },
+      {
+        "anchor": [
+          327,
+          84
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            443.56,
+            174
+          ],
+          [
+            327,
+            173
+          ],
+          [
+            327,
+            84
+          ]
+        ],
+        "rect": [
+          319,
+          76,
+          204,
+          198
+        ],
+        "prefix": "links/8/02"
+      },
+      {
+        "anchor": [
+          703,
+          84
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            586.44,
+            174
+          ],
+          [
+            703,
+            173
+          ],
+          [
+            703,
+            84
+          ]
+        ],
+        "rect": [
+          507,
+          76,
+          204,
+          198
+        ],
+        "prefix": "links/8/03"
+      },
+      {
+        "anchor": [
+          921,
+          141
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            669.28,
+            174
+          ],
+          [
+            921,
+            230
+          ],
+          [
+            921,
+            141
+          ]
+        ],
+        "rect": [
+          507,
+          133,
+          422,
+          141
+        ],
+        "prefix": "links/8/04"
+      },
+      {
+        "anchor": [
+          121,
+          344
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            365.28,
+            366
+          ],
+          [
+            121,
+            260
+          ],
+          [
+            121,
+            344
+          ]
+        ],
+        "rect": [
+          113,
+          252,
+          410,
+          122
+        ],
+        "prefix": "links/8/05"
+      },
+      {
+        "anchor": [
+          337,
+          408
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            447.36,
+            366
+          ],
+          [
+            337,
+            324
+          ],
+          [
+            337,
+            408
+          ]
+        ],
+        "rect": [
+          329,
+          258,
+          194,
+          158
+        ],
+        "prefix": "links/8/06"
+      },
+      {
+        "anchor": [
+          693,
+          408
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            582.64,
+            366
+          ],
+          [
+            693,
+            324
+          ],
+          [
+            693,
+            408
+          ]
+        ],
+        "rect": [
+          507,
+          258,
+          194,
+          158
+        ],
+        "prefix": "links/8/07"
+      },
+      {
+        "anchor": [
+          909,
+          344
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            664.72,
+            366
+          ],
+          [
+            909,
+            260
+          ],
+          [
+            909,
+            344
+          ]
+        ],
+        "rect": [
+          507,
+          252,
+          410,
+          122
+        ],
+        "prefix": "links/8/08"
+      }
+    ]
+  },
+  "icons": {
+    "fury": "talents/fury",
+    "guard": "talents/guard",
+    "riposte": "talents/riposte",
+    "bastion": "talents/bastion",
+    "swing": "talents/swing",
+    "agility": "talents/agility",
+    "ambush": "talents/ambush",
+    "quiver": "talents/quiver",
+    "movingShot": "talents/movingShot",
+    "haste": "talents/haste",
+    "Pierce": "talents/Pierce",
+    "Breath": "talents/Breath",
+    "Gather": "talents/Gather",
+    "Finish": "talents/Finish",
+    "Cover": "talents/Cover",
+    "Retreat": "talents/Retreat",
+    "Intercept": "talents/Intercept",
+    "Split": "talents/Split",
+    "Stock": "talents/Stock",
+    "Charge": "talents/Charge",
+    "Roll": "talents/Roll",
+    "Wall": "talents/Wall",
+    "Chase": "talents/Chase",
+    "Disarm": "talents/Disarm",
+    "Thorns": "talents/Thorns",
+    "Dent": "talents/Dent",
+    "Skin": "talents/Skin",
+    "Chime": "talents/Chime",
+    "Crowd": "talents/Crowd",
+    "Grit": "talents/Grit",
+    "Press": "talents/Press",
+    "Overflow": "talents/Overflow",
+    "Pin": "talents/Pin",
+    "Rest": "talents/Rest",
+    "Chips": "talents/Chips",
+    "Bounce": "talents/Bounce",
+    "Push": "talents/Push",
+    "Barrel": "talents/Barrel",
+    "ReturnHit": "talents/ReturnHit",
+    "Hook": "talents/Hook",
+    "speed": "talents/speed",
+    "Viking": "portraits/Viking",
+    "Berserker": "portraits/Berserker",
+    "Guardian": "portraits/Guardian",
+    "Thrower": "portraits/Thrower",
+    "Sniper": "portraits/Sniper",
+    "Scout": "portraits/Scout",
+    "edge-axe": "upgrades/edge-axe",
+    "edge-bow": "upgrades/edge-bow",
+    "armor": "upgrades/armor",
+    "heart": "upgrades/heart",
+    "roger": "upgrades/roger",
+    "root0": "portraits/Viking",
+    "root1": "portraits/Sniper",
+    "edge": {
+      "viking": "upgrades/edge-axe",
+      "archer": "upgrades/edge-bow"
+    }
+  },
+  "unlocks": [
+    {
+      "id": "fury",
+      "levelCount": 2,
+      "keys": [
+        "fury1",
+        "fury2"
+      ],
+      "view": "rankTabs"
+    },
+    {
+      "id": "guard",
+      "levelCount": 2,
+      "keys": [
+        "guard1",
+        "guard2"
+      ],
+      "view": "rankTabs"
+    },
+    {
+      "id": "riposte",
+      "levelCount": 2,
+      "keys": [
+        "riposte1",
+        "riposte2"
+      ],
+      "view": "rankTabs"
+    },
+    {
+      "id": "bastion",
+      "levelCount": 2,
+      "keys": [
+        "bastion1",
+        "bastion2"
+      ],
+      "view": "rankTabs"
+    },
+    {
+      "id": "swing",
+      "levelCount": 2,
+      "keys": [
+        "swing1",
+        "swing2"
+      ],
+      "view": "rankTabs"
+    },
+    {
+      "id": "agility",
+      "levelCount": 4,
+      "keys": [
+        "agility1",
+        "agility2",
+        "agility3",
+        "agility4"
+      ],
+      "view": "rankTabs"
+    },
+    {
+      "id": "ambush",
+      "levelCount": 2,
+      "keys": [
+        "ambush1",
+        "ambush2"
+      ],
+      "view": "rankTabs"
+    },
+    {
+      "id": "quiver",
+      "levelCount": 2,
+      "keys": [
+        "quiver1",
+        "quiver2"
+      ],
+      "view": "rankTabs"
+    },
+    {
+      "id": "movingShot",
+      "levelCount": 2,
+      "keys": [
+        "movingShot1",
+        "movingShot2"
+      ],
+      "view": "rankTabs"
+    },
+    {
+      "id": "haste",
+      "levelCount": 2,
+      "keys": [
+        "haste1",
+        "haste2"
+      ],
+      "view": "rankTabs"
+    },
+    {
+      "id": "Pierce",
+      "levelCount": 3,
+      "keys": [
+        "feat.Pierce"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Breath",
+      "levelCount": 3,
+      "keys": [
+        "feat.Breath"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Gather",
+      "levelCount": 3,
+      "keys": [
+        "feat.Gather"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Finish",
+      "levelCount": 3,
+      "keys": [
+        "feat.Finish"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Cover",
+      "levelCount": 3,
+      "keys": [
+        "feat.Cover"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Retreat",
+      "levelCount": 3,
+      "keys": [
+        "feat.Retreat"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Intercept",
+      "levelCount": 4,
+      "keys": [
+        "feat.Intercept"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Split",
+      "levelCount": 4,
+      "keys": [
+        "feat.Split"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Stock",
+      "levelCount": 3,
+      "keys": [
+        "feat.Stock"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Charge",
+      "levelCount": 4,
+      "keys": [
+        "feat.Charge"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Roll",
+      "levelCount": 2,
+      "keys": [
+        "feat.Roll"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Wall",
+      "levelCount": 4,
+      "keys": [
+        "feat.Wall"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Chase",
+      "levelCount": 4,
+      "keys": [
+        "feat.Chase"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Disarm",
+      "levelCount": 3,
+      "keys": [
+        "feat.Disarm"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Thorns",
+      "levelCount": 4,
+      "keys": [
+        "feat.Thorns"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Dent",
+      "levelCount": 3,
+      "keys": [
+        "feat.Dent"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Skin",
+      "levelCount": 4,
+      "keys": [
+        "feat.Skin"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Chime",
+      "levelCount": 4,
+      "keys": [
+        "feat.Chime"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Crowd",
+      "levelCount": 4,
+      "keys": [
+        "feat.Crowd"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Grit",
+      "levelCount": 3,
+      "keys": [
+        "feat.Grit"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Press",
+      "levelCount": 4,
+      "keys": [
+        "feat.Press"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Overflow",
+      "levelCount": 4,
+      "keys": [
+        "feat.Overflow"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Pin",
+      "levelCount": 2,
+      "keys": [
+        "feat.Pin"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Rest",
+      "levelCount": 3,
+      "keys": [
+        "feat.Rest"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Chips",
+      "levelCount": 3,
+      "keys": [
+        "feat.Chips"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Bounce",
+      "levelCount": 3,
+      "keys": [
+        "feat.Bounce"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Push",
+      "levelCount": 4,
+      "keys": [
+        "feat.Push"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Barrel",
+      "levelCount": 4,
+      "keys": [
+        "feat.Barrel"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "ReturnHit",
+      "levelCount": 1,
+      "keys": [
+        "feat.ReturnHit"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "Hook",
+      "levelCount": 1,
+      "keys": [
+        "feat.Hook"
+      ],
+      "view": "oneEntry"
+    },
+    {
+      "id": "speed",
+      "levelCount": 2,
+      "keys": [
+        "speed1",
+        "speed2"
+      ],
+      "view": "rankTabs"
+    }
+  ],
+  "referenceRects": {
+    "format": "x y width height, local units, top left. Text changes with content.",
+    "head": {
+      "tabs": [
+        [
+          36,
+          123,
+          282.19,
+          74
+        ],
+        [
+          331.19,
+          123,
+          199.97,
+          74
+        ],
+        [
+          544.16,
+          123,
+          222.2,
+          74
+        ],
+        [
+          779.36,
+          123,
+          286.64,
+          74
+        ]
+      ],
+      "discovery": [
+        1233,
+        18,
+        331,
+        82
+      ],
+      "back": [
+        36,
+        22.5,
+        221,
+        73
+      ],
+      "title": [
+        628.56,
+        28,
+        342.88,
+        62
+      ],
+      "map": [
+        36,
+        212,
+        1030,
+        550
+      ],
+      "branches": [
+        [
+          36,
+          778,
+          334.66,
+          87
+        ],
+        [
+          383.66,
+          778,
+          334.67,
+          87
+        ],
+        [
+          731.33,
+          778,
+          334.67,
+          87
+        ]
+      ],
+      "medal": [
+        485.5,
+        396.5,
+        135,
+        135
+      ],
+      "panel": [
+        1086,
+        123,
+        478,
+        742
+      ],
+      "archerPaths": [
+        [
+          36,
+          778,
+          508.5,
+          87
+        ],
+        [
+          557.5,
+          778,
+          508.5,
+          87
+        ]
+      ]
+    },
+    "pin": {
+      ".family": [
+        [
+          1189.55,
+          153,
+          270.89,
+          34
+        ]
+      ],
+      ".relic .coin": [
+        [
+          1250,
+          208.5,
+          150,
+          150
+        ]
+      ],
+      "h2": [
+        [
+          1185.72,
+          380,
+          278.56,
+          51
+        ]
+      ],
+      ".status": [
+        [
+          1128.94,
+          442,
+          392.13,
+          40
+        ]
+      ],
+      ".ranks button": [],
+      ".joiner": [
+        [
+          1163.55,
+          501,
+          322.91,
+          18
+        ]
+      ],
+      ".reading": [
+        [
+          1118,
+          535,
+          414,
+          237
+        ]
+      ],
+      ".footnote": [
+        [
+          1126.28,
+          772,
+          397.44,
+          61
+        ]
+      ]
+    },
+    "agility": {
+      ".family": [
+        [
+          1189.55,
+          153,
+          270.89,
+          34
+        ]
+      ],
+      ".relic .coin": [
+        [
+          1250,
+          208.5,
+          150,
+          150
+        ]
+      ],
+      "h2": [
+        [
+          1225.05,
+          380,
+          199.91,
+          51
+        ]
+      ],
+      ".status": [
+        [
+          1211.45,
+          442,
+          227.09,
+          40
+        ]
+      ],
+      ".ranks button": [
+        [
+          1182,
+          494,
+          64,
+          43
+        ],
+        [
+          1256,
+          494,
+          64,
+          43
+        ],
+        [
+          1330,
+          494,
+          64,
+          43
+        ],
+        [
+          1404,
+          494,
+          64,
+          43
+        ]
+      ],
+      ".joiner": [],
+      ".reading": [
+        [
+          1118,
+          549,
+          414,
+          223
+        ]
+      ],
+      ".footnote": [
+        [
+          1126.28,
+          772,
+          397.44,
+          61
+        ]
+      ]
+    }
+  },
+  "rootKeys": [
+    "viking",
+    "archer"
+  ],
+  "pathKeys": {
+    "Berserker": "berserker",
+    "Guardian": "guardian",
+    "Thrower": "thrower",
+    "Sniper": "sniper",
+    "Scout": "scout"
+  },
+  "display": {
+    "exampleProfile": "run",
+    "screen": "fullscreen",
+    "interaction": "readOnly",
+    "mapMask": "inside map minus 2 px on each side",
+    "groupRankTabs": "unlocks[].keys",
+    "progress": "unique known TalentNode ids excluding root",
+    "rankPreview": "known keys only"
+  },
+  "typography": {
+    "title": {
+      "family": "Ponomar",
+      "px": 62
+    },
+    "ui": {
+      "family": "Nunito",
+      "weight": 900
+    },
+    "path": 30,
+    "orb": 22,
+    "small": 19,
+    "cardTitle": [
+      43,
+      35
+    ],
+    "cardEffect": [
+      31,
+      28
+    ],
+    "cardBody": [
+      25,
+      22
+    ],
+    "cardFoot": [
+      21,
+      19
+    ]
+  }
+}

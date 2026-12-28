@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="974" height="634" viewBox="0 0 487 317" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="reward-dusk-violet" x2="0" y2="1"><stop offset="0" stop-color="#6a269c"/><stop offset="0.5" stop-color="#321953"/><stop offset="1" stop-color="#0b1528"/></linearGradient></defs>
+<path d="M27 8H460L479 27V290L460 309H27L8 290V27Z" fill="url(#reward-dusk-violet)" stroke="#180f15" stroke-width="2.4" />
+</svg>

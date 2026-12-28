@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fffad0"/>
+    <stop offset=".38" stop-color="#ffcc46"/><stop offset=".84" stop-color="#df7416"/>
+    <stop offset="1" stop-color="#ffe675"/></linearGradient>
+<linearGradient id="steel" x2=".23" y2="1"><stop stop-color="#ffffef"/>
+    <stop offset=".38" stop-color="#deffff"/><stop offset=".84" stop-color="#76a9c8"/>
+    <stop offset="1" stop-color="#fff1b1"/></linearGradient>
+<linearGradient id="wood" x2=".23" y2="1"><stop stop-color="#ffcc67"/>
+    <stop offset=".38" stop-color="#de741f"/><stop offset=".84" stop-color="#8f3512"/>
+    <stop offset="1" stop-color="#cf5b22"/></linearGradient>
+<linearGradient id="ruby" x2=".23" y2="1"><stop stop-color="#ffaf67"/>
+    <stop offset=".38" stop-color="#ff4435"/><stop offset=".84" stop-color="#bd092a"/>
+    <stop offset="1" stop-color="#820d37"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><g transform="translate(67 56) rotate(0) scale(0.94) translate(-64 -64)"><path d="M64 4 75 48 106 24 87 54 124 64 85 75 106 106 76 84 64 124 51 81 21 106 40 76 4 64 43 51 21 23 52 43Z" fill="url(#gold)" stroke="#241316" stroke-width="3"/><path d="M64 24 71 56 106 64 72 72 64 101 56 72 23 64 55 55Z" fill="#fff9d5" stroke="#241316" stroke-width="0"/></g><g transform="translate(63 64) rotate(-11) scale(0.91) translate(-64 -64)"><path d="M10 104 48 64 62 78 23 118Z" fill="url(#wood)" stroke="#241316" stroke-width="6"/><path d="M38 67 88 17 120 8 111 40 61 90Z" fill="url(#steel)" stroke="#241316" stroke-width="6"/><path d="M43 66 88 21 113 14 52 76Z" fill="#fff9d5" stroke="#241316" stroke-width="0"/><path d="M21 54 33 42 86 95 74 107Z M8 101 29 122 35 115 14 94Z" fill="url(#gold)" stroke="#241316" stroke-width="5"/></g><path d="M7 59Q27 11 68 10L48 31Q25 32 7 59Z M62 118Q105 103 118 58Q122 117 62 118Z" fill="url(#ruby)" stroke="#241316" stroke-width="4"/></g>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="524" height="130" viewBox="0 0 262 65" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="reward-amber" x2="0" y2="1"><stop offset="0" stop-color="#ffef93"/><stop offset="0.3333333333333333" stop-color="#ffcd44"/><stop offset="0.6666666666666666" stop-color="#f5aa25"/><stop offset="1" stop-color="#dc7614"/></linearGradient></defs>
+<path d="M22 6H240L256 22V43L240 59H22L6 43V22Z" fill="url(#reward-amber)" stroke="#180f15" stroke-width="1.9" />
+</svg>

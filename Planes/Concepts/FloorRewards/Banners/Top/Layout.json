@@ -1,0 +1,3511 @@
+{
+  "canvas": [
+    1600,
+    900
+  ],
+  "origin": "top-left",
+  "units": "logical px",
+  "rect": "x y width height",
+  "reference": [
+    1920,
+    1080
+  ],
+  "fonts": {
+    "heading": "Ponomar Regular",
+    "labels": "Nunito 900",
+    "minimum": 15
+  },
+  "zOrder": [
+    "scene",
+    "shade",
+    "header",
+    "flag / compact",
+    "field",
+    "sparks",
+    "medal",
+    "art",
+    "tier",
+    "name",
+    "effect",
+    "description",
+    "notes",
+    "select",
+    "kind",
+    "scope",
+    "actions"
+  ],
+  "tones": [
+    "grey",
+    "green",
+    "blue",
+    "violet",
+    "red"
+  ],
+  "raritySource": "RunReward.Rarity + 1 (IsPath: zero stars, use owner colour)",
+  "kindText": {
+    "talent": "Талант",
+    "once": "Разовая",
+    "boost": "Усиление",
+    "path": "Путь"
+  },
+  "owners": {
+    "Berserker": "Путь Берсерка",
+    "Guardian": "Путь Стража",
+    "Thrower": "Путь Метателя",
+    "Sniper": "Путь Снайпера",
+    "Scout": "Путь Следопыта",
+    "None": "Общие"
+  },
+  "ownerColors": {
+    "Berserker": "red",
+    "Guardian": "blue",
+    "Thrower": "green",
+    "Sniper": "violet",
+    "Scout": "jade",
+    "None": "common"
+  },
+  "categories": {
+    "Здоровье": "category/heart",
+    "Урон": "category/axes",
+    "Защита": "category/shield",
+    "Ловкость": "category/wing",
+    "Помощник": "upgrades/roger",
+    "Сокровища": "once/gold",
+    "Дальность": "category/range",
+    "Стрелы": "category/arrows"
+  },
+  "interaction": {
+    "hover": {
+      "y": -5,
+      "brightness": 1.07,
+      "glow": "#ffd65fdd"
+    },
+    "focus": {
+      "outline": "#ffecab",
+      "width": 3,
+      "offset": 5
+    },
+    "press": {
+      "y": 2,
+      "brightness": 1.18
+    },
+    "chosen": {
+      "y": -3,
+      "glow": "#61fbbc",
+      "hueShiftButton": 95
+    },
+    "others": {
+      "saturate": 0.55,
+      "brightness": 0.62
+    }
+  },
+  "grid": {
+    "gap": 28,
+    "fourGap": 16,
+    "compactGap": 17,
+    "smallRows": [
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "regular": [
+      0,
+      160,
+      1600,
+      694
+    ],
+    "withHeal": [
+      0,
+      145,
+      1600,
+      672
+    ]
+  },
+  "window": {
+    "floor": [
+      686,
+      7,
+      228,
+      85
+    ],
+    "banner": [
+      348,
+      11,
+      904,
+      145
+    ],
+    "inspect": [
+      1278,
+      4,
+      318,
+      97
+    ],
+    "roll": [
+      23,
+      21,
+      294,
+      80
+    ],
+    "bannerWithHeal": [
+      384.16,
+      3,
+      831.68,
+      133.4
+    ],
+    "heal": [
+      587,
+      821,
+      426,
+      70
+    ],
+    "back": [
+      1278,
+      4,
+      318,
+      97
+    ]
+  },
+  "examples": {
+    "four": [
+      [
+        40,
+        172,
+        368,
+        670
+      ],
+      [
+        424,
+        172,
+        368,
+        670
+      ],
+      [
+        808,
+        172,
+        368,
+        670
+      ],
+      [
+        1192,
+        172,
+        368,
+        670
+      ]
+    ],
+    "six": [
+      [
+        52.5,
+        178.5,
+        487,
+        320
+      ],
+      [
+        556.5,
+        178.5,
+        487,
+        320
+      ],
+      [
+        1060.5,
+        178.5,
+        487,
+        320
+      ],
+      [
+        52.5,
+        515.5,
+        487,
+        320
+      ],
+      [
+        556.5,
+        515.5,
+        487,
+        320
+      ],
+      [
+        1060.5,
+        515.5,
+        487,
+        320
+      ]
+    ],
+    "five-with-heal": [
+      [
+        52.5,
+        152.5,
+        487,
+        320
+      ],
+      [
+        556.5,
+        152.5,
+        487,
+        320
+      ],
+      [
+        1060.5,
+        152.5,
+        487,
+        320
+      ],
+      [
+        304.5,
+        489.5,
+        487,
+        320
+      ],
+      [
+        808.5,
+        489.5,
+        487,
+        320
+      ]
+    ],
+    "three": [
+      [
+        122.5,
+        172,
+        433,
+        670
+      ],
+      [
+        583.5,
+        172,
+        433,
+        670
+      ],
+      [
+        1044.5,
+        172,
+        433,
+        670
+      ]
+    ],
+    "viking": [
+      [
+        122.5,
+        172,
+        433,
+        670
+      ],
+      [
+        583.5,
+        172,
+        433,
+        670
+      ],
+      [
+        1044.5,
+        172,
+        433,
+        670
+      ]
+    ],
+    "archer": [
+      [
+        353,
+        172,
+        433,
+        670
+      ],
+      [
+        814,
+        172,
+        433,
+        670
+      ]
+    ],
+    "five": [
+      [
+        52.5,
+        178.5,
+        487,
+        320
+      ],
+      [
+        556.5,
+        178.5,
+        487,
+        320
+      ],
+      [
+        1060.5,
+        178.5,
+        487,
+        320
+      ],
+      [
+        304.5,
+        515.5,
+        487,
+        320
+      ],
+      [
+        808.5,
+        515.5,
+        487,
+        320
+      ]
+    ],
+    "three-with-heal": [
+      [
+        122.5,
+        146,
+        433,
+        670
+      ],
+      [
+        583.5,
+        146,
+        433,
+        670
+      ],
+      [
+        1044.5,
+        146,
+        433,
+        670
+      ]
+    ]
+  },
+  "cards": {
+    "four": {
+      "illustration": {
+        "box": [
+          14.73,
+          24,
+          338.55,
+          265
+        ],
+        "font": 15
+      },
+      "crest": {
+        "box": [
+          74.99,
+          78.06,
+          218,
+          159.86
+        ],
+        "font": 15
+      },
+      "art": {
+        "box": [
+          138.21,
+          112.22,
+          91.55,
+          91.55
+        ],
+        "font": 15
+      },
+      "mark-kind": {
+        "box": [
+          88,
+          -3,
+          192,
+          44
+        ],
+        "font": 23
+      },
+      "quality": {
+        "box": [
+          50.78,
+          48,
+          266.44,
+          31
+        ],
+        "font": 19
+      },
+      "mark-scope": {
+        "box": [
+          55,
+          227,
+          258,
+          45
+        ],
+        "font": 23
+      },
+      "name": {
+        "box": [
+          14.73,
+          277,
+          338.55,
+          61
+        ],
+        "font": 33
+      },
+      "effect": {
+        "box": [
+          38.64,
+          342,
+          290.72,
+          63
+        ],
+        "font": 28
+      },
+      "description": {
+        "box": [
+          38.64,
+          411,
+          290.72,
+          106
+        ],
+        "font": 22
+      },
+      "notes": {
+        "box": [
+          33.13,
+          520,
+          301.75,
+          34
+        ],
+        "font": 19
+      },
+      "cta": {
+        "box": [
+          60,
+          564,
+          248,
+          61
+        ],
+        "font": 28
+      }
+    },
+    "six": {
+      "rail": {
+        "box": [
+          11,
+          32,
+          168,
+          121
+        ],
+        "font": 15
+      },
+      "crest": {
+        "box": [
+          31.5,
+          32,
+          127,
+          93
+        ],
+        "font": 15
+      },
+      "art": {
+        "box": [
+          68.33,
+          51.83,
+          53.33,
+          53.33
+        ],
+        "font": 15
+      },
+      "mark-kind": {
+        "box": [
+          21,
+          -5,
+          147,
+          36
+        ],
+        "font": 18
+      },
+      "quality": {
+        "box": [
+          29.23,
+          126,
+          131.52,
+          27
+        ],
+        "font": 15
+      },
+      "mark-scope": {
+        "box": [
+          213,
+          17,
+          210,
+          37
+        ],
+        "font": 19
+      },
+      "name": {
+        "box": [
+          175,
+          59,
+          287,
+          40
+        ],
+        "font": 31
+      },
+      "effect": {
+        "box": [
+          175,
+          98,
+          287,
+          55
+        ],
+        "font": 23
+      },
+      "description": {
+        "box": [
+          27,
+          157,
+          433,
+          83
+        ],
+        "font": 21.5
+      },
+      "notes": {
+        "box": [
+          23,
+          241,
+          220,
+          58
+        ],
+        "font": 18
+      },
+      "cta": {
+        "box": [
+          254,
+          243,
+          207,
+          51
+        ],
+        "font": 23
+      }
+    },
+    "three": {
+      "illustration": {
+        "box": [
+          17.32,
+          24,
+          398.36,
+          265
+        ],
+        "font": 15
+      },
+      "crest": {
+        "box": [
+          102.49,
+          74.41,
+          228,
+          167.19
+        ],
+        "font": 15
+      },
+      "art": {
+        "box": [
+          168.62,
+          110.13,
+          95.75,
+          95.75
+        ],
+        "font": 15
+      },
+      "mark-kind": {
+        "box": [
+          120.5,
+          -3,
+          192,
+          44
+        ],
+        "font": 23
+      },
+      "quality": {
+        "box": [
+          134.2,
+          48,
+          164.59,
+          31
+        ],
+        "font": 22
+      },
+      "mark-scope": {
+        "box": [
+          118,
+          227,
+          197,
+          45
+        ],
+        "font": 23
+      },
+      "name": {
+        "box": [
+          17.32,
+          277,
+          398.36,
+          61
+        ],
+        "font": 40
+      },
+      "effect": {
+        "box": [
+          45.47,
+          342,
+          342.06,
+          63
+        ],
+        "font": 28
+      },
+      "description": {
+        "box": [
+          45.47,
+          411,
+          342.06,
+          106
+        ],
+        "font": 23.5
+      },
+      "notes": {
+        "box": [
+          38.98,
+          520,
+          355.05,
+          34
+        ],
+        "font": 19
+      },
+      "cta": {
+        "box": [
+          92.5,
+          564,
+          248,
+          61
+        ],
+        "font": 28
+      }
+    },
+    "viking": {
+      "illustration": {
+        "box": [
+          17.32,
+          24,
+          398.36,
+          265
+        ],
+        "font": 15
+      },
+      "crest": {
+        "box": [
+          102.49,
+          74.41,
+          228,
+          167.19
+        ],
+        "font": 15
+      },
+      "art": {
+        "box": [
+          160.63,
+          102.14,
+          111.72,
+          111.72
+        ],
+        "font": 15
+      },
+      "mark-kind": {
+        "box": [
+          120.5,
+          -3,
+          192,
+          44
+        ],
+        "font": 23
+      },
+      "quality": {
+        "box": [
+          134.5,
+          48,
+          164,
+          31
+        ],
+        "font": 22
+      },
+      "mark-scope": {
+        "box": [
+          118,
+          227,
+          197,
+          45
+        ],
+        "font": 23
+      },
+      "name": {
+        "box": [
+          17.32,
+          277,
+          398.36,
+          61
+        ],
+        "font": 40
+      },
+      "effect": {
+        "box": [
+          45.47,
+          342,
+          342.06,
+          63
+        ],
+        "font": 28
+      },
+      "description": {
+        "box": [
+          45.47,
+          404,
+          342.06,
+          116
+        ],
+        "font": 23.5
+      },
+      "notes": {
+        "box": [
+          38.98,
+          520,
+          355.05,
+          34
+        ],
+        "font": 19
+      },
+      "cta": {
+        "box": [
+          92.5,
+          564,
+          248,
+          61
+        ],
+        "font": 28
+      }
+    },
+    "archer": {
+      "illustration": {
+        "box": [
+          17.32,
+          24,
+          398.36,
+          265
+        ],
+        "font": 15
+      },
+      "crest": {
+        "box": [
+          102.49,
+          74.41,
+          228,
+          167.19
+        ],
+        "font": 15
+      },
+      "art": {
+        "box": [
+          160.63,
+          102.14,
+          111.72,
+          111.72
+        ],
+        "font": 15
+      },
+      "mark-kind": {
+        "box": [
+          120.5,
+          -3,
+          192,
+          44
+        ],
+        "font": 23
+      },
+      "quality": {
+        "box": [
+          134.5,
+          48,
+          164,
+          31
+        ],
+        "font": 22
+      },
+      "mark-scope": {
+        "box": [
+          118,
+          227,
+          197,
+          45
+        ],
+        "font": 23
+      },
+      "name": {
+        "box": [
+          17.32,
+          277,
+          398.36,
+          61
+        ],
+        "font": 40
+      },
+      "effect": {
+        "box": [
+          45.47,
+          342,
+          342.06,
+          63
+        ],
+        "font": 28
+      },
+      "description": {
+        "box": [
+          45.47,
+          404,
+          342.06,
+          116
+        ],
+        "font": 23.5
+      },
+      "notes": {
+        "box": [
+          38.98,
+          520,
+          355.05,
+          34
+        ],
+        "font": 19
+      },
+      "cta": {
+        "box": [
+          92.5,
+          564,
+          248,
+          61
+        ],
+        "font": 28
+      }
+    }
+  },
+  "sprites": {
+    "header": {
+      "size": [
+        904,
+        145
+      ],
+      "parts": [
+        {
+          "id": "heading/tail",
+          "box": [
+            5,
+            18,
+            215,
+            127
+          ]
+        },
+        {
+          "id": "heading/tail",
+          "box": [
+            684,
+            18,
+            215,
+            127
+          ],
+          "mirror": true
+        },
+        {
+          "id": "heading/cloth",
+          "box": [
+            98,
+            4,
+            708,
+            136
+          ]
+        },
+        {
+          "id": "heading/weave",
+          "box": [
+            98,
+            4,
+            708,
+            136
+          ]
+        },
+        {
+          "id": "heading/edge",
+          "box": [
+            98,
+            4,
+            708,
+            136
+          ]
+        },
+        {
+          "id": "heading/axe",
+          "box": [
+            25,
+            -10,
+            150,
+            150
+          ]
+        },
+        {
+          "id": "heading/axe",
+          "box": [
+            729,
+            -10,
+            150,
+            150
+          ],
+          "mirror": true
+        }
+      ]
+    },
+    "flag": {
+      "size": [
+        430,
+        670
+      ],
+      "parts": [
+        {
+          "id": "cloth/{tone}",
+          "box": [
+            0,
+            0,
+            430,
+            670
+          ]
+        },
+        {
+          "id": "surface/weave",
+          "box": [
+            0,
+            0,
+            430,
+            670
+          ]
+        },
+        {
+          "id": "trim/outer",
+          "box": [
+            0,
+            0,
+            430,
+            670
+          ]
+        },
+        {
+          "id": "stitch/{tone}",
+          "box": [
+            0,
+            0,
+            430,
+            670
+          ]
+        },
+        {
+          "id": "body/{tone}",
+          "box": [
+            28,
+            259,
+            374,
+            382
+          ]
+        },
+        {
+          "id": "trim/text",
+          "box": [
+            28,
+            259,
+            374,
+            382
+          ]
+        },
+        {
+          "id": "surface/hatch",
+          "box": [
+            28,
+            259,
+            374,
+            382
+          ]
+        },
+        {
+          "id": "trim/pole",
+          "box": [
+            0,
+            8,
+            430,
+            25
+          ]
+        },
+        {
+          "id": "trim/loop",
+          "box": [
+            52,
+            2,
+            39,
+            47
+          ]
+        },
+        {
+          "id": "trim/loop",
+          "box": [
+            339,
+            2,
+            39,
+            47
+          ],
+          "mirror": true
+        },
+        {
+          "id": "trim/pin",
+          "box": [
+            62,
+            13,
+            18,
+            18
+          ]
+        },
+        {
+          "id": "trim/pin",
+          "box": [
+            350,
+            13,
+            18,
+            18
+          ],
+          "mirror": true
+        },
+        {
+          "id": "trim/end",
+          "box": [
+            0,
+            8,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "trim/end",
+          "box": [
+            406,
+            8,
+            24,
+            24
+          ],
+          "mirror": true
+        },
+        {
+          "id": "trim/socket",
+          "box": [
+            198,
+            618,
+            34,
+            34
+          ]
+        },
+        {
+          "id": "jewel/{tone}",
+          "box": [
+            204,
+            624,
+            22,
+            22
+          ]
+        }
+      ]
+    },
+    "name": {
+      "size": [
+        400,
+        61
+      ],
+      "parts": [
+        {
+          "id": "name/{tone}",
+          "box": [
+            0,
+            0,
+            400,
+            61
+          ]
+        },
+        {
+          "id": "name/end",
+          "box": [
+            0,
+            0,
+            131,
+            61
+          ]
+        },
+        {
+          "id": "name/end",
+          "box": [
+            269,
+            0,
+            131,
+            61
+          ],
+          "mirror": true
+        },
+        {
+          "id": "rule/name",
+          "box": [
+            0,
+            0,
+            400,
+            3
+          ]
+        },
+        {
+          "id": "rule/name",
+          "box": [
+            0,
+            58,
+            400,
+            3
+          ]
+        }
+      ]
+    },
+    "field": {
+      "size": [
+        430,
+        265
+      ],
+      "parts": [
+        {
+          "id": "fold/{tone}",
+          "box": [
+            0,
+            0,
+            430,
+            265
+          ]
+        },
+        {
+          "id": "halo/{tone}",
+          "box": [
+            88,
+            15,
+            254,
+            254
+          ]
+        },
+        {
+          "id": "rays/{tone}",
+          "box": [
+            0,
+            0,
+            430,
+            265
+          ]
+        },
+        {
+          "id": "light/bloom",
+          "box": [
+            89,
+            2,
+            252,
+            252
+          ]
+        }
+      ]
+    },
+    "medal": {
+      "size": [
+        300,
+        220
+      ],
+      "parts": [
+        {
+          "id": "medal/wing",
+          "box": [
+            0,
+            20,
+            94,
+            122
+          ]
+        },
+        {
+          "id": "medal/wing",
+          "box": [
+            206,
+            20,
+            94,
+            122
+          ],
+          "mirror": true
+        },
+        {
+          "id": "wing/{tone}",
+          "box": [
+            11,
+            44,
+            80,
+            78
+          ]
+        },
+        {
+          "id": "wing/{tone}",
+          "box": [
+            209,
+            44,
+            80,
+            78
+          ],
+          "mirror": true
+        },
+        {
+          "id": "medal/aura",
+          "box": [
+            44,
+            4,
+            212,
+            212
+          ]
+        },
+        {
+          "id": "medal/ring",
+          "box": [
+            54,
+            14,
+            192,
+            192
+          ]
+        },
+        {
+          "id": "center/{tone}",
+          "box": [
+            64,
+            24,
+            172,
+            172
+          ]
+        },
+        {
+          "id": "medal/light",
+          "box": [
+            77,
+            39,
+            146,
+            146
+          ]
+        },
+        {
+          "id": "medal/bolts",
+          "box": [
+            56,
+            16,
+            188,
+            188
+          ]
+        },
+        {
+          "id": "medal/glint",
+          "box": [
+            76,
+            28,
+            30,
+            32
+          ]
+        }
+      ]
+    },
+    "compact": {
+      "size": [
+        487,
+        317
+      ],
+      "parts": [
+        {
+          "id": "compact/rim-{tone}",
+          "box": [
+            0,
+            0,
+            487,
+            317
+          ]
+        },
+        {
+          "id": "compact/fill-{tone}",
+          "box": [
+            0,
+            0,
+            487,
+            317
+          ]
+        },
+        {
+          "id": "compact/line",
+          "box": [
+            0,
+            0,
+            487,
+            317
+          ]
+        },
+        {
+          "id": "compact/stitch",
+          "box": [
+            0,
+            0,
+            487,
+            317
+          ]
+        }
+      ]
+    },
+    "action": {
+      "size": [
+        310,
+        86
+      ],
+      "parts": [
+        {
+          "id": "button/rim",
+          "box": [
+            0,
+            0,
+            310,
+            86
+          ]
+        },
+        {
+          "id": "button/{mat}",
+          "box": [
+            0,
+            0,
+            310,
+            86
+          ]
+        },
+        {
+          "id": "button/bevel",
+          "box": [
+            0,
+            0,
+            310,
+            86
+          ]
+        }
+      ]
+    },
+    "select": {
+      "size": [
+        262,
+        65
+      ],
+      "parts": [
+        {
+          "id": "select/rim",
+          "box": [
+            0,
+            0,
+            262,
+            65
+          ]
+        },
+        {
+          "id": "select/fill",
+          "box": [
+            0,
+            0,
+            262,
+            65
+          ]
+        },
+        {
+          "id": "select/highlight",
+          "box": [
+            12,
+            7,
+            238,
+            16
+          ]
+        },
+        {
+          "id": "select/stud",
+          "box": [
+            18,
+            24,
+            16,
+            16
+          ]
+        },
+        {
+          "id": "select/stud",
+          "box": [
+            228,
+            24,
+            16,
+            16
+          ],
+          "mirror": true
+        }
+      ]
+    },
+    "kind": {
+      "size": [
+        188,
+        44
+      ],
+      "parts": [
+        {
+          "id": "folds/{mat}",
+          "box": [
+            -15,
+            6,
+            41,
+            34
+          ]
+        },
+        {
+          "id": "folds/{mat}",
+          "box": [
+            162,
+            6,
+            41,
+            34
+          ],
+          "mirror": true
+        },
+        {
+          "id": "label/kind-rim",
+          "box": [
+            0,
+            0,
+            188,
+            44
+          ]
+        },
+        {
+          "id": "label/{mat}",
+          "box": [
+            0,
+            0,
+            188,
+            44
+          ]
+        },
+        {
+          "id": "label/shine",
+          "box": [
+            20,
+            6,
+            148,
+            2
+          ]
+        },
+        {
+          "id": "label/pin",
+          "box": [
+            169,
+            16,
+            12,
+            12
+          ]
+        }
+      ]
+    },
+    "scope": {
+      "size": [
+        232,
+        44
+      ],
+      "parts": [
+        {
+          "id": "folds/{mat}",
+          "box": [
+            -15,
+            6,
+            41,
+            34
+          ]
+        },
+        {
+          "id": "folds/{mat}",
+          "box": [
+            206,
+            6,
+            41,
+            34
+          ],
+          "mirror": true
+        },
+        {
+          "id": "label/scope-rim",
+          "box": [
+            0,
+            0,
+            232,
+            44
+          ]
+        },
+        {
+          "id": "label/{mat}",
+          "box": [
+            0,
+            0,
+            232,
+            44
+          ]
+        },
+        {
+          "id": "label/shine",
+          "box": [
+            16,
+            6,
+            200,
+            2
+          ]
+        },
+        {
+          "id": "label/pin",
+          "box": [
+            213,
+            16,
+            12,
+            12
+          ]
+        }
+      ]
+    }
+  },
+  "offers": [
+    {
+      "id": "berserker",
+      "type": "path",
+      "icon": "portraits/Berserker",
+      "scope": "category/axes",
+      "badge": "Урон",
+      "material": "red"
+    },
+    {
+      "id": "guardian",
+      "type": "path",
+      "icon": "portraits/Guardian",
+      "scope": "category/shield",
+      "badge": "Защита",
+      "material": "blue"
+    },
+    {
+      "id": "thrower",
+      "type": "path",
+      "icon": "portraits/Thrower",
+      "scope": "category/range",
+      "badge": "Дальность",
+      "material": "green"
+    },
+    {
+      "id": "sniper",
+      "type": "path",
+      "icon": "portraits/Sniper",
+      "scope": "category/axes",
+      "badge": "Урон",
+      "material": "violet"
+    },
+    {
+      "id": "scout",
+      "type": "path",
+      "icon": "portraits/Scout",
+      "scope": "category/arrows",
+      "badge": "Стрелы",
+      "material": "jade"
+    },
+    {
+      "id": "dash",
+      "type": "once",
+      "icon": "once/dash",
+      "scope": "category/wing",
+      "badge": "Ловкость",
+      "material": "green"
+    },
+    {
+      "id": "ward",
+      "type": "once",
+      "icon": "once/ward",
+      "scope": "category/shield",
+      "badge": "Защита",
+      "material": "blue"
+    },
+    {
+      "id": "strike",
+      "type": "once",
+      "icon": "once/strike",
+      "scope": "category/axes",
+      "badge": "Урон",
+      "material": "orange"
+    },
+    {
+      "id": "gold",
+      "type": "once",
+      "icon": "once/gold",
+      "scope": "once/gold",
+      "badge": "Сокровища",
+      "material": "common"
+    },
+    {
+      "id": "power",
+      "type": "once",
+      "icon": "once/power",
+      "scope": "category/axes",
+      "badge": "Урон",
+      "material": "orange"
+    },
+    {
+      "id": "heal2",
+      "type": "once",
+      "icon": "upgrades/heart",
+      "scope": "category/heart",
+      "badge": "Здоровье",
+      "material": "red"
+    },
+    {
+      "id": "heal3",
+      "type": "once",
+      "icon": "upgrades/heart",
+      "scope": "category/heart",
+      "badge": "Здоровье",
+      "material": "red"
+    },
+    {
+      "id": "heal4",
+      "type": "once",
+      "icon": "upgrades/heart",
+      "scope": "category/heart",
+      "badge": "Здоровье",
+      "material": "red"
+    },
+    {
+      "id": "heart",
+      "type": "boost",
+      "icon": "upgrades/heart",
+      "scope": "category/heart",
+      "badge": "Здоровье",
+      "material": "red"
+    },
+    {
+      "id": "edge",
+      "type": "boost",
+      "icon": "upgrades/edge-axe",
+      "bow": "upgrades/edge-bow",
+      "scope": "category/axes",
+      "badge": "Урон",
+      "material": "orange"
+    },
+    {
+      "id": "roger",
+      "type": "boost",
+      "icon": "upgrades/roger",
+      "scope": "upgrades/roger",
+      "badge": "Помощник",
+      "material": "violet"
+    },
+    {
+      "id": "armor",
+      "type": "boost",
+      "icon": "upgrades/armor",
+      "scope": "category/shield",
+      "badge": "Защита",
+      "material": "blue"
+    },
+    {
+      "id": "fury1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/fury",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "fury2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/fury",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "guard1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/guard",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "guard2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/guard",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "riposte1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/riposte",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "riposte2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/riposte",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "bastion1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/bastion",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "bastion2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/bastion",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "swing1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/swing",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "swing2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/swing",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "agility1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/agility",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "agility2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/agility",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "agility3",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/agility",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "agility4",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/agility",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "ambush1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/ambush",
+      "scope": "portraits/Sniper",
+      "badge": "Путь Снайпера",
+      "material": "violet"
+    },
+    {
+      "id": "ambush2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/ambush",
+      "scope": "portraits/Sniper",
+      "badge": "Путь Снайпера",
+      "material": "violet"
+    },
+    {
+      "id": "quiver1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/quiver",
+      "scope": "portraits/Sniper",
+      "badge": "Путь Снайпера",
+      "material": "violet"
+    },
+    {
+      "id": "quiver2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/quiver",
+      "scope": "portraits/Sniper",
+      "badge": "Путь Снайпера",
+      "material": "violet"
+    },
+    {
+      "id": "movingShot1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/movingShot",
+      "scope": "portraits/Scout",
+      "badge": "Путь Следопыта",
+      "material": "jade"
+    },
+    {
+      "id": "movingShot2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/movingShot",
+      "scope": "portraits/Scout",
+      "badge": "Путь Следопыта",
+      "material": "jade"
+    },
+    {
+      "id": "haste1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/haste",
+      "scope": "portraits/Scout",
+      "badge": "Путь Следопыта",
+      "material": "jade"
+    },
+    {
+      "id": "haste2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/haste",
+      "scope": "portraits/Scout",
+      "badge": "Путь Следопыта",
+      "material": "jade"
+    },
+    {
+      "id": "feat.Pierce",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Pierce",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Pierce",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Pierce",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Pierce",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Pierce",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Breath",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Breath",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Breath",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Breath",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Breath",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Breath",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Gather",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Gather",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Gather",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Gather",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Gather",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Gather",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Finish",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Finish",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Finish",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Finish",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Finish",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Finish",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Cover",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Cover",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Cover",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Cover",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Cover",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Cover",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Retreat",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Retreat",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Retreat",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Retreat",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Retreat",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Retreat",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Intercept",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Intercept",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Intercept",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Intercept",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Intercept",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Intercept",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Intercept",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Intercept",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Split",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Split",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Split",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Split",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Split",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Split",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Split",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Split",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Stock",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Stock",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Stock",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Stock",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Stock",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Stock",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Charge",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Charge",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Charge",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Charge",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Charge",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Charge",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Charge",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Charge",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Roll",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Roll",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Roll",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Roll",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Wall",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Wall",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Wall",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Wall",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Wall",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Wall",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Wall",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Wall",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Chase",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Chase",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Chase",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Chase",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Chase",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Chase",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Chase",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Chase",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Disarm",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Disarm",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Disarm",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Disarm",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Disarm",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Disarm",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Thorns",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Thorns",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Thorns",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Thorns",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Thorns",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Thorns",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Thorns",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Thorns",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Dent",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Dent",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Dent",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Dent",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Dent",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Dent",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Skin",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Skin",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Skin",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Skin",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Skin",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Skin",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Skin",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Skin",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Chime",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Chime",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Chime",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Chime",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Chime",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Chime",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Chime",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Chime",
+      "scope": "portraits/Guardian",
+      "badge": "Путь Стража",
+      "material": "blue"
+    },
+    {
+      "id": "feat.Crowd",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Crowd",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Crowd",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Crowd",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Crowd",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Crowd",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Crowd",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Crowd",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Grit",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Grit",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Grit",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Grit",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Grit",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Grit",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Press",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Press",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Press",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Press",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Press",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Press",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Press",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Press",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Overflow",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Overflow",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Overflow",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Overflow",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Overflow",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Overflow",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Overflow",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Overflow",
+      "scope": "portraits/Berserker",
+      "badge": "Путь Берсерка",
+      "material": "red"
+    },
+    {
+      "id": "feat.Pin",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Pin",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Pin",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Pin",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Rest",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Rest",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Rest",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Rest",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Rest",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Rest",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Chips",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Chips",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Chips",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Chips",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Chips",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Chips",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Bounce",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Bounce",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Bounce",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Bounce",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Bounce",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Bounce",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Push",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Push",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Push",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Push",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Push",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Push",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Push",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Push",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Barrel",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Barrel",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Barrel",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/Barrel",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Barrel",
+      "rank": 3,
+      "type": "talent",
+      "icon": "talents/Barrel",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.Barrel",
+      "rank": 4,
+      "type": "talent",
+      "icon": "talents/Barrel",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "feat.ReturnHit",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/ReturnHit",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "feat.Hook",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/Hook",
+      "scope": "portraits/Thrower",
+      "badge": "Путь Метателя",
+      "material": "green"
+    },
+    {
+      "id": "speed1",
+      "rank": 1,
+      "type": "talent",
+      "icon": "talents/speed",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    },
+    {
+      "id": "speed2",
+      "rank": 2,
+      "type": "talent",
+      "icon": "talents/speed",
+      "scope": "portraits/Common",
+      "badge": "Общие",
+      "material": "common"
+    }
+  ],
+  "links": {
+    "2": [
+      {
+        "anchor": [
+          221,
+          249
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            403.28,
+            366
+          ],
+          [
+            221,
+            165
+          ],
+          [
+            221,
+            249
+          ]
+        ],
+        "rect": [
+          213,
+          157,
+          310,
+          217
+        ],
+        "prefix": "links/2/01"
+      },
+      {
+        "anchor": [
+          809,
+          249
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            626.72,
+            366
+          ],
+          [
+            809,
+            165
+          ],
+          [
+            809,
+            249
+          ]
+        ],
+        "rect": [
+          507,
+          157,
+          310,
+          217
+        ],
+        "prefix": "links/2/02"
+      }
+    ],
+    "6": [
+      {
+        "anchor": [
+          176,
+          169
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            386.18,
+            174
+          ],
+          [
+            176,
+            258
+          ],
+          [
+            176,
+            169
+          ]
+        ],
+        "rect": [
+          168,
+          161,
+          355,
+          113
+        ],
+        "prefix": "links/6/01"
+      },
+      {
+        "anchor": [
+          372,
+          86
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            460.66,
+            174
+          ],
+          [
+            372,
+            175
+          ],
+          [
+            372,
+            86
+          ]
+        ],
+        "rect": [
+          364,
+          78,
+          159,
+          196
+        ],
+        "prefix": "links/6/02"
+      },
+      {
+        "anchor": [
+          658,
+          86
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            569.34,
+            174
+          ],
+          [
+            658,
+            175
+          ],
+          [
+            658,
+            86
+          ]
+        ],
+        "rect": [
+          507,
+          78,
+          159,
+          196
+        ],
+        "prefix": "links/6/03"
+      },
+      {
+        "anchor": [
+          854,
+          169
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            643.82,
+            174
+          ],
+          [
+            854,
+            258
+          ],
+          [
+            854,
+            169
+          ]
+        ],
+        "rect": [
+          507,
+          161,
+          355,
+          113
+        ],
+        "prefix": "links/6/04"
+      },
+      {
+        "anchor": [
+          228,
+          383
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            405.94,
+            366
+          ],
+          [
+            228,
+            299
+          ],
+          [
+            228,
+            383
+          ]
+        ],
+        "rect": [
+          220,
+          258,
+          303,
+          133
+        ],
+        "prefix": "links/6/05"
+      },
+      {
+        "anchor": [
+          802,
+          383
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            624.06,
+            366
+          ],
+          [
+            802,
+            299
+          ],
+          [
+            802,
+            383
+          ]
+        ],
+        "rect": [
+          507,
+          258,
+          303,
+          133
+        ],
+        "prefix": "links/6/06"
+      }
+    ],
+    "8": [
+      {
+        "anchor": [
+          109,
+          141
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            360.72,
+            174
+          ],
+          [
+            109,
+            230
+          ],
+          [
+            109,
+            141
+          ]
+        ],
+        "rect": [
+          101,
+          133,
+          422,
+          141
+        ],
+        "prefix": "links/8/01"
+      },
+      {
+        "anchor": [
+          327,
+          84
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            443.56,
+            174
+          ],
+          [
+            327,
+            173
+          ],
+          [
+            327,
+            84
+          ]
+        ],
+        "rect": [
+          319,
+          76,
+          204,
+          198
+        ],
+        "prefix": "links/8/02"
+      },
+      {
+        "anchor": [
+          703,
+          84
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            586.44,
+            174
+          ],
+          [
+            703,
+            173
+          ],
+          [
+            703,
+            84
+          ]
+        ],
+        "rect": [
+          507,
+          76,
+          204,
+          198
+        ],
+        "prefix": "links/8/03"
+      },
+      {
+        "anchor": [
+          921,
+          141
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            669.28,
+            174
+          ],
+          [
+            921,
+            230
+          ],
+          [
+            921,
+            141
+          ]
+        ],
+        "rect": [
+          507,
+          133,
+          422,
+          141
+        ],
+        "prefix": "links/8/04"
+      },
+      {
+        "anchor": [
+          121,
+          344
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            365.28,
+            366
+          ],
+          [
+            121,
+            260
+          ],
+          [
+            121,
+            344
+          ]
+        ],
+        "rect": [
+          113,
+          252,
+          410,
+          122
+        ],
+        "prefix": "links/8/05"
+      },
+      {
+        "anchor": [
+          337,
+          408
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            447.36,
+            366
+          ],
+          [
+            337,
+            324
+          ],
+          [
+            337,
+            408
+          ]
+        ],
+        "rect": [
+          329,
+          258,
+          194,
+          158
+        ],
+        "prefix": "links/8/06"
+      },
+      {
+        "anchor": [
+          693,
+          408
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            582.64,
+            366
+          ],
+          [
+            693,
+            324
+          ],
+          [
+            693,
+            408
+          ]
+        ],
+        "rect": [
+          507,
+          258,
+          194,
+          158
+        ],
+        "prefix": "links/8/07"
+      },
+      {
+        "anchor": [
+          909,
+          344
+        ],
+        "cubic": [
+          [
+            515,
+            266
+          ],
+          [
+            664.72,
+            366
+          ],
+          [
+            909,
+            260
+          ],
+          [
+            909,
+            344
+          ]
+        ],
+        "rect": [
+          507,
+          252,
+          410,
+          122
+        ],
+        "prefix": "links/8/08"
+      }
+    ]
+  },
+  "linkRule": {
+    "space": [
+      1030,
+      550
+    ],
+    "base": "wood",
+    "inactive": "amber",
+    "active": "mint",
+    "visibleIn": "UI-06"
+  },
+  "blankPixels": {
+    "Flag/grey": [
+      860,
+      1340
+    ],
+    "Medal/grey": [
+      600,
+      440
+    ],
+    "Ribbon/grey": [
+      800,
+      122
+    ],
+    "Tall/grey": [
+      866,
+      1340
+    ],
+    "Compact/grey": [
+      974,
+      640
+    ],
+    "Flag/green": [
+      860,
+      1340
+    ],
+    "Medal/green": [
+      600,
+      440
+    ],
+    "Ribbon/green": [
+      800,
+      122
+    ],
+    "Tall/green": [
+      866,
+      1340
+    ],
+    "Compact/green": [
+      974,
+      640
+    ],
+    "Flag/blue": [
+      860,
+      1340
+    ],
+    "Medal/blue": [
+      600,
+      440
+    ],
+    "Ribbon/blue": [
+      800,
+      122
+    ],
+    "Tall/blue": [
+      866,
+      1340
+    ],
+    "Compact/blue": [
+      974,
+      640
+    ],
+    "Flag/violet": [
+      860,
+      1340
+    ],
+    "Medal/violet": [
+      600,
+      440
+    ],
+    "Ribbon/violet": [
+      800,
+      122
+    ],
+    "Tall/violet": [
+      866,
+      1340
+    ],
+    "Compact/violet": [
+      974,
+      640
+    ],
+    "Flag/red": [
+      860,
+      1340
+    ],
+    "Medal/red": [
+      600,
+      440
+    ],
+    "Ribbon/red": [
+      800,
+      122
+    ],
+    "Tall/red": [
+      866,
+      1340
+    ],
+    "Compact/red": [
+      974,
+      640
+    ],
+    "Flag/jade": [
+      860,
+      1340
+    ],
+    "Medal/jade": [
+      600,
+      440
+    ],
+    "Ribbon/jade": [
+      800,
+      122
+    ],
+    "Tall/jade": [
+      866,
+      1340
+    ],
+    "Compact/jade": [
+      974,
+      640
+    ],
+    "Header": [
+      1808,
+      310
+    ],
+    "Type/talent": [
+      440,
+      88
+    ],
+    "Type/once": [
+      440,
+      88
+    ],
+    "Type/boost": [
+      440,
+      88
+    ],
+    "Type/path": [
+      440,
+      88
+    ],
+    "Scope/red": [
+      528,
+      88
+    ],
+    "Scope/blue": [
+      528,
+      88
+    ],
+    "Scope/green": [
+      528,
+      88
+    ],
+    "Scope/violet": [
+      528,
+      88
+    ],
+    "Scope/jade": [
+      528,
+      88
+    ],
+    "Scope/common": [
+      528,
+      88
+    ],
+    "Scope/orange": [
+      528,
+      88
+    ],
+    "Action/dark": [
+      620,
+      172
+    ],
+    "Action/teal": [
+      620,
+      172
+    ],
+    "Select/normal": [
+      524,
+      130
+    ],
+    "Select/hover": [
+      524,
+      130
+    ],
+    "Select/press": [
+      524,
+      130
+    ],
+    "Select/taken": [
+      524,
+      130
+    ],
+    "Select/muted": [
+      524,
+      130
+    ]
+  }
+}

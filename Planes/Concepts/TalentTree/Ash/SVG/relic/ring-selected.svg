@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 150 150" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="rim" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffbe"/><stop offset=".35" stop-color="#ffce43"/><stop offset=".70" stop-color="#d16a11"/><stop offset="1" stop-color="#ffe267"/></linearGradient></defs>
+<path d="M75 0a75 75 0 1 1 0 150a75 75 0 1 1 0 -150Z M75 6.5a68.5 68.5 0 1 1 0 137a68.5 68.5 0 1 1 0 -137Z" fill="url(#rim)" stroke="none" stroke-width="0" fill-rule="evenodd"/>
+</svg>

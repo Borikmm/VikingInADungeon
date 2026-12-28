@@ -2,6 +2,8 @@
 
 [Указатель](README.md) · [Бой и таланты](combat.md) · [Обучение](tutorial.md) · [Проверки](checks.md)
 
+В [UI-07](../Дизайн.md#ui-07) утверждены «Знамёна» № 3 с меткой № 1 «Тип сверху». Подготовлены [спрайты и инструкция](../Concepts/FloorRewards/Banners/Top/README.md), [пример сборки](../Concepts/FloorRewards/Banners/Top/index.html) и [разметка](../Concepts/FloorRewards/Banners/Top/Layout.json). Это макет вне Unity. Сейчас FitRow сохраняет одну строку, а вариант на пять и шесть карт в два ряда показан только в макете. Ниже описана действующая реализация.
+
 ## Когда появляются карты
 
 [MSManager](../../Assets/Resources/Scripts/MainScene/MSManager.cs) передаёт в [VikingRewardsManager](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/Managers/VikingRewardsManager.cs) номер зачищенного этажа. После победы над боссом на 20-м или 50-м этаже герой продолжает вылазку, на 100-м решает, идти ли дальше. После третьего этажа Викинг сначала узнаёт про бросок. После четвёртого этажа предлагается только путь. Для Викинга есть три пути, для Лучника два. Прибавка `path.weapon` у Метателя действует только при броске. Это условие указано в заголовке выбора пути, на карте Метателя и в [памятке](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/PathGuide.cs).
