@@ -156,7 +156,7 @@ internal static class EnemyArt
                 pixels[y * width + x] = pixel(x - width / 2, y - height / 2);
             }
         }
-        var texture = new Texture2D(width, height, TextureFormat.RGBA32, true) { filterMode = FilterMode.Point };
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, true);
         texture.wrapMode = TextureWrapMode.Clamp;
         texture.SetPixels32(pixels);
         texture.Apply(true, true);

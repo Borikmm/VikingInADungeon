@@ -106,7 +106,7 @@ internal static class DeathArt
             }
         }
 
-        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
         texture.wrapMode = TextureWrapMode.Clamp;
         texture.SetPixels32(pixels);
         var sprite = Sprite.Create(texture, new Rect(0, 0, width, height), Vector2.one * 0.5f,

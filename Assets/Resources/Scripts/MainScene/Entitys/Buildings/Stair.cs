@@ -49,7 +49,7 @@ public class Stair : BaseBuilding
                 _ => new Color32(255, 249, 183, 255)
             };
         }
-        var texture = new Texture2D(width, height, TextureFormat.RGBA32, true) { filterMode = FilterMode.Point };
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, true);
         texture.wrapMode = TextureWrapMode.Clamp;
         texture.SetPixels32(pixels);
         texture.Apply(true, true);

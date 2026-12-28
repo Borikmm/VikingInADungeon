@@ -22,7 +22,7 @@ internal static class MageFlame
         var atlas = new Texture2D(Width, Height * Frames, TextureFormat.RGBA32, false)
         {
             wrapMode = TextureWrapMode.Clamp,
-            filterMode = FilterMode.Point
+            filterMode = FilterMode.Bilinear
         };
         var pixels = new Color32[Width * Height * Frames];
         for (int i = 0; i < Frames; i++)
