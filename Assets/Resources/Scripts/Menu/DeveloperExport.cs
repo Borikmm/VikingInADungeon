@@ -14,7 +14,7 @@ internal static class DeveloperExport
     private static void Refresh()
     {
         AssetDatabase.Refresh();
-        var directory = Path.GetFullPath(Path.Combine(Application.dataPath, "../Planes/Talents24"));
+        var directory = Path.GetFullPath(Path.Combine(Application.dataPath, "../docs/Talents24"));
         Write(directory, Export());
         Debug.Log($"Данные талантов выгружены в {Path.Combine(directory, "talents.js")}");
     }

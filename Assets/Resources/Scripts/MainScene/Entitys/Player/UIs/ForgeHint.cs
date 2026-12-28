@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// UI-03. Coordinates follow the top-left origin in Planes/Concepts/Tooltips/Forge.
+// UI-03. Coordinates follow the top-left origin in docs/concepts/Tooltips/Forge.
 // All pieces are separate sprites. The TMP labels determine the final size of the frame.
 internal sealed class ForgeHint : MonoBehaviour
 {

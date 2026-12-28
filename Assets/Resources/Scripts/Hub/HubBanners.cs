@@ -15,7 +15,7 @@ internal static class HubBanners
     internal static readonly Color Cream = new Color32(255, 247, 226, 255);
     internal static readonly Color Gold = new Color32(255, 237, 145, 255);
 
-    // Bottom-left pixel coordinates from Planes/Concepts/HubInventory/Banners/atlas.cjs.
+    // Bottom-left pixel coordinates from docs/concepts/HubInventory/Banners/atlas.cjs.
     private static readonly Rect[] Regions =
     {
         new(1530, 190, 260, 96), // Gold

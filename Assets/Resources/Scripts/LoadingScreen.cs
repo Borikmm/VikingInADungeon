@@ -25,7 +25,7 @@ internal sealed class LoadingScreen : MonoBehaviour
         return screen;
     }
 
-    // Same drawing and layout as the initial browser load. See Planes/Concepts/loading.cjs.
+    // Same drawing and layout as the initial browser load. See docs/concepts/loading.cjs.
     private void Draw()
     {
         var background = Picture("LoadingBackdrop", 0, 914, 14, 96, 96);

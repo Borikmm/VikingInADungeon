@@ -1,9 +1,9 @@
 'use strict';
-// The Unity export belongs to Planes. Only read data, never evaluate its script.
+// The Unity export belongs to docs/Talents24. Only read data, never evaluate its script.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const from = path.resolve(__dirname, '../../Planes/Talents24/talents.js');
+const from = path.resolve(__dirname, '../../docs/Talents24/talents.js');
 const to = path.join(__dirname, 'catalog.js');
 
 function snapshot() {
