@@ -42,6 +42,8 @@
 
 Описания и числовые подстановки строят Feats.Info, VikingRewardsManager.TalentInfo и SpeedInfo. [DeveloperRules](../../Assets/Resources/Scripts/Menu/DeveloperRules.cs) поясняет порядок срабатываний и расчёты на выбранном ранге. При изменении механики нужно сверять эти пояснения с боевыми формулами. Вес вычисляет TalentOffers.Weight внутри пула талантов. Это относительный вес, вероятность конкретной карты зависит от других доступных карт и выбора пула.
 
-[Отдельный сайт](../Talents24/README.md) читает снимок тех же данных. После изменения баланса или описаний справочник обновляет [DeveloperExport](../../Assets/Resources/Scripts/Menu/DeveloperExport.cs) из меню Unity. [EditMode](../../Assets/Tests/EditMode/DeveloperTalentTests.cs) проверяет все узлы, подстановки и доступность. [PlayMode](../../Assets/Tests/PlayMode/TalentTreeFlowTests.cs) проверяет выбор рангов, исключения, замену навыка в развилке и фактические ранги героя после перехода в бой.
+После импорта изменений баланса или описаний в Unity выберите «Tools → Викинг → Обновить справочник талантов». [DeveloperExport](../../Assets/Resources/Scripts/Menu/DeveloperExport.cs) записывает карточки и значения каждого ранга в [talents.js](../Talents24/talents.js). Выгрузка нужна для сверки карты талантов и макетов древа. Если в проекте есть каталог `game design/talents`, сверку из корня проекта запускает `node "game design/talents/sync.cjs" --check`. Сайт YG-24 и его сервер удалены.
+
+[EditMode](../../Assets/Tests/EditMode/DeveloperTalentTests.cs) проверяет все узлы, подстановки и доступность. При `VIKING_TALENT_EXPORT=1` тест записывает отдельную копию в `Logs/yg24/talents.js`. [PlayMode](../../Assets/Tests/PlayMode/TalentTreeFlowTests.cs) проверяет выбор рангов, исключения, замену навыка в развилке и фактические ранги героя после перехода в бой.
 
 [Сценарии переключения профилей](../../Assets/Tests/PlayMode/DeveloperFlowTests.cs) · [Указатель](README.md)

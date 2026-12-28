@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
 
-// Статический справочник читает снимок тех же карточек, что и дерево тестового профиля.
+// Карта талантов и макеты древа используют один снимок карточек тестового профиля.
 internal static class DeveloperExport
 {
     [MenuItem("Tools/Викинг/Обновить справочник талантов")]
@@ -16,7 +16,7 @@ internal static class DeveloperExport
         AssetDatabase.Refresh();
         var directory = Path.GetFullPath(Path.Combine(Application.dataPath, "../Planes/Talents24"));
         Write(directory, Export());
-        Debug.Log($"Справочник талантов обновлён в {directory}");
+        Debug.Log($"Данные талантов выгружены в {Path.Combine(directory, "talents.js")}");
     }
 
     private static string Text(string value) => Regex.Replace(value ?? "", "<[^>]*>", "");

@@ -15,7 +15,7 @@ $env:VIKING_PLAYTEST_SEED = "1066"
 unity test "$PWD" --mode PlayMode --output "$play/result.xml" --timeout 900 --format json --non-interactive -- -logFile "$play/unity.log"
 Select-String -Path "$play/unity.log" -Pattern "^Playtest (victory|defeat)"
 Remove-Item Env:VIKING_TEST_IMAGES, Env:VIKING_FULL_PLAYTEST, Env:VIKING_PLAYTEST_SEED
-node --test Tests/WebGL/platform.test.cjs Planes/Builds14/study.test.cjs Planes/Talents24/catalog.test.cjs
+node --test Tests/WebGL/platform.test.cjs Planes/Builds14/study.test.cjs
 ```
 
 ## YG-24 · классы талантов, прогресс и толчки
@@ -23,7 +23,7 @@ node --test Tests/WebGL/platform.test.cjs Planes/Builds14/study.test.cjs Planes/
 - `SpriteImportTests` проверяет Point у загруженных текстур и импортёров. Из 102 исходных текстур 13 уже использовали Point. Остальные 89 и восемь генераторов обновлены.
 - `AchievementGoalFlowTests` сравнивает заголовок и дробь сообщения с правой панелью. `DungeonFlowTests` читает реплику из текущих данных Excel, проверяет длительность талантов и верхние углы печати относительно учебной рамки. `CampaignTests` требует обычную награду на третьем этаже и окно открытия на четвёртом. `DamageMedallionTests` проверяет шкалу при нуле, 250, 500 и последующих тратах.
 - `FieldFlowTests` измеряет положение подсказки рядом с руной щита. `FieldRegressionTests` проверяет обычную выплату за сброшенного врага, цикл редкого громилы, спасение храмом и имитацию возрождения на исходной клетке. [Симулятор](../EndlessReview.md) учитывает толчки и падения.
-- `SkillCopyTests` проверяет независимые описания рангов. `DeveloperTalentTests` проверяет экспорт. Для обновления тестового снимка в `Logs/yg24/talents.js` при запуске EditMode можно задать `VIKING_TALENT_EXPORT=1`. В редакторе для обновления сайта есть команда в меню «Tools → Викинг».
+- `SkillCopyTests` проверяет независимые описания рангов. `DeveloperTalentTests` проверяет экспорт. Для обновления тестового снимка в `Logs/yg24/talents.js` при запуске EditMode можно задать `VIKING_TALENT_EXPORT=1`. В редакторе для выгрузки данных талантов есть команда в меню «Tools → Викинг».
 - Проверки данных на пользовательских книгах прошли с 3 253 ключами и 121 описанием. 33 изменённых значения сохранены. Текст «Прыти» разложен по двум рангам, поэтому экспорт содержит 34 отличия от импорта книг Git. Контроль выполнен по значениям ключей и формулам.
 
 На Unity 6000.5.8f1 в `Logs/Tests/yg24-edit-final` прошли 178 из 178 EditMode. В полном прогоне `Logs/Tests/yg24-complete` после правок подсветки прошли 132 из 132 PlayMode, без пропусков. Seed 1066, 326 снимков. В промежуточных прогонах выявлены жёсткая привязка теста к старому тексту, пересечение с уроком брони, утечка тестовой рекламы и обращение к звуку после выгрузки. В `yg24-recheck` прошли все 6 повторных сценариев и в `yg24-frame` обе проверки урока и квеста.
