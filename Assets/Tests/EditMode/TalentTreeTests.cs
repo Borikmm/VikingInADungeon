@@ -223,11 +223,12 @@ namespace Viking.Tests
                 Assert.IsTrue((bool)learn.Invoke(skills, new[] { feat }));
             }
 
-            string[] Choices(int floor, string path = "None", bool barrel = false)
+            string[] Choices(int floor, string path = "None", bool barrel = false, string chosen = null)
             {
                 var role = Enum.Parse(Run.GetField("Path").FieldType, path);
+                var selected = Enum.Parse(Run.GetField("Path").FieldType, chosen ?? path);
                 var list = (IEnumerable)model.GetMethod("Available", Static)
-                    .Invoke(null, new object[] { floor, skills, role, barrel });
+                    .Invoke(null, new object[] { floor, skills, role, barrel, selected });
                 return list.Cast<object>().Select(x => x.ToString()).ToArray();
             }
 
@@ -249,6 +250,14 @@ namespace Viking.Tests
             Pick("Pierce");
             Pick("Pierce");
             CollectionAssert.DoesNotContain(Choices(13), "Pierce");
+            CollectionAssert.Contains(Choices(5, "Thrower"), "Bounce");
+            CollectionAssert.DoesNotContain(Choices(6, chosen: "Thrower"), "Split");
+            CollectionAssert.Contains(Choices(3), "Split");
+            Pick("Split");
+            CollectionAssert.Contains(Choices(6, chosen: "Berserker"), "Split");
+            CollectionAssert.DoesNotContain(Choices(6, chosen: "Thrower"), "Split");
+            var split = Enum.Parse(learn.GetParameters()[0].ParameterType, "Split");
+            Assert.AreEqual(1, skills.GetType().GetMethod("Rank").Invoke(skills, new[] { split }));
             Pick("Hook");
             Assert.AreEqual(4, Choices(5, "Thrower").Length);
             CollectionAssert.DoesNotContain(Choices(5, "Thrower"), "ReturnHit");

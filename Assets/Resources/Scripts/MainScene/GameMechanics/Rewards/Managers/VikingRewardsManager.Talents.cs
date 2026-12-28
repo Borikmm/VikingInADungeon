@@ -28,7 +28,7 @@ public partial class VikingRewardsManager
 
         void AddFeats(HeroPath path)
         {
-            foreach (var feat in TalentOffers.Available(Floor, build.Skills, path, FieldEvents.BarrelUnlocked))
+            foreach (var feat in TalentOffers.Available(Floor, build.Skills, path, FieldEvents.BarrelUnlocked, build.Path))
             {
                 int rank = build.Skills.Rank(feat) + 1;
                 var rarity = Feats.RarityOf(feat, rank);

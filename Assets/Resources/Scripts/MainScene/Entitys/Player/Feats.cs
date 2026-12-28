@@ -136,7 +136,7 @@ public static class Feats
             RewardCategory.Range, Rarity.Rare, new[] { 1, 2, 3 }, new[] { 2, 2, 3 }),
         // Push
         new("Толкнуть", "Толчок в упор",
-            "Ты можешь оттолкнуть соседнего врага на {2}.\nУрон — {0}.",
+            "Ты можешь оттолкнуть соседнего врага на {2}. В бездне он погибнет.\nУрон — {0}.",
             RewardCategory.Agility, Rarity.Unusual, new[] { 0, 1, 1, -1 }, new[] { 1, 1, 2, 2 }),
         // Barrel
         new("Бочка", "Удар по бочке",
@@ -168,6 +168,10 @@ public static class Feats
         _ => HeroPath.None
     };
 
+    // Исключение действует при выдаче наград, уже изученный ранг сохраняется.
+    internal static bool ExcludedFor(Feat feat, HeroPath path) =>
+        feat == Feat.Split && path == HeroPath.Thrower;
+
     public static string Id(Feat feat) => "feat." + feat;
     public static string Name(Feat feat) => DataBook.Text(Id(feat) + ".name", Rules[(int)feat].Name);
     public static int Max(Feat feat) => Rules[(int)feat].Uses.Length;
@@ -190,19 +194,20 @@ public static class Feats
         rank = Math.Clamp(rank, 1, Max(feat));
         int power = Power(feat, rank);
         int uses = Uses(feat, rank);
-        string pattern = DataBook.Text(Id(feat) + ".info", rule.Description);
+        string pattern = rule.Description;
         if (rank > 1 && feat == Feat.Pin)
         {
-            pattern = DataBook.Text("feat.pinPlus", "Если враг переживёт бросок, он и его сосед на 1 ход потеряют шаг, но смогут атаковать.");
+            pattern = "Если враг переживёт бросок, он и его сосед на 1 ход потеряют шаг, но смогут атаковать.";
         }
         if (rank > 1 && feat == Feat.Roll)
         {
-            pattern = DataBook.Text("feat.rollPlus", "«Шаг» позволяет перепрыгнуть через одного или двух врагов в ряд на свободную клетку за ними.");
+            pattern = "«Шаг» позволяет перепрыгнуть через одного или двух врагов в ряд на свободную клетку за ними.";
         }
         if (feat == Feat.Chime && power == 0)
         {
-            pattern = DataBook.Text("feat.chimeBase", "Если враг разобьёт последнее синее сердце, ты ударишь в ответ даже без раны.");
+            pattern = "Если враг разобьёт последнее синее сердце, ты ударишь в ответ даже без раны.";
         }
+        pattern = DataBook.Text(Id(feat) + ".info" + rank, pattern);
         string strength = power == -1 ? DataBook.Text("feat.half", "половина твоего здоровья, минимум 1") : power.ToString();
         string text = pattern.Replace("{0}", strength).Replace("{1}", uses.ToString());
         if (text.Contains("{2}"))

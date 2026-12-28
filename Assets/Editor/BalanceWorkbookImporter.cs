@@ -12,7 +12,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-[ScriptedImporter(3, "xlsx")]
+[ScriptedImporter(4, "xlsx")]
 public sealed class BalanceWorkbookImporter : ScriptedImporter
 {
     private const string Folder = "Assets/Resources/Баланс/";
@@ -32,7 +32,12 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
         try
         {
             var book = ScriptableObject.CreateInstance<DataBook>();
-            book.Fill(Read(context.assetPath));
+            var data = Read(context.assetPath, out bool legacy);
+            if (legacy)
+            {
+                context.LogImportWarning("Прежний формат Баланс.xlsx. Параметры загружены. Для редактирования описаний талантов обновите книги «Баланс» и «Тексты» вместе.");
+            }
+            book.Fill(data);
             context.AddObjectToAsset("data", book);
             context.SetMainObject(book);
         }
@@ -105,8 +110,11 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
         return XDocument.Load(xml, LoadOptions.PreserveWhitespace);
     }
 
-    public static Dictionary<string, string> Read(string path)
+    public static Dictionary<string, string> Read(string path) => Read(path, out _);
+
+    private static Dictionary<string, string> Read(string path, out bool legacy)
     {
+        legacy = false;
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
         var strings = zip.GetEntry("xl/sharedStrings.xml");
@@ -117,6 +125,7 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
             && e.FullName.EndsWith(".xml", StringComparison.Ordinal)))
         {
             string format = null;
+            bool legacyTalents = false;
             foreach (var row in Open(sheet).Descendants(X + "row"))
             {
                 var fields = new string[16];
@@ -148,6 +157,13 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                 if (id == "Код")
                 {
                     format = fields[2];
+                    legacyTalents = format switch
+                    {
+                        "Уровень" => fields[11] == "Источник" && fields[12] == null && fields[13] == null && fields[14] == null,
+                        "Редкость" => fields[9] == "Код 2" && fields[10] == null && fields[11] == null && fields[12] == null,
+                        _ => false
+                    };
+                    legacy |= legacyTalents;
                     continue;
                 }
                 string location = $"{sheet.Name}, строка {row.Attribute("r")?.Value}, {id}";
@@ -166,6 +182,20 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                     {
                         throw new InvalidDataException(location + " — пустое значение или дубликат.");
                     }
+                }
+                void Description(string key, string template, int count)
+                {
+                    // The talent formatter replaces only literal numbered tokens.
+                    string rest = template ?? "";
+                    for (int i = 0; i < count; i++)
+                    {
+                        rest = rest.Replace("{" + i + "}", "");
+                    }
+                    if (rest.Contains("{") || rest.Contains("}"))
+                    {
+                        throw new InvalidDataException(location + " — проверьте подстановки в описании таланта.");
+                    }
+                    Put(key, template);
                 }
                 switch (format)
                 {
@@ -199,6 +229,10 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                         Put(id + ".power" + level, Value(3, talent == Feat.Push ? -1 : 0, 999).ToString());
                         Put(id + ".uses" + level, Value(4, 0, 100).ToString());
                         Put(id + ".rarity" + level, Value(5, 1, 5).ToString());
+                        if (!legacyTalents)
+                        {
+                            Description(id + ".info" + level, fields[12], 4);
+                        }
                         break;
                     case "Текст":
                         string text = fields[2];
@@ -229,6 +263,11 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                             break;
                         }
                         Put("card." + id + ".rarity", Value(2, 1, 5).ToString());
+                        // Only talent rows have a substitution guide in M. Other card text stays in Тексты.xlsx.
+                        if (!legacyTalents && !string.IsNullOrWhiteSpace(fields[12]))
+                        {
+                            Description("card." + id + ".info", fields[10], fields[12].Contains("{0}") ? 1 : 0);
+                        }
                         if (!string.IsNullOrWhiteSpace(fields[8]))
                         {
                             Put(fields[8], Value(4, 1, 30).ToString());

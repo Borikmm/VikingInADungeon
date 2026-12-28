@@ -32,11 +32,11 @@ internal sealed class TalentOffers
         };
     }
 
-    internal static IEnumerable<Feat> Available(int floor, RunSkills skills, HeroPath path, bool barrel)
+    internal static IEnumerable<Feat> Available(int floor, RunSkills skills, HeroPath pool, bool barrel, HeroPath path)
     {
         foreach (var feat in Feats.All)
         {
-            if (Feats.Path(feat) != path || !skills.CanLearn(feat))
+            if (Feats.Path(feat) != pool || Feats.ExcludedFor(feat, path) || !skills.CanLearn(feat))
             {
                 continue;
             }

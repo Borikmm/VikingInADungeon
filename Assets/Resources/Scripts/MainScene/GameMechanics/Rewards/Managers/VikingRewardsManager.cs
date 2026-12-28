@@ -15,7 +15,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
         // All rewards now use the same row of cards.
     }
 
-    private static Rarity? Tier(string id)
+    internal static Rarity? Tier(string id)
     {
         // Every ID is one row in the workbook. Choosing a path has no rarity.
         int fallback = id switch
@@ -108,13 +108,13 @@ public partial class VikingRewardsManager : BaseRewardsManager
             return path switch
             {
                 HeroPath.Berserker => Attack("fury", DataBook.Text("VikingRewardsManager.24", "Ярость"), DataBook.Format("VikingRewardsManager.25", $"+{rank * RunBuild.FuryBonus} к урону"),
-                    DataBook.Text("VikingRewardsManager.26", "Если ты потеряешь красное сердце, следующий удар или бросок топора станет сильнее.")),
+                    DataBook.Text("card.fury" + rank + ".info", "Если ты потеряешь красное сердце, следующий удар или бросок топора станет сильнее.")),
                 HeroPath.Guardian => Attack("riposte", DataBook.Text("VikingRewardsManager.27", "Отпор"), DataBook.Format("VikingRewardsManager.28", $"В ответ — {RunBuild.Counter + rank * RunBuild.ReturnBonus} урона"),
-                    DataBook.Format("VikingRewardsManager.29", $"Если враг отнимет красное сердце, ты ударишь в ответ. Босс получит {RunBuild.CounterBoss + rank * RunBuild.ReturnBonus} урона.")),
-                HeroPath.Thrower => Attack("swing", DataBook.Text("VikingRewardsManager.30", "Размах"), DataBook.Format("VikingRewardsManager.31", $"+{rank * RunBuild.ThrowBonus} к урону"), DataBook.Text("VikingRewardsManager.32", "Каждый бросок топора нанесёт больше урона.")),
+                    DataBook.Format("card.riposte" + rank + ".info", $"Если враг отнимет красное сердце, ты ударишь в ответ. Босс получит {RunBuild.CounterBoss + rank * RunBuild.ReturnBonus} урона.")),
+                HeroPath.Thrower => Attack("swing", DataBook.Text("VikingRewardsManager.30", "Размах"), DataBook.Format("VikingRewardsManager.31", $"+{rank * RunBuild.ThrowBonus} к урону"), DataBook.Text("card.swing" + rank + ".info", "Каждый бросок топора нанесёт больше урона.")),
                 HeroPath.Sniper => Attack("ambush", DataBook.Text("VikingRewardsManager.33", "Засада"), DataBook.Text("VikingRewardsManager.34", "Сразу с прицелом"), rank == 1
-                    ? DataBook.Format("VikingRewardsManager.35", $"На каждом этаже ты начинаешь бой с прицелом. Усиленных выстрелов — {RunBuild.AimCharges}.") : DataBook.Format("VikingRewardsManager.36", $"На каждом этаже ты начинаешь бой с прицелом. Усиленных выстрелов — {RunBuild.AimCharges * rank}.")),
-                HeroPath.Scout => Attack("movingShot", DataBook.Text("VikingRewardsManager.37", "На бегу"), DataBook.Format("VikingRewardsManager.38", $"+{rank * RunBuild.ScoutBonus} к урону"), DataBook.Text("VikingRewardsManager.39", "Выстрел сразу после шага нанесёт больше урона.")),
+                    ? DataBook.Format("card.ambush" + rank + ".info", $"На каждом этаже ты начинаешь бой с прицелом. Усиленных выстрелов — {RunBuild.AimCharges}.") : DataBook.Format("card.ambush" + rank + ".info", $"На каждом этаже ты начинаешь бой с прицелом. Усиленных выстрелов — {RunBuild.AimCharges * rank}.")),
+                HeroPath.Scout => Attack("movingShot", DataBook.Text("VikingRewardsManager.37", "На бегу"), DataBook.Format("VikingRewardsManager.38", $"+{rank * RunBuild.ScoutBonus} к урону"), DataBook.Text("card.movingShot" + rank + ".info", "Выстрел сразу после шага нанесёт больше урона.")),
                 _ => throw new System.InvalidOperationException()
             };
         }
@@ -131,18 +131,18 @@ public partial class VikingRewardsManager : BaseRewardsManager
             {
                 HeroPath.Berserker => Support("guard", DataBook.Text("VikingRewardsManager.41", "Стойкость"), RewardCategory.Protection,
                     DataBook.Text("VikingRewardsManager.42", "Первый удар слабее"),
-                    DataBook.Format("VikingRewardsManager.43", $"На каждом этаже первый удар врага нанесёт тебе на {rank * RunBuild.GuardBonus} урона меньше.")),
+                    DataBook.Format("card.guard" + rank + ".info", $"На каждом этаже первый удар врага нанесёт тебе на {rank * RunBuild.GuardBonus} урона меньше.")),
                 HeroPath.Guardian => Support("bastion", DataBook.Text("VikingRewardsManager.44", "Оплот"), RewardCategory.Protection,
-                    DataBook.Format("VikingRewardsManager.45", $"Блоков щитом — {RunBuild.ShieldUses}"), rank == 1 ? DataBook.Text("VikingRewardsManager.46", "Щит поглотит 1 ед. урона от каждого удара. Упавший щит можно поднять снова.") : DataBook.Format("VikingRewardsManager.47", $"Щит поглотит до {RunBuild.ShieldBlock} урона от каждого удара. Упавший щит можно поднять снова.")),
+                    DataBook.Format("VikingRewardsManager.45", $"Блоков щитом — {RunBuild.ShieldUses}"), rank == 1 ? DataBook.Text("card.bastion" + rank + ".info", "Щит поглотит 1 ед. урона от каждого удара. Упавший щит можно поднять снова.") : DataBook.Format("card.bastion" + rank + ".info", $"Щит поглотит до {RunBuild.ShieldBlock} урона от каждого удара. Упавший щит можно поднять снова.")),
                 HeroPath.Sniper => Support("quiver", DataBook.Text("VikingRewardsManager.48", "Колчан"), RewardCategory.Arrows,
-                    DataBook.Format("VikingRewardsManager.49", $"Стрел за «Ждать» — {RunBuild.WaitArrows + rank}"), DataBook.Format("VikingRewardsManager.50", $"При ожидании ты пополняешь колчан. В нём помещается до {RunBuild.Capacity} стрел.")),
+                    DataBook.Format("VikingRewardsManager.49", $"Стрел за «Ждать» — {RunBuild.WaitArrows + rank}"), DataBook.Format("card.quiver" + rank + ".info", $"При ожидании ты пополняешь колчан. В нём помещается до {RunBuild.Capacity} стрел.")),
                 HeroPath.Thrower => Support("agility", DataBook.Text("VikingRewardsManager.52", "Ловкость"),
                     RewardCategory.Agility,
                     DataBook.Format("VikingRewardsManager.69", $"Каждый {SpeedManager.AgilityInterval(rank)}-й ход"),
-                    DataBook.Text("VikingRewardsManager.70", "Ты можешь действовать дважды подряд до хода врагов.")),
+                    DataBook.Text("card.agility" + rank + ".info", "Ты можешь действовать дважды подряд до хода врагов.")),
                 HeroPath.Scout => Support("haste", DataBook.Text("VikingRewardsManager.51", "Прыть"),
                     RewardCategory.Agility, rank == 1 ? DataBook.Text("VikingRewardsManager.53", "1 шаг без ответа") : DataBook.Text("VikingRewardsManager.54", "2 шага без ответа"),
-                    DataBook.Text("VikingRewardsManager.55", "После каждого такого шага враги пропустят ход. Шаги вернутся на следующем этаже.")),
+                    DataBook.Text("card.haste" + rank + ".info", "После каждого такого шага враги пропустят ход. Шаги вернутся на следующем этаже.")),
                 _ => throw new System.InvalidOperationException()
             };
         }
@@ -282,7 +282,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
         int period = SpeedManager.Interval(rank);
         return new UpgradeInfo("speed" + rank, Ranked(DataBook.Text("VikingRewardsManager.68", "Двойной ход"), rank),
             RewardCategory.Agility, () => TalentArt.Get("speed"), TalentText.Emphasize(DataBook.Format("VikingRewardsManager.69", $"Каждый {period}-й ход")),
-            DataBook.Text("VikingRewardsManager.70", "Ты можешь действовать дважды подряд до хода врагов."), DataBook.Format("VikingRewardsManager.71", $"Уровень {rank}/{SpeedManager.MaxRank} · {FullRun}"));
+            DataBook.Text("card.speed" + rank + ".info", "Ты можешь действовать дважды подряд до хода врагов."), DataBook.Format("VikingRewardsManager.71", $"Уровень {rank}/{SpeedManager.MaxRank} · {FullRun}"));
     }
 
     internal static UpgradeInfo RogerInfo()

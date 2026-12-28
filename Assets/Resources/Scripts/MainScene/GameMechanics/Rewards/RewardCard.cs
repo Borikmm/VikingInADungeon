@@ -182,6 +182,22 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             _sparks[i].gameObject.SetActive(i < _sparkCount);
         }
         AnimateIcon();
+        if (card?.TalentOwner is HeroPath source)
+        {
+            // The crest stays above focus. Repeat ownership as a readable, colour-coded ribbon.
+            category = source == HeroPath.None
+                ? DataBook.Text("TreeView.20", "Общие").ToUpperInvariant()
+                : PathGuide.PathName(source, source is HeroPath.Scout or HeroPath.Sniper).ToUpperInvariant();
+            _ribbon.color = source switch
+            {
+                HeroPath.Berserker => new Color32(166, 39, 32, 255),
+                HeroPath.Thrower => new Color32(21, 86, 163, 255),
+                HeroPath.Guardian => new Color32(4, 102, 95, 255),
+                HeroPath.Sniper => new Color32(102, 44, 147, 255),
+                HeroPath.Scout => new Color32(49, 102, 31, 255),
+                _ => new Color32(101, 69, 43, 255)
+            };
+        }
         _category.text = card ? category : "";
         _effect.color = accent;
         _effect.text = card?.Effect ?? "";
@@ -286,4 +302,3 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         }
     }
 }
-
