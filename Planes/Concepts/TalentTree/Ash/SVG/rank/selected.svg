@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="86" viewBox="0 0 64 43" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="rank" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffecb7"/><stop offset="1" stop-color="#ffb932"/></linearGradient></defs>
+<rect x="1" y="1" width="62" height="41" rx="8" fill="url(#rank)" stroke="#b78f52" stroke-width="2" opacity="1"/>
+</svg>

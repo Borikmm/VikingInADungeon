@@ -1,0 +1,4756 @@
+{
+  "format": "RGBA",
+  "units": "source pixels",
+  "rect": "x y width height from top left",
+  "unityRect": "x y width height from bottom left",
+  "borderLTRB": "left top right bottom in original PNG pixels",
+  "padding": 4,
+  "extrusion": 2,
+  "defaultFile": "PNG/{id}.png",
+  "vectorFile": "SVG/{id}.svg",
+  "pages": [
+    {
+      "file": "Atlas/Interface-1.png",
+      "width": 2048,
+      "height": 2048,
+      "count": 83
+    },
+    {
+      "file": "Atlas/Interface-2.png",
+      "width": 2048,
+      "height": 256,
+      "count": 17
+    },
+    {
+      "file": "Atlas/Lines-1.png",
+      "width": 2048,
+      "height": 2048,
+      "count": 16
+    },
+    {
+      "file": "Atlas/Lines-2.png",
+      "width": 2048,
+      "height": 2048,
+      "count": 18
+    },
+    {
+      "file": "Atlas/Lines-3.png",
+      "width": 2048,
+      "height": 2048,
+      "count": 14
+    },
+    {
+      "file": "Atlas/Icons-1.png",
+      "width": 2048,
+      "height": 2048,
+      "count": 34
+    },
+    {
+      "file": "Atlas/Icons-2.png",
+      "width": 2048,
+      "height": 512,
+      "count": 18
+    }
+  ],
+  "sprites": {
+    "badge/circle": {
+      "w": 72,
+      "h": 72,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        636,
+        4,
+        72,
+        72
+      ],
+      "unityRect": [
+        636,
+        180,
+        72,
+        72
+      ]
+    },
+    "badge/counter": {
+      "w": 116,
+      "h": 68,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        916,
+        4,
+        116,
+        68
+      ],
+      "unityRect": [
+        916,
+        184,
+        116,
+        68
+      ]
+    },
+    "badge/progress-fill": {
+      "w": 112,
+      "h": 20,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        1818,
+        4,
+        112,
+        20
+      ],
+      "unityRect": [
+        1818,
+        232,
+        112,
+        20
+      ]
+    },
+    "badge/progress-track": {
+      "w": 120,
+      "h": 24,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        1690,
+        4,
+        120,
+        24
+      ],
+      "unityRect": [
+        1690,
+        228,
+        120,
+        24
+      ]
+    },
+    "badge/status": {
+      "w": 208,
+      "h": 80,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        36,
+        36,
+        36,
+        36
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        4,
+        4,
+        208,
+        80
+      ],
+      "unityRect": [
+        4,
+        172,
+        208,
+        80
+      ]
+    },
+    "badge/status-live": {
+      "w": 208,
+      "h": 80,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        36,
+        36,
+        36,
+        36
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        220,
+        4,
+        208,
+        80
+      ],
+      "unityRect": [
+        220,
+        172,
+        208,
+        80
+      ]
+    },
+    "button/amber": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        4,
+        1292,
+        296,
+        160
+      ],
+      "unityRect": [
+        4,
+        596,
+        296,
+        160
+      ]
+    },
+    "button/empty-return": {
+      "w": 240,
+      "h": 116,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        448,
+        1796,
+        240,
+        116
+      ],
+      "unityRect": [
+        448,
+        136,
+        240,
+        116
+      ]
+    },
+    "button/rim-amber": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        308,
+        1292,
+        296,
+        160
+      ],
+      "unityRect": [
+        308,
+        596,
+        296,
+        160
+      ]
+    },
+    "button/rim-gold": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        612,
+        1292,
+        296,
+        160
+      ],
+      "unityRect": [
+        612,
+        596,
+        296,
+        160
+      ]
+    },
+    "button/rim-selected": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        916,
+        1292,
+        296,
+        160
+      ],
+      "unityRect": [
+        916,
+        596,
+        296,
+        160
+      ]
+    },
+    "button/shadow": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1220,
+        1292,
+        296,
+        160
+      ],
+      "unityRect": [
+        1220,
+        596,
+        296,
+        160
+      ]
+    },
+    "button/teal": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1524,
+        1292,
+        296,
+        160
+      ],
+      "unityRect": [
+        1524,
+        596,
+        296,
+        160
+      ]
+    },
+    "field/edge": {
+      "w": 1817,
+      "h": 977,
+      "pixelsPerUnit": 1.75,
+      "svg": true,
+      "group": "field"
+    },
+    "field/inset": {
+      "w": 1803,
+      "h": 963,
+      "pixelsPerUnit": 1.75,
+      "svg": true,
+      "group": "field"
+    },
+    "field/surface": {
+      "w": 1803,
+      "h": 963,
+      "pixelsPerUnit": 1.75,
+      "svg": true,
+      "group": "field"
+    },
+    "field/veil": {
+      "w": 200,
+      "h": 500,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        4,
+        4,
+        200,
+        500
+      ],
+      "unityRect": [
+        4,
+        1544,
+        200,
+        500
+      ]
+    },
+    "glyph/active-dark": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1936,
+        1796,
+        96,
+        96
+      ],
+      "unityRect": [
+        1936,
+        156,
+        96,
+        96
+      ]
+    },
+    "glyph/active-gold": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        252,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        252,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/back-gold": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        356,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        356,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/boosts-dark": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        460,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        460,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/boosts-gold": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        564,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        564,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/check-ink": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        668,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        668,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/check-mint": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        772,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        772,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/hour-gold": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        876,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        876,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/hour-warn": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        980,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        980,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/lock-steel": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1084,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        1084,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/paths-dark": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1188,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        1188,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/paths-gold": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1292,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        1292,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/question": {
+      "w": 144,
+      "h": 162,
+      "pixelsPerUnit": 3,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1892,
+        512,
+        144,
+        162
+      ],
+      "unityRect": [
+        1892,
+        1374,
+        144,
+        162
+      ]
+    },
+    "glyph/shared-dark": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1396,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        1396,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/shared-gold": {
+      "w": 96,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1500,
+        1944,
+        96,
+        96
+      ],
+      "unityRect": [
+        1500,
+        8,
+        96,
+        96
+      ]
+    },
+    "glyph/tree": {
+      "w": 176,
+      "h": 180,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Planes/Concepts/BattleHud/Forge/Blanks/Tree.png"
+      },
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1840,
+        1088,
+        176,
+        180
+      ],
+      "unityRect": [
+        1840,
+        780,
+        176,
+        180
+      ]
+    },
+    "links/2/01-amber": {
+      "w": 620,
+      "h": 434,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        4,
+        4,
+        620,
+        434
+      ],
+      "unityRect": [
+        4,
+        1610,
+        620,
+        434
+      ]
+    },
+    "links/2/01-mint": {
+      "w": 620,
+      "h": 434,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        632,
+        4,
+        620,
+        434
+      ],
+      "unityRect": [
+        632,
+        1610,
+        620,
+        434
+      ]
+    },
+    "links/2/01-wood": {
+      "w": 620,
+      "h": 434,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        1260,
+        4,
+        620,
+        434
+      ],
+      "unityRect": [
+        1260,
+        1610,
+        620,
+        434
+      ]
+    },
+    "links/2/02-amber": {
+      "w": 620,
+      "h": 434,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        4,
+        446,
+        620,
+        434
+      ],
+      "unityRect": [
+        4,
+        1168,
+        620,
+        434
+      ]
+    },
+    "links/2/02-mint": {
+      "w": 620,
+      "h": 434,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        632,
+        446,
+        620,
+        434
+      ],
+      "unityRect": [
+        632,
+        1168,
+        620,
+        434
+      ]
+    },
+    "links/2/02-wood": {
+      "w": 620,
+      "h": 434,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        1260,
+        446,
+        620,
+        434
+      ],
+      "unityRect": [
+        1260,
+        1168,
+        620,
+        434
+      ]
+    },
+    "links/6/01-amber": {
+      "w": 710,
+      "h": 226,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        1232,
+        4,
+        710,
+        226
+      ],
+      "unityRect": [
+        1232,
+        1818,
+        710,
+        226
+      ]
+    },
+    "links/6/01-mint": {
+      "w": 710,
+      "h": 226,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        4,
+        1034,
+        710,
+        226
+      ],
+      "unityRect": [
+        4,
+        788,
+        710,
+        226
+      ]
+    },
+    "links/6/01-wood": {
+      "w": 710,
+      "h": 226,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        722,
+        1034,
+        710,
+        226
+      ],
+      "unityRect": [
+        722,
+        788,
+        710,
+        226
+      ]
+    },
+    "links/6/02-amber": {
+      "w": 318,
+      "h": 392,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        1668,
+        888,
+        318,
+        392
+      ],
+      "unityRect": [
+        1668,
+        768,
+        318,
+        392
+      ]
+    },
+    "links/6/02-mint": {
+      "w": 318,
+      "h": 392,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        836,
+        1292,
+        318,
+        392
+      ],
+      "unityRect": [
+        836,
+        364,
+        318,
+        392
+      ]
+    },
+    "links/6/02-wood": {
+      "w": 318,
+      "h": 392,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        1162,
+        1292,
+        318,
+        392
+      ],
+      "unityRect": [
+        1162,
+        364,
+        318,
+        392
+      ]
+    },
+    "links/6/03-amber": {
+      "w": 318,
+      "h": 392,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        1488,
+        1292,
+        318,
+        392
+      ],
+      "unityRect": [
+        1488,
+        364,
+        318,
+        392
+      ]
+    },
+    "links/6/03-mint": {
+      "w": 318,
+      "h": 392,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        4,
+        4,
+        318,
+        392
+      ],
+      "unityRect": [
+        4,
+        1652,
+        318,
+        392
+      ]
+    },
+    "links/6/03-wood": {
+      "w": 318,
+      "h": 392,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        330,
+        4,
+        318,
+        392
+      ],
+      "unityRect": [
+        330,
+        1652,
+        318,
+        392
+      ]
+    },
+    "links/6/04-amber": {
+      "w": 710,
+      "h": 226,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        4,
+        1268,
+        710,
+        226
+      ],
+      "unityRect": [
+        4,
+        554,
+        710,
+        226
+      ]
+    },
+    "links/6/04-mint": {
+      "w": 710,
+      "h": 226,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        722,
+        1268,
+        710,
+        226
+      ],
+      "unityRect": [
+        722,
+        554,
+        710,
+        226
+      ]
+    },
+    "links/6/04-wood": {
+      "w": 710,
+      "h": 226,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        4,
+        1502,
+        710,
+        226
+      ],
+      "unityRect": [
+        4,
+        320,
+        710,
+        226
+      ]
+    },
+    "links/6/05-amber": {
+      "w": 606,
+      "h": 266,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        856,
+        1308,
+        606,
+        266
+      ],
+      "unityRect": [
+        856,
+        474,
+        606,
+        266
+      ]
+    },
+    "links/6/05-mint": {
+      "w": 606,
+      "h": 266,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        4,
+        1598,
+        606,
+        266
+      ],
+      "unityRect": [
+        4,
+        184,
+        606,
+        266
+      ]
+    },
+    "links/6/05-wood": {
+      "w": 606,
+      "h": 266,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        618,
+        1598,
+        606,
+        266
+      ],
+      "unityRect": [
+        618,
+        184,
+        606,
+        266
+      ]
+    },
+    "links/6/06-amber": {
+      "w": 606,
+      "h": 266,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        1232,
+        1598,
+        606,
+        266
+      ],
+      "unityRect": [
+        1232,
+        184,
+        606,
+        266
+      ]
+    },
+    "links/6/06-mint": {
+      "w": 606,
+      "h": 266,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        4,
+        4,
+        606,
+        266
+      ],
+      "unityRect": [
+        4,
+        1778,
+        606,
+        266
+      ]
+    },
+    "links/6/06-wood": {
+      "w": 606,
+      "h": 266,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        618,
+        4,
+        606,
+        266
+      ],
+      "unityRect": [
+        618,
+        1778,
+        606,
+        266
+      ]
+    },
+    "links/8/01-amber": {
+      "w": 844,
+      "h": 282,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        1192,
+        404,
+        844,
+        282
+      ],
+      "unityRect": [
+        1192,
+        1362,
+        844,
+        282
+      ]
+    },
+    "links/8/01-mint": {
+      "w": 844,
+      "h": 282,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        4,
+        728,
+        844,
+        282
+      ],
+      "unityRect": [
+        4,
+        1038,
+        844,
+        282
+      ]
+    },
+    "links/8/01-wood": {
+      "w": 844,
+      "h": 282,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        856,
+        728,
+        844,
+        282
+      ],
+      "unityRect": [
+        856,
+        1038,
+        844,
+        282
+      ]
+    },
+    "links/8/02-amber": {
+      "w": 408,
+      "h": 396,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        4,
+        888,
+        408,
+        396
+      ],
+      "unityRect": [
+        4,
+        764,
+        408,
+        396
+      ]
+    },
+    "links/8/02-mint": {
+      "w": 408,
+      "h": 396,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        420,
+        888,
+        408,
+        396
+      ],
+      "unityRect": [
+        420,
+        764,
+        408,
+        396
+      ]
+    },
+    "links/8/02-wood": {
+      "w": 408,
+      "h": 396,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        836,
+        888,
+        408,
+        396
+      ],
+      "unityRect": [
+        836,
+        764,
+        408,
+        396
+      ]
+    },
+    "links/8/03-amber": {
+      "w": 408,
+      "h": 396,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        1252,
+        888,
+        408,
+        396
+      ],
+      "unityRect": [
+        1252,
+        764,
+        408,
+        396
+      ]
+    },
+    "links/8/03-mint": {
+      "w": 408,
+      "h": 396,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        4,
+        1292,
+        408,
+        396
+      ],
+      "unityRect": [
+        4,
+        360,
+        408,
+        396
+      ]
+    },
+    "links/8/03-wood": {
+      "w": 408,
+      "h": 396,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-1.png",
+      "rect": [
+        420,
+        1292,
+        408,
+        396
+      ],
+      "unityRect": [
+        420,
+        360,
+        408,
+        396
+      ]
+    },
+    "links/8/04-amber": {
+      "w": 844,
+      "h": 282,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        4,
+        1018,
+        844,
+        282
+      ],
+      "unityRect": [
+        4,
+        748,
+        844,
+        282
+      ]
+    },
+    "links/8/04-mint": {
+      "w": 844,
+      "h": 282,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        856,
+        1018,
+        844,
+        282
+      ],
+      "unityRect": [
+        856,
+        748,
+        844,
+        282
+      ]
+    },
+    "links/8/04-wood": {
+      "w": 844,
+      "h": 282,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        4,
+        1308,
+        844,
+        282
+      ],
+      "unityRect": [
+        4,
+        458,
+        844,
+        282
+      ]
+    },
+    "links/8/05-amber": {
+      "w": 820,
+      "h": 244,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        4,
+        278,
+        820,
+        244
+      ],
+      "unityRect": [
+        4,
+        1526,
+        820,
+        244
+      ]
+    },
+    "links/8/05-mint": {
+      "w": 820,
+      "h": 244,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        832,
+        278,
+        820,
+        244
+      ],
+      "unityRect": [
+        832,
+        1526,
+        820,
+        244
+      ]
+    },
+    "links/8/05-wood": {
+      "w": 820,
+      "h": 244,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        4,
+        530,
+        820,
+        244
+      ],
+      "unityRect": [
+        4,
+        1274,
+        820,
+        244
+      ]
+    },
+    "links/8/06-amber": {
+      "w": 388,
+      "h": 316,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        656,
+        4,
+        388,
+        316
+      ],
+      "unityRect": [
+        656,
+        1728,
+        388,
+        316
+      ]
+    },
+    "links/8/06-mint": {
+      "w": 388,
+      "h": 316,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        1052,
+        4,
+        388,
+        316
+      ],
+      "unityRect": [
+        1052,
+        1728,
+        388,
+        316
+      ]
+    },
+    "links/8/06-wood": {
+      "w": 388,
+      "h": 316,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        1448,
+        4,
+        388,
+        316
+      ],
+      "unityRect": [
+        1448,
+        1728,
+        388,
+        316
+      ]
+    },
+    "links/8/07-amber": {
+      "w": 388,
+      "h": 316,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        4,
+        404,
+        388,
+        316
+      ],
+      "unityRect": [
+        4,
+        1328,
+        388,
+        316
+      ]
+    },
+    "links/8/07-mint": {
+      "w": 388,
+      "h": 316,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        400,
+        404,
+        388,
+        316
+      ],
+      "unityRect": [
+        400,
+        1328,
+        388,
+        316
+      ]
+    },
+    "links/8/07-wood": {
+      "w": 388,
+      "h": 316,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-2.png",
+      "rect": [
+        796,
+        404,
+        388,
+        316
+      ],
+      "unityRect": [
+        796,
+        1328,
+        388,
+        316
+      ]
+    },
+    "links/8/08-amber": {
+      "w": 820,
+      "h": 244,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        832,
+        530,
+        820,
+        244
+      ],
+      "unityRect": [
+        832,
+        1274,
+        820,
+        244
+      ]
+    },
+    "links/8/08-mint": {
+      "w": 820,
+      "h": 244,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        4,
+        782,
+        820,
+        244
+      ],
+      "unityRect": [
+        4,
+        1022,
+        820,
+        244
+      ]
+    },
+    "links/8/08-wood": {
+      "w": 820,
+      "h": 244,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "group": "links",
+      "atlas": "Atlas/Lines-3.png",
+      "rect": [
+        832,
+        782,
+        820,
+        244
+      ],
+      "unityRect": [
+        832,
+        1022,
+        820,
+        244
+      ]
+    },
+    "name/grid": {
+      "w": 188,
+      "h": 56,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        1350,
+        4,
+        188,
+        56
+      ],
+      "unityRect": [
+        1350,
+        196,
+        188,
+        56
+      ]
+    },
+    "name/path-blue": {
+      "w": 240,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        696,
+        1796,
+        240,
+        96
+      ],
+      "unityRect": [
+        696,
+        156,
+        240,
+        96
+      ]
+    },
+    "name/path-green": {
+      "w": 240,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        944,
+        1796,
+        240,
+        96
+      ],
+      "unityRect": [
+        944,
+        156,
+        240,
+        96
+      ]
+    },
+    "name/path-indigo": {
+      "w": 240,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1192,
+        1796,
+        240,
+        96
+      ],
+      "unityRect": [
+        1192,
+        156,
+        240,
+        96
+      ]
+    },
+    "name/path-pine": {
+      "w": 240,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1440,
+        1796,
+        240,
+        96
+      ],
+      "unityRect": [
+        1440,
+        156,
+        240,
+        96
+      ]
+    },
+    "name/path-red": {
+      "w": 240,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1688,
+        1796,
+        240,
+        96
+      ],
+      "unityRect": [
+        1688,
+        156,
+        240,
+        96
+      ]
+    },
+    "name/path-sealed": {
+      "w": 240,
+      "h": 96,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        4,
+        1944,
+        240,
+        96
+      ],
+      "unityRect": [
+        4,
+        8,
+        240,
+        96
+      ]
+    },
+    "name/selected": {
+      "w": 192,
+      "h": 72,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        436,
+        4,
+        192,
+        72
+      ],
+      "unityRect": [
+        436,
+        180,
+        192,
+        72
+      ]
+    },
+    "name/standard": {
+      "w": 192,
+      "h": 68,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        716,
+        4,
+        192,
+        68
+      ],
+      "unityRect": [
+        716,
+        184,
+        192,
+        68
+      ]
+    },
+    "orb/face-active": {
+      "w": 196,
+      "h": 196,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        4,
+        1088,
+        196,
+        196
+      ],
+      "unityRect": [
+        4,
+        764,
+        196,
+        196
+      ]
+    },
+    "orb/face-known": {
+      "w": 196,
+      "h": 196,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        208,
+        1088,
+        196,
+        196
+      ],
+      "unityRect": [
+        208,
+        764,
+        196,
+        196
+      ]
+    },
+    "orb/face-locked": {
+      "w": 196,
+      "h": 196,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        412,
+        1088,
+        196,
+        196
+      ],
+      "unityRect": [
+        412,
+        764,
+        196,
+        196
+      ]
+    },
+    "orb/face-selected": {
+      "w": 196,
+      "h": 196,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        616,
+        1088,
+        196,
+        196
+      ],
+      "unityRect": [
+        616,
+        764,
+        196,
+        196
+      ]
+    },
+    "orb/glow": {
+      "w": 360,
+      "h": 360,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        4,
+        512,
+        360,
+        360
+      ],
+      "unityRect": [
+        4,
+        1176,
+        360,
+        360
+      ]
+    },
+    "orb/pointer": {
+      "w": 32,
+      "h": 52,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        1546,
+        4,
+        32,
+        52
+      ],
+      "unityRect": [
+        1546,
+        200,
+        32,
+        52
+      ]
+    },
+    "orb/ring-active": {
+      "w": 196,
+      "h": 196,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        820,
+        1088,
+        196,
+        196
+      ],
+      "unityRect": [
+        820,
+        764,
+        196,
+        196
+      ]
+    },
+    "orb/ring-known": {
+      "w": 196,
+      "h": 196,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1024,
+        1088,
+        196,
+        196
+      ],
+      "unityRect": [
+        1024,
+        764,
+        196,
+        196
+      ]
+    },
+    "orb/ring-locked": {
+      "w": 196,
+      "h": 196,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1228,
+        1088,
+        196,
+        196
+      ],
+      "unityRect": [
+        1228,
+        764,
+        196,
+        196
+      ]
+    },
+    "orb/ring-selected": {
+      "w": 196,
+      "h": 196,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1432,
+        1088,
+        196,
+        196
+      ],
+      "unityRect": [
+        1432,
+        764,
+        196,
+        196
+      ]
+    },
+    "orb/shadow": {
+      "w": 196,
+      "h": 196,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1636,
+        1088,
+        196,
+        196
+      ],
+      "unityRect": [
+        1636,
+        764,
+        196,
+        196
+      ]
+    },
+    "ornament/flank": {
+      "w": 132,
+      "h": 4,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        660,
+        92,
+        132,
+        4
+      ],
+      "unityRect": [
+        660,
+        160,
+        132,
+        4
+      ]
+    },
+    "ornament/footer-line": {
+      "w": 240,
+      "h": 4,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        1690,
+        36,
+        240,
+        4
+      ],
+      "unityRect": [
+        1690,
+        216,
+        240,
+        4
+      ]
+    },
+    "ornament/joiner": {
+      "w": 648,
+      "h": 36,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        4,
+        92,
+        648,
+        36
+      ],
+      "unityRect": [
+        4,
+        128,
+        648,
+        36
+      ]
+    },
+    "ornament/status-line": {
+      "w": 4,
+      "h": 60,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        1338,
+        4,
+        4,
+        60
+      ],
+      "unityRect": [
+        1338,
+        192,
+        4,
+        60
+      ]
+    },
+    "ornament/title": {
+      "w": 290,
+      "h": 62,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        1040,
+        4,
+        290,
+        62
+      ],
+      "unityRect": [
+        1040,
+        190,
+        290,
+        62
+      ]
+    },
+    "panel/backing": {
+      "w": 956,
+      "h": 1484,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "svg": true
+    },
+    "panel/corner": {
+      "w": 108,
+      "h": 98,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1892,
+        682,
+        108,
+        98
+      ],
+      "unityRect": [
+        1892,
+        1268,
+        108,
+        98
+      ]
+    },
+    "panel/hatch": {
+      "w": 956,
+      "h": 1484,
+      "pixelsPerUnit": 2,
+      "svg": true
+    },
+    "panel/keyline": {
+      "w": 956,
+      "h": 1484,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        68,
+        68,
+        68,
+        68
+      ],
+      "svg": true
+    },
+    "panel/outline": {
+      "w": 956,
+      "h": 1484,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        66,
+        66,
+        66,
+        66
+      ],
+      "svg": true
+    },
+    "panel/shadow": {
+      "w": 956,
+      "h": 1484,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "svg": true
+    },
+    "path/blue-idle": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        4,
+        1460,
+        296,
+        160
+      ],
+      "unityRect": [
+        4,
+        428,
+        296,
+        160
+      ]
+    },
+    "path/blue-selected": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        308,
+        1460,
+        296,
+        160
+      ],
+      "unityRect": [
+        308,
+        428,
+        296,
+        160
+      ]
+    },
+    "path/green-idle": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        612,
+        1460,
+        296,
+        160
+      ],
+      "unityRect": [
+        612,
+        428,
+        296,
+        160
+      ]
+    },
+    "path/green-selected": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        916,
+        1460,
+        296,
+        160
+      ],
+      "unityRect": [
+        916,
+        428,
+        296,
+        160
+      ]
+    },
+    "path/indigo-idle": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1220,
+        1460,
+        296,
+        160
+      ],
+      "unityRect": [
+        1220,
+        428,
+        296,
+        160
+      ]
+    },
+    "path/indigo-selected": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1524,
+        1460,
+        296,
+        160
+      ],
+      "unityRect": [
+        1524,
+        428,
+        296,
+        160
+      ]
+    },
+    "path/pine-idle": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        4,
+        1628,
+        296,
+        160
+      ],
+      "unityRect": [
+        4,
+        260,
+        296,
+        160
+      ]
+    },
+    "path/pine-selected": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        308,
+        1628,
+        296,
+        160
+      ],
+      "unityRect": [
+        308,
+        260,
+        296,
+        160
+      ]
+    },
+    "path/red-idle": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        612,
+        1628,
+        296,
+        160
+      ],
+      "unityRect": [
+        612,
+        260,
+        296,
+        160
+      ]
+    },
+    "path/red-selected": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        916,
+        1628,
+        296,
+        160
+      ],
+      "unityRect": [
+        916,
+        260,
+        296,
+        160
+      ]
+    },
+    "path/sealed-idle": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1220,
+        1628,
+        296,
+        160
+      ],
+      "unityRect": [
+        1220,
+        260,
+        296,
+        160
+      ]
+    },
+    "path/sealed-selected": {
+      "w": 296,
+      "h": 160,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1524,
+        1628,
+        296,
+        160
+      ],
+      "unityRect": [
+        1524,
+        260,
+        296,
+        160
+      ]
+    },
+    "portrait/band": {
+      "w": 308,
+      "h": 308,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        372,
+        512,
+        308,
+        308
+      ],
+      "unityRect": [
+        372,
+        1228,
+        308,
+        308
+      ]
+    },
+    "portrait/halo": {
+      "w": 484,
+      "h": 484,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        212,
+        4,
+        484,
+        484
+      ],
+      "unityRect": [
+        212,
+        1560,
+        484,
+        484
+      ]
+    },
+    "portrait/underlay": {
+      "w": 272,
+      "h": 272,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1612,
+        512,
+        272,
+        272
+      ],
+      "unityRect": [
+        1612,
+        1264,
+        272,
+        272
+      ]
+    },
+    "portraits/Berserker": {
+      "w": 512,
+      "h": 512,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/TraineesPortraits.png",
+        "rect": [
+          512,
+          0,
+          512,
+          512
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        639,
+        4,
+        512,
+        512
+      ],
+      "unityRect": [
+        639,
+        1532,
+        512,
+        512
+      ]
+    },
+    "portraits/Guardian": {
+      "w": 512,
+      "h": 512,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/TraineesPortraits.png",
+        "rect": [
+          1024,
+          0,
+          512,
+          512
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1159,
+        4,
+        512,
+        512
+      ],
+      "unityRect": [
+        1159,
+        1532,
+        512,
+        512
+      ]
+    },
+    "portraits/Scout": {
+      "w": 512,
+      "h": 512,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/TraineesPortraits.png",
+        "rect": [
+          1024,
+          512,
+          512,
+          512
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        4,
+        639,
+        512,
+        512
+      ],
+      "unityRect": [
+        4,
+        897,
+        512,
+        512
+      ]
+    },
+    "portraits/Sniper": {
+      "w": 512,
+      "h": 512,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/TraineesPortraits.png",
+        "rect": [
+          512,
+          512,
+          512,
+          512
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        524,
+        639,
+        512,
+        512
+      ],
+      "unityRect": [
+        524,
+        897,
+        512,
+        512
+      ]
+    },
+    "portraits/Thrower": {
+      "w": 512,
+      "h": 512,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/TraineesPortraits.png",
+        "rect": [
+          0,
+          512,
+          512,
+          512
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1044,
+        639,
+        512,
+        512
+      ],
+      "unityRect": [
+        1044,
+        897,
+        512,
+        512
+      ]
+    },
+    "portraits/Viking": {
+      "w": 512,
+      "h": 512,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/TraineesPortraits.png",
+        "rect": [
+          0,
+          0,
+          512,
+          512
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        4,
+        1159,
+        512,
+        512
+      ],
+      "unityRect": [
+        4,
+        377,
+        512,
+        512
+      ]
+    },
+    "rank/empty": {
+      "w": 44,
+      "h": 44,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        1586,
+        4,
+        44,
+        44
+      ],
+      "unityRect": [
+        1586,
+        208,
+        44,
+        44
+      ]
+    },
+    "rank/filled": {
+      "w": 44,
+      "h": 44,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-2.png",
+      "rect": [
+        1638,
+        4,
+        44,
+        44
+      ],
+      "unityRect": [
+        1638,
+        208,
+        44,
+        44
+      ]
+    },
+    "rank/locked": {
+      "w": 128,
+      "h": 86,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1604,
+        1944,
+        128,
+        86
+      ],
+      "unityRect": [
+        1604,
+        18,
+        128,
+        86
+      ]
+    },
+    "rank/selected": {
+      "w": 128,
+      "h": 86,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1740,
+        1944,
+        128,
+        86
+      ],
+      "unityRect": [
+        1740,
+        18,
+        128,
+        86
+      ]
+    },
+    "rank/standard": {
+      "w": 128,
+      "h": 86,
+      "pixelsPerUnit": 2,
+      "borderLTRB": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1876,
+        1944,
+        128,
+        86
+      ],
+      "unityRect": [
+        1876,
+        18,
+        128,
+        86
+      ]
+    },
+    "relic/band": {
+      "w": 332,
+      "h": 332,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1688,
+        4,
+        332,
+        332
+      ],
+      "unityRect": [
+        1688,
+        1712,
+        332,
+        332
+      ]
+    },
+    "relic/face-selected": {
+      "w": 300,
+      "h": 300,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        688,
+        512,
+        300,
+        300
+      ],
+      "unityRect": [
+        688,
+        1236,
+        300,
+        300
+      ]
+    },
+    "relic/light": {
+      "w": 484,
+      "h": 484,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        704,
+        4,
+        484,
+        484
+      ],
+      "unityRect": [
+        704,
+        1560,
+        484,
+        484
+      ]
+    },
+    "relic/rays": {
+      "w": 484,
+      "h": 484,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1196,
+        4,
+        484,
+        484
+      ],
+      "unityRect": [
+        1196,
+        1560,
+        484,
+        484
+      ]
+    },
+    "relic/ring-selected": {
+      "w": 300,
+      "h": 300,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        996,
+        512,
+        300,
+        300
+      ],
+      "unityRect": [
+        996,
+        1236,
+        300,
+        300
+      ]
+    },
+    "relic/shadow": {
+      "w": 300,
+      "h": 300,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1304,
+        512,
+        300,
+        300
+      ],
+      "unityRect": [
+        1304,
+        1236,
+        300,
+        300
+      ]
+    },
+    "small/face-active": {
+      "w": 140,
+      "h": 140,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1688,
+        344,
+        140,
+        140
+      ],
+      "unityRect": [
+        1688,
+        1564,
+        140,
+        140
+      ]
+    },
+    "small/face-known": {
+      "w": 140,
+      "h": 140,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1836,
+        344,
+        140,
+        140
+      ],
+      "unityRect": [
+        1836,
+        1564,
+        140,
+        140
+      ]
+    },
+    "small/face-locked": {
+      "w": 140,
+      "h": 140,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1876,
+        880,
+        140,
+        140
+      ],
+      "unityRect": [
+        1876,
+        1028,
+        140,
+        140
+      ]
+    },
+    "small/face-selected": {
+      "w": 140,
+      "h": 140,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1828,
+        1292,
+        140,
+        140
+      ],
+      "unityRect": [
+        1828,
+        616,
+        140,
+        140
+      ]
+    },
+    "small/ring-active": {
+      "w": 140,
+      "h": 140,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1828,
+        1460,
+        140,
+        140
+      ],
+      "unityRect": [
+        1828,
+        448,
+        140,
+        140
+      ]
+    },
+    "small/ring-known": {
+      "w": 140,
+      "h": 140,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1828,
+        1628,
+        140,
+        140
+      ],
+      "unityRect": [
+        1828,
+        280,
+        140,
+        140
+      ]
+    },
+    "small/ring-locked": {
+      "w": 140,
+      "h": 140,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        4,
+        1796,
+        140,
+        140
+      ],
+      "unityRect": [
+        4,
+        112,
+        140,
+        140
+      ]
+    },
+    "small/ring-selected": {
+      "w": 140,
+      "h": 140,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        152,
+        1796,
+        140,
+        140
+      ],
+      "unityRect": [
+        152,
+        112,
+        140,
+        140
+      ]
+    },
+    "small/shadow": {
+      "w": 140,
+      "h": 140,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        300,
+        1796,
+        140,
+        140
+      ],
+      "unityRect": [
+        300,
+        112,
+        140,
+        140
+      ]
+    },
+    "socket/face-active": {
+      "w": 200,
+      "h": 200,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        4,
+        880,
+        200,
+        200
+      ],
+      "unityRect": [
+        4,
+        968,
+        200,
+        200
+      ]
+    },
+    "socket/face-known": {
+      "w": 200,
+      "h": 200,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        212,
+        880,
+        200,
+        200
+      ],
+      "unityRect": [
+        212,
+        968,
+        200,
+        200
+      ]
+    },
+    "socket/face-locked": {
+      "w": 200,
+      "h": 200,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        420,
+        880,
+        200,
+        200
+      ],
+      "unityRect": [
+        420,
+        968,
+        200,
+        200
+      ]
+    },
+    "socket/face-selected": {
+      "w": 200,
+      "h": 200,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        628,
+        880,
+        200,
+        200
+      ],
+      "unityRect": [
+        628,
+        968,
+        200,
+        200
+      ]
+    },
+    "socket/ring-active": {
+      "w": 200,
+      "h": 200,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        836,
+        880,
+        200,
+        200
+      ],
+      "unityRect": [
+        836,
+        968,
+        200,
+        200
+      ]
+    },
+    "socket/ring-known": {
+      "w": 200,
+      "h": 200,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1044,
+        880,
+        200,
+        200
+      ],
+      "unityRect": [
+        1044,
+        968,
+        200,
+        200
+      ]
+    },
+    "socket/ring-locked": {
+      "w": 200,
+      "h": 200,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1252,
+        880,
+        200,
+        200
+      ],
+      "unityRect": [
+        1252,
+        968,
+        200,
+        200
+      ]
+    },
+    "socket/ring-selected": {
+      "w": 200,
+      "h": 200,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1460,
+        880,
+        200,
+        200
+      ],
+      "unityRect": [
+        1460,
+        968,
+        200,
+        200
+      ]
+    },
+    "socket/shadow": {
+      "w": 200,
+      "h": 200,
+      "pixelsPerUnit": 2,
+      "svg": true,
+      "atlas": "Atlas/Interface-1.png",
+      "rect": [
+        1668,
+        880,
+        200,
+        200
+      ],
+      "unityRect": [
+        1668,
+        968,
+        200,
+        200
+      ]
+    },
+    "talents/Barrel": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          576,
+          576,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1252,
+        1159,
+        192,
+        192
+      ],
+      "unityRect": [
+        1252,
+        697,
+        192,
+        192
+      ]
+    },
+    "talents/Bounce": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          192,
+          576,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1652,
+        1159,
+        192,
+        192
+      ],
+      "unityRect": [
+        1652,
+        697,
+        192,
+        192
+      ]
+    },
+    "talents/Breath": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          192,
+          0,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1852,
+        1159,
+        192,
+        192
+      ],
+      "unityRect": [
+        1852,
+        697,
+        192,
+        192
+      ]
+    },
+    "talents/Charge": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          192,
+          192,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        524,
+        1423,
+        192,
+        192
+      ],
+      "unityRect": [
+        524,
+        433,
+        192,
+        192
+      ]
+    },
+    "talents/Chase": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          768,
+          192,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        724,
+        1423,
+        192,
+        192
+      ],
+      "unityRect": [
+        724,
+        433,
+        192,
+        192
+      ]
+    },
+    "talents/Chime": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          192,
+          384,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        924,
+        1423,
+        192,
+        192
+      ],
+      "unityRect": [
+        924,
+        433,
+        192,
+        192
+      ]
+    },
+    "talents/Chips": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          0,
+          576,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1124,
+        1423,
+        192,
+        192
+      ],
+      "unityRect": [
+        1124,
+        433,
+        192,
+        192
+      ]
+    },
+    "talents/Cover": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          768,
+          0,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1324,
+        1423,
+        192,
+        192
+      ],
+      "unityRect": [
+        1324,
+        433,
+        192,
+        192
+      ]
+    },
+    "talents/Crowd": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          384,
+          384,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1524,
+        1423,
+        192,
+        192
+      ],
+      "unityRect": [
+        1524,
+        433,
+        192,
+        192
+      ]
+    },
+    "talents/Dent": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1344,
+          192,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1724,
+        1423,
+        192,
+        192
+      ],
+      "unityRect": [
+        1724,
+        433,
+        192,
+        192
+      ]
+    },
+    "talents/Disarm": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          960,
+          192,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        4,
+        1679,
+        192,
+        192
+      ],
+      "unityRect": [
+        4,
+        177,
+        192,
+        192
+      ]
+    },
+    "talents/Finish": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          576,
+          0,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        204,
+        1679,
+        192,
+        192
+      ],
+      "unityRect": [
+        204,
+        177,
+        192,
+        192
+      ]
+    },
+    "talents/Gather": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          384,
+          0,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        604,
+        1679,
+        192,
+        192
+      ],
+      "unityRect": [
+        604,
+        177,
+        192,
+        192
+      ]
+    },
+    "talents/Grit": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          576,
+          384,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        804,
+        1679,
+        192,
+        192
+      ],
+      "unityRect": [
+        804,
+        177,
+        192,
+        192
+      ]
+    },
+    "talents/Hook": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          960,
+          576,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1404,
+        1679,
+        192,
+        192
+      ],
+      "unityRect": [
+        1404,
+        177,
+        192,
+        192
+      ]
+    },
+    "talents/Intercept": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1152,
+          0,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1604,
+        1679,
+        192,
+        192
+      ],
+      "unityRect": [
+        1604,
+        177,
+        192,
+        192
+      ]
+    },
+    "talents/Overflow": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          960,
+          384,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        4,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        4,
+        316,
+        192,
+        192
+      ]
+    },
+    "talents/Pierce": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          0,
+          0,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        204,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        204,
+        316,
+        192,
+        192
+      ]
+    },
+    "talents/Pin": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1152,
+          384,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        404,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        404,
+        316,
+        192,
+        192
+      ]
+    },
+    "talents/Press": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          768,
+          384,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        604,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        604,
+        316,
+        192,
+        192
+      ]
+    },
+    "talents/Push": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          384,
+          576,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        804,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        804,
+        316,
+        192,
+        192
+      ]
+    },
+    "talents/Rest": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1344,
+          384,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        1204,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        1204,
+        316,
+        192,
+        192
+      ]
+    },
+    "talents/Retreat": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          960,
+          0,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        1404,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        1404,
+        316,
+        192,
+        192
+      ]
+    },
+    "talents/ReturnHit": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          768,
+          576,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        1604,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        1604,
+        316,
+        192,
+        192
+      ]
+    },
+    "talents/Roll": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          384,
+          192,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        4,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        4,
+        116,
+        192,
+        192
+      ]
+    },
+    "talents/Skin": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          0,
+          384,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        204,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        204,
+        116,
+        192,
+        192
+      ]
+    },
+    "talents/Split": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1344,
+          0,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        604,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        604,
+        116,
+        192,
+        192
+      ]
+    },
+    "talents/Stock": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          0,
+          192,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        804,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        804,
+        116,
+        192,
+        192
+      ]
+    },
+    "talents/Thorns": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1152,
+          192,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        1204,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        1204,
+        116,
+        192,
+        192
+      ]
+    },
+    "talents/Wall": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          576,
+          192,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        1404,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        1404,
+        116,
+        192,
+        192
+      ]
+    },
+    "talents/agility": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          576,
+          768,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1679,
+        268,
+        192,
+        192
+      ],
+      "unityRect": [
+        1679,
+        1588,
+        192,
+        192
+      ]
+    },
+    "talents/ambush": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          768,
+          768,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1052,
+        1159,
+        192,
+        192
+      ],
+      "unityRect": [
+        1052,
+        697,
+        192,
+        192
+      ]
+    },
+    "talents/bastion": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          192,
+          768,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1452,
+        1159,
+        192,
+        192
+      ],
+      "unityRect": [
+        1452,
+        697,
+        192,
+        192
+      ]
+    },
+    "talents/fury": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1152,
+          576,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        404,
+        1679,
+        192,
+        192
+      ],
+      "unityRect": [
+        404,
+        177,
+        192,
+        192
+      ]
+    },
+    "talents/guard": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1344,
+          576,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1004,
+        1679,
+        192,
+        192
+      ],
+      "unityRect": [
+        1004,
+        177,
+        192,
+        192
+      ]
+    },
+    "talents/haste": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1344,
+          768,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1204,
+        1679,
+        192,
+        192
+      ],
+      "unityRect": [
+        1204,
+        177,
+        192,
+        192
+      ]
+    },
+    "talents/movingShot": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          1152,
+          768,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1804,
+        1679,
+        192,
+        192
+      ],
+      "unityRect": [
+        1804,
+        177,
+        192,
+        192
+      ]
+    },
+    "talents/quiver": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          960,
+          768,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        1004,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        1004,
+        316,
+        192,
+        192
+      ]
+    },
+    "talents/riposte": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          0,
+          768,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        1804,
+        4,
+        192,
+        192
+      ],
+      "unityRect": [
+        1804,
+        316,
+        192,
+        192
+      ]
+    },
+    "talents/speed": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          0,
+          960,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        404,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        404,
+        116,
+        192,
+        192
+      ]
+    },
+    "talents/swing": {
+      "w": 192,
+      "h": 192,
+      "pixelsPerUnit": 1,
+      "svg": true,
+      "source": {
+        "file": "Assets/Resources/Saga/Talents.png",
+        "rect": [
+          384,
+          768,
+          192,
+          192
+        ]
+      },
+      "group": "talents",
+      "atlas": "Atlas/Icons-2.png",
+      "rect": [
+        1004,
+        204,
+        192,
+        192
+      ],
+      "unityRect": [
+        1004,
+        116,
+        192,
+        192
+      ]
+    },
+    "tree/boughs": {
+      "w": 1803,
+      "h": 963,
+      "pixelsPerUnit": 1.75,
+      "svg": true,
+      "group": "field"
+    },
+    "tree/halo": {
+      "w": 1803,
+      "h": 963,
+      "pixelsPerUnit": 1.75,
+      "svg": true,
+      "group": "field"
+    },
+    "tree/leaves-left": {
+      "w": 1803,
+      "h": 963,
+      "pixelsPerUnit": 1.75,
+      "svg": true,
+      "group": "field"
+    },
+    "tree/leaves-right": {
+      "w": 1803,
+      "h": 963,
+      "pixelsPerUnit": 1.75,
+      "svg": true,
+      "group": "field"
+    },
+    "tree/lights": {
+      "w": 1803,
+      "h": 963,
+      "pixelsPerUnit": 1.75,
+      "svg": true,
+      "group": "field"
+    },
+    "tree/roots": {
+      "w": 1803,
+      "h": 963,
+      "pixelsPerUnit": 1.75,
+      "svg": true,
+      "group": "field"
+    },
+    "tree/trunk": {
+      "w": 1803,
+      "h": 963,
+      "pixelsPerUnit": 1.75,
+      "svg": true,
+      "group": "field"
+    },
+    "upgrades/armor": {
+      "w": 256,
+      "h": 256,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/Symbols.png",
+        "rect": [
+          256,
+          256,
+          256,
+          256
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1679,
+        4,
+        256,
+        256
+      ],
+      "unityRect": [
+        1679,
+        1788,
+        256,
+        256
+      ]
+    },
+    "upgrades/edge-axe": {
+      "w": 256,
+      "h": 256,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/Symbols.png",
+        "rect": [
+          256,
+          0,
+          256,
+          256
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        524,
+        1159,
+        256,
+        256
+      ],
+      "unityRect": [
+        524,
+        633,
+        256,
+        256
+      ]
+    },
+    "upgrades/edge-bow": {
+      "w": 256,
+      "h": 256,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/Symbols.png",
+        "rect": [
+          768,
+          256,
+          256,
+          256
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        788,
+        1159,
+        256,
+        256
+      ],
+      "unityRect": [
+        788,
+        633,
+        256,
+        256
+      ]
+    },
+    "upgrades/heart": {
+      "w": 418,
+      "h": 418,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/Objects.png",
+        "rect": [
+          836,
+          836,
+          418,
+          418
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        1564,
+        639,
+        418,
+        418
+      ],
+      "unityRect": [
+        1564,
+        991,
+        418,
+        418
+      ]
+    },
+    "upgrades/roger": {
+      "w": 627,
+      "h": 627,
+      "pixelsPerUnit": 1,
+      "source": {
+        "file": "Assets/Resources/Saga/Companions.png",
+        "rect": [
+          0,
+          627,
+          627,
+          627
+        ]
+      },
+      "group": "icons",
+      "atlas": "Atlas/Icons-1.png",
+      "rect": [
+        4,
+        4,
+        627,
+        627
+      ],
+      "unityRect": [
+        4,
+        1417,
+        627,
+        627
+      ]
+    }
+  }
+}

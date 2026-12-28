@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 180 180" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><radialGradient id="glow"><stop offset=".48" stop-color="#ffb627" stop-opacity="0.84"/><stop offset="1" stop-color="#ffb627" stop-opacity="0"/></radialGradient></defs>
+<rect x="0" y="0" width="180" height="180" rx="0" fill="url(#glow)" stroke="none" stroke-width="0" />
+</svg>

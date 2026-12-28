@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fffad0"/>
+    <stop offset=".38" stop-color="#ffcc46"/><stop offset=".84" stop-color="#df7416"/>
+    <stop offset="1" stop-color="#ffe675"/></linearGradient>
+<linearGradient id="jade" x2=".23" y2="1"><stop stop-color="#faffb1"/>
+    <stop offset=".38" stop-color="#6af195"/><stop offset=".84" stop-color="#04906f"/>
+    <stop offset="1" stop-color="#0e5257"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><path d="M7 57Q17 11 64 7Q111 11 121 57L115 96 90 113 64 122 38 113 13 96Z" fill="url(#jade)" stroke="#241316" stroke-width="6"/><path d="M12 65 64 29 116 65 96 94 64 103 32 94Z" fill="#0b2144" stroke="#241316" stroke-width="4"/><path d="M19 65Q64 20 109 65Q64 112 19 65Z" fill="#fff9d5" stroke="#241316" stroke-width="4"/><circle cx="64" cy="65" r="20" fill="url(#gold)" stroke="#241316" stroke-width="5"/><circle cx="64" cy="65" r="9" fill="#241316" stroke="#241316" stroke-width="0"/><g transform="translate(77 51) rotate(0) scale(0.27) translate(-64 -64)"><path d="M64 5 77 50 116 64 77 76 64 123 51 76 10 64 51 50Z" fill="#fff9d5" stroke="#241316" stroke-width="0"/></g></g>
+</svg>

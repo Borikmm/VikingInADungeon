@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fffad0"/>
+    <stop offset=".38" stop-color="#ffcc46"/><stop offset=".84" stop-color="#df7416"/>
+    <stop offset="1" stop-color="#ffe675"/></linearGradient>
+<linearGradient id="ruby" x2=".23" y2="1"><stop stop-color="#ffaf67"/>
+    <stop offset=".38" stop-color="#ff4435"/><stop offset=".84" stop-color="#bd092a"/>
+    <stop offset="1" stop-color="#820d37"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><circle cx="62" cy="64" r="49" fill="url(#gold)" stroke="#241316" stroke-width="6"/><circle cx="62" cy="64" r="35" fill="url(#ruby)" stroke="#241316" stroke-width="5"/><circle cx="62" cy="64" r="17" fill="#fff9d5" stroke="#241316" stroke-width="5"/><path d="M62 6V31M5 64H30M95 64H120M62 97V120" fill="none" stroke="#241316" stroke-width="9"/><path d="M62 6V31M5 64H30M95 64H120M62 97V120" fill="none" stroke="#fff9d5" stroke-width="4"/><path d="M11 102 101 10 118 25 24 119Z" fill="url(#ruby)" stroke="#241316" stroke-width="5"/></g>
+</svg>

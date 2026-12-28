@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="956" height="1484" viewBox="0 0 478 742" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="tree-gold" x2="0" y2="1"><stop offset="0" stop-color="#ffffcb"/><stop offset="0.25" stop-color="#ffda5d"/><stop offset="0.5" stop-color="#bf5d0c"/><stop offset="0.75" stop-color="#ffda54"/><stop offset="1" stop-color="#fff2ae"/></linearGradient></defs>
+<path d="M21.38 3H456.62L475 21.38V720.62L456.62 739H21.38L3 720.62V21.38Z M23.68 8H454.32L470 23.68V718.32L454.32 734H23.68L8 718.32V23.68Z" fill="url(#tree-gold)" stroke="none" stroke-width="0" fill-rule="evenodd"/><path d="M21.38 3H456.62L475 21.38V720.62L456.62 739H21.38L3 720.62V21.38Z" fill="none" stroke="#110e17" stroke-width="5.5" /><path d="M23.68 8H454.32L470 23.68V718.32L454.32 734H23.68L8 718.32V23.68Z" fill="none" stroke="#110e17" stroke-width="2.8" />
+</svg>
