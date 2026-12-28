@@ -34,3 +34,5 @@ Unity [6000.5.8f1](../../ProjectSettings/ProjectVersion.txt), URP 2D, uGUI, TMP,
 [BootStrap](../../Assets/Resources/Scripts/BootStrap.cs) переживает смену сцены, создаёт GameInfoManager, EventBus и ObjectsPool, инициализирует [MusicManager](../../Assets/Resources/Scripts/Music/MusicManager.cs) с громкостью SoundVolume из PlayerPrefs. В веб-сборке добавляет мост Яндекс Игр. [Экран загрузки](../../Assets/Resources/Scripts/LoadingScreen.cs) блокирует повторные переходы до активации сцены. Перед активацией BootStrap пересоздаёт шину, сбрасывает флаги хода, ссылку на топор и пул, переносит панель достижений на новый Canvas.
 
 [MenuManager](../../Assets/Resources/Scripts/Menu/MenuManager.cs) направляет новый профиль в [TutorScene](../../Assets/Scenes/TutorScene.unity) (2), возвращающегося игрока в [SampleScene](../../Assets/Scenes/SampleScene.unity) (1). Таверна (3) сохранена для совместимости со старой сценой. В игровом меню её нет. Фоны полноэкранных окон поглощают нажатия. Закрытие предусмотрено явной кнопкой.
+
+[Безопасное чтение подсказок при импорте](hints.md#инициализация-подсказки-награды) · [Проверка с пустой Library](checks.md#импорт-подсказок)

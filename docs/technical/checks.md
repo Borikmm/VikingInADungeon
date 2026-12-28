@@ -199,3 +199,7 @@ Unity 6000.5.8f1 подтвердила 175 из 175 EditMode в `Logs/Tests/yg2
 В Chrome проверены 15 страниц и 64 состояния до и после переноса. Прошли 96 автоматических тестов симулятора, редактора, WebGL и макета совета кланов. В отдельной копии Unity 6000.5.8f1 [выгрузка](../../Assets/Resources/Scripts/Menu/DeveloperExport.cs) создала в `docs/Talents24` побайтно идентичный справочник. [Тест выгрузки EditMode](../../Assets/Tests/EditMode/DeveloperTalentTests.cs) прошёл.
 
 При чистом импорте обеих версий Unity дважды зарегистрировала одно и то же исключение. Инициализатор поля в [QuizzObject.cs](../../Assets/Resources/Scripts/MainScene/GameMechanics/QuizzWindow/QuizzObject.cs) через `DataBook.Text` вызывает `Resources.LoadAll` в конструкторе. Ошибка воспроизводится в исходной копии до переноса. Полный прогон PlayMode при переносе не выполнялся.
+
+## Импорт подсказок
+
+Проверять в отдельной копии Assets, Packages и ProjectSettings без Library. Сначала EditMode с пустым кэшем (`QuizzImportTests`), затем PlayMode `QuizzRewardUsesExcelAndPreservesOverridesBeforeActivation`. Проверить логи обоих запусков по `UnityException` и `LoadAll is not allowed`. [Результаты YG-26](../history/YG-26.md).

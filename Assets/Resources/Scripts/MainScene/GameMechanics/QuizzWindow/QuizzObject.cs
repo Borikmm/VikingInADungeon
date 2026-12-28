@@ -6,14 +6,29 @@ using UnityEngine.UI;
 
 public class QuizzObject : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private string tooltipText = DataBook.Text("QuizzObject.01", "Описание предмета"); // Текст подсказки
-    private string tooltipTextName = DataBook.Text("QuizzObject.02", "Имя предмета"); // Текст подсказки
+    private string tooltipText;
+    private string tooltipTextName;
+    private bool _hasText;
+    private bool _hasName;
     private Coroutine tooltipCoroutine;
     [SerializeField] private Image _image;
     [SerializeField] private Outline _outline;
 
     private bool _hidden = false;
 
+
+    private void Awake()
+    {
+        // An inactive reward can receive either override before its first activation.
+        if (!_hasText)
+        {
+            tooltipText = DataBook.Text("QuizzObject.01", "Описание предмета");
+        }
+        if (!_hasName)
+        {
+            tooltipTextName = DataBook.Text("QuizzObject.02", "Имя предмета");
+        }
+    }
 
     public void SetImage(Sprite image)
     {
@@ -22,11 +37,13 @@ public class QuizzObject : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     public void SetText(string text)
     {
+        _hasText = true;
         tooltipText = text;
     }
 
     public void SetName(string text)
     {
+        _hasName = true;
         tooltipTextName = text;
     }
 
@@ -63,4 +80,3 @@ public class QuizzObject : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         QuizzManager.Instance.ShowQuizzWindow(Input.mousePosition, tooltipText, tooltipTextName);
     }
 }
-

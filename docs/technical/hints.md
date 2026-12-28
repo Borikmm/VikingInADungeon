@@ -38,3 +38,9 @@
 - Кадры при VIKING_TEST_IMAGES включают `forge-health`, `forge-health-hit`, `power-rune-hint`, `shield-rune-hint`, `field-ground-hint`, `field-shield-hint`, `field-forge-hint`, `shields-hint`, `shields-empty-hint`, `shields-ground-hint`, `item-effect-hint`, `forge-potion-status`, `roll-info`, `archer-hint`, `hub-backpack-hint`, `hub-gems-info` и `hub-durability-rules`.
 
 В прогоне Unity PlayMode `yg23-full` прошли все 12 сценариев подсказок. На кадрах 1280 × 720 проверены обе руны на поле и в запасе, обмен, щит в строке и на земле, обновление здоровья после удара, метка «Переката», припасы, рюкзак, помощь хаба и замок Лучника. После смены соотношения сторон [ForgeHint](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/ForgeHint.cs) повторяет расчёт положения через Canvas.willRenderCanvases. Это устраняет обрезку снизу при смене размера холста между LateUpdate и отрисовкой.
+
+## Инициализация подсказки награды
+
+[QuizzObject](../../Assets/Resources/Scripts/MainScene/GameMechanics/QuizzWindow/QuizzObject.cs) получает из книги «Тексты» описание `QuizzObject.01` и имя `QuizzObject.02` в `Awake`. Вызов каждого сеттера помечает только его поле заданным. Так на выключенном экземпляре можно заменить одно или оба значения, включая пустую строку. Повторное включение сохраняет их. Задержка при наведении и скрытые предметы работают как раньше.
+
+Конструкторы и инициализаторы полей компонентов не должны читать `DataBook`, даже при тёплом кэше. При первом чтении `Reload` вызывает `Resources.LoadAll`, что запрещено при десериализации Unity.
