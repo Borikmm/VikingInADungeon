@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<base href="../../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Знамёна · Тип сверху · Сборка</title>
+<link rel="stylesheet" href="screen.css">
+<link rel="stylesheet" href="looks.css">
+<link rel="stylesheet" href="Banners/labels.css">
+<link rel="stylesheet" href="Banners/Top/kit.css">
+</head>
+<body>
+<main>
+<header>
+ <h1>Знамёна <span>· Тип сверху</span></h1>
+ <div class="tools">
+  <select id="deal" aria-label="Пример наград"></select>
+  <button id="before" aria-expanded="false" aria-controls="filters">Слои</button>
+  <a id="gallery" href="Banners/Top/Sprites.png" target="_blank">Детали</a>
+ </div>
+</header>
+<nav id="styles" aria-label="Состав карточки"></nav>
+<section id="filters" hidden aria-label="Показать слои">
+ <label>Первая награда <select id="swap"></select></label>
+ <div id="parts"></div>
+ <button id="restore">Все слои</button>
+</section>
+<section id="stage" aria-label="Сборка из PNG на игровом поле"><div id="game"></div></section>
+<section id="grid" hidden></section><section id="old" hidden></section>
+<footer><span id="hint"></span><div class="links"><button id="reset">Сбросить пример</button><a id="large" href="Banners/Top/States.png" target="_blank">Состояния</a><a href="Banners/Top/Layers.png" target="_blank">По слоям</a><a href="Banners/Top/Links.png" target="_blank">Линии</a><a href="Banners/index.html?variant=1">Оригинал</a></div></footer>
+</main>
+<script src="../../Talents24/talents.js"></script>
+<script src="cards.js"></script>
+<script src="Banners/labels.js"></script>
+<script src="Banners/Top/parts.js"></script>
+<script src="Banners/Top/kit.js"></script>
+<script src="screen.js"></script>
+</body>
+</html>

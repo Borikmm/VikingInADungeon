@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="steel" x2=".23" y2="1"><stop stop-color="#ffffef"/>
+    <stop offset=".38" stop-color="#deffff"/><stop offset=".84" stop-color="#76a9c8"/>
+    <stop offset="1" stop-color="#fff1b1"/></linearGradient>
+<linearGradient id="wood" x2=".23" y2="1"><stop stop-color="#ffcc67"/>
+    <stop offset=".38" stop-color="#de741f"/><stop offset=".84" stop-color="#8f3512"/>
+    <stop offset="1" stop-color="#cf5b22"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><g transform="translate(61 63) rotate(0) scale(1) translate(-64 -64)"><path d="M5 42 63 34 51 47ZM15 66 67 56 56 70ZM6 91 56 80 46 94Z" fill="#ffe789" stroke="#241316" stroke-width="0"/></g><g transform="translate(74 63) rotate(22) scale(0.92) translate(-64 -64)"><path d="M26 17H102Q122 65 102 111H26Q6 65 26 17Z" fill="url(#wood)" stroke="#241316" stroke-width="7"/><path d="M50 21Q40 65 50 106M78 21Q88 65 78 106" fill="none" stroke="#673319" stroke-width="5"/><path d="M21 29H107L111 46H17Z M17 82H111L107 99H21Z" fill="url(#steel)" stroke="#241316" stroke-width="5"/><circle cx="78" cy="37" r="4" fill="#241316" stroke="#241316" stroke-width="0"/><circle cx="78" cy="91" r="4" fill="#241316" stroke="#241316" stroke-width="0"/></g></g>
+</svg>

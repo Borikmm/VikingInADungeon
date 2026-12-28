@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="ruby" x2=".23" y2="1"><stop stop-color="#ffaf67"/>
+    <stop offset=".38" stop-color="#ff4435"/><stop offset=".84" stop-color="#bd092a"/>
+    <stop offset="1" stop-color="#820d37"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><path d="M55 121Q-2 108 19 43L38 59Q34 27 68 5Q59 26 86 48L102 30Q132 108 78 121Z" fill="url(#ruby)" stroke="#241316" stroke-width="6"/><path d="M59 112Q29 94 48 63L62 82Q83 63 63 32Q104 68 78 112Z" fill="#ffdb42" stroke="#241316" stroke-width="0"/><path d="M30 61 59 72 53 84 36 80Z M98 61 69 72 75 84 92 80Z" fill="#fff9d5" stroke="#241316" stroke-width="5"/><path d="M44 105 52 92H76L84 105 63 100Z" fill="#fff9d5" stroke="#241316" stroke-width="5"/></g>
+</svg>

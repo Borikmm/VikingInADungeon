@@ -1,0 +1,44 @@
+#filters,#parts,#filters label{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+#filters{margin-bottom:10px;padding:9px;background:#102338;border-radius:10px;font-size:14px;gap:16px;border:1px solid #405470}
+#filters select,#filters button{padding:5px 10px;background:#172b44;border:1px solid #8e7847;border-radius:8px;font-size:14px}
+#filters button,#before[aria-expanded=true]{color:var(--honey)}
+#parts input{accent-color:var(--honey);cursor:pointer}
+#parts label{cursor:pointer;gap:1px}
+.capture #filters{display:none}
+#game .floor{background-image:url("PNG/window/floor.png")}
+#game .shade{background:url("PNG/window/shade.png") 0 0/100% 100%}
+.slices,.sparks{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.slices .piece{position:absolute;max-width:none;max-height:none;object-fit:fill}
+.piece.reverse{transform:scaleX(-1)}
+.flags .tall .name{border:0;background:transparent;isolation:isolate}
+.flags .tall .name-ribbon{z-index:-1}
+.flags .tall .name:after,.flags .compact:before{display:none}
+#game .tall:not(.path) .quality{background:url("PNG/tier/strip.png") 0 0/100% 100%}
+#game .compact .description{border-top:none;background:url("PNG/rule/summary.png") center top/100% 1px no-repeat}
+.stars{display:inline-flex;flex:none;align-items:center;justify-content:center}
+.stars img{height:100%;width:auto;flex:none}
+.badge-group .owner-seal{position:relative;width:48px;height:48px;flex:none;margin-left:-13px}
+#game .owner-seal .emblem{position:absolute;inset:0;width:100%;height:100%;margin:0;box-shadow:none;background:none;filter:none;border-radius:50%}
+.owner-seal .seal-edge{position:absolute;inset:-8%;width:116%;height:116%}
+.compact .owner-seal{width:36px;height:36px;margin-left:-6px}
+#game .badge-group .mark-kind .plaque,#game .badge-group .mark-scope .plaque{z-index:-1}
+#game .mark-kind.path{color:#fff3c0}
+#game .compact .mark-kind{left:21px}
+#game .plate,#game .frame{pointer-events:none}
+#game .reward .slices *{pointer-events:none}
+#game .badge-group .mark-scope.category:has([data-sprite="once/gold"]){width:207px}
+.cta>.cta-plate{position:absolute;display:block}
+.no-text :is(.name,.notes,.effect,.description,.banner,.quality,.mark-kind,.mark-scope,.cta,.action,.floor,.undo),
+.no-text :is(.name,.notes,.effect,.description,.banner,.quality,.mark-kind,.mark-scope,.cta,.action,.floor,.undo) :is(span,b,h2,p){color:transparent!important;text-shadow:none!important}
+.no-icons :is(.art,.token,.owner-seal,.sigil),.no-tags .badge-group,.no-tier .quality,.no-medal .mount,
+.no-light :is(.view,.sparks,.mount img[data-sprite="medal/light"],.mount img[data-sprite="medal/glint"],.mount img[data-sprite="medal/aura"]),
+.no-trim :is([data-sprite^="trim/"],[data-sprite^="stitch/"],[data-sprite^="jewel/"],[data-sprite^="compact/rim-"],[data-sprite^="compact/line"],[data-sprite^="compact/stitch"],.name-ribbon),
+.no-cloth :is([data-sprite^="surface/"],[data-sprite^="cloth/"],[data-sprite^="body/"],[data-sprite^="compact/fill-"]),
+.no-cta :is(.cta,.action:not(.back)){visibility:hidden}
+@media(max-width:600px){#filters{font-size:12px}#filters select{max-width:230px}}
+
+#game:has(.heal-visible) .banner{top:3px;transform-origin:center top;transform:scale(.92)}
+#game .tall.path .quality{background:transparent}
+@media(min-width:1050px){
+ body:not(.capture) main:has(#filters:not([hidden])){width:min(calc(100vw - 30px),max(1000px,calc((100dvh - 262px)*16/9)),1920px)}
+}

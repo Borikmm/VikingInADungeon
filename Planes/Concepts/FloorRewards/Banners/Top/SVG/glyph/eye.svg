@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 48 48" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="reward-emerald" x2="0" y2="1"><stop offset="0" stop-color="#bcffd3"/><stop offset="0.3333333333333333" stop-color="#5ce8b3"/><stop offset="0.6666666666666666" stop-color="#128e6a"/><stop offset="1" stop-color="#2dcd96"/></linearGradient></defs>
+<path d="M2 24Q24 -7 46 24Q24 55 2 24Z" fill="#fff6da" stroke="#ffc341" stroke-width="3" /><circle cx="24" cy="24" r="12" fill="url(#reward-emerald)" stroke="#0a1322" stroke-width="2.4"/><circle cx="24" cy="24" r="6" fill="#0a1322" stroke="none" stroke-width="0"/><circle cx="28" cy="18" r="3.8" fill="#fff" stroke="none" stroke-width="0"/>
+</svg>

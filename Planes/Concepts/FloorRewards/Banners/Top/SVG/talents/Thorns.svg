@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fffad0"/>
+    <stop offset=".38" stop-color="#ffcc46"/><stop offset=".84" stop-color="#df7416"/>
+    <stop offset="1" stop-color="#ffe675"/></linearGradient>
+<linearGradient id="steel" x2=".23" y2="1"><stop stop-color="#ffffef"/>
+    <stop offset=".38" stop-color="#deffff"/><stop offset=".84" stop-color="#76a9c8"/>
+    <stop offset="1" stop-color="#fff1b1"/></linearGradient>
+<linearGradient id="ice" x2=".23" y2="1"><stop stop-color="#bffbff"/>
+    <stop offset=".38" stop-color="#41dfff"/><stop offset=".84" stop-color="#186bd6"/>
+    <stop offset="1" stop-color="#003d98"/></linearGradient></defs>
+<g transform="translate(64 64) rotate(0) scale(0.91) translate(-64 -64)"><g transform="translate(64 64) rotate(0) scale(1) translate(-64 -64)"><path d="M48 32 64 5 80 32Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><g transform="translate(64 64) rotate(45) scale(1) translate(-64 -64)"><path d="M48 32 64 5 80 32Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><g transform="translate(64 64) rotate(90) scale(1) translate(-64 -64)"><path d="M48 32 64 5 80 32Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><g transform="translate(64 64) rotate(135) scale(1) translate(-64 -64)"><path d="M48 32 64 5 80 32Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><g transform="translate(64 64) rotate(180) scale(1) translate(-64 -64)"><path d="M48 32 64 5 80 32Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><g transform="translate(64 64) rotate(225) scale(1) translate(-64 -64)"><path d="M48 32 64 5 80 32Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><g transform="translate(64 64) rotate(270) scale(1) translate(-64 -64)"><path d="M48 32 64 5 80 32Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><g transform="translate(64 64) rotate(315) scale(1) translate(-64 -64)"><path d="M48 32 64 5 80 32Z" fill="url(#steel)" stroke="#241316" stroke-width="4"/></g><circle cx="64" cy="64" r="41" fill="url(#gold)" stroke="#241316" stroke-width="5"/><circle cx="64" cy="64" r="30" fill="url(#ice)" stroke="#241316" stroke-width="4"/><path d="M43 75 64 25 85 75 64 88Z" fill="url(#steel)" stroke="#241316" stroke-width="5"/><path d="M48 74 64 38V82Z" fill="#fff9d5" stroke="#241316" stroke-width="0"/></g>
+</svg>

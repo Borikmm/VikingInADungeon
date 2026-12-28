@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="376" height="88" viewBox="0 0 188 44" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="tag-boost" x2="0" y2="1"><stop stop-color="#147754"/><stop offset="1" stop-color="#084338"/></linearGradient></defs>
+<path d="M18 5H170L183 18V26L170 39H18L5 26V18Z" fill="url(#tag-boost)" stroke="#180f15" stroke-width="1.8" />
+</svg>

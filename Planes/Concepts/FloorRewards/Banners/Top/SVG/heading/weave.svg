@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1416" height="272" viewBox="98 4 708 136" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><pattern id="reward-weave" width="36" height="44" patternUnits="userSpaceOnUse"><path d="M0 22L18 0L36 22L18 44ZM11 22L18 12L25 22L18 32Z" stroke="#fff9cd" fill="none" opacity=".092" stroke-width="1.7"/></pattern></defs>
+<path d="M105 11Q452 33 799 11L784 121Q452 145 120 121Z" fill="url(#reward-weave)" stroke="none" stroke-width="0" />
+</svg>

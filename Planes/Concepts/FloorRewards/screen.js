@@ -10,7 +10,7 @@ if(study)state.style=2;
 const tabIndex=()=>study?study.index:state.style;
 const scenario=()=>(study?.samples||deals)[state.deal];
 const chosen=()=>state.choice!==null;
-const hand=()=> (state.rolled?scenario().next:scenario().items).map(getCard);
+const hand=()=> (state.rolled?scenario().next:scenario().items).map(study?.getCard||getCard);
 const escapeText=v=>String(v||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const accent=v=>escapeText(v).replace(/([+−]?\d+(?:[–-]\d+)?(?:-й)?(?:\s+ед\.)?)/g,'<b>$1</b>').replace(/\n/g,' ');
 const classFor=t=>`tone-${hue(t)} owner-${t.trait}${t.path?' path':''}${t.level>=4?' brilliant':''}`;

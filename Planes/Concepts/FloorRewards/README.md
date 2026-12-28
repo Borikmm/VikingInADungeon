@@ -1,6 +1,8 @@
 # UI-07 · Награда за этаж
 
-**Выбраны «Знамёна» № 3.** [Сравнить три положения меток](Banners/index.html) · [Сводный лист](Banners/Comparison.png) · [Кадры и проверка меток](Banners/README.md)
+**Утверждены «Знамёна» № 3 и «Тип сверху» № 1.** [Сборка](Banners/Top/index.html) · [Комплект](Banners/Top/README.md) · [Детали](Banners/Top/Sprites.png)
+
+[Сравнить три положения меток](Banners/index.html) · [Сводный лист](Banners/Comparison.png) · [Кадры и проверка меток](Banners/README.md)
 
 **Пять исходных вариантов.** [Попробовать в браузере](index.html) · [Сравнить три таланта](Comparison.png) · [Сравнить шесть карт](SixCards.png) · [Решения по интерфейсу](../../Дизайн.md#ui-07)
 

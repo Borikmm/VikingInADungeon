@@ -110,6 +110,6 @@ window.bannerStudy=(()=>{
       button.setAttribute('aria-label',`${kits[type][0]}. ${owner}. ${button.getAttribute('aria-label')}`);
     }
   }
-  return {tabs,samples,decorate,get index(){return index},set index(n){index=n;original=false},
+  return {tabs,samples,decorate,art:{kits,palette,typeIcon,scopeIcon,paletteDefs},get index(){return index},set index(n){index=n;original=false},
     toggleOriginal(){original=!original;state.inspect=false;show('stage')}};
 })();

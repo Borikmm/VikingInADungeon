@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="464" height="88" viewBox="0 0 232 44" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="tag-orange" x2="0" y2="1"><stop stop-color="#d06619"/><stop offset="1" stop-color="#7f3010"/></linearGradient></defs>
+<path d="M14 5H218L227 14V30L218 39H14L5 30V14Z" fill="url(#tag-orange)" stroke="#180f15" stroke-width="1.8" />
+</svg>
