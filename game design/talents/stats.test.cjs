@@ -1,0 +1,214 @@
+'use strict';
+// node --test "game design/talents/stats.test.cjs"
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = ['catalog','design','equipment','stats']
+  .map(name => fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')).join('\n');
+const {Stats,allTalents,ExpeditionData} = vm.runInNewContext(source + '\n;({Stats,allTalents,ExpeditionData})');
+const run = Stats.compute;
+const stats = s => [s.hp,s.melee,s.throw,s.fist,s.range,s.ward];
+
+test('Базовые характеристики путей и открытие броска', () => {
+  assert.deepEqual(stats(run()), [3,1,2,1,2,0]);
+  assert.equal(run({floor:3}).canThrow, false);
+  assert.equal(run({floor:3,conditions:{throwUnlocked:true}}).canThrow, true);
+  assert.equal(run({floor:4}).canThrow, true);
+  assert.deepEqual(stats(run({floor:5,path:'Berserker'})), [6,2,3,1,2,0]);
+  assert.deepEqual(stats(run({floor:5,path:'Guardian'})), [5,2,3,1,2,0]);
+  assert.deepEqual(stats(run({floor:5,path:'Thrower'})), [3,1,3,1,3,0]);
+  assert.equal(run({floor:5,path:'Thrower'}).blocks, 0);
+});
+
+test('Доспехи, оружие, достижения и цена слота взяты из баланса', () => {
+  const {skins,axes,temple} = Stats.gear;
+  assert.equal(temple.length, 5);
+  assert.equal(ExpeditionData.values['shop.bag3'], 264);
+  assert.deepEqual(Array.from(skins,s=>s.bonus), [0,1,2,3,4,6]);
+  assert.deepEqual(Array.from(axes,s=>s.life), [0,2,2,3,3,4]);
+  for (const skin of skins) for (const axe of axes) {
+    const gear = {skin:skin.id, axe:axe.id, quests:2, temple:5};
+    assert.deepEqual(stats(run({gear})), [5+skin.bonus,1+axe.id,2+axe.id,1,2,0]);
+  }
+  const a = Stats.defaults();
+  a.bag.push('insurance');
+  assert.equal(Stats.defaults().bag.length, 0);
+});
+
+test('Боссы, предельная заточка и лечение в бесконечном режиме', () => {
+  const bonuses = {heart:15,edge:16,armor:15};
+  for (const floor of [20,50,100]) {
+    const s = run({floor,bonuses,path:'Guardian',ranks:{riposte:2}});
+    assert.equal(s.boss, true);
+    assert.deepEqual(stats(s), [15,14,16,1,2,6]);
+    assert.equal(s.reflection, 4);
+    assert.equal(s.killHeal, 0);
+    assert.equal(run({floor:floor+1}).entryHeal, 3);
+  }
+  assert.deepEqual(stats(run({floor:101,bonuses})), [18,17,18,1,2,6]);
+  assert.equal(run({floor:102}).entryHeal, 2);
+  assert.equal(run({floor:140}).killHeal, 1);
+  assert.equal(run({floor:141,path:'Berserker'}).killHeal, 4);
+  assert.equal(run({floor:181,bonuses:{strike:1}}).firstKillHeal, 4);
+  assert.equal(run({floor:200}).boss, false);
+});
+
+test('Берсерк. Прирост за убийства независим от предела карт и действует по обеим целям', () => {
+  const input = {floor:19,path:'Berserker',ranks:new Map([['Giant',3],['Hunger',2]]),
+    bonuses:{heart:10,edge:8}, kills:new Map([['Giant',35],['Hunger',17]])};
+  const s = run(input);
+  assert.deepEqual(stats(s), [21,10,11,1,2,0]);
+  const max = run({...input, floor:20, kills:{Giant:500,Hunger:500}});
+  assert.deepEqual(stats(max), [22,17,19,1,2,0]);
+  assert.equal(max.melee2, 17);
+});
+
+test('Пробой по первой цели, стена отдельно, Ярость и Заряд общие, Задор только на взмах', () => {
+  const input = {floor:9,path:'Berserker',
+    ranks:{fury:2,Grit:3,Pierce:1,Finish:1,Charge:4,Wall:4},
+    conditions:{wounded:true,charge:true,full:true,wall2:true}};
+  const s = run(input);
+  assert.deepEqual([s.melee,s.melee2,s.throw,s.fist], [13,16,11,1]);
+  const clash = run({...input,conditions:{full:true,injured:true}});
+  assert.equal(clash.melee, 4);
+  assert.ok(clash.warnings.length);
+  const target = run({...input,conditions:{injured:true,wall:true}});
+  assert.deepEqual([target.melee,target.melee2,target.throw], [9,2,10]);
+});
+
+test('Урон Берсерку удваивается до Стойкости, Тесноты, рун, Заслона и брони', () => {
+  const input = {floor:12,path:'Berserker',ranks:{guard:2,Crowd:4,Cover:2},
+    bonuses:{armor:2},conditions:{crowd:true,runeShield:true,cover:true}};
+  const s = run(input);
+  assert.equal(s.take(5), 2);
+  assert.equal(s.receive(5).blue, 2);
+  assert.equal(Stats.hit(input,5,'ranged'), 2);
+  assert.equal(s.take(2), 0);
+  assert.equal(run({...input,conditions:{spentGuard:true}}).take(3), 4);
+  assert.equal(s.take(1000), s.hp);
+});
+
+test('Синие сердца, пиво, расходники и броня после раны', () => {
+  const gear = {slots:3,beer:true,bag:['armor','immunity','power']};
+  const s = run({gear,bonuses:{armor:2,ward:1},conditions:{armor:true}});
+  assert.deepEqual([s.hp,s.ward,s.wardCapacity], [3,5,2]);
+  assert.equal(s.take(6), 1);
+  assert.equal(run({gear,conditions:{immunity:true}}).take(200), 0);
+  const after = run({gear,ranks:{Breath:2},conditions:{wardSpent:true}}).receive(1);
+  assert.deepEqual([after.red,after.blue,after.afterWard], [1,0,1]);
+  const mortal = run({gear:{temple:5}}).receive(20);
+  assert.deepEqual([mortal.afterHp,mortal.saved], [1,true]);
+  assert.equal(run({gear:{temple:5},conditions:{templeSpent:true}}).receive(20).afterHp, 0);
+  for (const [path,id,rank,expected] of [
+    [null,'Stock',3,3], [null,'Breath',2,1], ['Berserker','Overflow',4,2],
+    ['Guardian','Skin',4,3], ['Thrower','Rest',3,3]
+  ]) {
+    assert.equal(run({path,ranks:{[id]:rank},conditions:{[id]:true}}).ward, expected);
+  }
+});
+
+test('Бонусы предметов требуют применения. «Сила» продлевается, а её урон не суммируется', () => {
+  const gear = {slots:3,bag:['power','power','armor']};
+  assert.deepEqual(stats(run({gear})), [3,1,2,1,2,0]);
+  const s = run({gear,bonuses:{power:1,strike:1},conditions:{power:true,armor:true,runePower:true}});
+  assert.deepEqual(stats(s), [3,8,9,1,2,3]);
+  assert.equal(s.warnings.length, 0);
+  assert.equal(run({gear:{slots:2,bag:['insurance','insurance']}}).warnings.length, 1);
+  assert.equal(run({gear:{slots:1,bag:['bomb','armor']},conditions:{armor:true}}).ward, 0);
+  assert.equal(run({conditions:{power:true}}).melee, 1);
+});
+
+test('Каждая копия расходника используется независимо, несовместимые награды отмечены', () => {
+  const gear = {slots:3,bag:['armor','armor','armor'],skin:5};
+  const conditions = {armor:true,armor2:true,armor3:true,immunity:true,immunity2:true,power:true,power2:true};
+  assert.equal(run({gear,conditions}).ward, 9);
+  const mixed = run({gear:{slots:3,bag:['immunity','immunity','armor']},conditions});
+  assert.deepEqual([mixed.ward,mixed.powerTurns,mixed.immuneTurns], [3,0,6]);
+  const double = run({gear:{slots:2,bag:['power','power']},conditions});
+  assert.deepEqual([double.melee,double.throw,double.powerTurns], [3,4,6]);
+  assert.equal(run({bonuses:{ward:1,dash:1}}).warnings.length, 1);
+  assert.equal(run({bonuses:{roger:3}}).warnings.length, 1);
+});
+
+test('Страж. Один блок за удар. Шипы отдельно, Звон заменяет обычный ответ', () => {
+  const s = run({path:'Guardian', ranks:{bastion:2,Thorns:4,riposte:2,Dent:3,Chime:4},
+    bonuses:{armor:1},conditions:{dent:true}});
+  assert.deepEqual([s.blocks,s.blockPower,s.reflection,s.melee,s.throw], [2,2,3,5,6]);
+  const hit = s.receive(3,'melee');
+  assert.deepEqual([hit.red,hit.blue,hit.blocked,hit.afterBlocks,hit.thorns,hit.counter], [0,1,2,1,2,4]);
+  assert.equal(s.receive(4,'ranged').counter, 4);
+  assert.equal(s.receive(4,'ranged').thorns, 0);
+  assert.equal(s.receive(1).counter, 0);
+  assert.equal(s.receive(100).counter, 0);
+  assert.equal(s.receive(100).thorns, 0);
+  assert.equal(s.blocks, 2);
+});
+
+test('Страж. Приманка ловит нужный снаряд только с упавшим щитом. Зов III добавляет блок', () => {
+  const input = {path:'Guardian',ranks:{Lure:1,bastion:1},conditions:{lure:true,blockUsed:true}};
+  const s = run(input);
+  assert.equal(s.take(2,'ranged'), 0);
+  assert.equal(s.take(2,'magic'), 1);
+  assert.equal(s.take(2,'melee'), 1);
+  assert.equal(run({...input,conditions:{lure:true}}).take(2,'ranged'), 1);
+  assert.equal(run({...input,ranks:{Lure:2,bastion:1}}).take(2,'magic'), 0);
+  assert.equal(run({path:'Guardian',ranks:{Call:3}}).blocks, 2);
+  assert.equal(run({path:'Guardian',ranks:{Call:3,bastion:2}}).blocks, 3);
+  assert.equal(run({path:'Guardian',ranks:{Call:3,Lure:2}}).warnings.length, 1);
+});
+
+test('Упавшие щиты Приманки и возврат щита за убийство у Зова', () => {
+  const path = 'Guardian';
+  const lure = {path,ranks:{Lure:2,bastion:2}};
+  assert.equal(run({...lure,conditions:{blockUsed:true}}).groundShields, 1);
+  assert.equal(run({...lure,conditions:{shieldDown:true}}).groundShields, 2);
+  const call = {path,ranks:{Call:3,bastion:2}};
+  assert.equal(run({...call,conditions:{blockUsed:true,secondBlockUsed:true}}).blocks, 1);
+  assert.equal(run({...call,conditions:{shieldDown:true}}).blocks, 0);
+  assert.equal(run({...call,conditions:{shieldDown:true,call:true}}).blocks, 3);
+});
+
+test('Метатель. Размах влияет только на бросок, вторичные попадания не усиливают прямой урон', () => {
+  const s = run({floor:12,path:'Thrower',ranks:{swing:2,agility:4,speed:2,Split:1,Chips:3,Bounce:3,ReturnHit:1}});
+  assert.deepEqual(stats(s), [3,1,5,1,3,0]);
+  assert.deepEqual([s.extras.Split.power,s.extras.Chips.power,s.extras.Bounce.power,s.extras.ReturnHit.power], [2,3,3,1]);
+  assert.deepEqual([s.speed,s.agility], [3,2]);
+  assert.equal(s.warnings.length, 0);
+  assert.equal(run({ranks:{Push:4},currentHp:1}).push, 1);
+  assert.equal(run({ranks:{Push:4},bonuses:{heart:9},currentHp:9}).push, 4);
+});
+
+test('Раскол переносит только излишек. При стене за первой целью срабатывает на второй', () => {
+  const input = {floor:9,path:'Berserker',ranks:{Split:2,Wall:1},bonuses:{edge:2}};
+  const normal = run(input);
+  assert.equal(normal.splitDamage(4), 0);
+  assert.equal(normal.splitDamage(4,'throw'), 1);
+  assert.equal(normal.splitDamage(1), 2);
+  const wall = run({...input,conditions:{wall:true}});
+  assert.equal(wall.splitDamage(1), 0);
+  assert.equal(wall.splitDamage(1,'second'), 2);
+});
+
+test('Помощник использует свой уровень. Карты Роджера действуют только на него', () => {
+  for (const [ally,expected] of [['roger',[8,8,0,1]], ['bjorn',[21,12,3,2]], ['archer',[17,11,0,2]]]) {
+    const s = run({gear:{ally,allyLevel:5},bonuses:{roger:3}});
+    assert.deepEqual([s.ally.hp,s.ally.damage,s.ally.armor,s.ally.cooldown], expected);
+    assert.deepEqual(stats(s), [3,1,2,1,2,0]);
+  }
+});
+
+test('Каждый ранг карты получает описание и устойчив к включению доступных ситуаций', () => {
+  for (const t of allTalents) for (let rank=1; rank<=t.ranks.length; rank++) {
+    const input = {floor:19,path:t.path,ranks:{[t.id]:rank}};
+    const s = run(input);
+    assert.ok(s.effects.some(line => line.includes(t.name)), t.id);
+    assert.ok(!s.warnings.length, t.id);
+    if (ExpeditionData.feats[t.id]) assert.equal(s.extras[t.id].power, ExpeditionData.feats[t.id][rank-1].power);
+    const active = run({...input,conditions:Object.fromEntries(s.situation.map(e=>[e.id,true]))});
+    assert.ok(stats(active).every(Number.isFinite), t.id);
+    assert.ok(active.take(5) >= 0);
+  }
+});
