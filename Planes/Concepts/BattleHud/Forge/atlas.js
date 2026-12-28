@@ -1,5 +1,8 @@
 "use strict";
-// Compact lookup for file:// previews. Matches rect and border from BattleHud.json.
+// File previews use the external images and sprite rectangles from BattleHud.json.
+const HudExternal = {
+  "quest/coin": "../../HubInventory/Banners/Icons/coin.png"
+};
 const HudSprites = {
   "frame/shadow": [[356,116,184,192],[58,66,58,58]],
   "frame/rim-gold": [[1848,530,184,192],[58,66,58,58]],
@@ -66,7 +69,6 @@ const HudSprites = {
   "quest/track": [[212,548,96,44],[26,0,26,0]],
   "quest/reward": [[1400,554,108,80],[28,0,28,0]],
   "quest/lock": [[1976,730,68,80]],
-  "quest/medal": [[1044,658,80,100]],
   "quest/axe": [[1876,222,152,152]],
   "digits/0": [[1932,930,80,120]],
   "digits/1": [[1932,1058,80,120]],
@@ -87,6 +89,5 @@ const HudSprites = {
   "labels/ready-ru": [[4,4,536,104]],
   "labels/bonus-ru": [[1072,4,488,122]],
   "labels/menu-ru": [[704,442,272,108]],
-  "labels/quests-ru": [[4,424,340,116]],
-  "labels/medal-ru": [[352,530,268,88]]
+  "labels/quests-ru": [[4,424,340,116]]
 };

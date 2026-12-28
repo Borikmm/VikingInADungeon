@@ -714,34 +714,24 @@
       },
       {
         "group": "Goal0",
-        "id": "quest/lock",
+        "id": "quest/coin",
         "box": [
-          1631.75,
-          417,
-          25.5,
-          30
-        ]
-      },
-      {
-        "group": "Goal0",
-        "id": "quest/medal",
-        "box": [
-          1666.5,
-          412,
-          32,
-          40
+          1643.5,
+          414,
+          36,
+          36
         ]
       },
       {
         "group": "Goal0",
         "key": "reward0",
-        "value": "Медаль",
-        "centerX": 1765.5,
+        "value": "+10 золота",
+        "centerX": 1757.5,
         "baseline": 440.4,
         "size": 24,
         "color": "#ffce57",
         "stroke": 1.5,
-        "limit": 0
+        "limit": 148
       }
     ],
     "Goal1": [
@@ -871,34 +861,24 @@
       },
       {
         "group": "Goal1",
-        "id": "quest/lock",
+        "id": "quest/coin",
         "box": [
-          1631.75,
-          633,
-          25.5,
-          30
-        ]
-      },
-      {
-        "group": "Goal1",
-        "id": "quest/medal",
-        "box": [
-          1666.5,
-          628,
-          32,
-          40
+          1643.5,
+          630,
+          36,
+          36
         ]
       },
       {
         "group": "Goal1",
         "key": "reward1",
-        "value": "Медаль",
-        "centerX": 1765.5,
+        "value": "+50 золота",
+        "centerX": 1757.5,
         "baseline": 656.4,
         "size": 24,
         "color": "#ffce57",
         "stroke": 1.5,
-        "limit": 0
+        "limit": 148
       }
     ],
     "Goal2": [
@@ -1059,34 +1039,24 @@
       },
       {
         "group": "Goal2",
-        "id": "quest/lock",
+        "id": "quest/coin",
         "box": [
-          1631.75,
-          849,
-          25.5,
-          30
-        ]
-      },
-      {
-        "group": "Goal2",
-        "id": "quest/medal",
-        "box": [
-          1666.5,
-          844,
-          32,
-          40
+          1643.5,
+          846,
+          36,
+          36
         ]
       },
       {
         "group": "Goal2",
         "key": "reward2",
-        "value": "Медаль",
-        "centerX": 1765.5,
+        "value": "+10 золота",
+        "centerX": 1757.5,
         "baseline": 872.4,
         "size": 24,
         "color": "#ffce57",
         "stroke": 1.5,
-        "limit": 0
+        "limit": 148
       }
     ]
   },

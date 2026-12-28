@@ -194,27 +194,22 @@ const BattleArt = (()=>{
    return `<g id="health">${band}${c(78,75,68,'none',navy,9)}${c(78,75,68,'none',rim,5.8)}${c(78,75,63,'none','#ffe5a0',1.2)}${star(34,24,7)}</g>`;
  }
 
- function medal(x,y,k=1){
+ function scrollSeal(x,y,k=1){
    const outline='#41150f';
    return g(x,y,p('M-10 4L-13 22 -5 18 -1 23 0 10 5 23 9 18 15 21 9 2Z',url('ruby'),outline,2)+
     c(0,-2,14,gold,outline,2.4)+c(0,-2,10,'#ca4d1c',brown,1.8)+
     p('M0 -12L3 -5L10 -5L5 0L6 7L0 3L-6 7L-5 0L-10 -5L-3 -5Z',sun,brown,1)+star(-7,-12,4),k);
  }
- function lock(x,y,k=1){
-   return g(x,y,line('M-8 0V-7C-8 -18 8 -18 8 -7V0',navy,8)+
-     line('M-8 0V-7C-8 -18 8 -18 8 -7V0','#ffdd87',4.4)+rect(-13,-3,26,19,4,gold,black,2)+
-     c(0,4,3,navy)+line('M0 5V10',navy,3),k);
- }
  function scroll(x,y,scale){
    const a=p('M-34 -21H32Q23 -2 32 21H-34Q-26 0 -34 -21Z',url('paper'),brown,4)+
      mirror(rect(-37,-24,14,48,7,url('roll'),brown,3.8)+line('M-33 -19V14','#ffecb6',2),0)+
-     rect(-6,-21,12,43,3,url('rubyRed'),brown,3)+medal(0,4,.86);
+     rect(-6,-21,12,43,3,url('rubyRed'),brown,3)+scrollSeal(0,4,.86);
    return g(x,y,rot(-23,a),scale);
  }
  const goals=[
-  {lines:['Победи 12','врагов','с топором'],count:'0/12',accent:'#59e2b9',body:'pine'},
-  {lines:['Выбери 2','таланта'],count:'0/2',accent:'#7bcbff',body:'nightBlue'},
-  {lines:['Задень','двоих','топором'],count:'0/1',accent:'#ff8d64',body:'ox'}
+  {lines:['Победи 12','врагов','с топором'],count:'0/12',gold:10,accent:'#59e2b9',body:'pine'},
+  {lines:['Выбери 2','таланта'],count:'0/2',gold:50,accent:'#7bcbff',body:'nightBlue'},
+  {lines:['Задень','двоих','топором'],count:'0/1',gold:10,accent:'#ff8d64',body:'ox'}
  ];
  function questIcon(j,x,y){
    if(j===1)return scroll(x,y,.79);
@@ -248,7 +243,8 @@ const BattleArt = (()=>{
    a+=txt(count,63,y,32,ivory?brown:i===0?accent:white,navy,ivory?0:2.4,92);
    a+=rect(121,y-9,157,18,9,track,ivory?'#8e491b':'#62708b',1.8)+rect(124,y-6,151,12,6,ivory?'#985022':'#071423');
    a+=p(cut(25,149,252,36,9),ivory?'#d69852':'#030d17',ivory?'#914918':'#0a111f',1.5,'opacity=".76"');
-   a+=lock(62,166,.75)+medal(100,164,.8)+txt('Медаль',183,166,24,ivory?'#411d0c':'#ffce57',navy,ivory?0:1.5);
+   a+='<image x="61" y="148" width="36" height="36" href="../HubInventory/Banners/Icons/coin.png"/>';
+   a+=txt('+'+goals[j].gold+' золота',175,166,24,ivory?'#411d0c':'#ffce57',navy,ivory?0:1.5,148);
    return `<g id="goal-${j}">${a}</g>`;
  }
  function questButton(i){

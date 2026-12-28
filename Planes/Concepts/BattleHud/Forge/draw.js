@@ -17,6 +17,10 @@ const ForgeHud=(()=>{
       const img=atlas||await decode('PNG/'+id+'.png');
       sprites[id]={img,rect:atlas?coords:[0,0,img.width,img.height],border};
     }));
+    await Promise.all(Object.entries(HudExternal).map(async ([id,src])=>{
+      const img=await decode(src);
+      sprites[id]={img,rect:[0,0,img.width,img.height]};
+    }));
     await document.fonts.load('900 36px Nunito','Этаж 5');
   })();
   const paths={
@@ -34,9 +38,9 @@ const ForgeHud=(()=>{
     quests:[1566,145,335,784]
   };
   const goals=[
-    {title:['Победи 12','врагов','с топором'],max:12,tone:'jade',color:'#59e2b9'},
-    {title:['Выбери 2','таланта'],max:2,tone:'azure',color:'#7bcbff'},
-    {title:['Задень','двоих','топором'],max:1,tone:'ember',color:'#ff8d64'}
+    {title:['Победи 12','врагов','с топором'],max:12,gold:10,tone:'jade',color:'#59e2b9'},
+    {title:['Выбери 2','таланта'],max:2,gold:50,tone:'azure',color:'#7bcbff'},
+    {title:['Задень','двоих','топором'],max:1,gold:10,tone:'ember',color:'#ff8d64'}
   ];
   function measure(value,size){
     surface.font=`900 ${size}px Nunito`;
@@ -139,7 +143,7 @@ const ForgeHud=(()=>{
     mid('buttons/scroll',tx+51,ty+39,.63);
     word('quests','Квесты',tx+158,ty+38,38,cream,3,148);
     mid('buttons/arrows',tx+257,ty+39,.69);
-    goals.forEach(({title,max,tone,color},j)=>{
+    goals.forEach(({title,max,gold,tone,color},j)=>{
       group='Goal'+j;
       const x=qx+16.5,y=qy+121+j*216;
       for(const id of ['shadow','face',tone])put('quest/card-'+id,x-4,y-4,310,215);
@@ -158,9 +162,8 @@ const ForgeHud=(()=>{
       put('quest/track',x+120,y+111,159,22);
       if(amount)layers.push({id:'quest/fill-'+tone,group,box:[x+124,y+116,151,12],fraction:amount/max});
       put('quest/reward',x+23,y+147,256,40);
-      mid('quest/lock',x+62,y+166,.75);
-      mid('quest/medal',x+100,y+166,.8);
-      word('reward'+j,'Медаль',x+183,y+166,24,'#ffce57',1.5);
+      layers.push({group,id:'quest/coin',box:[x+61,y+148,36,36]});
+      word('reward'+j,'+'+gold+' золота',x+175,y+166,24,'#ffce57',1.5,148);
     });
     return layers;
   }

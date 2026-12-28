@@ -69,6 +69,9 @@
       "symbol": "turn/plus-one"
     }
   },
+  "external": {
+    "quest/coin": "../../HubInventory/Banners/Icons/coin.png"
+  },
   "sprites": {
     "frame/shadow": {
       "mode": "sliced",
@@ -1833,31 +1836,6 @@
         80
       ]
     },
-    "quest/medal": {
-      "mode": "simple",
-      "size": [
-        40,
-        50
-      ],
-      "origin": [
-        20,
-        25
-      ],
-      "png": "PNG/quest/medal.png",
-      "svg": "SVG/quest/medal.svg",
-      "rect": [
-        1044,
-        658,
-        80,
-        100
-      ],
-      "unityRect": [
-        1044,
-        1290,
-        80,
-        100
-      ]
-    },
     "quest/axe": {
       "mode": "simple",
       "size": [
@@ -2391,32 +2369,6 @@
         1508,
         340,
         116
-      ]
-    },
-    "labels/medal-ru": {
-      "mode": "reference",
-      "size": [
-        134,
-        44
-      ],
-      "origin": [
-        67,
-        22
-      ],
-      "role": "Медаль",
-      "png": "PNG/labels/medal-ru.png",
-      "svg": "SVG/labels/medal-ru.svg",
-      "rect": [
-        352,
-        530,
-        268,
-        88
-      ],
-      "unityRect": [
-        352,
-        1430,
-        268,
-        88
       ]
     }
   }
