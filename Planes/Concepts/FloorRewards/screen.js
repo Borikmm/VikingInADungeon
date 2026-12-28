@@ -3,7 +3,12 @@ const $=s=>document.getElementById(s);
 const query=new URLSearchParams(location.search);
 const capture=query.has('capture');
 const state={style:Math.max(0,Math.min(4,(Number(query.get('style'))||1)-1)),deal:0,rolled:false,healed:false,inspect:false,focus:0,choice:null};
-const scenario=()=>deals[state.deal];
+// The labels study reuses the banners and changes only the two tags.
+const study=window.bannerStudy;
+const tabs=study?.tabs||versions;
+if(study)state.style=2;
+const tabIndex=()=>study?study.index:state.style;
+const scenario=()=>(study?.samples||deals)[state.deal];
 const chosen=()=>state.choice!==null;
 const hand=()=> (state.rolled?scenario().next:scenario().items).map(getCard);
 const escapeText=v=>String(v||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -118,20 +123,21 @@ function six(){return state.deal===4}
 function reference(){return 'Reference/'+(six()?'Six':'Original')+'.png'}
 function picture(id,i){return `Scenes/0${i+1}-${id}${six()?'-six':''}.png`}
 function draw(){
- const [id,title,tip]=versions[state.style],d=scenario();
+ const [id,title,tip]=versions[state.style];
  $('game').className=id+(state.inspect?' inspection':'')+(chosen()?' complete':'');
  $('game').innerHTML=defs()+gameScreen();
  $('deal').value=String(state.deal);
  $('large').href=picture(id,state.style);
  $('large').textContent=(six()?'Шесть карт':'Три таланта')+' · 1920 × 1080';
  $('hint').textContent=state.inspect?'Осмотр игрового кадра. «К наградам» вернёт те же карты.':chosen()?`В примере выбрано «${hand()[state.choice].name}». Прогресс игры не меняется.`:state.healed?'Пример после бонуса. Реклама не запускалась, раздача сохранена.':tip;
+ if(study)study.decorate(hand());
  fit();fitLabels();
 }
 function show(mode){
  for(const id of ['stage','grid','old'])$(id).hidden=mode!==id;
- for(const el of $('styles').children)el.setAttribute('aria-pressed',String(mode==='stage'&&Number(el.dataset.style)===state.style));
- $('gallery').textContent=mode==='grid'?'К картам':'Все пять';
- $('before').textContent=mode==='old'?'К картам':'В игре сейчас';
+ for(const el of $('styles').children)el.setAttribute('aria-pressed',String(mode==='stage'&&Number(el.dataset.style)===tabIndex()));
+ if(!study)$('gallery').textContent=mode==='grid'?'К картам':'Все пять';
+ if(!study)$('before').textContent=mode==='old'?'К картам':'В игре сейчас';
  $('reset').parentElement.hidden=mode!=='stage';
  if(mode==='stage'){draw();return}
  if(mode==='grid')gallery();
@@ -142,7 +148,9 @@ function reset(){
  Object.assign(state,{focus:0,rolled:false,healed:false,choice:null,inspect:false});show('stage');
 }
 function selectStyle(i){
- state.style=i;state.inspect=false;show('stage');
+ if(study)study.index=i;
+ else state.style=i;
+ state.inspect=false;show('stage');
 }
 function focusCard(index,keyboard=false){
  if(chosen()||state.inspect)return;
@@ -176,8 +184,8 @@ function execute(b){
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)execute(b)});
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input'))return;
- if(/^[1-5]$/.test(e.key)){selectStyle(+e.key-1);return}
- if(e.key==='0'){show('old');return}
+ if(/^[1-5]$/.test(e.key)&&+e.key<=tabs.length){selectStyle(+e.key-1);return}
+ if(e.key==='0'){$('before').click();return}
  if(e.key==='Escape'){
    if(state.inspect||renderMode()!=='stage'){state.inspect=false;show('stage')}
    else if(chosen())reset();
@@ -193,12 +201,12 @@ document.addEventListener('keydown',e=>{
  }
  if(k==='Enter'&&state.style===4&&e.target.matches('.choice')){e.preventDefault();document.querySelector('.affirm').click()}
 });
-$('deal').innerHTML=deals.map((d,i)=>`<option value="${i}">${d.title}</option>`).join('');
+$('deal').innerHTML=(study?.samples||deals).map((d,i)=>`<option value="${i}">${d.title}</option>`).join('');
 $('deal').onchange=()=>{state.deal=Number($('deal').value);reset()};
-$('gallery').onclick=()=>show(renderMode()==='grid'?'stage':'grid');
-$('before').onclick=()=>show(renderMode()==='old'?'stage':'old');
+if(!study)$('gallery').onclick=()=>show(renderMode()==='grid'?'stage':'grid');
+$('before').onclick=study?study.toggleOriginal:()=>show(renderMode()==='old'?'stage':'old');
 $('reset').onclick=reset;
-$('styles').innerHTML=versions.map(([,title],i)=>`<button data-style="${i}" aria-pressed="false"><span>${i+1}</span>${title}</button>`).join('');
+$('styles').innerHTML=tabs.map(([,title],i)=>`<button data-style="${i}" aria-pressed="false"><span>${i+1}</span>${title}</button>`).join('');
 function gallery(){
   $('grid').innerHTML=versions.map(([id,title],i)=>`<button data-style="${i}"><strong>${i+1} · ${title}</strong><img loading="lazy" src="${picture(id,i)}" alt=""></button>`).join('')+
    '<button data-act="original"><strong>Сейчас в игре</strong><img loading="lazy" src="'+reference()+'"  alt=""></button>';
@@ -212,6 +220,6 @@ async function settled(){
 }
 const ready=(async()=>{
  await Promise.all([document.fonts.load('900 32px Nunito','Этаж'),document.fonts.load('400 42px Ponomar','Этаж'),...['Guardian','Field','Archer','Wounded'].map(v=>{let img=new Image();img.src='Reference/'+v+'.png';return img.decode()})]);
- if(query.has('deal'))state.deal=Math.min(deals.length-1,Math.max(0,+query.get('deal')||0));
- show(query.has('compare')?'grid':'stage');await settled();
+ if(query.has('deal'))state.deal=Math.min((study?.samples||deals).length-1,Math.max(0,+query.get('deal')||0));
+ show(!study&&query.has('compare')?'grid':'stage');await settled();
 })();
