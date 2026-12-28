@@ -160,8 +160,25 @@ public class GameInfoManager
             return true;
         }
 
-        // A pending SDK order can arrive in the middle of an attack. Persist it immediately
-        // against the previous complete turn, without serializing the in-flight action.
+        return SaveBetweenTurns(Grant);
+    }
+
+    internal int SaveQuestGold(int amount)
+    {
+        int earned = 0;
+        SaveBetweenTurns(target =>
+        {
+            earned = target.Credit(amount);
+            target.Journey.Income.Other += earned;
+            return true;
+        });
+        return earned;
+    }
+
+    // Quest progress and SDK orders persist immediately. Apply the same award to the
+    // last complete turn without saving a partial move or losing it on a reload.
+    private bool SaveBetweenTurns(System.Func<ExpeditionPack, bool> grant)
+    {
         var durable = Pack;
         if (RunCheckpoint.DeferSave())
         {
@@ -169,9 +186,9 @@ public class GameInfoManager
                 ? JsonUtility.FromJson<ExpeditionPack>(json) : new ExpeditionPack();
             durable.PurchaseReceipts ??= new List<string>();
             durable.Journey ??= new CampaignRecord();
-            if (!Grant(durable)) return false;
+            if (!grant(durable)) return false;
         }
-        if (!Grant(Pack)) return false;
+        if (!grant(Pack)) return false;
         ChangeProperty("pack", JsonUtility.ToJson(durable));
         return true;
     }

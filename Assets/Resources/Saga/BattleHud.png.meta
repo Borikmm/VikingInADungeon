@@ -198,9 +198,6 @@ TextureImporter:
       213: 21300128
     second: quest_lock
   - first:
-      213: 21300130
-    second: quest_medal
-  - first:
       213: 21300132
     second: quest_axe
   - first:
@@ -263,9 +260,6 @@ TextureImporter:
   - first:
       213: 21300172
     second: labels_quests-ru
-  - first:
-      213: 21300174
-    second: labels_medal-ru
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -1648,26 +1642,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: quest_medal
-      rect:
-        serializedVersion: 2
-        x: 1044
-        y: 1290
-        width: 80
-        height: 100
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9997733f81eb4d1e97364b97b1e8c901
-      internalID: 21300130
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: quest_axe
       rect:
         serializedVersion: 2
@@ -2087,26 +2061,6 @@ TextureImporter:
       vertices: []
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: labels_medal-ru
-      rect:
-        serializedVersion: 2
-        x: 352
-        y: 1430
-        width: 268
-        height: 88
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0c18c5afb99647d684cbb17d484d0403
-      internalID: 21300174
-      vertices: []
-      edges: []
-      weights: []
     nameFileIdTable:
       frame_shadow: 21300000
       frame_rim-gold: 21300002
@@ -2173,7 +2127,6 @@ TextureImporter:
       quest_track: 21300124
       quest_reward: 21300126
       quest_lock: 21300128
-      quest_medal: 21300130
       quest_axe: 21300132
       digits_0: 21300134
       digits_1: 21300136
@@ -2195,4 +2148,3 @@ TextureImporter:
       labels_bonus-ru: 21300168
       labels_menu-ru: 21300170
       labels_quests-ru: 21300172
-      labels_medal-ru: 21300174

@@ -9,6 +9,7 @@ public readonly struct AchievementGoal
     private const int ProgressWeight = 6;
     private const int MaxDistancePenalty = 3;
 
+    internal AchievementData Task { get; }
     public string Id { get; }
     public string Title { get; }
     public string Description { get; }
@@ -19,6 +20,7 @@ public readonly struct AchievementGoal
 
     private AchievementGoal(AchievementData data, float current, int floor)
     {
+        Task = data;
         Id = data.id;
         Title = data.GoalTitle;
         Description = data.description;

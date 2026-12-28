@@ -7,17 +7,31 @@ using static SagaMenu;
 
 internal static class TaskDetails
 {
+    internal static string QuestLabel => DataBook.Text("tasks25.quest", "Квест");
+    internal static Sprite Scroll => ForgeHud.Get("buttons/scroll");
+    internal static string GoldLabel(int coins) => DataBook.Format("tasks25.gold", $"+{coins} золота");
+
+    private static string DifficultyLabel(QuestDifficulty difficulty) => difficulty switch
+    {
+        QuestDifficulty.Hard => DataBook.Text("tasks25.hard", "Сложный"),
+        QuestDifficulty.Medium => DataBook.Text("tasks25.medium", "Средний"),
+        _ => DataBook.Text("tasks25.easy", "Лёгкий")
+    };
+
     private readonly struct Prize
     {
         internal readonly Sprite Icon;
         internal readonly string Title;
         internal readonly Rarity Tier;
 
-        internal Prize(Sprite icon, string title, Rarity tier)
+        internal readonly bool Preview;
+
+        internal Prize(Sprite icon, string title, Rarity tier, bool preview = false)
         {
             Icon = icon;
             Title = title;
             Tier = tier;
+            Preview = preview;
         }
     }
 
@@ -54,16 +68,26 @@ internal static class TaskDetails
             case "FirstBlood":
                 result.Add(new Prize(SagaArt.Landscape(0), DataBook.Text("tasks17.crates", "Ящики на этажах"), Rarity.Common));
                 break;
+            case "Training":
+                result.Add(new Prize(SagaArt.Actor(0), DataBook.Text("SagaMenu.15", "Викинг"), Rarity.Common));
+                break;
             case "ArcherPlayerClass":
                 result.Add(new Prize(SagaArt.Actor(1), DataBook.Text("SagaMenu.18", "Лучник"), Rarity.Legendary));
                 break;
         }
-        if (result.Count == 0)
+        if (task.OpensQuest)
         {
-            Rarity tier = task.id.EndsWith("Boss") ? Rarity.Legendary :
-                task.id.EndsWith("Kills") || task.id == "Kill100" ? Rarity.Epic :
-                task.id.EndsWith("Talent") || task.maxProgress >= 25 ? Rarity.Rare : Rarity.Common;
-            result.Add(new Prize(SagaArt.Insignia(1), DataBook.Text("tasks17.medal", "Медаль за квест"), tier));
+            result.Add(new Prize(Scroll, QuestLabel, Rarity.Common, true));
+        }
+        if (task.GoldReward > 0)
+        {
+            Rarity tier = task.Difficulty switch
+            {
+                QuestDifficulty.Hard => Rarity.Legendary,
+                QuestDifficulty.Medium => Rarity.Rare,
+                _ => Rarity.Common
+            };
+            result.Add(new Prize(HubArt.Coin, GoldLabel(task.GoldReward), tier, true));
         }
         return result;
     }
@@ -83,6 +107,10 @@ internal static class TaskDetails
         Art(header, SagaArt.Frame(1));
         string caption = done ? DataBook.Text("tasks17.done", "Квест выполнен") :
             DataBook.Format("tasks17.progress", $"Квест  ·  {(int)progress} / {(int)task.maxProgress}");
+        if (!task.hiddenArchivement)
+        {
+            caption += "  ·  " + DifficultyLabel(task.Difficulty);
+        }
         Label(Place(Create(header, "Progress"), .1f, .06f, .9f, .94f), caption, 62, Gold);
         var title = Label(Place(Create(panel, "Condition"), .035f, .684f, .965f, .824f),
             task.description, 45, Cream);
@@ -90,11 +118,13 @@ internal static class TaskDetails
         title.fontStyle = FontStyles.Bold;
         title.textWrappingMode = TextWrappingModes.Normal;
         var rewards = Prizes(task);
+        float step = Mathf.Min(.282f, .96f / Mathf.Max(1, rewards.Count));
+        float half = step * .45f;
         for (int i = 0; i < rewards.Count; i++)
         {
-            float x = .5f + (i - (rewards.Count - 1) * .5f) * .282f;
-            Draw(Place(Create(panel, "Prize" + i), x - .128f, .173f, x + .128f, .674f),
-                rewards[i], done, i);
+            float x = .5f + (i - (rewards.Count - 1) * .5f) * step;
+            Draw(Place(Create(panel, "Prize" + i), x - half, .173f, x + half, .674f),
+                rewards[i], done || rewards[i].Preview, i);
         }
         var back = Place(Create(panel, "TaskBack"), .32f, .016f, .68f, .144f);
         Action(back, DataBook.Text("AchivementUI.02", "Назад"), 0);

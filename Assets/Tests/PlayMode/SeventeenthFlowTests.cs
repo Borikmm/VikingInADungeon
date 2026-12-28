@@ -85,7 +85,10 @@ namespace Viking.Tests
             Assert.IsTrue(GameObject.Find("Prize0/Mystery"));
             Assert.IsTrue(GameObject.Find("Prize1/Mystery"));
             Assert.IsTrue(GameObject.Find("Prize2/Mystery"));
-            Assert.IsNull(GameObject.Find("Prize3"));
+            Assert.IsTrue(GameObject.Find("Prize3/Known"));
+            Assert.AreEqual("Квест", TreeText("Prize3/Rarity"));
+            Assert.AreEqual("buttons_scroll", GameObject.Find("Prize3/Known").GetComponent<UnityEngine.UI.Image>().sprite.name);
+            Assert.IsNull(GameObject.Find("Prize4"));
             var overlay = GameObject.Find("TaskDetails");
             var drag = new PointerEventData(EventSystem.current);
             ExecuteEvents.Execute(GameObject.Find("DetailPanel"), drag, ExecuteEvents.pointerDownHandler);
@@ -100,6 +103,9 @@ namespace Viking.Tests
             yield return null;
             Click("BerserkerBoss/InspectTask");
             yield return new WaitForSecondsRealtime(.33f);
+            StringAssert.Contains("Сложный", TreeText("DetailPanel/Header/Progress"));
+            Assert.AreEqual("+100 золота", TreeText("Prize0/Rarity"));
+            Assert.IsTrue(GameObject.Find("Prize0/Known"));
             yield return Snapshot("tasks-legend");
             Click("TaskBack");
             Click("Image/Close/Button");

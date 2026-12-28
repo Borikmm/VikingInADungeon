@@ -97,11 +97,11 @@ public class Notification : MonoBehaviour
         Clear();
     }
 
-    public void Show(AchievementData achievement)
+    public void Show(AchievementData achievement, int earned = 0)
     {
         if (achievement.unlockPages == null || achievement.unlockPages.Length == 0)
         {
-            QuestProgress(achievement, (int)achievement.maxProgress);
+            QuestProgress(achievement, (int)achievement.maxProgress, earned);
             return;
         }
 
@@ -227,7 +227,7 @@ public class Notification : MonoBehaviour
             });
     }
 
-    internal void QuestProgress(AchievementData quest, int current)
+    internal void QuestProgress(AchievementData quest, int current, int earned = 0)
     {
         if (IsRevealing || quest.id == "Training" || quest.hiddenArchivement || current <= 0) return;
         string name = AchievementGoal.QuestTitle(quest.id, quest.GoalTitle);
@@ -242,7 +242,9 @@ public class Notification : MonoBehaviour
         _noticePriority = priority;
         var (done, total) = AchievementGoal.Count(quest.id, current, (int)quest.maxProgress, Campaign.CurrentFloor);
         string title = DataBook.Format("Notice.Quest", $"Квест «{name}»");
-        ShowNotification(AchievementUIItem.Emblem(quest.id), $"{title}  <color=#FFCE64>{done}/{total}</color>");
+        string prize = earned > 0 ? "  " + TaskDetails.GoldLabel(earned) : "";
+        ShowNotification(earned > 0 ? HubArt.Coin : AchievementUIItem.Emblem(quest.id),
+            $"{title}  <color=#FFCE64>{done}/{total}{prize}</color>");
     }
 
     public void ShowNotification(Sprite sprite, string text)

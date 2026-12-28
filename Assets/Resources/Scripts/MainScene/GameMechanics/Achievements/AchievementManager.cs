@@ -223,9 +223,13 @@ public class AchievementsManager : MonoBehaviour
         progress[id] = Mathf.Min(progress[id] + amount, achievement.maxProgress);
         if (progress[id] >= achievement.maxProgress)
         {
+            // Grant also runs when restoring a profile. Only crossing the goal here earns coins.
+            int earned = achievement.GoldReward > 0
+                ? BootStrap.GameInfoManager.SaveQuestGold(achievement.GoldReward)
+                : 0;
             Grant(achievement);
             item.isHidden = false;
-            _notification.Show(achievement);
+            _notification.Show(achievement, earned);
         }
         else if (!item.isHidden && Campaign.CurrentFloor >= 2)
         {
@@ -261,12 +265,13 @@ public class AchievementsManager : MonoBehaviour
             progress["Kill25Archers"] = 0;
             progress["Kill50Range"] = 0;
         }
-        if (!repaired && rewards["PlayerArcher"] == unlocked && isOpen["ArcherKnife"] == unlocked)
+        bool knifeQuest = unlocked || CheckAchievement("Kill10Range");
+        if (!repaired && rewards["PlayerArcher"] == unlocked && isOpen["ArcherKnife"] == knifeQuest)
         {
             return;
         }
         rewards["PlayerArcher"] = unlocked;
-        isOpen["ArcherKnife"] = unlocked;
+        isOpen["ArcherKnife"] = knifeQuest;
         SaveProgress();
         ProgressChanged?.Invoke();
     }

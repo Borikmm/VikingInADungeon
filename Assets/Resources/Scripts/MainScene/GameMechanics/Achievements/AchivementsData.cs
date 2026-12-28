@@ -1,6 +1,13 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
+internal enum QuestDifficulty
+{
+    Easy = 1,
+    Medium,
+    Hard
+}
+
 [CreateAssetMenu(fileName = "NewAchievement", menuName = "Game/Achievement")]
 public class AchievementData : ScriptableObject
 {
@@ -25,9 +32,33 @@ public class AchievementData : ScriptableObject
     [SerializeField] public bool startArchivement; // будет ли эта награда в самом начале
     [SerializeField] public bool hiddenArchivement; // будет ли эта награда скрытная
 
+    internal QuestDifficulty Difficulty { get; private set; }
+    internal int GoldReward { get; private set; }
+    internal bool OpensQuest => nextArchivements != null &&
+        nextArchivements.Exists(next => next && !next.startArchivement && !next.hiddenArchivement);
+
+    private int QuestGold()
+    {
+        // Hidden legacy entries and every real unlock have no coin payout.
+        if (hiddenArchivement || id is "Finall" or "HubGold" || rewards?.Count > 0 ||
+            unlockPages?.Length > 0 || OpensQuest)
+        {
+            return 0;
+        }
+
+        return Difficulty switch
+        {
+            QuestDifficulty.Hard => DataBook.Int("gold.quest.hard", 100),
+            QuestDifficulty.Medium => DataBook.Int("gold.quest.medium", 50),
+            _ => DataBook.Int("gold.quest.easy", 10)
+        };
+    }
+
     internal void ApplyBook()
     {
         string key = "ach." + id + ".";
+        Difficulty = (QuestDifficulty)DataBook.Int(key + "difficulty", (int)QuestDifficulty.Easy);
+        GoldReward = QuestGold();
         description = DataBook.Text(key + "description", description);
         _goalTitle = DataBook.Text(key + "goal", _goalTitle);
         _notice = DataBook.Text(key + "notice", _notice);

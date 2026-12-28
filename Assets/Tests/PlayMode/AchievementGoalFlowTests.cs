@@ -13,6 +13,77 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         [UnityTest]
+        public IEnumerator QuestGoldPaysOnlyNewCompletionsAndTheNextQuestSurvivesReload()
+        {
+            System.IO.Directory.CreateDirectory(_profile);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(_profile, "achievements.json"),
+                @"{""BerserkerBoss"":1,""Kill20"":19,""Kill10Range"":9}");
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            var manager = Find("AchievementsManager");
+            void Count(string id, float amount) => Call(manager, "AddProgress", id, amount);
+            Assert.AreEqual(0, ExpeditionValue("Gold"));
+            Count("BerserkerBoss", 1);
+            Count("Kill10Range", 1);
+            Assert.IsTrue((bool)Call(manager, "CheckAccessAchievement", "ArcherKnife"));
+            Assert.IsFalse((bool)Call(manager, "CheckReward", "PlayerArcher"));
+            Assert.AreEqual(0, ExpeditionValue("Gold"));
+            Click("Canvas/Buttons/Arhives");
+            yield return null;
+            Click("Kill10Range/InspectTask");
+            yield return new WaitForSecondsRealtime(.32f);
+            Assert.AreEqual("Квест", TreeText("Prize0/Rarity"));
+            Assert.AreEqual("buttons_scroll", GameObject.Find("Prize0/Known").GetComponent<Image>().sprite.name);
+            Assert.IsNull(GameObject.Find("Prize1"));
+            yield return Snapshot("quest-scroll");
+            Click("TaskBack");
+            Click("Image/Close/Button");
+            yield return null;
+            Count("Kill20", 1);
+            Count("Kill20", 1);
+            Assert.AreEqual(10, ExpeditionValue("Gold"));
+            Count("Kill50", 49);
+            Assert.AreEqual(10, ExpeditionValue("Gold"));
+            Count("Kill50", 2);
+            Assert.AreEqual(60, ExpeditionValue("Gold"));
+            Count("Kill100", 100);
+            Assert.AreEqual(160, ExpeditionValue("Gold"));
+            Assert.AreEqual(160L, Read(Read(HubPack, "Stats"), "Gold"));
+            Assert.AreEqual(160, Read(Read(ExpeditionState(), "Income"), "Other"));
+            Call(manager, "BindProfile");
+            Call(manager, "SyncArcher");
+            Count("Kill100", 1);
+            Assert.AreEqual(160, ExpeditionValue("Gold"));
+            Assert.IsTrue((bool)Call(manager, "CheckAccessAchievement", "ArcherKnife"));
+            Assert.IsFalse((bool)Call(manager, "CheckReward", "PlayerArcher"));
+        }
+
+        [UnityTest]
+        public IEnumerator QuestGoldAndHubAccessAreSavedBeforeTheNextTurn()
+        {
+            yield return LoadDamageHero(@"{""FirstBlood"":1,""Kill20"":19}", false);
+            var bridge = GameType("YandexGameBridge");
+            var deliver = bridge.GetMethod("Deliver", System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Static);
+            Assert.IsTrue((bool)deliver.Invoke(null, new object[] { "gold_490", "quest-setup" }));
+            Time.timeScale = 1;
+            var manager = Find("AchievementsManager");
+            Call(manager, "AddProgress", "Kill20", 1f);
+            var loaded = Activator.CreateInstance(GameType("GameInfoManager"));
+            Call(loaded, "Init");
+            var pack = Read(loaded, "Pack");
+            Assert.AreEqual(500, Read(pack, "Gold"));
+            Assert.AreEqual(true, Read(Read(pack, "Journey"), "Hub"));
+            Assert.AreEqual(10L, Read(Read(pack, "Stats"), "Gold"));
+            var notice = Find("Notification").transform.Find("Achievement");
+            yield return Until(() => notice.GetComponent<CanvasGroup>().alpha > .99f, "gold banner");
+            StringAssert.Contains("+10 золота", TalentLabel(notice, "QuestNotice"));
+            yield return Snapshot("quest-paid");
+            Call(manager, "AddProgress", "Kill20", 1f);
+            Assert.AreEqual(500, ExpeditionValue("Gold"));
+        }
+
+        [UnityTest]
         public IEnumerator ForgeQuestFoldKeepsTheBoardFreeAndRestoresLiveGoalsAfterReload()
         {
             yield return LoadTempleFloor(0, 21);
@@ -91,6 +162,9 @@ namespace Viking.Tests
                 Read(Find("MSManager"), "Floor"))).Cast<object>().ToArray();
             CollectionAssert.AreEqual(new[] { "GuardianBlock", "GuardianShield", "GuardianTalent" },
                 Goals().Select(goal => Read(goal, "Id")).ToArray());
+            Assert.AreEqual("+10 золота", TreeText("Goals/Task1/Prize"));
+            Assert.AreEqual("+50 золота", TreeText("Goals/Task2/Prize"));
+            Assert.AreEqual("+50 золота", TreeText("Goals/Task3/Prize"));
             yield return Snapshot("guardian-goals");
             float noticeSpeed = Time.timeScale;
             Time.timeScale = 1;

@@ -40,7 +40,7 @@
 
 В `Image/Scroll View` используется вертикальный ScrollRect с маской Viewport, полосой прокрутки и перетаскиванием по всей области карточек. Ряды и высота Content рассчитываются через доли размеров видимой области. [AchievementUIItem](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementUIItem.cs) выводит эмблему, описание цели и шкалу. Карточка создаётся один раз для каждого показанного идентификатора. Нажатие на карточку открывает [подробности](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/TaskDetails.cs). Ввод перехватывает верхняя панель. Вернуться можно только кнопкой. Перетаскивание списка не выбирает квест. На поле [панель квестов](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/QuestPanel.cs) подсвечивает заголовок при наведении. Вход из неё приостанавливает ввод в бою до закрытия страницы.
 
-Знак вопроса скрывает каждую награду до выполнения. Пульсация, искры, подпись и цвет обозначают редкость. Количество берётся из unlockPages с учётом отдельных прибавок к здоровью, ящиков, выбора старта и дополнительной карты за Finall. Для квестов без игровых бонусов видна памятная медаль. Это отметка в списке выполненных квестов. Предмет или валюта за неё не выдаются. Подробности берут прогресс из копии словаря только после запуска профиля. Открытие окна не меняет счётчики.
+В заголовке [подробностей](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/TaskDetails.cs) видны прогресс и сложность. Пергамент «Квест» и монета с суммой видны заранее. Остальные открытия до выполнения показаны знаком вопроса с подписью редкости. У `Stage5` три открытия и пергамент помещаются в один ряд с уменьшенным шагом. Просмотр не меняет прогресс и не выдаёт наград. Данные в бою и подробностях берутся из [одного квеста](combat.md#награда-за-квест).
 
 ## Графика
 
@@ -68,7 +68,7 @@
 | [Медаль](../../Assets/Resources/Saga/CommonTalent.png) и [кулак](../../Assets/Resources/Saga/Fist.png) | Знак общего таланта и атака без топора |
 | [Talents](../../Assets/Resources/Saga/Talents.png) | 41 эмблема талантов, в конце «Оберег», «Рывок» и «Натиск». [Исходные рисунки и сборка](../Concepts/Interface10/talent-symbols.cjs) |
 | [BattleHud](../../Assets/Resources/Saga/BattleHud.png) и [TalentBar](../../Assets/Resources/Saga/TalentBar.png) | Рамки, кнопки, индикаторы и карточки интерфейса боя «Кузница» |
-| [Tasks](../../Assets/Resources/Saga/Tasks.png) и [Insignia](../../Assets/Resources/Saga/Insignia.png) | Панель квестов, три цветных знамени, золотые узлы, замок и медаль |
+| [Tasks](../../Assets/Resources/Saga/Tasks.png) и [Insignia](../../Assets/Resources/Saga/Insignia.png) | Панель квестов, три цветных знамени, золотые узлы, замок и отметка выбора |
 | [RewardPlates](../../Assets/Resources/Saga/RewardPlates.png) | Четыре цвета знамён для наград и классов. [Генератор](../Concepts/Interface10/reward-plates.cjs) |
 | [Symbols](../../Assets/Resources/Saga/Symbols.png), [Plates](../../Assets/Resources/Saga/Plates.png) и [Trim](../../Assets/Resources/Saga/Trim.png) | Значки действий, цветные плашки и заголовки. Исходные элементы в [макетах](../Concepts/Interface10/README.md), растровые листы для Unity собирает [symbols.cjs](../Concepts/Interface10/symbols.cjs) |
 

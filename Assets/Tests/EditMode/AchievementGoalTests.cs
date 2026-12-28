@@ -43,6 +43,55 @@ namespace VikingInADungeon.Tests
         }
 
         [Test]
+        public void EachPlayableQuestHasAnExplicitDifficultyAndOnlyEmptyRewardsPayGold()
+        {
+            var book = Type.GetType("DataBook, Assembly-CSharp", true);
+            int Config(string key) => (int)book.GetMethod("Int").Invoke(null, new object[] { key, -1 });
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            int[] amounts = { 0, Config("gold.quest.easy"), Config("gold.quest.medium"), Config("gold.quest.hard") };
+            CollectionAssert.AreEqual(new[] { 0, 10, 50, 100 }, amounts);
+            var paid = new int[4];
+            var chains = new List<string>();
+            int playable = 0;
+            foreach (UnityEngine.Object original in _catalog)
+            {
+                var item = UnityEngine.Object.Instantiate(original);
+                try
+                {
+                    Data.GetMethod("ApplyBook", flags).Invoke(item, null);
+                    string id = (string)Data.GetField("id").GetValue(item);
+                    int coins = (int)Data.GetProperty("GoldReward", flags).GetValue(item);
+                    if ((bool)Data.GetField("hiddenArchivement").GetValue(item))
+                    {
+                        Assert.Zero(coins, id);
+                        continue;
+                    }
+                    playable++;
+                    int level = Config("ach." + id + ".difficulty");
+                    Assert.That(level, Is.InRange(1, 3), id);
+                    Assert.AreEqual(level, Convert.ToInt32(Data.GetProperty("Difficulty", flags).GetValue(item)), id);
+                    if ((bool)Data.GetProperty("OpensQuest", flags).GetValue(item))
+                    {
+                        chains.Add(id);
+                    }
+                    bool unlock = ((Array)Data.GetField("unlockPages").GetValue(item))?.Length > 0 ||
+                        ((IList)Data.GetField("rewards").GetValue(item))?.Count > 0 ||
+                        id is "Finall" or "HubGold" or "Kill10Range";
+                    Assert.AreEqual(unlock ? 0 : amounts[level], coins, id);
+                    if (coins > 0) paid[level]++;
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(item);
+                }
+            }
+            Assert.AreEqual(54, playable);
+            CollectionAssert.AreEqual(new[] { 0, 10, 12, 13 }, paid);
+            CollectionAssert.AreEquivalent(new[] { "FirstBlood", "BreakCrate", "Stage5", "Stage10", "Stage15",
+                "Kill10Range" }, chains);
+        }
+
+        [Test]
         public void FreshProfileHasThreeActionableGoalsWithoutSpoilers()
         {
             CollectionAssert.AreEqual(new[] { "FirstBlood", "Stage4", "Stage5" }, Goals(1));

@@ -349,6 +349,9 @@ public sealed class QuestPanel : MonoBehaviour
         private readonly Image _icon;
         private readonly Image _fill;
         private readonly Image _token;
+        private readonly Image _lock;
+        private readonly Image _extraScroll;
+        private readonly TMP_Text _extraQuest;
         private string _previous;
         private int _amount;
 
@@ -385,7 +388,12 @@ public sealed class QuestPanel : MonoBehaviour
             _fill = ForgeHud.Part(clip, "quest/fill-" + tone, 75.5f, 6, 151, 12);
             _fill.name = "Progress";
             ForgeHud.Part(_root, "quest/reward", 151, 167, 256, 40);
-            ForgeHud.Part(_root, "quest/lock", 62, 166, 25.5f, 30).name = "Locked";
+            _lock = ForgeHud.Part(_root, "quest/lock", 62, 166, 25.5f, 30);
+            _lock.name = "Locked";
+            _extraScroll = ForgeHud.Part(_root, "buttons/scroll", 53, 166, 33, 30);
+            _extraQuest = ForgeHud.Label(_root, TaskDetails.QuestLabel, 102, 166, 63, 38, 22);
+            _extraQuest.name = "NextQuest";
+            _extraQuest.color = new Color32(255, 206, 87, 255);
             _token = SagaHud.Image(_root, "Unlock", null);
             _token.preserveAspect = true;
             SagaHud.Place(_token.transform, 0, 1, 36, 40, 100, -166);
@@ -416,20 +424,15 @@ public sealed class QuestPanel : MonoBehaviour
                 _ => AchievementUIItem.Emblem(goal.Id)
             };
             _icon.useSpriteMesh = goal.Id == "GuardianShield";
-            (_prize.text, _token.sprite) = goal.Id switch
-            {
-                "BreakCrate" => (DataBook.Text("QuestPanel.24", "Руны"), HubArt.Rune(1)),
-                "FirstLoot" => (DataBook.Text("QuestPanel.25", "Скалы"), SagaArt.Landscape(3)),
-                "FirstBlood" => (DataBook.Text("QuestPanel.26", "Ожидание"), SagaArt.Symbol(3)),
-                "ArcherKnife" => (DataBook.Text("QuestPanel.27", "Нож"), SagaArt.Symbol(6)),
-                "Kill10Range" => (DataBook.Text("QuestPanel.28", "Медаль"), ForgeHud.Get("quest/medal")),
-                "Stage4" => (DataBook.Text("QuestPanel.29", "Бросок"), SagaArt.Symbol(2)),
-                "RewardScroll" => (DataBook.Text("QuestPanel.30", "Выбор пути"), SagaArt.Item(7)),
-                "Stage5" or "Stage10" => (DataBook.Text("QuestPanel.31", "+1 Викингу"), SagaArt.Item(8)),
-                "Stage15" => (DataBook.Text("QuestPanel.32", "Ущелья"), SagaArt.Item(1)),
-                "Stage20" => (DataBook.Text("QuestPanel.33", "Новый враг"), SagaArt.Item(7)),
-                _ => (DataBook.Text("QuestPanel.34", "Медаль"), ForgeHud.Get("quest/medal"))
-            };
+            bool mixed = goal.Task.OpensQuest && goal.Task.unlockPages?.Length > 0;
+            _lock.enabled = !mixed && !goal.Task.OpensQuest && goal.Task.GoldReward == 0;
+            _extraScroll.enabled = mixed;
+            _extraQuest.enabled = mixed;
+            bool single = !mixed && !_lock.enabled;
+            SagaHud.Place(_token.transform, 0, 1, 36, 40, mixed ? 163 : single ? 79 : 100, -166);
+            SagaHud.Place(_prize.transform, 0, 1, mixed ? 88 : single ? 148 : 122, 38,
+                mixed ? 227 : single ? 175 : 187, -166);
+            (_prize.text, _token.sprite) = Prize(goal.Task);
 
             _count.text = $"{current}/{total}";
             float progress = total > 0 ? Mathf.Clamp01((float)current / total) : 0;
@@ -443,6 +446,32 @@ public sealed class QuestPanel : MonoBehaviour
             }
             _previous = goal.Id;
             _amount = current;
+        }
+
+        private static (string label, Sprite icon) Prize(AchievementData task)
+        {
+            if (task.GoldReward > 0)
+            {
+                return (TaskDetails.GoldLabel(task.GoldReward), HubArt.Coin);
+            }
+            if (task.OpensQuest && !(task.unlockPages?.Length > 0))
+            {
+                return (TaskDetails.QuestLabel, TaskDetails.Scroll);
+            }
+            return task.id switch
+            {
+                "BreakCrate" => (DataBook.Text("QuestPanel.24", "Руны"), HubArt.Rune(1)),
+                "FirstLoot" => (DataBook.Text("QuestPanel.25", "Скалы"), SagaArt.Landscape(3)),
+                "FirstBlood" => (DataBook.Text("QuestPanel.26", "Ожидание"), SagaArt.Symbol(3)),
+                "ArcherKnife" => (DataBook.Text("QuestPanel.27", "Нож"), SagaArt.Symbol(6)),
+                "Stage4" => (DataBook.Text("QuestPanel.29", "Бросок"), SagaArt.Symbol(2)),
+                "RewardScroll" => (DataBook.Text("QuestPanel.30", "Выбор пути"), SagaArt.Item(7)),
+                "Stage5" or "Stage10" => (DataBook.Text("QuestPanel.31", "+1 Викингу"), SagaArt.Item(8)),
+                "Stage15" => (DataBook.Text("QuestPanel.32", "Ущелья"), SagaArt.Item(1)),
+                "Stage20" => (DataBook.Text("QuestPanel.33", "Новый враг"), SagaArt.Item(7)),
+                _ when task.unlockPages?.Length > 0 => (task.unlockPages[0].title, task.unlockPages[0].Icon ?? SagaArt.Item(7)),
+                _ => (task.GoalTitle, AchievementUIItem.Emblem(task.id))
+            };
         }
     }
 }
