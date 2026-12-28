@@ -38,7 +38,7 @@ public sealed class LessonCursor : Image
         Layer(1.09f, 0, 0, new Color32(19, 9, 0, 255));
         Layer(.88f, 4, 7, new Color32(255, 190, 32, 255));
         Layer(.67f, 8, 14, Color.white);
-        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
         texture.wrapMode = TextureWrapMode.Clamp;
         texture.SetPixels32(pixels);
         texture.Apply(false, true);

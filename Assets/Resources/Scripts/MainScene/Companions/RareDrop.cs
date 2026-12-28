@@ -100,7 +100,7 @@ internal static class RareDrop
             }
             pixels[i] = fill;
         }
-        var texture = new Texture2D(size, size, TextureFormat.RGBA32, true);
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, true) { filterMode = FilterMode.Point };
         texture.wrapMode = TextureWrapMode.Clamp;
         texture.SetPixels32(pixels);
         texture.Apply(true, true);

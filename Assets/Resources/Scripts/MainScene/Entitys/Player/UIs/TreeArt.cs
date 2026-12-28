@@ -74,7 +74,7 @@ internal static class TreeArt
 
         var texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
         {
-            name = "Tree " + style, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
+            name = "Tree " + style, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point
         };
         texture.SetPixels32(pixels);
         texture.Apply(true, true);

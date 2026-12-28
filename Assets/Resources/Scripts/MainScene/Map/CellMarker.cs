@@ -60,7 +60,7 @@ internal static class CellMarker
                 }
             }
         }
-        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
         texture.wrapMode = TextureWrapMode.Clamp;
         texture.SetPixels32(pixels);
         texture.Apply(false);
