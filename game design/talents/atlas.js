@@ -4,7 +4,7 @@ const viewport=$('#viewport'), world=$('#world'), panel=$('#panel'), inside=$('#
 const mobile=matchMedia('(max-width: 860px)');
 const phone=matchMedia('(max-width: 739px) and (orientation: portrait)');
 const build=buildState(), roman=['I','II','III','IV','V','VI'];
-const position=new Map(), samples={Giant:7,Hunger:14};
+const position=new Map(), samples={Giant:0,Hunger:0};
 let focus='Giant', preview=1, section='paths', showBuild=false, toastTimer;
 const esc=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const list=Object.keys(paths);
@@ -15,6 +15,7 @@ const groupMates=t=>allTalents.filter(x=>x.id!==t.id && t.group && x.group===t.g
 const title=id=>paths[id]?.name || byId[id]?.name || 'Викинг';
 const sectionOf=id=>byId[id]?.path==='None'?'shared':'paths';
 const coords=(x,y)=>'style="left:'+x+'px;top:'+y+'px"';
+const tier=r=>classes.indexOf(r.rarity)+1;
 
 function makeMap(){
   let lines='', nodes='', holes='';
@@ -84,7 +85,12 @@ function drawMap(){
     btn.setAttribute('aria-pressed',chosen);
     const label=title(id)+(rank?', ранг '+roman[rank-1]:'')+(blocker?', закрыто. Выбрано «'+title(blocker)+'»':'');
     btn.setAttribute('aria-label',label);
-    btn.title=label;
+    if(t){
+      const current=t.ranks[(rank||1)-1];
+      btn.dataset.tier=tier(current);
+      btn.title=label+' · '+current.rarity+(t.planned?' (проект)':'');
+      btn.setAttribute('aria-label',btn.title);
+    }else btn.title=label;
     const mark=blocker?icon('lock'):chosen?icon('check'):'';
     btn.querySelector('em').innerHTML=mark+(rank?roman[rank-1]:'');
   });
@@ -140,7 +146,7 @@ function detail(t){
   if (growth[id]){
     info=`<div class="sample">
       <label for="kills">Убийств после выбора <output id="number">${samples[id]}</output></label>
-      <input id="kills" type="range" min="0" max="60" value="${samples[id]}">
+      <input id="kills" type="range" min="0" max="${Math.max(60,samples[id])}" value="${samples[id]}">
       <div id="result">${growthLine(id)}</div>
     </div>`;
   }
@@ -155,8 +161,9 @@ function detail(t){
     if(mates.length)info+=`<p class="warning">${icon('lock')}Исключает ${mates.map(m=>'«'+m.name+'»').join(' и ')}</p>`;
     action=selected?button('remove','Снять талант','minus','secondary'):button('take','Выбрать талант','plus');
   }
-  const ranks=t.ranks.map((_,i)=>`<button data-rank="${i+1}" aria-pressed="${preview===i+1}" ${locked&&selected?'disabled':''}>${roman[i]}</button>`).join('');
-  return panelHead(id)+`<div class="rank-line"><span>Ранг</span><div>${ranks}</div></div>
+  const ranks=t.ranks.map((rr,i)=>`<button data-rank="${i+1}" data-tier="${tier(rr)}" title="${rr.rarity}" aria-pressed="${preview===i+1}" ${locked&&selected?'disabled':''}>${roman[i]}</button>`).join('');
+  return panelHead(id)+`<div class="rarity" data-tier="${tier(r)}"><i></i>${r.rarity}${t.planned?' · проект':''} <span>Вес ${r.weight}</span></div>
+    <div class="rank-line"><span>Ранг</span><div>${ranks}</div></div>
     <div class="description"><h3>${esc(r.effect)}</h3><p>${esc(r.description)}</p>
     ${r.duration.startsWith('Уровень')?'':'<div class="duration">'+icon('clock')+esc(r.duration)+'</div>'}
     ${t.path==='None'?'<small>'+esc(t.requirement)+'</small>':''}</div>
@@ -165,9 +172,11 @@ function detail(t){
 function render(open=true){
   drawMap();
   inside.className=showBuild?'build':byId[focus]?.path || focus;
+  inside.dataset.tier=showBuild||!byId[focus]?'':tier(byId[focus].ranks[preview-1]);
   inside.innerHTML=showBuild?buildPanel():byId[focus]?detail(byId[focus]):pathPanel(focus);
   if(open)panel.classList.add('open');
   panel.scrollTop=0;
+  window.onAtlasChange?.();
 }
 function inspect(id,open=true){
   showBuild=false;
@@ -196,6 +205,7 @@ inside.addEventListener('input',e=>{
   samples[focus]=Number(e.target.value);
   $('#number').value=samples[focus];
   $('#result').innerHTML=growthLine(focus);
+  window.onAtlasChange?.();
 });
 inside.addEventListener('click',e=>{
   const btn=e.target.closest('button');
@@ -225,6 +235,8 @@ $('#build').onclick=()=>{
 $('#close').onclick=()=>panel.classList.remove('open');
 $('#reset').onclick=()=>{
   build.reset();
+  Object.assign(samples,{Giant:0,Hunger:0});
+  window.resetExtras?.();
   preview=1;
   render(false);
   toast('Сборка сброшена');
@@ -239,8 +251,8 @@ function camera(){
   world.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
   $('#scale').textContent=Math.round(100*z/normal)+'%';
   section=(h/2-y)/z>(second+pageHeight)/2?'shared':'paths';
-  $('#branches').setAttribute('aria-pressed',section==='paths');
-  $('#common').setAttribute('aria-pressed',section==='shared');
+  $('#branches').setAttribute('aria-pressed',!$('#lab').hidden?false:section==='paths');
+  $('#common').setAttribute('aria-pressed',!$('#lab').hidden?false:section==='shared');
   $('#jump').hidden=section==='shared';
 }
 function zoom(next,px=viewport.clientWidth/2,py=viewport.clientHeight/2){
@@ -346,6 +358,7 @@ world.addEventListener('focusin',e=>{
 });
 viewport.onscroll=()=>{viewport.scrollTop=0;viewport.scrollLeft=0};
 document.addEventListener('keydown',e=>{
+  if(!$('#lab').hidden)return;
   if(e.key==='Escape'){
     if(mobile.matches)panel.classList.remove('open');
     else if(showBuild)inspect(focus);

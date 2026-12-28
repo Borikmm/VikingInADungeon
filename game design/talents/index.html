@@ -7,10 +7,18 @@
   <title>Древо талантов · Викинг в подземелье</title>
   <link rel="icon" href="../../Assets/Resources/Saga/CommonTalent.png">
   <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="lab.css">
   <script defer src="catalog.js"></script>
   <script defer src="design.js"></script>
   <script defer src="art.js"></script>
   <script defer src="atlas.js"></script>
+  <script defer src="waves.js"></script>
+  <script defer src="floors.js"></script>
+  <script defer src="equipment.js"></script>
+  <script defer src="stats.js"></script>
+  <script defer src="rewards.js"></script>
+  <script defer src="board.js"></script>
+  <script defer src="lab.js"></script>
 </head>
 <body>
   <header>
@@ -25,6 +33,8 @@
     <nav aria-label="Раздел карты">
       <button id="branches" aria-pressed="true" data-icon="branch">Пути викинга</button>
       <button id="common" aria-pressed="false" data-icon="shared">Общие</button>
+      <button id="equipment" aria-pressed="false" data-icon="armor">Снаряжение</button>
+      <button id="simulate" aria-pressed="false" data-icon="hex">Симуляция</button>
     </nav>
     <div class="actions">
       <button id="build" data-icon="bag">Сборка <b id="total">0</b></button>
@@ -45,7 +55,7 @@
           <button id="in" data-icon="plus" aria-label="Увеличить"></button>
           <button id="fit" data-icon="fit" aria-label="Показать раздел целиком" title="Показать раздел целиком"></button>
         </div>
-        <div class="guide"><span data-icon="drag">Тяните карту</span><span data-icon="mouse">Колесо меняет масштаб</span></div>
+        <button id="live" title="Характеристики и снаряжение"></button>
         <div class="key"><span><i class="gem"></i> Новый талант</span><span><b>ИЛИ</b> Выбор одного</span></div>
       </footer>
     </div>
@@ -53,6 +63,7 @@
       <button id="close" data-icon="close" aria-label="Закрыть описание"></button>
       <div id="inside"></div>
     </aside>
+    <div id="lab" hidden></div>
     <div id="notice" role="status"></div>
   </main>
   <noscript>Включите JavaScript в браузере для работы с картой.</noscript>

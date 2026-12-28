@@ -52,6 +52,12 @@ const additions = [
   ])
 ];
 
+// Временная редкость только для четырёх предложений GD. У остальных значения из наград.
+const classes = ['Обычный','Необычный','Редкий','Эпический','Легендарный'];
+for (const t of additions) t.ranks.forEach((r,i)=>{
+  r.rarity=classes[2+i];
+  r.weight=[32,7,1][i];
+});
 const allTalents = [...vikingCatalog.talents, ...additions];
 const byId = Object.fromEntries(allTalents.map(t=>[t.id,t]));
 const paths = Object.fromEntries(vikingCatalog.paths.map(t=>[t.id,t]));

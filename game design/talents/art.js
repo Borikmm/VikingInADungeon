@@ -1,6 +1,12 @@
 'use strict';
 
 const strokes = {
+  armor:'M7 3 2 6l1 6 3-1-1 9q7 2 14 0l-1-9 3 1 1-6-5-3-5 5zM8 11l4 4 4-4M12 15v5',
+  hex:'M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M8 5l8 5',
+  dice:'M3 3h18v18H3zM7 7h.5M17 7h.5M12 12h.5M7 17h.5M17 17h.5',
+  shuffle:'M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3',
+  list:'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1',
+  eye:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0',
   branch:'M12 5v4m-7 6v-3h14v3m-7-6v8 M9 2h6v5H9zM2 16h6v5H2zm14 0h6v5h-6zM9 17h6v5H9z',
   shared:'m12 2 6 10-6 10-6-10zM5 5l-3 7 3 7M19 5l3 7-3 7',
   bag:'M4 10Q4 6 8 6h8q4 0 4 4v9q0 2-2 2H6q-2 0-2-2zM9 6V3h6v3M4 11q8 4 16 0M12 12v4',

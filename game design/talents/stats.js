@@ -1,0 +1,303 @@
+'use strict';
+
+// Снимок характеристик. Условия задают состояние перед действием.
+// Все варианты удара читают один снимок, не расходуя щиты и заряды.
+const Stats = (() => {
+  const {gear, values:v, feats} = ExpeditionData;
+  const supplies = Object.fromEntries(gear.items.map(item => [item.id, item]));
+  const count = (n, max=Number.MAX_SAFE_INTEGER) =>
+    Number.isFinite(+n) ? Math.min(max, Math.max(0, Math.trunc(+n))) : 0;
+  const read = (object, key) => typeof object?.get === 'function' ? object.get(key) : object?.[key];
+
+  function defaults() {
+    return {skin:0, axe:0, slots:1, bag:[], beer:false, quests:0, temple:0, ally:'', allyLevel:1};
+  }
+
+  function limits(floor) {
+    return {edge:floor > 100 ? Infinity : v['reward.edgeCap'],
+      heart:floor > 100 ? Infinity : v['reward.heartCap'], armor:v['reward.armorCap']};
+  }
+
+  function pathHealth(path) {
+    return path === 'Berserker' ? v['berserker.health'] : path === 'Guardian' ? v['guardian.health'] : 0;
+  }
+
+  // Общая формула для истории наград и снимка. Карты уже ограничены по номеру этажа.
+  function maxHealth(g={}, path, heartRanks=0, giantBonus=0) {
+    const skin = gear.skins[count(g.skin, gear.skins.length-1)];
+    return v['viking.health'] + skin.bonus + count(g.quests, 2) + pathHealth(path) +
+      count(heartRanks) + (path === 'Berserker' ? count(giantBonus) : 0);
+  }
+
+  function loadout(input, warnings) {
+    const g = {...defaults(), ...input};
+    g.skin = count(g.skin, gear.skins.length-1);
+    g.axe = count(g.axe, gear.axes.length-1);
+    g.temple = count(g.temple, gear.temple.length);
+    g.quests = count(g.quests, 2);
+    g.allyLevel = count(g.allyLevel, 5) || 1;
+    g.slots = count(g.slots, 3) || 1;
+    const bag = [];
+    for (const id of Array.isArray(g.bag) ? g.bag : []) {
+      if (!id) continue;
+      if (!Object.hasOwn(supplies, id)) warnings.push('Неизвестный предмет в рюкзаке.');
+      else if (bag.length >= g.slots) warnings.push('В рюкзаке нет места для «' + supplies[id].name + '».');
+      else if (id === 'insurance' && bag.includes(id)) warnings.push('В вылазку можно взять одну страховку.');
+      else bag.push(id);
+    }
+    return {...g, bag};
+  }
+
+  function learned(input, path, warnings) {
+    const ranks = {}, groups = new Set();
+    for (const t of allTalents) {
+      const rank = count(read(input, t.id), t.ranks.length);
+      if (!rank) continue;
+      // «Раскол», выбранный до пути Метателя, остаётся в сборке.
+      if (t.path !== 'None' && t.path !== path || t.group && groups.has(t.group)) {
+        warnings.push('Сборка исключает «' + t.name + '». Его эффект пропущен.');
+        continue;
+      }
+      if (t.group) groups.add(t.group);
+      ranks[t.id] = rank;
+    }
+    return ranks;
+  }
+
+  function companion(g, upgrades) {
+    const selected = gear.allies.find(a => a.id === g.ally);
+    if (!selected) return null;
+    const level = g.allyLevel;
+    const result = {id:selected.id, name:selected.name, level, ...selected.levels[level-1]};
+    if (selected.id === 'roger') {
+      result.hp += upgrades * v['reward.rogerHealth'];
+      result.damage += upgrades * v['reward.rogerPower'];
+    }
+    return result;
+  }
+
+  function compute(input={}) {
+    const warnings = [], effects = [], details = [], situation = [];
+    const info = (name, value) => details.push({name, value:String(value)});
+    function flag(id, name, available=true) {
+      if (!available) return false;
+      const active = !!read(input.conditions, id);
+      situation.push({id, name, active});
+      return active;
+    }
+    const floor = count(input.floor) || 1;
+    const boss = [20, 50, 100].includes(floor), endless = floor > 100;
+    const path = Object.hasOwn(paths, input.path) ? input.path : null;
+    const berserker = path === 'Berserker', guardian = path === 'Guardian', thrower = path === 'Thrower';
+    const rank = learned(input.ranks, path, warnings);
+    const power = id => feats[id]?.[rank[id]-1]?.power ?? 0;
+    const g = loadout(input.gear, warnings), b = input.bonuses || {};
+    const skin = gear.skins[g.skin], axe = gear.axes[g.axe];
+    const ally = companion(g, count(b.roger));
+    const cap = limits(floor);
+    if ([b.ward, b.strike, b.dash].filter(Boolean).length > 1) {
+      warnings.push('В игре на этаж можно взять только одно усиление из трёх — «Оберег», «Рывок» или «Натиск». Здесь показана их сумма.');
+    }
+    if (b.roger && g.ally !== 'roger') warnings.push('«Сила Роджера» работает только с Роджером в отряде.');
+    const edge = count(b.edge, cap.edge), hearts = count(b.heart, cap.heart);
+    if (b.edge > cap.edge || b.heart > cap.heart) {
+      warnings.push('До 100-го этажа включительно действуют пределы заточки и закалки.');
+    }
+    const growthBonus = {};
+    for (const id of ['Giant', 'Hunger']) {
+      const kills = count(read(input.kills, id));
+      growthBonus[id] = rank[id] ? forecast(id, rank[id], kills).bonus : 0;
+    }
+    const hp = maxHealth(g, path, hearts, growthBonus.Giant);
+    const currentHp = Math.max(1, count(input.currentHp ?? hp, hp));
+    const killHeal = endless ? (1 + Math.floor((floor-101)/40)) * (berserker ? 2 : 1) : 0;
+    const entryHeal = [21, 51, 101].includes(floor) ? hp : endless ? Math.ceil(hp/2) : 0;
+    const canThrow = floor >= v['throw.floor'] || g.quests > 0 || !!g.throwUnlocked ||
+      flag('throwUnlocked', 'Бросок уже открыт в прошлой вылазке');
+    const range = thrower ? 3 : 2;
+    const fist = v['viking.fist'];
+    const push = power('Push') < 0 ? Math.max(1, Math.floor(currentHp/2)) : power('Push');
+
+    // HitPower. Урон по цели, пока она ещё не применила свою защиту.
+    const rune = flag('runePower', 'Руна удара') ? v['rune.power'] : 0;
+    const shieldRune = flag('runeShield', 'Руна щита') ? v['rune.shield'] : 0;
+    // У каждой копии своя галочка. Повторный приём силы увеличивает срок, а не урон.
+    function doses(id, title) {
+      const copies = g.bag.filter(item => item === id).length;
+      let used = 0;
+      for (let n=1; n<=copies; n++) {
+        if (flag(n === 1 ? id : id+n, title + (copies > 1 ? ' №' + n : ''))) used++;
+      }
+      return used;
+    }
+    const powerTurns = (doses('power', 'Выпито зелье силы') + Number(!!b.power)) * v['potion.power'];
+    const empowered = powerTurns ? supplies.power.bonus : 0;
+    const immuneTurns = doses('immunity', 'Действует бессмертие') * supplies.immunity.bonus;
+    const strike = b.strike && !flag('spentStrike', 'Первый удар уже нанесён') ? v['reward.strike'] : 0;
+    const firstKillHeal = killHeal + (b.strike ? v['reward.strikeHeal'] : 0);
+    const wounded = flag('wounded', 'После потери красного сердца', !!(rank.fury || rank.Grit));
+    const fury = wounded ? (rank.fury || 0) * v['berserker.fury'] : 0;
+    const grit = wounded ? power('Grit') : 0;
+    const charge = flag('charge', 'Готов «Заряд» после потери синего сердца', !!rank.Charge) ? power('Charge') : 0;
+    const pathPower = path ? v['path.weapon'] : 0;
+    const swing = (rank.swing || 0) * v['thrower.throw'];
+    const baseHit = v[boss ? 'viking.bossMelee' : 'viking.melee'];
+    const baseThrow = v[boss ? 'viking.bossThrow' : 'viking.throw'];
+    const common = axe.bonus + edge + growthBonus.Hunger + rune + empowered + strike + fury + charge;
+    const meleeBase = baseHit + common + (thrower ? 0 : pathPower) + grit;
+    const throwBase = baseThrow + common + pathPower + swing;
+    const full = flag('full', 'У цели все сердца · Пробой', !!rank.Pierce);
+    const injured = flag('injured', 'Цель ранена · Добивание', !!rank.Finish);
+    if (full && injured) warnings.push('Выбраны два состояния цели. Учтён только «Пробой».');
+    const target = full ? power('Pierce') : injured ? power('Finish') : 0;
+    const wall = flag('wall', 'За целью скала или ящик', !!rank.Wall) ? power('Wall') : 0;
+    const wall2 = flag('wall2', 'За второй целью скала или ящик', !!rank.Wall && berserker) ? power('Wall') : 0;
+    const dent = flag('dent', 'На цели есть «Вмятина»', !!rank.Dent) ? power('Dent') : 0;
+    const melee = meleeBase + target + wall + dent;
+    const thrown = throwBase + target + wall + dent;
+    const melee2 = berserker ? meleeBase + wall2 : 0;
+
+    // RunBuild.Descend и BattleSkills.Armor. Пиво даёт запас сверх обычного предела.
+    const wardCapacity = count(b.armor, Math.min(hp, cap.armor));
+    const beer = g.beer && !flag('beerSpent', 'Сердца за пиво уже потеряны') ? 2 : 0;
+    const wardBonus = b.ward ? v['reward.ward'] : 0;
+    const startWard = Math.min(hp, wardCapacity + wardBonus) + beer;
+    const exhausted = flag('wardSpent', 'Синие сердца уже потеряны', startWard > 0);
+    let ward = exhausted ? 0 : startWard;
+    const wardLimit = hp + (exhausted ? 0 : beer);
+    const added = [];
+    function addWard(name, amount) {
+      const before = ward;
+      if (ward < hp) ward = Math.min(wardLimit, ward + amount);
+      if (ward > before) added.push(name + ' +' + (ward-before));
+    }
+    const armor = doses('armor', 'Выпито зелье брони');
+    for (let i=0; i<armor; i++) addWard('Броня', supplies.armor.bonus);
+    for (const [id, label] of Object.entries({
+      Stock:'Разбит ящик', Breath:'Получена броня после раны', Overflow:'Лишнее лечение за двойное убийство',
+      Skin:'Поднят щит', Rest:'Ожидание без врага рядом'
+    })) {
+      if (flag(id, label + ' · ' + byId[id].name, !!rank[id])) addWard(byId[id].name, power(id));
+    }
+    if (b.armor > wardCapacity) warnings.push('Постоянная броня ограничена здоровьем и пределом карты «Доспех».');
+
+    const maxBlocks = guardian ? (rank.bastion ? v['guardian.strength'] : 1) + Number(rank.Call === 3) : 0;
+    const dropped = flag('shieldDown', 'Все блоки потрачены, щит на земле', guardian);
+    const spentOne = flag('blockUsed', 'Первый блок потрачен', !dropped && maxBlocks > 1);
+    const spentTwo = flag('secondBlockUsed', 'Второй блок потрачен', spentOne && maxBlocks > 2);
+    const called = flag('call', 'Убийство вернуло щит · Зов щита', dropped && !!rank.Call);
+    const blocks = dropped && !called ? 0 : maxBlocks - Number(spentOne) - Number(spentTwo);
+    const groundShields = rank.Lure ? maxBlocks - blocks : Number(guardian && !blocks);
+    const blockPower = !guardian ? 0 : rank.bastion === 2 ? v['guardian.block'] : 1;
+    const reflection = guardian ? v[boss ? 'guardian.bossCounter' : 'guardian.counter'] +
+      (rank.riposte || 0) * v['guardian.riposte'] : 0;
+    const lure = flag('lure', 'Снаряд проходит через упавший щит', !!rank.Lure && blocks < maxBlocks);
+    const silence = flag('disarm', 'Выстрел уже сбит', !!rank.Disarm);
+    const guard = rank.guard && !flag('spentGuard', 'Стойкость уже сработала') ? rank.guard*v['berserker.guard'] : 0;
+    const crowd = flag('crowd', 'Рядом два врага или больше', !!rank.Crowd) ? power('Crowd') : 0;
+    const cover = flag('cover', 'После потери брони готов «Заслон»', !!rank.Cover) ? power('Cover') : 0;
+    const temple = g.temple >= 5 && !flag('templeSpent', 'Храм уже спас от гибели');
+
+    // RunBuild.ApplyDefense и Player.ReceiveAsync. «Второе дыхание»
+    // выдаёт броню только после раны, «Звон стали» заменяет обычный ответ.
+    function receive(damage, kind='melee') {
+      const ranged = kind === 'ranged' || kind === 'magic';
+      const stopped = ranged && (silence || (lure && (kind === 'ranged' || rank.Lure >= 2)));
+      const incoming = immuneTurns || stopped ? 0 : count(damage) * (berserker ? v['berserker.penalty'] : 1);
+      let left = Math.max(0, incoming - guard - crowd);
+      const blocked = blocks ? Math.min(left, blockPower) : 0;
+      left = Math.max(0, left - blocked - shieldRune - cover);
+      const blue = Math.min(ward, left);
+      const saved = temple && left-blue >= currentHp;
+      const red = Math.min(currentHp - Number(saved), left-blue);
+      const afterHp = currentHp-red;
+      const broke = blue > 0 && blue === ward;
+      const chime = broke && rank.Chime;
+      const counter = afterHp && chime ? reflection + power('Chime') : afterHp && red ? reflection : 0;
+      const thorns = afterHp && blocked && !ranged ? power('Thorns') : 0;
+      const afterWard = red && afterHp ? Math.min(hp, power('Breath')) : ward-blue;
+      return {incoming, red, blue, blocked, counter, thorns, saved, afterHp, afterWard,
+        afterBlocks:blocks - Number(blocked > 0), dent:!!(blocked && rank.Dent),
+        cover:!!(broke && rank.Cover), charge:!!(blue && rank.Charge)};
+    }
+    const take = (damage, kind) => receive(damage, kind).red;
+
+    // Отдельные попадания не усиливают прямой урон оружия.
+    // Для «Раскола» предполагается, что за целью есть живой враг и удар не заблокирован.
+    function splitDamage(enemyHp, kind='melee') {
+      if (enemyHp <= 0 || (kind === 'second' ? wall2 : wall)) return 0;
+      const direct = kind === 'throw' ? thrown : kind === 'second' ? melee2 : melee;
+      return Math.min(power('Split'), Math.max(0, direct - count(enemyHp)));
+    }
+    const speed = rank.speed ? v[rank.speed === 1 ? 'speed.interval' : 'speed.interval2'] : 0;
+    const agility = rank.agility ? v['thrower.interval' + rank.agility] : 0;
+    const extras = {};
+    for (const [id, n] of Object.entries(rank)) {
+      const t = byId[id], r = t.ranks[n-1];
+      if (feats[id]) extras[id] = {...feats[id][n-1]};
+      const summary = r.description.replace(/\s+/g,' ');
+      effects.push(t.name + ' ' + ['I','II','III','IV'][n-1] + ' · ' + r.effect + '. ' + summary + ' ' + r.duration);
+    }
+    if (speed && agility) effects.push('Оба счётчика ходов работают вместе. Совпадение даёт одно добавочное действие.');
+    if (rank.Chase && rank.Retreat) effects.push('При одновременном убийстве и сборе руны приоритет у «Погони».');
+    if (rank.Split && thrower) effects.push('Ранний «Раскол» сохраняется без новых рангов. Он срабатывает до «Отскока».');
+    if (rank.Chips && rank.Bounce) effects.push('После разрушения ящика сначала летят щепки, затем срабатывает «Отскок».');
+    if (berserker) effects.push('Убийство двоих взмахом возвращает до ' + v['berserker.heal'] + ' сердец.');
+    if (thrower) effects.push('Действие «Ждать» возвращает брошенный топор.');
+    if (b.dash) effects.push('«Рывок» даёт два шага без ответа между ними.');
+    if (b.strike) effects.push('«Натиск» лечит за первое убийство на ' + v['reward.strikeHeal'] + '.');
+    if (powerTurns) effects.push('Сила · ходов до окончания ' + powerTurns + '. Повторное зелье продлевает действие.');
+    if (immuneTurns) effects.push('Бессмертие · ходов до окончания ' + immuneTurns + '. Удары не тратят щит и броню.');
+    if (g.bag.includes('bomb')) effects.push('Бомба наносит ' + supplies.bomb.bonus + ' урона цели и соседям. Радиус ' + v['bomb.radius'] + '.');
+    if (g.bag.includes('insurance')) effects.push(supplies.insurance.description);
+    if (g.temple) effects.push(...gear.temple.slice(0, g.temple));
+
+    function parts(entries) {
+      return entries.filter(([,n]) => n > 0).map(([label,n]) => label + ' +' + n).join(' · ');
+    }
+    info('Здоровье', parts([['Викинг',v['viking.health']], [skin.name,skin.bonus], ['Достижения',g.quests],
+      [paths[path]?.name,pathHealth(path)], ['Закалка',hearts], ['Кровь великана',growthBonus.Giant]]));
+    info(boss ? 'Основа на боссе' : 'Основа оружия', 'Удар ' + baseHit + ' · бросок ' + baseThrow);
+    const both = parts([[axe.name,axe.bonus], ['Заточка',edge], [paths[path]?.name,thrower ? 0 : pathPower],
+      ['Голод секиры',growthBonus.Hunger], ['Руна',rune], ['Сила',empowered], ['Натиск',strike],
+      ['Ярость',fury], ['Заряд',charge]]);
+    if (both) info('Удар и бросок', both);
+    if (grit) info('Только взмах', 'Задор +' + grit);
+    if (thrower) info('Только бросок', parts([['Метатель',pathPower], ['Размах',swing]]));
+    if (!canThrow) info('Бросок закрыт', 'Откроется на этаже ' + v['throw.floor']);
+    if (target || wall || dent) info('По первой цели', parts([[full ? 'Пробой' : 'Добивание',target],
+      ['Удар о стену',wall], ['Вмятина',dent]]));
+    if (berserker) info('Вторая цель', 'Удар ' + melee2 + (wall2 ? ' · Удар о стену +' + wall2 : ''));
+    if (rank.Press) info('Дожим', 'Ещё ' + power('Press') + ' по выжившей цели взмаха');
+    if (rank.Split) info('Раскол', 'Лишний урон по врагу за целью, до ' + power('Split'));
+    if (rank.Bounce) info('Отскок', power('Bounce') + ' по одному соседу цели броска');
+    if (rank.Chips) info('Щепки', 'По ' + power('Chips') + ' двум соседям ящика');
+    if (rank.ReturnHit) info('На возврате', power('ReturnHit') + ' ближайшему врагу на пути топора');
+    if (rank.Barrel) info('Бочка', power('Barrel') + ' первому врагу на пути');
+    if (rank.Intercept) info('Перехват', power('Intercept') + ' при первом сближении');
+    if (rank.Push) info('Толчок', 'Урон ' + push + (power('Push') < 0 ? ' при здоровье ' + currentHp : ''));
+    if (startWard || ward) info('Синие сердца', [parts([['Доспех',wardCapacity],
+      ['Оберег',startWard-beer-wardCapacity], ['Пиво',beer]]), exhausted ? 'запас потрачен' : '', ...added].filter(Boolean).join(' · '));
+    if (guardian) info('Щит', 'Блоки ' + blocks + '/' + maxBlocks + ' · поглощение за блок ' + blockPower + ' · ответ ' + reflection);
+    if (rank.Lure) info('Щитов на земле', groundShields);
+    if (rank.Call) info('Зов щита', 'Возвратов за этаж ' + Math.min(rank.Call, 2));
+    if (rank.Thorns) info('Шипы', power('Thorns') + ' соседу при блоке');
+    if (rank.Chime) info('Звон стали', 'Ответ при потере последнего синего сердца ' + (reflection + power('Chime')));
+    if (berserker) info('Получаемый урон', '×' + v['berserker.penalty'] +
+      (guard ? ' · Стойкость −' + guard : '') + (crowd ? ' · Теснота −' + crowd : ''));
+    if (shieldRune || cover) info('До брони', [shieldRune ? 'Руна щита −' + shieldRune : '',
+      cover ? 'Заслон −' + cover : ''].filter(Boolean).join(' · '));
+    if (ally) info(ally.name + ' · ур. ' + ally.level, 'Здоровье ' + ally.hp + ' · атака ' + ally.damage +
+      (ally.armor ? ' · броня ' + ally.armor : '') + ' · интервал призыва ' + ally.cooldown);
+    if (entryHeal) info('Лечение при спуске', entryHeal === hp ? 'Полное' : 'До ' + entryHeal);
+    if (killHeal) info('Лечение за убийство', '+' + killHeal);
+
+    return {floor, path, boss, endless, hp, currentHp, melee, melee2, throw:thrown, fist, canThrow, range,
+      ward, wardCapacity, startWard, wardLimit, blocks, maxBlocks, blockPower, reflection, push,
+      groundShields, splitDamage, powerTurns, immuneTurns,
+      killHeal, firstKillHeal, entryHeal, agility, speed, ally, extras, growthBonus,
+      details, effects, situation, warnings, receive, take};
+  }
+
+  return {compute, defaults, limits, maxHealth, gear, hit:(input, damage, kind) => compute(input).take(damage, kind)};
+})();

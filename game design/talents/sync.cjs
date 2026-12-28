@@ -14,7 +14,7 @@ function snapshot() {
   const talents = data.talents.filter(t => t.path === 'None' || paths.some(p => p.id === t.path))
     .map(({id, name, icon, path, group, excluded, requirement, ranks}) => ({
       id, name, icon, path, group, excluded, requirement,
-      ranks: ranks.map(({effect, description, duration}) => ({effect, description, duration}))
+      ranks: ranks.map(({effect, description, duration,rarity,weight}) => ({effect, description, duration,rarity,weight}))
     }));
   return '// Снимок для локальной карты. Обновление через node "game design/talents/sync.cjs" --write\n' +
     'const vikingCatalog = ' + JSON.stringify({paths, talents}, null, 2) + ';\n';
