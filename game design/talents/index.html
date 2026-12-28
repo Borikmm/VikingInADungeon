@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Древо талантов · Викинг в подземелье</title>
+  <link rel="icon" href="../../Assets/Resources/Saga/CommonTalent.png">
+  <link rel="stylesheet" href="atlas.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="design.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="atlas.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.6">
+        <path d="M32 2 58 16v30L32 62 6 46V16Z" opacity=".54"/>
+        <path d="m32 7 11 13-11 13-11-13ZM20 32 9 19l11 3 12 16 12-16 11-3-11 13v13l-12 9-12-9Z" fill="#432f1e"/>
+        <path d="M14 30h10l8 9 8-9h10M20 36l7 6m17-6-7 6m-5-8v19M32 12v15"/>
+      </svg>
+      <h1>Древо талантов</h1>
+    </div>
+    <nav aria-label="Раздел карты">
+      <button id="branches" aria-pressed="true" data-icon="branch">Пути викинга</button>
+      <button id="common" aria-pressed="false" data-icon="shared">Общие</button>
+    </nav>
+    <div class="actions">
+      <button id="build" data-icon="bag">Сборка <b id="total">0</b></button>
+      <button id="reset" data-icon="undo" aria-label="Сбросить сборку" title="Сбросить сборку"><span>Сбросить</span></button>
+    </div>
+  </header>
+  <main>
+    <div class="field">
+      <div id="land" aria-hidden="true"></div>
+      <div id="viewport" tabindex="0" role="region" aria-label="Карта талантов. Стрелки сдвигают карту, плюс и минус меняют масштаб.">
+        <div id="world"></div>
+      </div>
+      <div id="jump" aria-label="Показать ветку"></div>
+      <footer>
+        <div class="controls">
+          <button id="out" data-icon="minus" aria-label="Уменьшить"></button>
+          <button id="scale" title="Вернуть исходный масштаб">100%</button>
+          <button id="in" data-icon="plus" aria-label="Увеличить"></button>
+          <button id="fit" data-icon="fit" aria-label="Показать раздел целиком" title="Показать раздел целиком"></button>
+        </div>
+        <div class="guide"><span data-icon="drag">Тяните карту</span><span data-icon="mouse">Колесо меняет масштаб</span></div>
+        <div class="key"><span><i class="gem"></i> Новый талант</span><span><b>ИЛИ</b> Выбор одного</span></div>
+      </footer>
+    </div>
+    <aside id="panel" aria-label="Сведения о таланте">
+      <button id="close" data-icon="close" aria-label="Закрыть описание"></button>
+      <div id="inside"></div>
+    </aside>
+    <div id="notice" role="status"></div>
+  </main>
+  <noscript>Включите JavaScript в браузере для работы с картой.</noscript>
+</body>
+</html>

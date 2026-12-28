@@ -1,0 +1,111 @@
+'use strict';
+// node --test "game design/talents/check.cjs"
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const read = file=>fs.readFileSync(path.join(__dirname,file),'utf8');
+const files=['catalog.js','design.js','art.js'];
+const {byId,layouts,paths,allTalents,forecast,buildState,artwork,growth} =
+  vm.runInNewContext(files.map(read).join('\n')+
+    '\n;({byId,layouts,paths,allTalents,forecast,buildState,artwork,growth})');
+const ids=Object.keys(byId);
+
+test('Каждый талант встречается один раз, с описаниями рангов и иконкой',()=>{
+  assert.equal(ids.length,allTalents.length);
+  assert.equal(Object.keys(paths).length,3);
+  assert.equal(ids.length,41);
+  assert.deepEqual([...Object.values(layouts).flat(2)].sort(),[...ids].sort());
+  for(const [key,rows] of Object.entries(layouts)){
+    assert.equal(rows.flat().length,key==='None'?17:8);
+    for(const id of rows.flat()){
+      const t=byId[id];
+      assert.equal(t.path,key);
+      assert.ok(artwork[id] || (Number.isInteger(t.icon) && t.icon>=0 && t.icon<48));
+      assert.ok(t.ranks.length);
+      t.ranks.forEach(r=>assert.ok(r.effect && r.description && r.duration,id));
+    }
+  }
+  for(const file of ['Saga/Talents.png','Saga/TraineesPortraits.png','Saga/CommonTalent.png',
+    'Fonts/Nunito-900.ttf','Fonts/Ponomr/Ponomar-Regular.ttf']){
+    assert.ok(fs.statSync(path.join(__dirname,'../../Assets/Resources',file)).size>0);
+  }
+  for(const script of files.concat('atlas.js'))assert.ok(read('index.html').includes('src="'+script+'"'));
+  new vm.Script(read('atlas.js'));
+});
+
+test('Каждый ранг доступен отдельно, за пределы рангов выйти нельзя',()=>{
+  for(const talent of allTalents){
+    const b=buildState(),id=talent.id;
+    for(let i=1;i<=talent.ranks.length;i++){
+      assert.ok(b.set(id,i));
+      assert.equal(b.ranks.get(id),i);
+    }
+    assert.ok(!b.set(id,talent.ranks.length+1));
+    assert.ok(b.set(id,0));
+    assert.equal(b.ranks.size,0);
+  }
+});
+
+test('Все упорядоченные пары, выбор пути, снятие блокировок и сброс',()=>{
+  const groups=[['Hook','ReturnHit'],['Lure','Call'],['Pierce','Breath','Gather'],['Finish','Cover','Retreat']];
+  for(const a of allTalents)for(const b of allTalents){
+    if(a===b)continue;
+    const run=buildState();
+    run.set(a.id,1);
+    const conflict=(a.path!=='None' && b.path!=='None' && a.path!==b.path) ||
+      groups.some(row=>row.includes(a.id)&&row.includes(b.id)) ||
+      (a.path==='Thrower' && b.id==='Split');
+    assert.equal(run.set(b.id,1),!conflict,a.id+' → '+b.id);
+    assert.ok(run.ranks.has(a.id));
+    run.reset();
+    assert.equal(run.path,null);
+    assert.ok(run.set(b.id,1));
+  }
+  for(const group of groups)for(const id of group){
+    const run=buildState();
+    run.set(id,1);
+    run.set(id,0);
+    for(const other of group)assert.ok(!run.blocker(byId[other]));
+  }
+});
+
+test('Ранний Раскол сохраняется без возможности улучшения. Отскок доступен',()=>{
+  const run=buildState();
+  assert.ok(run.set('Split',2));
+  assert.ok(run.choose('Thrower'));
+  assert.ok(run.set('Bounce',3));
+  assert.ok(!run.set('Split',3));
+  assert.equal(run.ranks.get('Split'),2);
+  assert.ok(!run.choose('Guardian'));
+  run.leave();
+  assert.ok(!run.ranks.has('Bounce'));
+  assert.equal(run.ranks.get('Split'),2);
+  assert.ok(run.set('Split',3));
+});
+
+test('Пороги, перенос убийств и пределы. Два таланта работают вместе',()=>{
+  const run=buildState();
+  assert.ok(run.set('Giant',3) && run.set('Hunger',2));
+  for (const [id,rows] of Object.entries({Giant:[[10,2],[8,4],[6,6]],Hunger:[[24,2],[18,3]]})){
+    assert.equal(growth[id].step.length,rows.length);
+    rows.forEach(([step,cap],i)=>{
+      for(let k=0;k<=820;k++){
+        const {bonus,left}=forecast(id,i+1,k);
+        assert.equal(bonus,Math.min(cap,Math.floor(k/step)));
+        assert.equal(left,bonus===cap?0:step-k%step);
+        if(i>0)assert.ok(bonus>=forecast(id,i,k).bonus);
+      }
+    });
+  }
+  // Этажи 6–19, здоровье после 5-го, урон после 6-го.
+  const enemies=[5,5,6,5,6,7,7,8,7,8,9,9,10,8];
+  const cumulative=enemies.map((_,i)=>enemies.slice(0,i+1).reduce((a,b)=>a+b));
+  assert.equal(cumulative.at(-1),100);
+  assert.equal(cumulative.at(-1)-cumulative[4],73);
+  assert.equal(cumulative.at(-1)-cumulative[9],36);
+  const unlock=(id,offset,n)=>6+cumulative.findIndex(k=>forecast(id,1,k-offset).bonus>=n);
+  assert.deepEqual([1,2].map(n=>unlock('Giant',0,n)),[7,9]);
+  assert.deepEqual([1,2].map(n=>unlock('Hunger',5,n)),[11,14]);
+});
