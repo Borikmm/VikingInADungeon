@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Древо умений · Викинг в подземелье</title>
+  <link rel="stylesheet" href="tree.css">
+  <link rel="stylesheet" href="themes.css">
+</head>
+<body>
+<main>
+ <div class="topline">
+  <div class="brand"><img src="../BattleHud/Forge/Blanks/Tree.png" alt="">Древо умений</div>
+  <div class="selectors">
+    <select aria-label="Герой" id="hero"><option value="0">Викинг</option><option value="1">Лучник</option></select>
+    <select aria-label="Пример прогресса" id="profile"><option value="run">Вылазка</option><option value="new">Начало</option><option value="all">Всё открыто</option></select>
+    <button id="compare">Все пять</button>
+  </div>
+ </div>
+ <nav id="switcher" aria-label="Оформление"></nav>
+ <div id="stage"><div id="game"></div></div>
+ <div id="grid" hidden></div>
+ <div id="previous" hidden><img src="Before.png" alt="Исходное древо из игрового теста"></div>
+ <footer><span id="subtitle"></span><span id="controls"><button data-action="original">Исходный экран</button><a id="full" target="_blank">Метатель · 1920 × 1080</a></span></footer>
+</main>
+<script src="../../Talents24/talents.js"></script>
+<script src="model.js"></script>
+<script src="art.js"></script>
+<script src="tree.js"></script>
+</body>
+</html>
