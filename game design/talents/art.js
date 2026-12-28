@@ -1,6 +1,8 @@
 'use strict';
 
 const strokes = {
+  save:'M4 3h12l5 5v13H3V3ZM7 3v6h9V3m-9 18v-8h10v8M13 5v2',
+  tune:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zm6 6h4v4h-4zm-6 6h4v4H7z',
   armor:'M7 3 2 6l1 6 3-1-1 9q7 2 14 0l-1-9 3 1 1-6-5-3-5 5zM8 11l4 4 4-4M12 15v5',
   hex:'M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M8 5l8 5',
   dice:'M3 3h18v18H3zM7 7h.5M17 7h.5M12 12h.5M7 17h.5M17 17h.5',

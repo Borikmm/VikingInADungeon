@@ -8,8 +8,8 @@ const vm=require('node:vm');
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const scripts=['catalog','design','waves','floors','equipment','stats','rewards','board'];
 const source=scripts.map(n=>read(n+'.js')).join('\n');
-const {BattleBoard:B,Stats,Rewards,Floors,buildState,allTalents,classes,ExpeditionData} =
-  vm.runInNewContext(source+'\n;({BattleBoard,Stats,Rewards,Floors,buildState,allTalents,classes,ExpeditionData})');
+const {BattleBoard:B,Stats,Rewards,Floors,buildState,allTalents,classes,ExpeditionData,waveData} =
+  vm.runInNewContext(source+'\n;({BattleBoard,Stats,Rewards,Floors,buildState,allTalents,classes,ExpeditionData,waveData})');
 
 test('Порядок загрузки, все реальные веса и редкости, отдельно ранги из плана',()=>{
   const included=[...read('index.html').matchAll(/<script defer src="(.+?)\.js"/g)].map(m=>m[1]);
@@ -39,7 +39,10 @@ test('Отображение волн, расстановка без объек�
     assert.ok(!B.summary(model,s,'').includes('undefined'));
   }
   const pos={x:3,y:2};
-  assert.ok(B.targets({...pos,type:'archer'},{x:6,y:4}));
+  const range=waveData.tuning['archer.range'];
+  const ray=n=>({x:pos.x+n,y:pos.y+Math.floor((pos.x+n)/2)-Math.floor(pos.x/2)});
+  assert.ok(B.targets({...pos,type:'archer'},ray(range)));
+  assert.ok(!B.targets({...pos,type:'archer'},ray(range+1)));
   assert.ok(!B.targets({...pos,type:'archer'},{x:5,y:2}));
   assert.ok(B.targets({...pos,type:'mage'},{x:5,y:2}));
   assert.ok(!B.targets({...pos,type:'mage'},{x:6,y:4}));

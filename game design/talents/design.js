@@ -10,14 +10,14 @@ const layouts = {
 };
 
 const growth = {
-  Giant: {name:'Кровь великана', step:[10,8,6], cap:[2,4,6], unit:'к здоровью'},
-  Hunger: {name:'Голод секиры', step:[24,18], cap:[2,3], unit:'к урону'}
+  Giant: {name:'Кровь великана', step:[10,8,6], power:[1,1,1], cap:[2,4,6], unit:'к здоровью'},
+  Hunger: {name:'Голод секиры', step:[24,18], power:[1,1], cap:[2,3], unit:'к урону'}
 };
 
 function forecast(id, rank, kills) {
   const {step, cap} = growth[id];
   const limit = cap[rank-1], every = step[rank-1];
-  const bonus = Math.min(limit, Math.floor(kills/every));
+  const bonus = Math.min(limit, Math.floor(kills/every)*growth[id].power[rank-1]);
   return {bonus, left: bonus === limit ? 0 : every - kills % every};
 }
 
@@ -51,6 +51,12 @@ const additions = [
     ['Ещё один блок','Убийство возвращает упавший щит. Теперь у щита на один блок больше. Вместе с «Оплотом» он выдержит три удара.', '2 возврата за этаж']
   ])
 ];
+
+// Числа для автономного просмотра. В редакторе их заменяют данные из книги.
+const shieldRules = {
+  Lure:[{arrows:1,magic:0,barrier:0},{arrows:1,magic:1,barrier:1}],
+  Call:[{power:0,uses:1},{power:0,uses:2},{power:1,uses:2}]
+};
 
 // Временная редкость только для четырёх предложений GD. У остальных значения из наград.
 const classes = ['Обычный','Необычный','Редкий','Эпический','Легендарный'];

@@ -49,6 +49,11 @@
   }
   window.resetExtras=()=>{state.bonuses={};state.conditions={};state.remaining=0};
   window.onAtlasChange=()=>live();
+  window.onBalanceChange=()=>{
+    previewKey='';
+    if(mode==='tree')live();
+    else draw();
+  };
   function tree(){
     mode='tree';
     document.title='Древо талантов · Викинг в подземелье';

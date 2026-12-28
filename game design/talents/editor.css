@@ -1,0 +1,89 @@
+/* Одна книга для двух разделов карты. Панель изменений не закрывает доступ к полю. */
+#excel{position:absolute;top:17px;left:18px;z-index:2;max-width:calc(100% - 24px)}
+.book-tools{display:inline-flex;align-items:stretch;border:1px solid #736849;background:#101c30f5;box-shadow:0 3px 14px #0005;border-radius:9px}
+.book-tools button{height:39px;font-size:14px}
+#saveBook{padding:0 13px;border-radius:8px 0 0 8px;color:#eddfbd}
+#saveBook:disabled{opacity:1;color:#a6bad1}
+#saveBook:not(:disabled){background:linear-gradient(#ffe49d,#e8a84a);color:#322212}
+#saveBook:not(:disabled):hover{filter:brightness(1.09)}
+#saveBook b{font-size:12px;padding:2px 6px;border-radius:6px;color:#ffdd97;background:#35241b}
+#excel:has(#review:not([hidden])){z-index:4}
+#changes{position:relative;width:42px;border-left:1px solid #5b5243}
+#changes[aria-expanded=true]{color:var(--gold)}
+#changes:after{content:'';position:absolute;top:6px;right:6px;border-radius:50%;width:7px;height:7px;background:#95a5bc;box-shadow:0 0 0 2px #101c30}
+#changes[data-status=ok]:after{background:#75e8b3}
+#changes[data-status=busy]:after{background:#ffc25b}
+#changes[data-status=error]:after{background:#ff7468}
+#review{position:absolute;top:calc(100% + 9px);left:0;padding:14px 16px 10px;width:min(330px,100vw - 32px);max-height:calc(100dvh - 220px);overflow:auto;border:1px solid #796549;border-radius:10px;background:linear-gradient(#182940,#0a1729);box-shadow:0 9px 24px #0008;scrollbar-width:thin}
+.review-head,.delta,.setting-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.review-head{color:var(--gold);font-size:17px}
+#review p{font-size:14px;margin:6px 0 11px;color:#c5d5e5}
+#review a,.settings a,.settings strong{color:var(--gold)}
+.delta{border-top:1px solid #354760;flex-wrap:wrap;padding:6px 0;gap:2px}
+.delta [data-location]{flex:1;align-items:start;gap:2px;flex-direction:column;text-align:left;font-size:14px;min-height:44px}
+.delta span,.resolve{color:#c3d6e8;font-size:12px}
+.resolve{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;color:#ffbb97;width:100%}
+.resolve button,.reload-book{color:var(--gold);min-height:32px}
+.reload-book{width:100%;margin-top:5px;font-size:13px;border-top:1px solid #354760;padding-top:8px}
+.settings fieldset,#review fieldset{margin:0;padding:0;border:0;min-width:0}
+.settings{border:1px solid #3b5068;border-radius:8px;margin:0 0 13px;padding:0 12px;color:#c5d8ed;background:#0d192bb8}
+#tune{width:100%;font-size:14px;min-height:39px;gap:8px}
+#tune span{margin-left:auto;color:#9eb4cc;font-size:12px}
+#tune[aria-expanded=true],#tune[aria-expanded=true] span{color:var(--gold)}
+#inside:has(.settings) .rank-line{margin:14px 0}
+#inside:has(.settings) .description{border-top:0}
+#inside:has(.settings) h3{margin-top:3px}
+#inside:has(#tune[aria-expanded=true]){padding-block:19px}
+#inside:has(#tune[aria-expanded=true]) .halo{height:84px}
+#inside:has(#tune[aria-expanded=true]) .halo .coin{width:59px}
+#inside:has(#tune[aria-expanded=true]) h2{font-size:29px}
+#inside:has(#tune[aria-expanded=true]) p{font-size:15px;line-height:1.4}
+.settings:has(fieldset){border-color:#9c8057}
+[data-knob]{border-top:1px solid #30445e;padding:7px 0;font-size:13px}
+.setting-row{text-align:left;gap:5px}
+.setting-row span{flex:1}
+.setting-row small{display:inline-block;margin:0 0 0 6px;color:#97aec8;font-size:11px;white-space:nowrap}
+.setting-row :is(input,select){border-radius:5px;font:inherit;background:#091320;color:#ffedc5;border:1px solid #425974;min-width:0;padding:6px 4px;min-height:34px}
+.setting-row select{max-width:61%}
+.setting-row select:focus-visible{outline:2px solid var(--gold)}
+.setting-row input{width:64px;text-align:center;padding-left:9px;font-size:15px}
+.setting-row input:disabled{opacity:.6}
+.setting-row input::placeholder{color:var(--gold)}
+[data-undo],[data-hide]{color:#eac991;width:25px;height:31px;flex:none}
+[data-undo] .symbol{width:16px}
+[data-undo]:disabled{opacity:.23}
+.pending :is(input,select){border-color:#e7ad55}
+.setting-row [aria-invalid=true]{border-color:#f87f74}
+.problem{color:#ffa092;font-size:12px;text-align:left}
+.unlimited{width:fit-content;display:flex;align-items:center;gap:7px;margin:5px 0 0;min-height:25px;cursor:pointer;color:#afc5de}
+.unlimited input{accent-color:#e8bc78;width:16px;height:16px;margin:0}
+.unlimited:has(:checked){color:var(--gold)}
+.settings>small{margin:0 0 11px;font-size:13px;text-align:left;line-height:1.35}
+[data-rank].edited{position:relative}
+.node.edited:after,[data-rank].edited:after{content:'';position:absolute;width:9px;height:9px;border-radius:50%;top:-4px;right:-4px;background:#ffca66;box-shadow:0 0 0 2px #15233a,0 0 8px #f4a44b}
+.node.edited:after{top:0;left:39px;width:13px;height:13px;border:2px solid #ffebbc}
+@media(max-height:790px) and (min-width:861px){
+  #inside:has(#tune[aria-expanded=true]) .halo{display:none}
+  #inside:has(#tune[aria-expanded=true]) h2{margin-top:8px}
+  #inside:has(.settings) .rank-line{margin:11px 0}
+  .settings{margin-bottom:9px}
+}
+@media(max-width:860px){
+  #excel{top:9px;left:12px}
+  #panel{z-index:3}
+  .book-tools button{height:34px;font-size:13px}
+  #saveBook{padding:0 8px}
+  #changes{width:34px}
+  #inside:has(#tune[aria-expanded=true]) h2{font-size:25px}
+  #inside:has(.settings) .rank-line{margin:10px 0}
+  #review{max-height:calc(100dvh - 180px)}
+}
+@media(max-width:739px) and (min-height:521px){
+  #excel{top:45px}
+  #viewport{top:84px}
+}
+@media(max-width:860px) and (max-height:520px){
+  #review{max-height:calc(100dvh - 112px)}
+  #excel{top:5px}
+  .book-tools button{height:29px}
+}

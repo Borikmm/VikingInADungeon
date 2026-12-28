@@ -8,6 +8,7 @@
   <link rel="icon" href="../../Assets/Resources/Saga/CommonTalent.png">
   <link rel="stylesheet" href="atlas.css">
   <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="editor.css">
   <script defer src="catalog.js"></script>
   <script defer src="design.js"></script>
   <script defer src="art.js"></script>
@@ -19,6 +20,9 @@
   <script defer src="rewards.js"></script>
   <script defer src="board.js"></script>
   <script defer src="lab.js"></script>
+  <script defer src="rank-text.js"></script>
+  <script defer src="tuning.js"></script>
+  <script defer src="editor.js"></script>
 </head>
 <body>
   <header>
@@ -46,6 +50,13 @@
       <div id="land" aria-hidden="true"></div>
       <div id="viewport" tabindex="0" role="region" aria-label="Карта талантов. Стрелки сдвигают карту, плюс и минус меняют масштаб.">
         <div id="world"></div>
+      </div>
+      <div id="excel">
+        <div class="book-tools">
+          <button id="saveBook" data-icon="save" disabled>Сохранить<b hidden></b></button>
+          <button id="changes" data-icon="list" aria-expanded="false" aria-label="Изменения и связь с Excel" title="Изменения и связь с Excel"></button>
+        </div>
+        <section id="review" aria-label="Изменения баланса" hidden></section>
       </div>
       <div id="jump" aria-label="Показать ветку"></div>
       <footer>

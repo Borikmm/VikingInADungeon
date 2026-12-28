@@ -27,8 +27,9 @@ test('Доспехи, оружие, достижения и цена слота 
   const {skins,axes,temple} = Stats.gear;
   assert.equal(temple.length, 5);
   assert.equal(ExpeditionData.values['shop.bag3'], 264);
-  assert.deepEqual(Array.from(skins,s=>s.bonus), [0,1,2,3,4,6]);
-  assert.deepEqual(Array.from(axes,s=>s.life), [0,2,2,3,3,4]);
+  const fromBook=key=>[0,...[1,2,3,4,5].map(i=>ExpeditionData.values[key(i)])];
+  assert.deepEqual(Array.from(skins,s=>s.bonus), fromBook(i=>'shop.skin'+i+'.bonus'));
+  assert.deepEqual(Array.from(axes,s=>s.life), fromBook(i=>'shop.axe'+i+'.life'));
   for (const skin of skins) for (const axe of axes) {
     const gear = {skin:skin.id, axe:axe.id, quests:2, temple:5};
     assert.deepEqual(stats(run({gear})), [5+skin.bonus,1+axe.id,2+axe.id,1,2,0]);

@@ -181,7 +181,8 @@ const Stats = (() => {
     }
     if (b.armor > wardCapacity) warnings.push('Постоянная броня ограничена здоровьем и пределом карты «Доспех».');
 
-    const maxBlocks = guardian ? (rank.bastion ? v['guardian.strength'] : 1) + Number(rank.Call === 3) : 0;
+    const lureRule = shieldRules.Lure[rank.Lure-1], callRule = shieldRules.Call[rank.Call-1];
+    const maxBlocks = guardian ? (rank.bastion ? v['guardian.strength'] : 1) + (callRule?.power || 0) : 0;
     const dropped = flag('shieldDown', 'Все блоки потрачены, щит на земле', guardian);
     const spentOne = flag('blockUsed', 'Первый блок потрачен', !dropped && maxBlocks > 1);
     const spentTwo = flag('secondBlockUsed', 'Второй блок потрачен', spentOne && maxBlocks > 2);
@@ -202,7 +203,7 @@ const Stats = (() => {
     // выдаёт броню только после раны, «Звон стали» заменяет обычный ответ.
     function receive(damage, kind='melee') {
       const ranged = kind === 'ranged' || kind === 'magic';
-      const stopped = ranged && (silence || (lure && (kind === 'ranged' || rank.Lure >= 2)));
+      const stopped = ranged && (silence || (lure && !!(kind === 'ranged' ? lureRule.arrows : lureRule.magic)));
       const incoming = immuneTurns || stopped ? 0 : count(damage) * (berserker ? v['berserker.penalty'] : 1);
       let left = Math.max(0, incoming - guard - crowd);
       const blocked = blocks ? Math.min(left, blockPower) : 0;
@@ -279,8 +280,8 @@ const Stats = (() => {
     if (startWard || ward) info('Синие сердца', [parts([['Доспех',wardCapacity],
       ['Оберег',startWard-beer-wardCapacity], ['Пиво',beer]]), exhausted ? 'запас потрачен' : '', ...added].filter(Boolean).join(' · '));
     if (guardian) info('Щит', 'Блоки ' + blocks + '/' + maxBlocks + ' · поглощение за блок ' + blockPower + ' · ответ ' + reflection);
-    if (rank.Lure) info('Щитов на земле', groundShields);
-    if (rank.Call) info('Зов щита', 'Возвратов за этаж ' + Math.min(rank.Call, 2));
+    if (rank.Lure) info('Щитов на земле', groundShields + (lureRule.barrier ? ' · преграждают путь' : ' · проход открыт'));
+    if (rank.Call) info('Зов щита', callRule.uses ? 'Возвратов за этаж ' + callRule.uses : 'Возврат без ограничений');
     if (rank.Thorns) info('Шипы', power('Thorns') + ' соседу при блоке');
     if (rank.Chime) info('Звон стали', 'Ответ при потере последнего синего сердца ' + (reflection + power('Chime')));
     if (berserker) info('Получаемый урон', '×' + v['berserker.penalty'] +

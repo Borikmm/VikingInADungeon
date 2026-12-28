@@ -86,7 +86,7 @@ function drawMap(){
     const label=title(id)+(rank?', ранг '+roman[rank-1]:'')+(blocker?', закрыто. Выбрано «'+title(blocker)+'»':'');
     btn.setAttribute('aria-label',label);
     if(t){
-      const current=t.ranks[(rank||1)-1];
+      const current=t.ranks[(window.balance?.editing&&id===focus&&!showBuild?preview:rank||1)-1];
       btn.dataset.tier=tier(current);
       btn.title=label+' · '+current.rarity+(t.planned?' (проект)':'');
       btn.setAttribute('aria-label',btn.title);
@@ -115,7 +115,7 @@ function panelHead(id){
 }
 function growthLine(id){
   const {bonus,left}=forecast(id,preview,samples[id]);
-  const noun=left%10===1 && left!==11?'враг':left%10>=2 && left%10<=4 && (left<12||left>14)?'врага':'врагов';
+  const noun=left%10===1 && left%100!==11?'враг':left%10>=2 && left%10<=4 && (left%100<12||left%100>14)?'врага':'врагов';
   return `<b>+${bonus} ${growth[id].unit}</b><span>${left?'Ещё '+left+' '+noun:'Предел'}</span>`;
 }
 function buildPanel(){
@@ -139,6 +139,11 @@ function pathPanel(id){
    ${build.path?button('leave',chosen?'Освободить путь':'Снять путь «'+title(build.path)+'»','undo','secondary'):
       button('choose','Выбрать путь','check')}`;
 }
+function description(t,r){
+  return `<h3>${esc(r.effect)}</h3><p>${esc(r.description)}</p>
+    ${r.duration.startsWith('Уровень')?'':'<div class="duration">'+icon('clock')+esc(r.duration)+'</div>'}
+    ${t.path==='None'?'<small>'+esc(t.requirement)+'</small>':''}`;
+}
 function detail(t){
   const id=t.id, selected=build.ranks.get(id), blocked=build.blocker(t);
   const r=t.ranks[preview-1], locked=!!blocked;
@@ -146,7 +151,7 @@ function detail(t){
   if (growth[id]){
     info=`<div class="sample">
       <label for="kills">Убийств после выбора <output id="number">${samples[id]}</output></label>
-      <input id="kills" type="range" min="0" max="${Math.max(60,samples[id])}" value="${samples[id]}">
+      <input id="kills" type="range" min="0" max="${Math.max(60,samples[id],growth[id].step[preview-1]*Math.ceil(growth[id].cap[preview-1]/growth[id].power[preview-1]))}" value="${samples[id]}">
       <div id="result">${growthLine(id)}</div>
     </div>`;
   }
@@ -161,12 +166,11 @@ function detail(t){
     if(mates.length)info+=`<p class="warning">${icon('lock')}Исключает ${mates.map(m=>'«'+m.name+'»').join(' и ')}</p>`;
     action=selected?button('remove','Снять талант','minus','secondary'):button('take','Выбрать талант','plus');
   }
-  const ranks=t.ranks.map((rr,i)=>`<button data-rank="${i+1}" data-tier="${tier(rr)}" title="${rr.rarity}" aria-pressed="${preview===i+1}" ${locked&&selected?'disabled':''}>${roman[i]}</button>`).join('');
+  const ranks=t.ranks.map((rr,i)=>`<button data-rank="${i+1}" data-tier="${tier(rr)}" title="${rr.rarity}" aria-pressed="${preview===i+1}" ${locked&&selected&&!window.balance?.editing?'disabled':''}>${roman[i]}</button>`).join('');
   return panelHead(id)+`<div class="rarity" data-tier="${tier(r)}"><i></i>${r.rarity}${t.planned?' · проект':''} <span>Вес ${r.weight}</span></div>
     <div class="rank-line"><span>Ранг</span><div>${ranks}</div></div>
-    <div class="description"><h3>${esc(r.effect)}</h3><p>${esc(r.description)}</p>
-    ${r.duration.startsWith('Уровень')?'':'<div class="duration">'+icon('clock')+esc(r.duration)+'</div>'}
-    ${t.path==='None'?'<small>'+esc(t.requirement)+'</small>':''}</div>
+    ${window.balance?.settings(t,preview-1)||''}
+    <div class="description">${description(t,r)}</div>
     ${info}<div class="spacer"></div>${action}`;
 }
 function render(open=true){
@@ -174,6 +178,7 @@ function render(open=true){
   inside.className=showBuild?'build':byId[focus]?.path || focus;
   inside.dataset.tier=showBuild||!byId[focus]?'':tier(byId[focus].ranks[preview-1]);
   inside.innerHTML=showBuild?buildPanel():byId[focus]?detail(byId[focus]):pathPanel(focus);
+  window.balance?.mark();
   if(open)panel.classList.add('open');
   panel.scrollTop=0;
   window.onAtlasChange?.();
@@ -186,6 +191,10 @@ function inspect(id,open=true){
 }
 function pick(id){
   const t=byId[id];
+  if(window.balance?.editing){
+    inspect(id);
+    return;
+  }
   if(t && !build.blocker(t)) {
     if (!build.ranks.has(id)) build.set(id,focus===id?preview:1);
     else if(id===focus && !showBuild && (!mobile.matches || panel.classList.contains('open'))) build.set(id,0);
@@ -209,12 +218,12 @@ inside.addEventListener('input',e=>{
 });
 inside.addEventListener('click',e=>{
   const btn=e.target.closest('button');
-  if(!btn)return;
+  if(!btn || btn.closest('.settings'))return;
   const {act,rank,goto}=btn.dataset;
   if(goto){inspect(goto);panTo(goto);return}
   if(rank){
     preview=Number(rank);
-    if(build.ranks.has(focus))build.set(focus,preview);
+    if(build.ranks.has(focus)&&!build.blocker(byId[focus]))build.set(focus,preview);
     const scroll=panel.scrollTop;
     render();
     panel.scrollTop=scroll;
@@ -363,7 +372,7 @@ document.addEventListener('keydown',e=>{
     if(mobile.matches)panel.classList.remove('open');
     else if(showBuild)inspect(focus);
   }
-  if(e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.target.matches('input,select,textarea')||e.ctrlKey||e.altKey||e.metaKey)return;
   const shifts={ArrowUp:[0,54],ArrowDown:[0,-54],ArrowLeft:[54,0],ArrowRight:[-54,0]};
   if(shifts[e.key]){
     e.preventDefault();
