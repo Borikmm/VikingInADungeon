@@ -403,28 +403,8 @@ public sealed class QuestPanel : MonoBehaviour
                 return;
             }
 
-            var (current, total) = goal.Id switch
-            {
-                "Stage4" => (floor - 1, 3),
-                "RewardScroll" => (floor - 1, 4),
-                "Stage5" => (floor, 5),
-                "Stage10" => (floor, 10),
-                "Stage15" => (floor, 15),
-                "Stage20" => (floor, 20),
-                _ => (goal.Current, goal.Target)
-            };
-            _title.text = goal.Id switch
-            {
-                "Stage4" => DataBook.Text("QuestPanel.16", "Пройди 3 этажа"),
-                "BreakCrate" => DataBook.Text("QuestPanel.17", "Разбей ящик"),
-                "GuardianBlock" => DataBook.Text("QuestPanel.18", "Отбей 4 удара"),
-                "ThrowerReturn" => DataBook.Text("QuestPanel.19", "Верни топор через «Ждать» 5 раз"),
-                "ThrowerHit" => DataBook.Text("QuestPanel.20", "Попади 10 раз издали"),
-                "ScoutShot" => DataBook.Text("QuestPanel.21", "8 выстрелов после шага"),
-                "SniperAim" => DataBook.Text("QuestPanel.22", "6 выстрелов с прицелом"),
-                "GuardianShield" => DataBook.Text("QuestPanel.23", "Подбери щит 2 раза"),
-                _ => goal.Title
-            };
+            var (current, total) = AchievementGoal.Count(goal.Id, goal.Current, goal.Target, floor);
+            _title.text = AchievementGoal.QuestTitle(goal.Id, goal.Title);
             _icon.sprite = goal.Id switch
             {
                 "GuardianBlock" => SagaArt.Symbol(5),

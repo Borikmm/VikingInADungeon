@@ -227,6 +227,10 @@ public class AchievementsManager : MonoBehaviour
             item.isHidden = false;
             _notification.Show(achievement);
         }
+        else if (!item.isHidden && Campaign.CurrentFloor >= 2)
+        {
+            _notification.QuestProgress(achievement, (int)progress[id]);
+        }
         SaveProgress();
         if (_achievementsViewContentGrid.gameObject.activeInHierarchy)
         {
@@ -361,7 +365,7 @@ public class AchievementsManager : MonoBehaviour
             progress["FirstBlood"] = 1;
         }
         // Earlier profiles unlocked the same throw reward on floor five. Restore it silently.
-        if (progress["Stage5"] >= 1 || rewards["AxeRangeAttack"])
+        if (rewards["AxeRangeAttack"] || (RunFloors.ThrowFloor <= 5 && progress["Stage5"] >= 1))
         {
             progress["Stage4"] = 1;
         }

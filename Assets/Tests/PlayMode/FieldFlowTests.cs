@@ -215,7 +215,15 @@ namespace Viking.Tests
                 runeHint.Invoke(null, new[] { rune });
                 var side = GameObject.Find("GroundRuneHint").GetComponent<RectTransform>();
                 CheckForgeDescription(side);
-                Assert.Less(side.anchoredPosition.x + side.rect.width, 340);
+                if (rune == red) Assert.Less(side.anchoredPosition.x + side.rect.width, 340);
+                else
+                {
+                    float centre = Camera.main.WorldToViewportPoint(((Component)blue).transform.position).x
+                        * ((RectTransform)side.parent).rect.width;
+                    float offset = side.anchoredPosition.x - centre;
+                    if (offset < 0) offset += side.rect.width * side.localScale.x;
+                    Assert.That(Mathf.Abs(offset), Is.InRange(78f, 88f));
+                }
                 Assert.AreEqual(rune == red ? "Руна удара" : "Руна щита", TalentLabel(side, "Label"));
                 StringAssert.Contains("урона", TalentLabel(side, "Details"));
                 StringAssert.Contains("руна", TalentLabel(side, "Status"));

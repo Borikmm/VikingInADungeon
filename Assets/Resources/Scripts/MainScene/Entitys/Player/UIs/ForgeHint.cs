@@ -16,7 +16,7 @@ internal sealed class ForgeHint : MonoBehaviour
 
     internal enum Anchor
     {
-        Sidebar, Status, Ground, Marker, Choice, Backpack, Lock, Health
+        Sidebar, Status, Ground, ShieldRune, Marker, Choice, Backpack, Lock, Health
     }
 
     private Anchor _anchor;
@@ -47,13 +47,13 @@ internal sealed class ForgeHint : MonoBehaviour
     internal static ForgeHint Open(Transform source, string id, Anchor anchor = Anchor.Sidebar)
     {
         if (_open) _open.Hide();
-        var root = anchor == Anchor.Ground ? (RectTransform)GameObject.Find("Canvas").transform
+        var root = anchor is Anchor.Ground or Anchor.ShieldRune ? (RectTransform)GameObject.Find("Canvas").transform
             : (RectTransform)source.GetComponentInParent<Canvas>().rootCanvas.transform;
         var sheet = SagaMenu.Create(root, id);
         sheet.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
         var window = sheet.gameObject.AddComponent<ForgeHint>();
         window._source = source;
-        if (anchor == Anchor.Ground) window._worldCamera = Camera.main;
+        if (anchor is Anchor.Ground or Anchor.ShieldRune) window._worldCamera = Camera.main;
         window._anchor = anchor;
         window._root = root;
         window._sheet = sheet;
@@ -154,6 +154,12 @@ internal sealed class ForgeHint : MonoBehaviour
                 mirrored = true;
                 upper = top + Mathf.Clamp(bottom - top - 727, 185, 353);
                 lower = bottom - Mathf.Clamp(bottom - top - 812, 172, 268);
+                break;
+            case Anchor.ShieldRune:
+                // Position in canvas space, keeping the hovered world cell clear on either side.
+                mirrored = cx > (start + end) * .5f;
+                if (mirrored) end = cx - 83;
+                else start = cx + 83;
                 break;
             case Anchor.Marker:
                 mirrored = cx > (left + right) * .5f;

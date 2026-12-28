@@ -135,7 +135,7 @@ internal static class LessonBook
         if (Profile.HasRead("Reward"))
         {
             lessons.Add(Topic("Reward", DataBook.Text("LessonBook.20", "Награды"), SagaArt.Item(7), new LessonSlide(DataBook.Text("LessonBook.21", "Награды"), DataBook.Text("LessonBook.22", "За каждый этаж — награда!"),
-                DataBook.Text("LessonBook.23", "Выбери одну карту."), DataBook.Text("LessonBook.24", "Глаз покажет героя и поле."), card => LessonCard.Icon(card, SagaArt.Item(7)))));
+                DataBook.Text("LessonBook.23", "Выбери одну карту.") + " " + RunGuidance.TalentDuration, DataBook.Text("LessonBook.24", "Глаз покажет героя и поле."), card => LessonCard.Icon(card, SagaArt.Item(7)))));
         }
         if (Profile.HasRead("Tasks"))
         {

@@ -114,6 +114,20 @@ namespace Viking.Tests
             ExecuteEvents.Execute(slot, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
             Assert.IsNull(GameObject.Find("WeaponHint"));
 
+            var gauge = GameObject.Find("Supplies/HubGauge").transform;
+            var fill = gauge.Find("Track/Progress");
+            Assert.AreEqual("500", TalentLabel(gauge, "HubThreshold"));
+            Assert.AreEqual(0, fill.localScale.x);
+            var collect = GameType("Expedition").GetMethod("Collect");
+            collect.Invoke(null, new object[] { 250 });
+            yield return Until(() => fill.localScale.x == .5f, "halfway to the hub");
+            yield return Snapshot("wallet-hub-half");
+            collect.Invoke(null, new object[] { 250 });
+            yield return Until(() => !GameObject.Find("Supplies/HubGauge"), "hub gauge removed");
+            HubPack.GetType().GetField("Gold").SetValue(HubPack, 1);
+            yield return null;
+            Assert.IsNull(GameObject.Find("Supplies/HubGauge"));
+
             var wallet = GameObject.Find("Supplies/Wallet");
             var sheet = HoverSheet(wallet, "WalletHint");
             Assert.AreEqual("0", TalentLabel(sheet, "Label"));
@@ -245,6 +259,20 @@ namespace Viking.Tests
                 ExecuteEvents.Execute(badge, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
                 Assert.IsNull(GameObject.Find(rune + "Hint"));
             }
+
+            var gauge = GameObject.Find("Supplies/HubGauge").transform;
+            var fill = gauge.Find("Track/Progress");
+            Assert.AreEqual("500", TalentLabel(gauge, "HubThreshold"));
+            Assert.AreEqual(0, fill.localScale.x);
+            var collect = GameType("Expedition").GetMethod("Collect");
+            collect.Invoke(null, new object[] { 250 });
+            yield return Until(() => fill.localScale.x == .5f, "halfway to the hub");
+            yield return Snapshot("wallet-hub-half");
+            collect.Invoke(null, new object[] { 250 });
+            yield return Until(() => !GameObject.Find("Supplies/HubGauge"), "hub gauge removed");
+            HubPack.GetType().GetField("Gold").SetValue(HubPack, 1);
+            yield return null;
+            Assert.IsNull(GameObject.Find("Supplies/HubGauge"));
 
             var wallet = GameObject.Find("Supplies/Wallet");
             var stones = HoverSheet(wallet, "WalletHint");

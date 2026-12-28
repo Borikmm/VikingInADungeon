@@ -223,7 +223,7 @@ namespace Viking.Tests
             yield return Until(() => CanPress("Canvas/GameOverPanel/Button"), "defeat after the first boss");
             Assert.IsTrue((bool)JourneyValue("BossReward"));
             Assert.AreEqual(gold >= 500, CanPress("VisitHub"), "Hub follows the gold threshold");
-            Assert.AreEqual(gold < 500, GameObject.Find("HubUnlock") != null);
+            Assert.IsNull(GameObject.Find("HubUnlock"));
             Click("Canvas/GameOverPanel/Button");
             yield return Until(() => (int)JourneyValue("CurrentFloor") == 1 && Find("MSManager"), "retry starts at one");
             yield return Ready();

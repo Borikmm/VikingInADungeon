@@ -231,10 +231,12 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _bag.gameObject.SetActive(false);
         if (_player.XP <= 0)
         {
-            BootStrap.MusicManager.BeginDefeat();
+            var music = BootStrap.MusicManager;
+            music.BeginDefeat();
             HeroFall.Play(_player).OnComplete(() =>
             {
-                BootStrap.MusicManager.PlaySound("DefeatSong", oneSound: true);
+                if (!this || !music || music != BootStrap.MusicManager) return;
+                music.PlaySound("DefeatSong", oneSound: true);
                 ShowResult(insured, won, income, revived);
             });
             return;
@@ -276,10 +278,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _stage++;
         Campaign.CurrentFloor = _stage;
         scoreManager.PlusStageScore();
-        if (_stage == 4 && _player is PlayerViking viking)
-        {
-            viking.OnRangeAttack();
-        }
         if (_stage % 5 == 0)
         {
             AchievementsManager.Instance.AddProgress("Stage" + _stage, 1);
@@ -295,6 +293,11 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             return;
         }
         _overlay.gameObject.SetActive(false);
+        if (_stage == RunFloors.ThrowFloor && _player is PlayerViking viking)
+        {
+            await UnlockThrowAsync(viking);
+            if (!this) return;
+        }
         _changingFloor = false;
         BootStrap.EventBus.Raise(new ChangePlayerMode(PlayerMods.Move));
         BootStrap.EventBus.Raise(new CanAction());
@@ -313,7 +316,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         }
 
         CheckLastHeart();
-        if (_stage == 3 || _stage == 4)
+        if (_stage == 4)
         {
             BeginPathChoiceAsync().Forget();
             return;
@@ -321,29 +324,31 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         ShowRewards();
     }
 
+    private async UniTask UnlockThrowAsync(PlayerViking viking)
+    {
+        var progress = AchievementsManager.Instance;
+        if (progress.CheckReward("AxeRangeAttack")) return;
+        progress.AddProgress("Stage4", 1);
+        viking.OnRangeAttack();
+        if (!progress.CheckReward("AxeRangeAttack")) return;
+
+        await UniTask.WaitUntil(() => !progress || !progress.IsRevealing,
+            cancellationToken: destroyCancellationToken);
+        if (this && progress && !_ended) await _guidance.TeachThrowAsync();
+    }
+
     private async UniTask BeginPathChoiceAsync()
     {
         _unlocking = true;
         var progress = AchievementsManager.Instance;
-        if (_stage == 3 && _player is PlayerViking)
-        {
-            progress.AddProgress("Stage4", 1);
-        }
-        if (_stage == 4)
-        {
-            progress.AddProgress("RewardScroll", 1);
-        }
+        progress.AddProgress("RewardScroll", 1);
         if (progress.IsRevealing)
         {
             await UniTask.WaitUntil(() => !progress || !progress.IsRevealing,
                 cancellationToken: destroyCancellationToken);
         }
-        if (this && _stage == 3 && _player is PlayerViking)
-        {
-            await _guidance.TeachThrowAsync();
-        }
         _unlocking = false;
-        if (this && progress && !_ended && !_changingFloor && (_stage == 3 || _stage == 4))
+        if (this && progress && !_ended && !_changingFloor && _stage == 4)
         {
             ShowRewards();
         }

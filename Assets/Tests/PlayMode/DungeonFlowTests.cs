@@ -54,6 +54,9 @@ namespace Viking.Tests
         [UnityTearDown]
         public IEnumerator CleanUp()
         {
+            // A failed revival test must not make ads available in an unrelated run.
+            GameType("YandexGameBridge").GetField("TestVideo", BindingFlags.Static | BindingFlags.NonPublic)
+                .SetValue(null, null);
             // A failed developer scenario must not change the save root of any later test.
             GameType("DeveloperMode").GetMethod("EndSession", BindingFlags.Static | BindingFlags.NonPublic |
                 BindingFlags.Public).Invoke(null, null);
@@ -144,20 +147,26 @@ namespace Viking.Tests
 
         private static IEnumerator AfterThirdFloor()
         {
-            yield return Until(() => CanPress("LessonOK") || Find("RewardCard"), "throw lesson or regular reward");
-            if (CanPress("LessonOK"))
-            {
-                yield return Lesson("AxeThrow");
-            }
-            yield return Until(() => Find("RewardCard"), "reward after throw example");
+            yield return Until(() => Find("RewardCard"), "third-floor rewards before the throw unlock");
+            Assert.IsNull(GameObject.Find("Guide-AxeThrow"));
         }
 
         private static IEnumerator Ready()
         {
             bool HasControl() => (bool)Read(Hero, "CanAction") && !(bool)Read(Hero, "IsBusy");
             yield return Until(() => HasControl() || CanPress("GuideContinue") || GameObject.Find("Guide-Armor") ||
-                CanPress("EncounterOK"), "player control or path guide");
+                CanPress("OpenLock") || GameObject.Find("Guide-AxeThrow") || CanPress("EncounterOK"), "player control or guide");
+            var manager = Find("MSManager");
+            bool Entering() => manager && Read(manager, "_changingFloor") is true;
+            bool entering = Entering();
             yield return ReadDiscoveries();
+            if (entering)
+            {
+                yield return Until(() => GameObject.Find("Guide-AxeThrow") ||
+                    !Entering(), "finish entering floor");
+                if (GameObject.Find("Guide-AxeThrow")) yield return Lesson("AxeThrow");
+                yield return Until(() => !Entering(), "end floor transition");
+            }
             var guidance = Find("RunGuidance");
             if (guidance && ((bool)Read(guidance, "_pendingPath") || GameObject.Find("GuideContinue")))
             {
@@ -194,6 +203,10 @@ namespace Viking.Tests
             Assert.AreEqual(true, Read(Presenter, "ReadingStory"));
             Assert.AreEqual(false, Read(Hero, "CanAction"));
             yield return new WaitForSeconds(.45f);
+            if (name == "Reward")
+            {
+                StringAssert.Contains("до конца вылазки", TalentLabel(GameObject.Find("Guide-Reward/Lesson").transform, "FirstTalentLesson"));
+            }
             if (name is "Tasks" or "Reward")
             {
                 var frame = GameObject.Find("Guide-" + name + "/FocusFrame").GetComponent<Graphic>();
@@ -230,6 +243,19 @@ namespace Viking.Tests
                 ExecuteEvents.ExecuteHierarchy(guide, pointerData, ExecuteEvents.pointerClickHandler);
                 Assert.IsTrue(button.IsInteractable());
             }
+            if (name == "Reward")
+            {
+                var outline = GameObject.Find("Guide-Reward/FocusFrame").GetComponent<RectTransform>();
+                var grid = GameObject.Find("Canvas/RewardsPanel/Grid").transform;
+                foreach (Transform card in grid)
+                {
+                    if (!card.gameObject.activeInHierarchy) continue;
+                    var seal = (RectTransform)card.Find("TalentSeal");
+                    var corners = new Vector3[4];
+                    seal.GetWorldCorners(corners);
+                    Assert.Less(outline.InverseTransformPoint(corners[1]).y, outline.rect.yMax - 10);
+                }
+            }
             yield return Snapshot("lesson-" + name);
             Click("LessonOK");
             if (name == "Tasks")
@@ -245,7 +271,13 @@ namespace Viking.Tests
                 yield break;
             }
             yield return Until(() => !GameObject.Find("LessonOK"), name + " closed");
-            Assert.AreEqual(false, Read(Presenter, "ReadingStory"));
+            if (name == "AxeThrow" && GameObject.Find("EncounterOK"))
+            {
+                // The first tank on floor four introduces itself immediately after the throw lesson.
+                Assert.IsNull(GameObject.Find("Guide-AxeThrow"));
+                Assert.AreEqual(false, Read(Hero, "CanAction"));
+            }
+            else Assert.AreEqual(false, Read(Presenter, "ReadingStory"));
         }
 
         private static IEnumerator CheckStairSignal()
@@ -477,7 +509,12 @@ namespace Viking.Tests
             yield return Until(() => !burst && formerTarget.transform.Find("Fallen bone"), "one fallen bone");
             yield return Ready();
             Assert.IsEmpty(Enemies);
-            yield return Story("Victory", "20-м этаже", "tutorial-goal");
+            // The owner edits the closing lines in the text workbook.
+            string Line(string key) => (string)GameType("DataBook").GetMethod("Text")
+                .Invoke(null, new object[] { key, null });
+            string victory = Line("TutorManager.21") + " " + Line("TutorManager.22");
+            Assert.IsNotEmpty(victory.Trim());
+            yield return Story("Victory", victory, "tutorial-goal");
             yield return Story("Leave", "Шагни на лестницу", "tutorial-exit", false);
             Tap(Cell(Hero));
             Assert.Contains(formerTarget, (IList)Read(Presenter, "GreenCells"));

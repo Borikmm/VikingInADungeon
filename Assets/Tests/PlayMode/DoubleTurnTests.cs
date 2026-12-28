@@ -56,6 +56,8 @@ namespace Viking.Tests
             Assert.AreEqual(new Vector2(355.5f, -63), clock.anchoredPosition);
             Assert.AreEqual(new Vector2(377, 104), clock.sizeDelta);
             Assert.AreEqual(new Vector2(0, -59.5f), floor.anchoredPosition);
+            // Observe the entire fade at gameplay speed even on a busy test machine.
+            Time.timeScale = 1;
             var notices = Find("Notification");
             Call(notices, "ShowNotification", GameObject.Find("FieldReport/Who").GetComponent<UnityEngine.UI.Image>().sprite, "20 побед!");
             var banner = notices.transform.Find("Achievement").GetComponent<CanvasGroup>();

@@ -29,6 +29,30 @@ public readonly struct AchievementGoal
         Score = PriorityWeight * Priority + ProgressWeight * current / data.maxProgress - distance;
     }
 
+    internal static (int current, int total) Count(string id, int value, int target, int floor) => id switch
+    {
+        "Stage4" => (floor - 1, RunFloors.ThrowFloor - 1),
+        "RewardScroll" => (floor - 1, 4),
+        "Stage5" => (floor, 5),
+        "Stage10" => (floor, 10),
+        "Stage15" => (floor, 15),
+        "Stage20" => (floor, 20),
+        _ => (value, target)
+    };
+
+    internal static string QuestTitle(string id, string title) => id switch
+    {
+        "Stage4" => DataBook.Format("QuestPanel.16", $"Дойти до этажа {RunFloors.ThrowFloor}"),
+        "BreakCrate" => DataBook.Text("QuestPanel.17", "Разбей ящик"),
+        "GuardianBlock" => DataBook.Text("QuestPanel.18", "Отбей 4 удара"),
+        "ThrowerReturn" => DataBook.Text("QuestPanel.19", "Верни топор через «Ждать» 5 раз"),
+        "ThrowerHit" => DataBook.Text("QuestPanel.20", "Попади 10 раз издали"),
+        "ScoutShot" => DataBook.Text("QuestPanel.21", "8 выстрелов после шага"),
+        "SniperAim" => DataBook.Text("QuestPanel.22", "6 выстрелов с прицелом"),
+        "GuardianShield" => DataBook.Text("QuestPanel.23", "Подбери щит 2 раза"),
+        _ => title
+    };
+
     internal static IReadOnlyList<AchievementGoal> Recommend(IEnumerable<AchievementData> achievements,
         IReadOnlyDictionary<string, float> progress, IReadOnlyDictionary<string, bool> access,
         bool isArcher, HeroPath path, int floor)
@@ -45,7 +69,7 @@ public readonly struct AchievementGoal
             // Introduce throwing before the path reminder.
             "FieldBarrel" or "FieldIce" or "FieldChandelier" =>
                 floor == goal.RecommendedFloor - 1,
-            "Stage4" => !isArcher && floor <= 3,
+            "Stage4" => !isArcher && floor < RunFloors.ThrowFloor,
             "RewardScroll" => floor <= 4 && (isArcher || Completed("Stage4")),
             "ArcherKnife" => isArcher,
             "Kill10Range" => isArcher || Completed("Stage4"),

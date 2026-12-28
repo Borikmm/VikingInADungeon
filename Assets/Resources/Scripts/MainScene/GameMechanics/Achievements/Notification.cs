@@ -25,6 +25,8 @@ public class Notification : MonoBehaviour
     private CanvasGroup _banner;
     private TMP_Text _bannerLabel;
     private Image _badge;
+    private int _noticeFrame = -1;
+    private int _noticePriority;
     private Sequence _bannerTween;
     private EventSystem _events;
     private bool _navigation;
@@ -88,6 +90,10 @@ public class Notification : MonoBehaviour
         _badge = SagaHud.Image(strip.transform, "Badge", null);
         _badge.preserveAspect = true;
         _bannerLabel = SagaHud.Text(strip.transform, "", 45);
+        _bannerLabel.name = "QuestNotice";
+        _bannerLabel.font = SagaHud.Readable;
+        _bannerLabel.fontStyle = FontStyles.Bold;
+        _bannerLabel.richText = true;
         Clear();
     }
 
@@ -95,26 +101,7 @@ public class Notification : MonoBehaviour
     {
         if (achievement.unlockPages == null || achievement.unlockPages.Length == 0)
         {
-            // Training and the final fight already have dedicated endings.
-            string message = achievement.id switch
-            {
-                "DoubleStrike" => DataBook.Text("Notification.01", "Двойной удар!"),
-                "Break10Crates" => DataBook.Text("Notification.02", "10 ящиков разбито!"),
-                "Power5" => DataBook.Text("Notification.03", "5 рун удара!"),
-                "Shield5" => DataBook.Text("Notification.04", "5 рун щита!"),
-                "Kill20" => DataBook.Text("Notification.05", "20 побед!"),
-                "Kill50" => DataBook.Text("Notification.06", "50 побед!"),
-                "Kill100" => DataBook.Text("Notification.07", "100 побед!"),
-                "Kill25Archers" => DataBook.Text("Notification.08", "25 лучников побеждено!"),
-                "Kill50Range" => DataBook.Text("Notification.09", "50 побед издали!"),
-                "Get50Damage" => DataBook.Text("Notification.10", "50 урона за все забеги"),
-                "Get100Damage" => DataBook.Text("Notification.11", "100 урона за все забеги"),
-                _ => achievement.Notice
-            };
-            if (!string.IsNullOrEmpty(message))
-            {
-                ShowNotification(AchievementUIItem.Emblem(achievement.id), message);
-            }
+            QuestProgress(achievement, (int)achievement.maxProgress);
             return;
         }
 
@@ -240,6 +227,24 @@ public class Notification : MonoBehaviour
             });
     }
 
+    internal void QuestProgress(AchievementData quest, int current)
+    {
+        if (IsRevealing || quest.id == "Training" || quest.hiddenArchivement || current <= 0) return;
+        string name = AchievementGoal.QuestTitle(quest.id, quest.GoalTitle);
+        if (string.IsNullOrEmpty(name)) name = quest.description;
+        if (string.IsNullOrEmpty(name)) return;
+
+        // A single kill can update several nested counters. Prefer a completed or class-specific quest.
+        int priority = quest.Priority + (quest.Path != HeroPath.None ? 10 : 0) +
+            (current >= quest.maxProgress ? 20 : 0);
+        if (_noticeFrame == Time.frameCount && priority < _noticePriority) return;
+        _noticeFrame = Time.frameCount;
+        _noticePriority = priority;
+        var (done, total) = AchievementGoal.Count(quest.id, current, (int)quest.maxProgress, Campaign.CurrentFloor);
+        string title = DataBook.Format("Notice.Quest", $"Квест «{name}»");
+        ShowNotification(AchievementUIItem.Emblem(quest.id), $"{title}  <color=#FFCE64>{done}/{total}</color>");
+    }
+
     public void ShowNotification(Sprite sprite, string text)
     {
         if (IsRevealing)
@@ -265,9 +270,9 @@ public class Notification : MonoBehaviour
     private void PlaceBanner(bool inBattle)
     {
         // Keep the entire top row readable even when a talent activates during the announcement.
-        float width = inBattle ? 452 : 540;
-        float height = inBattle ? 80 : 112;
-        SagaHud.Place(_banner.transform, .5f, 1, width, height, 0, inBattle ? -166 : -56);
+        float width = inBattle ? 688 : 732;
+        float height = inBattle ? 94 : 112;
+        SagaHud.Place(_banner.transform, .5f, 1, width, height, 0, inBattle ? -180 : -62);
         _badge.gameObject.SetActive(_badge.sprite);
         SagaHud.Place(_badge.transform, .5f, .5f, height * .6f, height * .6f, -width * .3f);
         float indent = _badge.sprite ? height * .35f : 0;

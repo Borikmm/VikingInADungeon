@@ -16,6 +16,8 @@ public sealed class RunGuidance : MonoBehaviour
     private TMP_Text _className;
     private Image _pathFace;
     private TMP_Text _rewardHeading;
+    private RectTransform _lessonCards;
+    private Vector3 _cardScale;
     private EventSystem _events;
     private bool _navigation;
     private readonly Queue<EnemyType> _encounters = new();
@@ -134,7 +136,7 @@ public sealed class RunGuidance : MonoBehaviour
         {
             return;
         }
-        // The staircase already disabled commands. Return directly to its reward choice.
+        // Floor entry owns the input lock until both the discovery and lesson close.
         Begin("AxeThrow", false);
         LessonCard.Show(_page, new[] { TacticsLesson.Throw }, Close);
         await UniTask.WaitUntil(() => !_page, cancellationToken: destroyCancellationToken);
@@ -320,6 +322,8 @@ public sealed class RunGuidance : MonoBehaviour
             _map.GetCellWithXY(x, y).transform, Vector2.zero);
     }
 
+    internal static string TalentDuration => DataBook.Text("VikingRewardsManager.23", "Таланты действуют до конца вылазки.");
+
     public void ShowRewards(BaseRewardsManager rewards, int floor)
     {
         if (floor != 1 || !NeedsLesson("Reward"))
@@ -328,8 +332,12 @@ public sealed class RunGuidance : MonoBehaviour
         }
         _rewardHeading = rewards.Heading;
         _rewardHeading.transform.parent.gameObject.SetActive(false);
+        _lessonCards = rewards.Cards;
+        _cardScale = _lessonCards.localScale;
+        // The crest overhangs its card. Leave room inside the tutorial spotlight, then restore the grid.
+        _lessonCards.localScale = Vector3.one * Mathf.Min(.85f, _cardScale.x);
         Explain("Reward", DataBook.Text("RunGuidance.11", "За каждый этаж — награда!"), DataBook.Text("RunGuidance.12", "Выбери одну карту."),
-            rewards.Cards, new Vector2(rewards.Cards.rect.width * rewards.Cards.localScale.x + 42, 704));
+            _lessonCards, new Vector2(_lessonCards.rect.width * _lessonCards.localScale.x + 60, 704));
     }
 
     private void OpenClass()
@@ -376,7 +384,8 @@ public sealed class RunGuidance : MonoBehaviour
 
         bool reward = key == "Reward";
         var caption = SagaHud.Image(_page, "Lesson", reward ? SagaArt.Trim(1) : SagaArt.Frame(1));
-        SagaHud.Place(caption.transform, .5f, reward ? 1 : .5f, reward ? 1280 : 1170, 181, 0, reward ? -101 : -45);
+        SagaHud.Place(caption.transform, .5f, reward ? 1 : .5f, reward ? 1280 : 1170,
+            reward ? 201 : 181, 0, reward ? -104 : -45);
         var heading = SagaHud.Text(caption.transform, title, 53);
         heading.color = reward ? SagaMenu.Cream : SagaMenu.Gold;
         SagaHud.Place(heading.transform, .5f, .5f, 950, 75, 0, 31);
@@ -384,7 +393,20 @@ public sealed class RunGuidance : MonoBehaviour
         prompt.font = SagaHud.Readable;
         prompt.fontStyle = FontStyles.Bold;
         prompt.fontSize = 37;
-        SagaHud.Place(prompt.transform, .5f, .5f, 930, 73, 0, -36);
+        if (reward)
+        {
+            heading.fontSize = 45;
+            heading.fontSizeMax = 45;
+            prompt.fontSize = 33;
+            SagaHud.Place(heading.transform, .5f, .5f, 950, 56, 0, 39);
+            SagaHud.Place(prompt.transform, .5f, .5f, 930, 42, 0, -3);
+            var duration = SagaHud.Text(caption.transform, TalentDuration, 32);
+            duration.name = "FirstTalentLesson";
+            duration.font = SagaHud.Readable;
+            duration.color = SagaMenu.Gold;
+            SagaHud.Place(duration.transform, .5f, .5f, 1010, 39, 0, -40);
+        }
+        else SagaHud.Place(prompt.transform, .5f, .5f, 930, 73, 0, -36);
         var next = ShowLesson(caption.transform, DataBook.Text("RunGuidance.13", "Понятно"));
         SagaHud.Place(next.transform, .5f, reward ? 0 : .5f, 438, 116, 0, reward ? 93 : -226);
     }
@@ -425,6 +447,8 @@ public sealed class RunGuidance : MonoBehaviour
         _page = null;
         if (_rewardHeading)
         {
+            if (_lessonCards) _lessonCards.localScale = _cardScale;
+            _lessonCards = null;
             _rewardHeading.transform.parent.gameObject.SetActive(true);
             _rewardHeading = null;
         }

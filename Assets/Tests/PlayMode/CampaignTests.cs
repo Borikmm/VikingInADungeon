@@ -208,13 +208,7 @@ namespace Viking.Tests
                 Tap(Call(Map, "GetCellWithXY", exit.Item1, exit.Item2));
                 if (floor == 3)
                 {
-                    Assert.AreEqual(true, Call(progress, "CheckReward", "AxeRangeAttack"));
-                    Assert.AreEqual(false, Call(progress, "CheckReward", "Abbyss"));
-                    Assert.IsNull(Find("RewardCard"), "No cards behind the throw discovery");
-                    StringAssert.IsMatch(@"""AxeRangeAttack""\s*:\s*true", System.IO.File.ReadAllText(
-                        System.IO.Path.Combine(_profile, "rewards.json")));
-                    yield return ReadDiscoveries("Бросок топора");
-                    Assert.IsNull(Find("RewardCard"));
+                    Assert.AreEqual(false, Call(progress, "CheckReward", "AxeRangeAttack"));
                     yield return AfterThirdFloor();
                 }
                 else if (floor == 4)
@@ -233,6 +227,19 @@ namespace Viking.Tests
                     yield return Snapshot("paths");
                 }
                 options[floor == 4 ? 2 : 0].onClick.Invoke();
+                if (floor == 3)
+                {
+                    yield return Until(() => CanPress("OpenLock"), "throw discovery on the new floor");
+                    Assert.AreEqual(4, Read(manager, "_stage"));
+                    Assert.IsNotEmpty(Enemies);
+                    Assert.AreEqual(true, Call(progress, "CheckReward", "AxeRangeAttack"));
+                    Assert.AreEqual(false, Call(progress, "CheckReward", "Abbyss"));
+                    Assert.IsNull(Find("RewardCard"), "No cards behind the throw discovery");
+                    StringAssert.IsMatch(@"""AxeRangeAttack""\s*:\s*true", System.IO.File.ReadAllText(
+                        System.IO.Path.Combine(_profile, "rewards.json")));
+                    yield return ReadDiscoveries("Бросок топора");
+                    Assert.IsNull(Find("RewardCard"));
+                }
                 yield return Ready();
                 if (floor >= 4)
                 {

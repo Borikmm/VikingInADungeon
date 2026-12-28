@@ -77,7 +77,6 @@ namespace Viking.Tests
                 .GetComponentsInChildren<Button>().Single(button =>
                     (string)Read(Read(button.GetComponent(GameType("RewardCard")), "_reward"), "Name") == title);
             Exit();
-            yield return ReadDiscoveries("Бросок топора");
             yield return AfterThirdFloor();
             GameObject.Find("Canvas/RewardsPanel/Grid").GetComponentsInChildren<Button>()[0].onClick.Invoke();
             yield return Ready();
@@ -93,6 +92,19 @@ namespace Viking.Tests
             CollectionAssert.AreEqual(new[] { "GuardianBlock", "GuardianShield", "GuardianTalent" },
                 Goals().Select(goal => Read(goal, "Id")).ToArray());
             yield return Snapshot("guardian-goals");
+            float noticeSpeed = Time.timeScale;
+            Time.timeScale = 1;
+            Call(progress, "AddProgress", "GuardianBlock", 1f);
+            var notice = Find("Notification").transform.Find("Achievement");
+            yield return Until(() => notice.GetComponent<CanvasGroup>().alpha > .99f, "quest banner");
+            string status = TalentLabel(notice, "QuestNotice");
+            var row = GameObject.Find("Goals/Task1").transform;
+            StringAssert.Contains($"Квест «{TalentLabel(row, "Objective")}»", status);
+            Assert.AreEqual("1/4", TalentLabel(row, "Count"));
+            StringAssert.Contains(TalentLabel(row, "Count"), status);
+            Assert.AreEqual(1, Read(Goals().Single(goal => (string)Read(goal, "Id") == "GuardianBlock"), "Current"));
+            yield return Snapshot("quest-notice");
+            Time.timeScale = noticeSpeed;
             PressVisibleButton("Goals");
             yield return null;
             Assert.IsTrue(GameObject.Find("Image/Scroll View"));
@@ -105,7 +117,7 @@ namespace Viking.Tests
             Exit();
             yield return Until(() => Find("RewardCard"), "first two talents");
             DrawContaining(5, "riposte1", "bastion1");
-            Assert.IsNotNull(Card("Отпор I"));
+            Assert.AreEqual("СТРАЖ", TalentLabel(Card("Отпор I").transform, "Category"));
             yield return Snapshot("guardian-talents");
             Card("Оплот I").onClick.Invoke();
             yield return Ready();

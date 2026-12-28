@@ -55,7 +55,8 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
         {
             hint = source.gameObject.AddComponent<BattleHint>();
             hint._id = id;
-            hint._anchor = ForgeHint.Anchor.Ground;
+            hint._anchor = source is FloorPickup rune && rune.Kind == FloorObject.Shield
+                ? ForgeHint.Anchor.ShieldRune : ForgeHint.Anchor.Ground;
         }
         hint._draw = describe;
         hint.Show();

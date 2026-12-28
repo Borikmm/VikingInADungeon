@@ -40,9 +40,7 @@ internal sealed class LegendTemple : MonoBehaviour
             Text(seal, "Status", DataBook.Text("Legends.Locked", "Закрыто"), 38, 200, 39, 199, HubBanners.Gold);
             HubUi.Text(panel, "HowToUnlock", DataBook.Text("Legends.Unlock",
                 "Храм откроется после победы над Владыкой пламени на 100-м этаже."),
-                40, 815, 804, 1490, 74, HubBanners.Cream, wrap: true);
-            Text(panel, "Goal", DataBook.Text("Legends.LockedGoal", "Здесь хранятся рекорды бесконечных вылазок."),
-                31, 815, 870, 1360, HubUi.Frost);
+                40, 815, 830, 1490, 74, HubBanners.Cream, wrap: true);
             return;
         }
 

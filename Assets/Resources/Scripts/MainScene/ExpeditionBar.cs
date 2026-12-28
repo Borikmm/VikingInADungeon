@@ -12,6 +12,9 @@ public sealed class ExpeditionBar : MonoBehaviour
     private Player _hero;
     private Transform _canvas;
     private TMP_Text _wallet;
+    private Transform _coin;
+    private Transform _goal;
+    private RectTransform _progress;
     private Transform _panel;
     private Image _aim;
     private int _shownGold = -1;
@@ -34,9 +37,11 @@ public sealed class ExpeditionBar : MonoBehaviour
         plate.transform.SetAsFirstSibling();
         var coin = SagaHud.Image(plate.transform, "Coin", HubArt.Coin);
         coin.preserveAspect = true;
-        SagaHud.Place(coin.transform, .5f, .5f, 64, 64, -88);
+        bar._coin = coin.transform;
         bar._wallet = Caption(plate.transform, "", 42, 166, 60, 36, 0);
         bar._wallet.color = SagaMenu.Gold;
+        if (Campaign.Unlocked) bar.ShowBalance();
+        else bar.CreateHubGauge();
         BattleHint.Wallet(plate);
         for (int i = 0; i < Expedition.Slots; i++)
         {
@@ -67,12 +72,58 @@ public sealed class ExpeditionBar : MonoBehaviour
         return label;
     }
 
+    private void ShowBalance()
+    {
+        if (_goal)
+        {
+            _goal.gameObject.SetActive(false);
+            Destroy(_goal.gameObject);
+            _goal = null;
+        }
+        SagaHud.Place(_coin, .5f, .5f, 64, 64, -88);
+        SagaHud.Place(_wallet.transform, .5f, .5f, 166, 60, 36);
+    }
+
+    private void CreateHubGauge()
+    {
+        _goal = SagaMenu.Create(transform, "HubGauge");
+        SagaMenu.Place(_goal);
+        SagaHud.Place(_coin, .5f, .5f, 46, 46, -94, 10);
+        SagaHud.Place(_wallet.transform, .5f, .5f, 76, 46, -33, 13);
+        _wallet.fontSizeMax = 36;
+        var target = Caption(_goal, Expedition.HubThreshold.ToString(), 36, 74, 46, 77, 13);
+        target.name = "HubThreshold";
+        target.color = new Color32(255, 115, 93, 255);
+        var arrow = Caption(_goal, "/", 32, 32, 42, 20, 13);
+        arrow.color = SagaMenu.Cream;
+        var track = SagaHud.Image(_goal, "Track", null);
+        track.color = new Color32(118, 39, 36, 255);
+        SagaHud.Place(track.transform, .5f, .5f, 113, 12, 55, -22);
+        var fill = SagaHud.Image(track.transform, "Progress", null);
+        fill.color = new Color32(255, 77, 52, 255);
+        _progress = fill.rectTransform;
+        SagaHud.Place(_progress, 0, .5f, 113, 12);
+        _progress.pivot = new Vector2(0, .5f);
+        var label = Caption(_goal, DataBook.Text("Wallet.Hub", "До хаба"), 23, 103, 30, -62, -22);
+        label.color = target.color;
+    }
+
     private void LateUpdate()
     {
+        if (_goal && Campaign.Unlocked)
+        {
+            ShowBalance();
+            _wallet.fontSizeMax = 42;
+        }
         if (_shownGold != Expedition.Gold)
         {
             _shownGold = Expedition.Gold;
             _wallet.text = _shownGold.ToString();
+            if (_goal)
+            {
+                float filled = Mathf.Clamp01((float)_shownGold / Mathf.Max(1, Expedition.HubThreshold));
+                _progress.localScale = new Vector3(filled, 1, 1);
+            }
             _wallet.transform.DOPunchScale(Vector3.one * .12f, .27f, 2).SetLink(gameObject);
         }
     }
@@ -196,16 +247,6 @@ public sealed class ExpeditionBar : MonoBehaviour
         PlaceButton("Button", hub ? -344 : -198);
         PlaceButton("Return", hub ? 344 : 198);
         if (hub) PlaceButton("VisitHub", 0);
-        var hint = _panel.Find("HubUnlock");
-        if (hint) Destroy(hint.gameObject);
-        if (!hub && !won)
-        {
-            var label = Caption(_panel, DataBook.Format("Temple.Unlock",
-                $"Собери ещё {Mathf.Max(0, Expedition.HubThreshold - Expedition.Gold)} золота, чтобы открыть хаб."),
-                29, 900, 42, 0, -145);
-            label.name = "HubUnlock";
-            label.color = HubUi.Frost;
-        }
     }
 
     private void PlaceButton(string name, int x)
