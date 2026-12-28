@@ -32,38 +32,49 @@ public sealed class Brute : Warrior
         }
 
         var hero = Map.GetPlayerCell();
-        var player = hero.EntityInside;
-        if (!player || !player.IsAlife)
+        if (hero.EntityInside is not Player player || !player || !player.IsAlife)
         {
-            StopCharging();
             return;
         }
 
         if (!IsAdjacent((hero.X, hero.Y)))
         {
-            StopCharging();
+            CancelIfOutOfReach((hero.X, hero.Y));
             await MoveEnemyTowardsPlayer(hero);
-            return;
+            // «Перехват» при подходе мог убить громилу. С зарядом движение занимает весь ход.
+            if (!this || !IsAlife || !player || !player.IsAlife || !IsRare || IsCharging ||
+                !IsAdjacent(Map.Model.PlayerPosition))
+            {
+                return;
+            }
         }
 
-        // Movement, preparing the swing and striking are three distinct enemy actions.
         if (!IsCharging)
         {
             StartCharging();
+            if (IsRare)
+            {
+                await FieldEvents.PushHeroAsync(this, player);
+            }
             return;
         }
 
-        StopCharging();
-        await AttackAnimation(player.transform);
-        if (this && player && player.IsAlife)
+        if (!IsRare)
         {
+            StopCharging();
+        }
+        await AttackAnimation(player.transform);
+        if (this && IsAlife && player && player.IsAlife)
+        {
+            // До попадания заряд сохраняется, даже если другой враг уже убил героя.
+            StopCharging();
             await player.GetDamage(_damage * DataBook.Int("brute.factor", 2), this);
         }
     }
 
     internal void CancelIfOutOfReach((int, int) position)
     {
-        if (IsCharging && !IsAdjacent(position))
+        if (!IsRare && IsCharging && !IsAdjacent(position))
         {
             StopCharging();
         }
@@ -72,7 +83,7 @@ public sealed class Brute : Warrior
     internal override bool CanTargetHero(MapCell hero) => IsAdjacent((hero.X, hero.Y));
 
     private bool IsAdjacent((int, int) position) =>
-        FlatHexGrid.Distance((ThisMapSell.X, ThisMapSell.Y), position) <= (IsRare ? DataBook.Int("rare.bruteRange", 2) : 1);
+        FlatHexGrid.Distance((ThisMapSell.X, ThisMapSell.Y), position) == 1;
 
     private void StartCharging()
     {

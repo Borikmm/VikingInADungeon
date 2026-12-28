@@ -24,6 +24,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     private EnemyBadge _badge;
     private SpriteRenderer _crystal;
     private bool _spent;
+    private bool _fallen;
     public bool IsRare { get; private set; }
     public bool IsKeeper { get; private set; }
 
@@ -196,6 +197,13 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         return best ?? Map.Presenter.NextStepToward(ThisMapSell, playerCell);
     }
 
+    internal void Fall()
+    {
+        // Броня не спасает от бездны. Смерть проходит через обычную выдачу наград.
+        _fallen = true;
+        Dead();
+    }
+
     protected override void Dead()
     {
         if (!_isAlife)
@@ -212,7 +220,10 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
             RareDrop.Finish(_crystal, IsKeeper);
         }
         _spriteRenderer.enabled = false;
-        EnemyDeath.Play(this);
+        if (!_fallen)
+        {
+            EnemyDeath.Play(this);
+        }
         BootStrap.EventBus.Raise(new EnemyDead(this));
     }
 }

@@ -290,6 +290,12 @@ public class XPBar : MonoBehaviour
         RefreshHud();
     }
 
+    internal void LoseAllHearts()
+    {
+        XP = 0;
+        RefreshHud();
+    }
+
     public void Heal(int col)
     {
         if (col < 0) return;

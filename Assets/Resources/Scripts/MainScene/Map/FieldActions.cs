@@ -69,7 +69,7 @@ internal sealed partial class FieldEvents
         return cell;
     }
 
-    private static bool CanPush(MapCell cell) => cell && !cell.IsBlocked && !cell.HasAlly && !cell.Pickup &&
+    private static bool CanPush(MapCell cell) => cell && (cell.IsAbyss || !cell.IsBlocked) && !cell.HasAlly && !cell.Pickup &&
         !cell.DroppedShield && (!cell.EntityInside || !cell.EntityInside.IsAlife);
 
     internal MapCell Chain => _chain;
@@ -173,6 +173,17 @@ internal sealed partial class FieldEvents
             {
                 break;
             }
+            if (next.IsAbyss)
+            {
+                _map.Events?.Leaving(cell);
+                await FallAsync(enemy, next);
+                if (enemy && enemy.IsAlife)
+                {
+                    enemy.Fall();
+                }
+                FinishAction();
+                return;
+            }
             // Forced movement can push an enemy onto intact ice. Voluntary movement cannot.
             _map.Presenter.ReserveMove(cell, next, enemy.gameObject);
             await enemy.MovePlayerAsync(next);
@@ -201,6 +212,64 @@ internal sealed partial class FieldEvents
             }
         }
         FinishAction();
+    }
+
+    internal static async UniTask PushHeroAsync(Brute brute, Player hero)
+    {
+        var map = hero.Map;
+        var cell = hero.ThisMapSell;
+        BootStrap.MusicManager.PlaySound("Punch");
+        for (var dir = HexDirection.Up; dir <= HexDirection.RightDown; dir++)
+        {
+            if (BattleSkills.Next(map, brute.ThisMapSell, dir) != cell)
+            {
+                continue;
+            }
+            var next = BattleSkills.Next(map, cell, dir);
+            if (!CanPush(next))
+            {
+                return;
+            }
+            if (next.IsAbyss)
+            {
+                await FallAsync(hero, next);
+                if (hero && hero.IsAlife)
+                {
+                    await hero.FallAsync();
+                }
+                return;
+            }
+            if (!next.Hollow)
+            {
+                return;
+            }
+            map.Presenter.ReserveMove(cell, next, hero.gameObject);
+            await hero.MovePlayerAsync(next);
+            if (hero && next)
+            {
+                map.Presenter.FinishMove(next, hero.gameObject);
+                map.Presenter.ChangePlayerPos((next.X, next.Y));
+            }
+            return;
+        }
+    }
+
+    private static async UniTask FallAsync(BaseEntity actor, MapCell pit)
+    {
+        // Бездна не становится занятой. При спасении герой остаётся на последней надёжной клетке.
+        var body = actor.transform;
+        var position = body.position;
+        var scale = body.localScale;
+        BootStrap.MusicManager.PlaySound("Break");
+        await DOTween.Sequence().SetLink(actor.gameObject)
+            .Append(body.DOMove(pit.transform.position, .2f).SetEase(Ease.OutQuad))
+            .Insert(.1f, body.DOScale(Vector3.zero, .22f).SetEase(Ease.InQuad))
+            .AsyncWaitForCompletion();
+        if (body)
+        {
+            body.position = position;
+            body.localScale = scale;
+        }
     }
 
     internal Enemy LampTarget { get; private set; }

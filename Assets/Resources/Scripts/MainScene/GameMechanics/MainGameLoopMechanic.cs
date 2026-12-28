@@ -1,4 +1,5 @@
 ﻿using Cysharp.Threading.Tasks;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -61,7 +62,6 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
     {
         BootStrap.EventBus.Raise(new CanNotAction());
         bool inCombat = !MSManager.MapHollow;
-        // Запускаем все действия одновременно и ждём их завершения
 
         if (inCombat)
         {
@@ -74,17 +74,43 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
         var actors = _map.entitiesOnMap.ToArray();
         var presenter = _map.Presenter;
         var routes = !IsTutor && actors.Length > 1 ? new EnemyRoutes(_map, actors) : null;
+        // Остальные противники отвечают одновременно. Сдвиг героя меняет цель всего отряда,
+        // поэтому толчки разрешаем по одному, после завершения движения и атак.
+        List<Brute> pushes = null;
+        UniTask Respond(BaseEntity actor)
+        {
+            if (IsTutor)
+            {
+                return Allies.RespondAsync(_map, actor);
+            }
+            if (actor is Brute { IsRare: true, IsCharging: false } brute &&
+                Allies.Distance(brute.ThisMapSell, _map.GetPlayerCell()) <= 2)
+            {
+                (pushes ??= new List<Brute>()).Add(brute);
+                return UniTask.CompletedTask;
+            }
+            return FieldEvents.RespondAsync(_map, actor);
+        }
         presenter.EnemyRoutes = routes;
         try
         {
             var order = routes?.InOrder(actors) ?? actors;
-            await UniTask.WhenAll(order.Select(entity => IsTutor ? Allies.RespondAsync(_map, entity) : FieldEvents.RespondAsync(_map, entity)));
+            await UniTask.WhenAll(order.Select(Respond));
         }
         finally
         {
             presenter.EnemyRoutes = null;
         }
-
+        if (pushes != null)
+        {
+            foreach (var brute in pushes)
+            {
+                if (brute && brute.IsAlife && _map && _player && _player.IsAlife)
+                {
+                    await FieldEvents.RespondAsync(_map, brute);
+                }
+            }
+        }
 
         if (!IsTutor && _map)
         {

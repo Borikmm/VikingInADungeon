@@ -70,6 +70,137 @@ namespace Viking.Tests
             AssertReserved(follower, 1);
         }
 
+        private static Component RareAt(string type, int y)
+        {
+            var signature = new[] { GameType("EnemyType"), typeof(int), typeof(int) };
+            Map.GetType().GetMethod("SpawnEnemyOnCell", signature).Invoke(Map,
+                new[] { Enum.Parse(signature[0], type), 3, y });
+            var enemy = (Component)Read(RouteCell(3, y), "EntityInside");
+            Call(enemy, "MakeRare");
+            return enemy;
+        }
+
+        [UnityTest]
+        public IEnumerator PushDropsArmouredEnemyIntoSecondPitAndPaysOnce()
+        {
+            yield return OpenRouteBoard();
+            PutWarrior((Component)Enemies[0], 7);
+            var foe = RareAt("tank", 1);
+            var pit = RouteCell(3, 3);
+            Call(pit, "MakeAbyss");
+            var skills = Train("Push", 3);
+            Call(Hero, "RefreshStatus");
+            yield return null;
+            int gold = (int)ExpeditionValue("Gold");
+            int bounty = (int)GameType("EnemyRanks").GetMethod("Gold")
+                .Invoke(null, new[] { Read(foe, "Type"), Read(foe, "Rank") });
+            int multiplier = (int)GameType("DataBook").GetMethod("Int").Invoke(null, new object[] { "gold.rare", 2 });
+            PressVisibleButton("Push");
+            Tap(Cell(foe));
+            yield return Ready();
+            Assert.AreEqual(false, Read(foe, "IsAlife"));
+            Assert.IsFalse(Enemies.Contains(foe));
+            Assert.AreEqual(gold + bounty * multiplier, ExpeditionValue("Gold"));
+            Assert.AreEqual(1, Call(skills, "Remaining", Enum.Parse(GameType("Feat"), "Push")));
+            Assert.IsNull(Read(RouteCell(3, 1), "EntityInside"));
+            Assert.IsNull(Read(RouteCell(3, 2), "EntityInside"));
+            Assert.IsNull(Read(pit, "EntityInside"));
+            Assert.AreEqual(true, Read(pit, "IsAbyss"));
+        }
+
+        [UnityTest]
+        public IEnumerator RareBrutePushesOnArrivalAndKeepsChargeUntilOneHit()
+        {
+            yield return OpenRouteBoard();
+            PutWarrior((Component)Enemies[0], 7);
+            PlaceForField(RouteCell(3, 3));
+            var brute = RareAt("brute", 1);
+            Call(Hero, "PlusMaxXP", 10);
+            Call(Hero, "FullHeal");
+            yield return null;
+            int health = (int)Read(Hero, "XP");
+            Call(Find("MainGameLoopMechanic"), "NewIter");
+            yield return Ready();
+            Assert.AreSame(RouteCell(3, 2), Cell(brute));
+            Assert.AreSame(RouteCell(3, 4), Cell(Hero));
+            Assert.IsNull(Read(RouteCell(3, 3), "EntityInside"));
+            Assert.AreSame(Cell(Hero), Call(Map, "GetPlayerCell"));
+            Assert.AreEqual(true, Read(brute, "IsCharging"));
+            Assert.AreEqual(health, Read(Hero, "XP"));
+            yield return Snapshot("rare-brute-push");
+            PlaceForField(RouteCell(3, 5));
+            for (int step = 0; step < 2; step++)
+            {
+                yield return AwaitBoss(Call(brute, "Action"));
+                Assert.AreEqual(true, Read(brute, "IsCharging"));
+                Assert.AreEqual(health, Read(Hero, "XP"));
+            }
+            Assert.AreSame(RouteCell(3, 4), Cell(brute));
+            yield return AwaitBoss(Call(brute, "Action"));
+            Assert.AreEqual(false, Read(brute, "IsCharging"));
+            Assert.AreEqual(health - 2 * (int)Read(brute, "Damage"), Read(Hero, "XP"));
+            Assert.AreSame(RouteCell(3, 5), Cell(Hero));
+            yield return AwaitBoss(Call(brute, "Action"));
+            Assert.AreEqual(true, Read(brute, "IsCharging"));
+            Assert.AreEqual(health - 2 * (int)Read(brute, "Damage"), Read(Hero, "XP"));
+        }
+
+        [UnityTest]
+        public IEnumerator RareBrutePitUsesTempleThenRevivalOnOriginalCell()
+        {
+            yield return OpenRouteBoard();
+            PutWarrior((Component)Enemies[0], 7);
+            var safe = RouteCell(3, 2);
+            PlaceForField(safe);
+            var pit = RouteCell(3, 3);
+            Call(pit, "MakeAbyss");
+            var brute = RareAt("brute", 1);
+            var state = ExpeditionState();
+            state.GetType().GetField("TempleLevel").SetValue(state, 5);
+            var build = Read(Hero, "Build");
+            // На первом этаже предел синих сердец равен трём. Для удара ×2 нужно хотя бы четыре.
+            Call(Hero, "PlusMaxXP", 7);
+            Call(Hero, "FullHeal");
+            Call(build, "AddArmor", 10);
+            int ward = (int)Read(build, "Ward");
+            // Сначала закрываем первый урок брони. Иначе он останется поверх боя до возрождения.
+            yield return null;
+            yield return Ready();
+            var hook = GameType("YandexGameBridge").GetField("TestVideo", BindingFlags.Static | BindingFlags.NonPublic);
+            Action<bool> reply = null;
+            hook.SetValue(null, (Action<Action<bool>>)(callback => reply = callback));
+            try
+            {
+                yield return AwaitBoss(Call(brute, "Action"));
+                Assert.AreEqual(1, Read(Hero, "XP"));
+                Assert.AreEqual(true, Read(state, "ValhallaUsed"));
+                Assert.AreEqual(ward, Read(build, "Ward"), "Falling bypasses the blue hearts");
+                Assert.AreSame(safe, Cell(Hero));
+                Assert.AreEqual(true, Read(brute, "IsCharging"));
+                yield return AwaitBoss(Call(brute, "Action"));
+                Assert.AreEqual(1, Read(Hero, "XP"), "The saved hero still has armour for a normal hit");
+                Assert.AreEqual(ward - 2 * (int)Read(brute, "Damage"), Read(build, "Ward"));
+                Assert.AreEqual(false, Read(brute, "IsCharging"));
+                yield return AwaitBoss(Call(brute, "Action"));
+                yield return Until(() => CanPress("Revive"), "pit revival offered");
+                Click("Revive");
+                reply(true);
+                yield return Ready();
+                Assert.AreSame(safe, Cell(Hero));
+                Assert.AreSame(safe, Call(Map, "GetPlayerCell"));
+                Assert.AreSame(Hero, Read(safe, "EntityInside"));
+                Assert.IsNull(Read(pit, "EntityInside"));
+                Assert.AreEqual(true, Read(pit, "IsAbyss"));
+                Assert.AreEqual(Read(Hero, "MaxHealth"), Read(Hero, "XP"));
+                Assert.AreEqual(true, Read(state, "Revived"));
+                Assert.AreEqual(true, Read(brute, "IsCharging"));
+            }
+            finally
+            {
+                hook.SetValue(null, null);
+            }
+        }
+
         [UnityTest]
         public IEnumerator FieldSnapshotRestoresRareBruteDamageAndPendingSwing()
         {

@@ -38,6 +38,7 @@ internal sealed class Trial
     private Hex _hero = (3, 0);
     private readonly List<Enemy> _foes = new();
     private readonly HashSet<Hex> _blocked;
+    private readonly HashSet<Hex> _pits;
     private readonly HashSet<Hex> _units = new();
     private readonly FlatHexGrid _grid;
     private readonly RunBuild _build;
@@ -68,7 +69,8 @@ internal sealed class Trial
         // for the entrance and rare rolls, which use UnityEngine.Random in-game.
         var random = new Random(unchecked(seed * 16777619 + 101));
         Hex stair = (1 + 2 * random.Next(5), 7);
-        _blocked = _grid.GenerateAbysses(_hero, stair, 4, 5, 7);
+        _pits = _grid.GenerateAbysses(_hero, stair, 4, 5, 7);
+        _blocked = new HashSet<Hex>(_pits);
         var free = Enumerable.Range(0, 88).Select(i => (i % 11, i / 11)).Where(Open).ToList();
         int wave = Curve is Rules.FirstDraft or Rules.Relief ? Endless.Wave(floor) : floor;
         int bows = RunFloors.Archers(wave);
@@ -131,7 +133,7 @@ internal sealed class Trial
     {
         int d = Distance(e.Cell, at);
         if (e.IsRanged) return Aims(e.Kind, e.Cell, at);
-        if (e.Kind == brute) return e.Charged && d <= (e.Rare ? DataBook.Int("rare.bruteRange", 2) : 1);
+        if (e.Kind == brute) return e.Charged ? d == 1 : e.Rare && d is 1 or 2;
         return d == 1 || Bone(e, d);
     }
 
@@ -201,6 +203,39 @@ internal sealed class Trial
         }
     }
 
+    private void MoveHero(Hex to)
+    {
+        _hero = to;
+        foreach (var e in _foes)
+        {
+            if (e.Kind == brute && !e.Rare && e.Charged && Distance(e.Cell, to) != 1) e.Charged = false;
+        }
+    }
+
+    private void ApproachAndPush(Enemy e)
+    {
+        if (Distance(e.Cell, _hero) > 1)
+        {
+            var step = _grid.FirstStep(e.Cell, _hero, p => p == _hero || Open(p));
+            if (step == null || !Open(step.Value)) return;
+            _units.Remove(e.Cell);
+            e.Cell = step.Value;
+            _units.Add(e.Cell);
+        }
+        // The previous push may have moved the hero out of reach.
+        if (Distance(e.Cell, _hero) != 1) return;
+        e.Charged = true;
+        for (var dir = HexDirection.Up; dir <= HexDirection.RightDown; dir++)
+        {
+            if (Step(e.Cell, dir) != _hero) continue;
+            var to = Step(_hero, dir);
+            if (!_grid.Contains(to)) return;
+            if (_pits.Contains(to)) _health = 0;
+            else if (Open(to)) MoveHero(to);
+            return;
+        }
+    }
+
     private void Respond()
     {
         var origins = new HashSet<Hex>(_units);
@@ -216,18 +251,22 @@ internal sealed class Trial
         }
         int Steps(Hex p) => distances.GetValueOrDefault(p, int.MaxValue);
         var flank = _foes.Where(e => !e.IsRanged).Where((_, i) => i % 2 == 1).ToHashSet();
+        List<Enemy> pushes = null;
         foreach (var e in _foes.OrderBy(e => e.IsRanged ? -1 : Steps(e.Cell)))
         {
             int d = Distance(e.Cell, _hero);
             if (e.Kind == brute)
             {
-                bool close = d <= (e.Rare ? DataBook.Int("rare.bruteRange", 2) : 1);
-                if (close && !e.Charged)
+                if (e.Rare && !e.Charged && d <= 2)
+                {
+                    (pushes ??= []).Add(e);
+                    continue;
+                }
+                if (!e.Rare && d == 1 && !e.Charged)
                 {
                     e.Charged = true;
                     continue;
                 }
-                if (!close) e.Charged = false;
             }
             if (Threat(e, _hero))
             {
@@ -275,6 +314,13 @@ internal sealed class Trial
                 e.Cell = step.Value;
                 if (Distance(e.Cell, _hero) == 1) break;
             }
+        }
+        if (pushes == null) return;
+        Cull();
+        foreach (var e in pushes)
+        {
+            ApproachAndPush(e);
+            if (_health <= 0) return;
         }
     }
 
@@ -333,7 +379,7 @@ internal sealed class Trial
         var shift = ScoutShift(target != null && _build.CanShoot, idle);
         if (shift.HasValue)
         {
-            _hero = shift.Value;
+            MoveHero(shift.Value);
             if (_build.Step(true)) return true;
         }
         else if (bow && !_build.CanShoot || !_armed)
@@ -387,12 +433,47 @@ internal sealed class Trial
             }
             if (next.HasValue)
             {
-                _hero = next.Value;
+                MoveHero(next.Value);
                 if (_build.Step(true)) return true;
             }
             else _build.Wait();
         }
         return _turns.CheckDoubleMove();
+    }
+
+    internal static void CheckBrute()
+    {
+        var battle = new Trial(101, 0, new RunBuild(), 10, 10, true, false);
+        var foe = new Enemy(brute, (3, 2), 5, 2, true);
+        battle._units.Clear();
+        battle._units.Add(foe.Cell);
+        battle._foes.Clear();
+        battle._foes.Add(foe);
+        battle._blocked.Clear();
+        battle._pits.Clear();
+
+        void Expect(Hex position, bool charged, int hp)
+        {
+            battle.Respond();
+            if (battle._hero != position || foe.Charged != charged || battle._health != hp)
+            {
+                throw new InvalidOperationException($"Rare brute at {foe.Cell}: hero {battle._hero}, charge={foe.Charged}, HP={battle._health}.");
+            }
+        }
+
+        // Initial contact at the edge arms the strike without pushing the hero off the map.
+        Expect((3, 0), true, 10);
+        battle.MoveHero((3, 3));
+        Expect((3, 3), true, 10);
+        int hp = 10 - foe.Damage * DataBook.Int("brute.factor", 2);
+        Expect((3, 3), false, hp);
+        Expect((3, 4), true, hp);
+        Expect((3, 4), true, hp);
+        hp -= foe.Damage * DataBook.Int("brute.factor", 2);
+        Expect((3, 4), false, hp);
+        battle._pits.Add((3, 5));
+        battle._blocked.Add((3, 5));
+        Expect((3, 4), true, 0);
     }
 
     internal int Fight()

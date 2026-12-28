@@ -210,6 +210,8 @@ internal static class Run
         System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         DataBook.Load(args.Length > 0 ? args[0] : "Assets/Resources/Баланс");
         CheckGrowth();
+        Trial.CheckBrute();
+        WriteLine("Rare brute push, pursuit, charged hit and pit verified.");
         Witnesses();
         if (args.Length < 2) return;
 

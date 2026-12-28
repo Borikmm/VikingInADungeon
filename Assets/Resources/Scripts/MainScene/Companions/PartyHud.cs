@@ -198,7 +198,8 @@ internal sealed class PartyHud
             EnemyType.warrior => DataBook.Format("PartyHud.20", $"Воин раз за бой бросает кость на {DataBook.Int("rare.boneRange", 3)} клетки."),
             EnemyType.killer => DataBook.Format("PartyHud.21", $"Убийца проходит на {DataBook.Int("rare.extraStep", 1)} клетку больше."),
             EnemyType.tank => DataBook.Format("PartyHud.22", $"Танк снижает урон первого удара на {DataBook.Int("rare.armour", 2)}."),
-            EnemyType.brute => DataBook.Format("PartyHud.23", $"Громила бьёт на {DataBook.Int("rare.bruteRange", 2)} клетки."),
+            EnemyType.brute => DataBook.Format("PartyHud.23",
+                $"Громила толкает на 1 клетку, даже в бездну. Следующий удар ×{DataBook.Int("brute.factor", 2)}."),
             EnemyType.archer => DataBook.Text("PartyHud.24", "Первый выстрел лучника — двойной."),
             _ => DataBook.Format("PartyHud.25", $"Впервые ранив тебя, маг получит {DataBook.Int("rare.leech", 2)} ОЗ.")
         };

@@ -472,7 +472,9 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
 
     internal UniTask<bool> TakeHazardAsync(int damage) => ReceiveAsync(damage, false);
 
-    private async UniTask<bool> ReceiveAsync(int damage, bool enemyHit)
+    internal UniTask<bool> FallAsync() => ReceiveAsync(_xp, false, true);
+
+    private async UniTask<bool> ReceiveAsync(int damage, bool enemyHit, bool fall = false)
     {
         if (_xp <= 0)
         {
@@ -487,12 +489,20 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         bool grit = skills.Grit;
         bool surrounded = skills.Ready(Feat.Crowd) && Map &&
             BattleSkills.Neighbors(this, ThisMapSell).Skip(1).Any();
-        int loss = enemyHit ? Build.ResolveHit(damage, surrounded) : Build.ResolveHazard(damage, surrounded);
+        // Бездна обходит щиты, но смертельный исход обрабатывается вместе с храмом и возрождением.
+        int loss = fall ? _xp : enemyHit ? Build.ResolveHit(damage, surrounded) : Build.ResolveHazard(damage, surrounded);
         int absorbed = ward - Build.Ward;
         int taken = 0;
         if (loss > 0)
         {
-            _playerXPBar.GetDamage(loss);
+            if (fall)
+            {
+                _playerXPBar.LoseAllHearts();
+            }
+            else
+            {
+                _playerXPBar.GetDamage(loss);
+            }
             // Resolve all armour and rune effects first. Only the first truly lethal hit spends the gift.
             if (_playerXPBar.XP == 0 && !IsTutor && Temple.TrySaveHero(BootStrap.GameInfoManager.Pack.Journey))
             {
@@ -503,7 +513,11 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
             taken = _xp - _playerXPBar.XP;
             _xp = _playerXPBar.XP;
         }
-        if (damage > 0)
+        if (fall)
+        {
+            CombatFloat.Damage(this, taken);
+        }
+        else if (damage > 0)
         {
             CombatFloat.Received(this, taken, absorbed, guard > Build.Guard, block > Build.ArmorPoints,
                 runes > Build.ShieldRunes);

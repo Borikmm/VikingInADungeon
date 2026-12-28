@@ -11,7 +11,10 @@ internal static class DataBook
     {
         foreach (string name in new[] { "Противники", "Баланс" })
         {
-            using var book = ZipFile.OpenRead(Path.Combine(root, name + ".xlsx"));
+            // Excel can keep the workbook open while the simulation reads the last saved revision.
+            using var file = File.Open(Path.Combine(root, name + ".xlsx"), FileMode.Open, FileAccess.Read,
+                FileShare.ReadWrite | FileShare.Delete);
+            using var book = new ZipArchive(file, ZipArchiveMode.Read);
             XNamespace x = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
             string Content(XElement element) => string.Concat(element.Descendants(x + "t").Select(t => t.Value));
             XDocument Sheet(ZipArchiveEntry entry)
