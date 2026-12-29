@@ -19,7 +19,7 @@ PORT = 8765
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BOOK = talent_book.BOOK
-LIMIT = 64 * 1024
+LIMIT = 1024 * 1024  # Описания всех рангов в одном пакете, включая экранирование JSON.
 APP = "VikingTalents/1"
 FILES = {"/" + name: HERE / name for name in (
     "index.html atlas.css lab.css editor.css catalog.js design.js art.js atlas.js "
@@ -69,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(400, "Неверная длина запроса.")
         size = int(lengths[0])
         if size > LIMIT:
-            self.error(413, "Запрос превышает 64 КБ.")
+            self.error(413, "Запрос превышает 1 МБ.")
             # В Windows резкое закрытие с непрочитанным телом может потерять ответ.
             try:
                 self.connection.shutdown(socket.SHUT_WR)

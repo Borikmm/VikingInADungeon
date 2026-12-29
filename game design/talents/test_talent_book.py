@@ -1,4 +1,5 @@
-"""Проверки схемы редактора на одноразовых копиях книги, без HTTP и запуска игры."""
+"""Проверки схемы редактора на одноразовых копиях обеих книг без HTTP и запуска игры."""
+from collections import Counter
 from pathlib import Path
 import shutil
 import tempfile
@@ -15,7 +16,10 @@ class TalentBookTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.book = Path(temp.name) / editor.BOOK.name
         shutil.copyfile(editor.BOOK, self.book)
+        self.texts = self.book.with_name(editor.TEXTS)
+        shutil.copyfile(editor.BOOK.with_name(editor.TEXTS), self.texts)
         self.before = self.book.read_bytes()
+        self.before_texts = self.texts.read_bytes()
         self.data = editor.read(self.book)
         self.fields = self.data["fields"]
         self.version = self.data["version"]
@@ -24,13 +28,15 @@ class TalentBookTests(unittest.TestCase):
     def test_schema_and_shared_class_parameters(self):
         ranks = self.data["ranks"]
         sheets = xlsx.load(self.book)[1]
-        self.assertEqual(len(self.fields), 346)
+        numbers = {k: f for k, f in self.fields.items() if isinstance(f["value"], int)}
+        self.assertEqual(len(numbers), 346)
         self.assertEqual(len(ranks), 41)
         self.assertEqual(sum(map(len, ranks.values())), 125)
         self.assertEqual(sum(f["sheet"] == "Новые таланты" for f in self.fields.values()), 37)
-        self.assertEqual(len({(f["sheet"], f["cell"]) for f in self.fields.values()}), len(self.fields))
+        self.assertEqual(len({(f["file"], f["sheet"], f["cell"]) for f in self.fields.values()}), len(self.fields))
         self.assertEqual({k for rows in ranks.values() for row in rows for k in row["fields"]}, set(self.fields))
-        for key, f in self.fields.items():
+        for key, f in numbers.items():
+            self.assertEqual(f["file"], self.book.name)
             sheet, col, n = sheets[f["sheet"]], f["cell"][0], f["cell"][1:]
             code = sheet["A"+n]
             if f["sheet"] == "Таланты":
@@ -47,7 +53,7 @@ class TalentBookTests(unittest.TestCase):
                 keys = {key, f"card.{code}{i}.rarity"}
                 if code == "bastion" and i == 2:
                     keys.add("guardian.block")
-                self.assertEqual(set(rank["fields"]), keys)
+                self.assertEqual(set(rank["fields"]).intersection(numbers), keys)
         for i, rank in enumerate(ranks["agility"], 1):
             self.assertIn(f"thrower.interval{i}", rank["fields"])
         for rank, key in zip(ranks["speed"], ("speed.interval", "speed.interval2")):
@@ -64,24 +70,63 @@ class TalentBookTests(unittest.TestCase):
             power = self.fields[f"feat.Roll.{i}.power"]
             self.assertEqual((power["min"], power["max"]), (1, 2))
 
+    def test_text_addresses_and_shared_labels(self):
+        labels = xlsx.load(self.texts)[1]
+        sheets = xlsx.load(self.book)[1]
+        strings = {k: f for k, f in self.fields.items() if isinstance(f["value"], str)}
+        self.assertEqual(Counter(f["kind"] for f in strings.values()), {"name": 41, "effect": 40, "template": 125})
+        for key, field in strings.items():
+            self.assertRegex(key, r"^[A-Za-z0-9._-]+$")
+            sheet, addr = field["sheet"], field["cell"]
+            n = addr[1:]
+            if field["file"] == self.texts.name:
+                self.assertEqual(addr[0], "C")
+                self.assertEqual(labels[sheet]["A"+n], key)
+                cells = labels[sheet]
+            else:
+                self.assertEqual(field["file"], self.book.name)
+                self.assertEqual(field["kind"], "template")
+                cells = sheets[sheet]
+                if sheet == "Карточки":
+                    self.assertEqual((addr[0], key), ("K", f"card.{cells['A'+n]}.info"))
+                else:
+                    self.assertEqual((sheet, addr[0], key), ("Таланты", "M", f"{cells['A'+n]}.info{cells['C'+n]}"))
+            self.assertEqual(field["value"], cells[addr])
+        for rows in self.data["ranks"].values():
+            for row in rows:
+                keys = [k for k in row["fields"] if k in strings]
+                self.assertCountEqual([strings[k]["kind"] for k in keys], ["name", "effect", "template"])
+                for key in keys:
+                    self.assertEqual(row[strings[key]["kind"]], strings[key]["value"])
+        for talent in ("agility", "speed"):
+            for row in self.data["ranks"][talent]:
+                self.assertIn("VikingRewardsManager.69", row["fields"])
+        self.assertEqual(set(self.data["texts"]), {k for names in editor.COMMON_TEXTS.values() for k in names})
+        self.assertFalse(set(self.data["texts"]).intersection(self.fields))
+
     def test_bulk_roundtrip_and_unrelated_cells(self):
-        expected = xlsx.load(self.book)[1]
+        expected = {book.name: xlsx.load(book)[1] for book in (self.book, self.texts)}
         changes = {}
         labels = ["Обычная", "Необычная", "Редкая", "Эпическая", "Легендарная"]
         for key, field in self.fields.items():
             sheet, addr = field["sheet"], field["cell"]
-            value = field["min"] if field["value"] != field["min"] else field["max"]
+            if field["kind"] in editor.TEXT_FIELDS:
+                value = field["value"] + " & «тест»"
+            else:
+                value = field["min"] if field["value"] != field["min"] else field["max"]
             self.assertNotEqual(value, field["value"])
+            cells = expected[field["file"]][sheet]
             if field["kind"] == "rarity" and sheet in ("Таланты", "Карточки"):
                 value = field["value"] % 5 + 1
                 cache = ("G" if sheet == "Таланты" else "D") + addr[1:]
                 self.assertEqual(field["cache"], cache)
-                formula = expected[sheet][cache]
-                expected[sheet][cache] = xlsx.Formula(formula.expression, labels[value-1])
-            changes[key] = expected[sheet][addr] = value
+                formula = cells[cache]
+                cells[cache] = xlsx.Formula(formula.expression, labels[value-1])
+            changes[key] = cells[addr] = value
         fresh = editor.save(self.book, self.version, changes)
         self.assertNotEqual(fresh["version"], self.version)
-        self.assertEqual(xlsx.load(self.book), (fresh["version"], expected))
+        for book in (self.book, self.texts):
+            self.assertEqual(xlsx.load(book)[1], expected[book.name])
         self.assertEqual(changes, {k: v["value"] for k, v in fresh["fields"].items()})
         for rows in fresh["ranks"].values():
             for row in rows:
@@ -90,8 +135,39 @@ class TalentBookTests(unittest.TestCase):
                     result = fresh["values"][key] if kind == "value" else row[kind]
                     self.assertEqual(result, changes[key])
         self.assertEqual(editor.save(self.book, fresh["version"], changes), fresh)
+        self.assertCountEqual([backup.read_bytes() for backup in self.backups.iterdir()],
+                              [self.before, self.before_texts])
+
+    def test_single_text_file_update_and_shared_effect(self):
+        before = self.data["ranks"]
+        changes = {
+            "VikingRewardsManager.69": "Действуй дважды каждый {0}-й ход",
+            "feat.Giant.name": "Здоровье великана",
+            "feat.Giant.info1": "+{0} здоровья за {1} убийств.\nДо {2}.",
+        }
+        fresh = editor.save(self.book, self.version, changes)
+        self.assertNotEqual(fresh["version"], self.version)
+        self.assertEqual(self.book.read_bytes(), self.before)
+        self.assertEqual(fresh, editor.read(self.book))
+        after = fresh["ranks"]
+        for talent in ("agility", "speed"):
+            for row in after[talent]:
+                self.assertEqual(row["effect"], changes["VikingRewardsManager.69"])
+        for row in after["Giant"]:
+            self.assertEqual(row["name"], changes["feat.Giant.name"])
+        self.assertEqual(after["Giant"][0]["template"], changes["feat.Giant.info1"])
+        self.assertEqual(after["Giant"][1]["template"], before["Giant"][1]["template"])
         backup, = self.backups.iterdir()
-        self.assertEqual(backup.read_bytes(), self.before)
+        self.assertEqual(backup.read_bytes(), self.before_texts)
+
+    def test_missing_local_text_book_never_uses_project_workbook(self):
+        self.texts.unlink()
+        with self.assertRaises(xlsx.WorkbookError):
+            editor.read(self.book)
+        with self.assertRaises(xlsx.WorkbookError):
+            editor.save(self.book, self.version, {"feat.Pierce.name": "Проверка"})
+        self.assertEqual(self.book.read_bytes(), self.before)
+        self.assertFalse(self.backups.exists())
 
     def test_reject_whole_batch(self):
         valid = {"feat.Pierce.1.power": (self.fields["feat.Pierce.1.power"]["value"]+1) % 1000}
@@ -100,10 +176,27 @@ class TalentBookTests(unittest.TestCase):
                    ("feat.Split.1.uses", 101), ("card.fury1.rarity", 6), ("feat.Push.1.rarity", 0),
                    ("thrower.interval4", 31), ("guardian.block", self.fields["guardian.block"]["max"]+1)]
         invalid += [("feat.Split.1.power", value) for value in (True, None, "4", 2.5, 1000)]
+        invalid += [("feat.Split.name", value) for value in
+                    (True, None, 4, "", "  ", "строка\nвторая", "<b>текст</b>", "\x00", "\ud800", "а"*81, "🛡"*41)]
+        invalid += [("feat.Pierce.info1", value) for value in
+                    ("{0}{0}", "{0} {1}", "{0", "{0} {9}", "{0}{", "{{0}}", "Урон 7", "{0:0}")]
+        invalid += [("feat.Giant.info1", "{0} {1}"), ("VikingRewardsManager.69", "Каждый ход"),
+                    ("feat.Split.effect", "{0}"), ("feat.half", "Изменить глобальный текст")]
         for key, value in invalid:
             with self.subTest(key=key, value=value), self.assertRaises(xlsx.WorkbookError):
                 editor.save(self.book, self.version, {**valid, key: value})
         self.assertEqual(self.book.read_bytes(), self.before)
+        self.assertEqual(self.texts.read_bytes(), self.before_texts)
+        self.assertFalse(self.backups.exists())
+
+    def test_text_conflict_prevents_numeric_save(self):
+        with ZipFile(self.texts, "a") as archive:
+            archive.comment = b"external edit"
+        outside = self.texts.read_bytes()
+        with self.assertRaises(xlsx.WorkbookConflict):
+            editor.save(self.book, self.version, {"feat.Pierce.1.power": 42})
+        self.assertEqual(self.book.read_bytes(), self.before)
+        self.assertEqual(self.texts.read_bytes(), outside)
         self.assertFalse(self.backups.exists())
 
     def test_external_change_not_overwritten(self):

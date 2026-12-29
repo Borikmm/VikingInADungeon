@@ -8,6 +8,7 @@ import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
 
 import xlsx_cells as xlsx
@@ -122,6 +123,141 @@ class BookTest(unittest.TestCase):
         with self.assertRaises(xlsx.WorkbookConflict):
             self.save(4)
         self.assertEqual(list(self.backups.iterdir()), [backup])
+
+    def test_text_replaces_only_the_selected_cells(self):
+        edits = {"A2": '=SUM(C2:C3) & <x> "да"', "B2": " Текст {0}\r\nСердце 💙 ",
+                 "J2": "42", "C2": 2}
+        expected = xlsx.load(self.path)[1]
+        expected["Лист"].update(edits)
+        expected["Лист"]["D2"] = xlsx.Formula('CHOOSE(C2,"A","B")', "B")
+        version = xlsx.commit(self.path, self.version, {"Лист": edits}, self.backups, {"Лист": {"D2": "B"}})
+        self.assertEqual(xlsx.load(self.path), (version, expected))
+        with ZipFile(self.path) as after, ZipFile(BytesIO(self.before)) as before:
+            self.assertEqual(after.read("xl/strings.xml"), before.read("xl/strings.xml"))
+            sheet = ET.fromstring(after.read("xl/worksheets/sheet17.xml"))
+            for addr in ("A2", "B2", "J2"):
+                cell = sheet.find(f'.//{{*}}c[@r="{addr}"]')
+                self.assertEqual(cell.get("t"), "inlineStr")
+                self.assertIsNone(cell.find("{*}f"))
+                self.assertEqual(cell.findtext("{*}is/{*}t"), edits[addr])
+        version = xlsx.commit(self.path, version, {"Лист": {"A2": "Без формулы"}}, self.backups)
+        self.assertEqual(xlsx.load(self.path)[1]["Лист"]["A2"], "Без формулы")
+
+    def test_text_rejects_mismatches_and_invalid_xml(self):
+        for addr, value in [("D2", "Формула"), ("I2", "1"), ("A2", ""), ("A2", " "),
+                            ("B2", "\x00"), ("B2", "\ud810"), ("A2", "🙂"*16384)]:
+            with self.subTest(addr=addr, value=value[:5]), self.assertRaises(xlsx.WorkbookError):
+                xlsx.commit(self.path, self.version, {"Лист": {"C2": 2, addr: value}}, self.backups)
+        self.untouched()
+
+    def test_pair_of_game_books(self):
+        entries, expected = [], []
+        for name in ("Баланс.xlsx", "Тексты.xlsx"):
+            path = self.root / name
+            shutil.copyfile(BOOKS / name, path)
+            version, sheets = xlsx.load(path)
+            talents = sheets["Таланты"]
+            if name == "Баланс.xlsx":
+                row = next(k[1:] for k, v in talents.items() if k.startswith("A") and v == "feat.Pierce")
+                changes = {"D"+row: 27, "M"+row: "Удар сильнее на {0}."}
+            else:
+                row = next(k[1:] for k, v in talents.items() if k.startswith("A") and v == "feat.Pierce.effect")
+                changes = {"C"+row: "Первый удар & победа"}
+            talents.update(changes)
+            entries.append((path, version, {"Таланты": changes}, {}))
+            expected.append(sheets)
+        versions = xlsx.commit_many(entries, self.backups)
+        self.assertEqual(len(versions), 2)
+        for (path, old_version, _, _), new_version, sheets in zip(entries, versions, expected):
+            self.assertEqual(xlsx.load(path), (new_version, sheets))
+            backup, = self.backups.glob(path.stem+"-*.xlsx")
+            self.assertEqual(xlsx.load(backup)[0], old_version)
+
+    def pair(self):
+        other = self.root / "Тексты.xlsx"
+        other.write_bytes(self.before)
+        return [(self.path, self.version, {"Лист": {"C2": 2}}, None),
+                (other, self.version, {"Лист": {"A2": "Изменено"}}, None)]
+
+    def test_unchanged_book_is_checked_but_never_rewritten(self):
+        first, (other, version, _, _) = self.pair()
+        entry = (other, version, {}, {})
+        marker = other.with_name("~$" + other.name)
+        marker.touch()
+        with self.assertRaises(xlsx.WorkbookBusy):
+            xlsx.commit_many([first, entry], self.backups)
+        marker.unlink()
+        with self.assertRaises(xlsx.WorkbookConflict):
+            xlsx.commit_many([first, (other, "old", {}, {})], self.backups)
+        self.assertFalse(self.backups.exists())
+        self.assertEqual(self.path.read_bytes(), self.before)
+        old_stat = other.stat()
+        versions = xlsx.commit_many([first, entry], self.backups)
+        self.assertEqual(versions, [xlsx.load(self.path)[0], version])
+        self.assertTrue(os.path.samestat(old_stat, other.stat()))
+        backup, = self.backups.iterdir()
+        self.assertTrue(backup.name.startswith(self.path.stem))
+
+    def test_invalid_second_book_does_not_replace_first(self):
+        first, (other, version, _, _) = self.pair()
+        with self.assertRaises(xlsx.WorkbookError):
+            xlsx.commit_many([first, (other, version, {"Лист": {"A2": 99}}, {})], self.backups)
+        self.assertEqual(self.path.read_bytes(), self.before)
+        self.assertEqual(other.read_bytes(), self.before)
+        self.assertFalse(self.backups.exists())
+
+    def test_external_lock_on_unchanged_book_aborts_transaction(self):
+        first, (other, version, _, _) = self.pair()
+        marker = other.with_name("~$" + other.name)
+        replace = xlsx._replace
+
+        def lock_other(temp, path):
+            replace(temp, path)
+            marker.touch()
+
+        with patch.object(xlsx, "_replace", side_effect=lock_other), self.assertRaises(xlsx.WorkbookBusy):
+            xlsx.commit_many([first, (other, version, {}, {})], self.backups)
+        self.assertEqual(self.path.read_bytes(), self.before)
+        self.assertEqual(other.read_bytes(), self.before)
+
+    def test_second_replace_failure_restores_first_file(self):
+        pair = self.pair()
+        other = pair[1][0]
+        replace = xlsx._replace
+        replaced = []
+
+        def fail_second(temp, path):
+            if path == other:
+                raise PermissionError("second")
+            replace(temp, path)
+            replaced.append(path)
+
+        with patch.object(xlsx, "_replace", side_effect=fail_second), self.assertRaises(xlsx.WorkbookBusy):
+            xlsx.commit_many(pair, self.backups)
+        self.assertEqual(replaced, [self.path, self.path])
+        self.assertEqual(self.path.read_bytes(), self.before)
+        self.assertEqual(other.read_bytes(), self.before)
+        self.assertEqual([p.read_bytes() for p in self.backups.iterdir()], [self.before]*2)
+        self.assertFalse(list(self.root.glob("*.tmp")))
+
+    def test_rollback_never_overwrites_a_third_party_change(self):
+        pair = self.pair()
+        other = pair[1][0]
+        replace = xlsx._replace
+
+        def concurrent_edit(temp, path):
+            if path == other:
+                self.path.write_bytes(b"new external file")
+                raise PermissionError("second")
+            replace(temp, path)
+
+        with patch.object(xlsx, "_replace", side_effect=concurrent_edit):
+            with self.assertRaisesRegex(xlsx.WorkbookConflict, "Резервные копии"):
+                xlsx.commit_many(pair, self.backups)
+        self.assertEqual(self.path.read_bytes(), b"new external file")
+        self.assertEqual(other.read_bytes(), self.before)
+        self.assertEqual([p.read_bytes() for p in self.backups.iterdir()], [self.before]*2)
+        self.assertFalse(list(self.root.glob("*.tmp")))
 
     def test_real_game_book_copies(self):
         for name in ("Тексты", "Противники", "Баланс"):

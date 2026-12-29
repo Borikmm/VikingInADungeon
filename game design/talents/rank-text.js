@@ -1,7 +1,6 @@
 'use strict';
 
-// Вход — строка текущего ранга из книги и общий словарь чисел. Каталог остаётся
-// источником готовых подписей. В готовом тексте не ищем числа для замены.
+// Подстановки Excel связывают текст и параметры. Дословные числа остаются частью текста.
 const RankText = (() => {
   const few = n => n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -25,23 +24,54 @@ const RankText = (() => {
       : fill(texts['feat.wardMany'], '{0} синих сердец', amount);
   }
 
-  // Feats.Info подставляет четыре конкретных маркера, не форматирует произвольные числа.
-  function feat(id, rank, original, row, texts) {
-    const power = clamp(row.power ?? 0, id === 'Push' ? -1 : 0, 999);
-    const uses = clamp(row.uses ?? 0, 0, 100);
-    const strength = power === -1 ? texts['feat.half'] || 'половина твоего здоровья, минимум 1' : power;
-    const distance = rank >= 3 ? texts['feat.pushTwo'] || '1–2 клетки' : texts['feat.pushOne'] || '1 клетку';
+  // Те же коэффициенты нужны в обе стороны. Например, у «Отпора»
+  // из итогового урона сначала вычитается урон без таланта.
+  const cards = {
+    fury:   ['25', '+{0} к урону'],
+    guard:  ['42', 'Первый удар слабее'],
+    swing:  ['31', '+{0} к урону'],
+    riposte:['28', 'В ответ — {0} урона'],
+    bastion:['45', 'Блоков щитом — {0}'],
+    agility:['69', 'Каждый {0}-й ход'],
+    speed:  ['69', 'Каждый {0}-й ход']
+  };
+  function binding(id, rank, kind, token, row, values) {
+    const texts = row.texts || {};
+    const value = (key, fallback = 1) => Number(values[key] ?? fallback);
+    function param(key, factor = 1, offset = 0, fallback = 1) {
+      const n = value(key, fallback);
+      const amount = (id === 'speed' || id === 'agility') ? Math.max(n, 1) : n;
+      return {key, factor, offset, text:String(offset + factor * amount)};
+    }
+    const effect = kind === 'effect';
+    if (cards[id]) {
+      switch (id) {
+        case 'fury': return effect && param('berserker.fury', rank);
+        case 'swing': return effect && param('thrower.throw', rank);
+        case 'guard': return !effect && param('berserker.guard', rank);
+        case 'riposte': return param('guardian.riposte', rank,
+          effect ? value('guardian.counter') : value('guardian.bossCounter', 2));
+        case 'bastion': return effect ? param('guardian.strength', 1, 0, 2)
+          : rank === 2 && param('guardian.block', 1, 0, 2);
+        case 'agility': return effect && param('thrower.interval' + rank, 1, 0, row.power ?? 6 - rank);
+        case 'speed': return effect && param(rank === 1 ? 'speed.interval' : 'speed.interval2', 1, 0, row.power ?? 5 - rank);
+      }
+    }
+    if (effect) return null;
     const growth = id === 'Giant' || id === 'Hunger';
-    const description = (row.template || original.description)
-      .replaceAll('{0}', () => strength).replaceAll('{1}', () => growth ? row.step : uses)
-      .replaceAll('{2}', () => growth ? row.cap : distance).replaceAll('{3}', () => ward(power, texts));
-    const duration = uses === 0 ? texts['feat.permanent'] || 'Без ограничений'
-      : few(uses) ? fill(texts['feat.limitFew'], '{0} раза за этаж', uses)
-      : fill(texts['feat.limit'], '{0} раз за этаж', uses);
-    return {effect:row.effect || texts['feat.' + id + '.effect'] || original.effect, description, duration};
+    const power = clamp(row.power ?? 0, id === 'Push' ? -1 : 0, 999);
+    switch (token) {
+      case '{0}': return power === -1
+        ? {text:texts['feat.half'] || 'половина твоего здоровья, минимум 1'}
+        : {kind:'power', text:String(power)};
+      case '{1}': return growth ? {kind:'step', text:String(row.step)}
+        : {kind:'uses', text:String(clamp(row.uses ?? 0, 0, 100))};
+      case '{2}': return growth ? {kind:'cap', text:String(row.cap)}
+        : {text:rank >= 3 ? texts['feat.pushTwo'] || '1–2 клетки' : texts['feat.pushOne'] || '1 клетку'};
+      case '{3}': return {kind:'power', text:ward(power, texts)};
+    }
   }
 
-  // VikingRewardsManager.Attack, Support и SpeedInfo используют общие параметры пути.
   function format(talent, index, row, values = {}) {
     const {id, ranks} = talent;
     const original = ranks[index], rank = index + 1;
@@ -56,48 +86,35 @@ const RankText = (() => {
       const template = texts['VikingRewardsManager.' + n];
       return args.length ? fill(template, fallback, ...args) : template || fallback;
     };
-    const value = (key, fallback = 1) => Number(values[key] ?? fallback);
-    let effect, description = row.template || original.description;
-    const ranked = () => label(71, 'Уровень {0}/{1} · {2}', rank, ranks.length, label('02', 'До конца вылазки'));
-    let duration = label(id === 'guard' ? 56 : 40, 'Уровень {0}/2', rank);
-    switch (id) {
-      case 'fury':
-        effect = label(25, '+{0} к урону', rank * value('berserker.fury'));
-        break;
-      case 'guard':
-        effect = label(42, 'Первый удар слабее');
-        description = fill(row.template, 'На каждом этаже первый удар врага нанесёт тебе на {0} урона меньше.',
-          rank * value('berserker.guard'));
-        break;
-      case 'riposte': {
-        const bonus = rank * value('guardian.riposte');
-        effect = label(28, 'В ответ — {0} урона', value('guardian.counter') + bonus);
-        description = fill(row.template, 'Если враг отнимет красное сердце, ты ударишь в ответ. Босс получит {0} урона.',
-          value('guardian.bossCounter', 2) + bonus);
-        break;
-      }
-      case 'bastion':
-        effect = label(45, 'Блоков щитом — {0}', value('guardian.strength', 2));
-        duration = ranked();
-        if (rank === 2) description = fill(row.template,
-          'Щит поглотит до {0} урона от каждого удара. Упавший щит можно поднять снова.', value('guardian.block', 2));
-        break;
-      case 'swing':
-        effect = label(31, '+{0} к урону', rank * value('thrower.throw'));
-        break;
-      case 'agility':
-      case 'speed': {
-        const period = id === 'agility' ? value('thrower.interval' + rank, row.power ?? 6 - rank)
-          : value(rank === 1 ? 'speed.interval' : 'speed.interval2', row.power ?? 5 - rank);
-        effect = label(69, 'Каждый {0}-й ход', Math.max(1, period));
-        duration = ranked();
-        break;
-      }
-      default:
-        return feat(id, rank, original, row, texts);
+    const part = (kind, token) => binding(id, rank, kind, token, row, values);
+    let description = row.template || original.description;
+    if (!cards[id]) {
+      const uses = clamp(row.uses ?? 0, 0, 100);
+      description = description.replace(/\{[0-3]\}/g, token => part('template', token).text);
+      const duration = uses === 0 ? texts['feat.permanent'] || 'Без ограничений'
+        : few(uses) ? fill(texts['feat.limitFew'], '{0} раза за этаж', uses)
+        : fill(texts['feat.limit'], '{0} раз за этаж', uses);
+      return {effect:row.effect || texts['feat.' + id + '.effect'] || original.effect, description, duration};
     }
+
+    const [code, fallback] = cards[id];
+    const short = row.effect || label(code, fallback);
+    const bonus = part('effect', '{0}');
+    const effect = bonus ? fill(short, fallback, bonus.text) : short;
+    const detail = part('template', '{0}');
+    if (detail) {
+      const defaults = {
+        guard:'На каждом этаже первый удар врага нанесёт тебе на {0} урона меньше.',
+        riposte:'Если враг отнимет красное сердце, ты ударишь в ответ. Босс получит {0} урона.',
+        bastion:'Щит поглотит до {0} урона от каждого удара. Упавший щит можно поднять снова.'
+      };
+      description = fill(row.template, defaults[id], detail.text);
+    }
+    const duration = ['bastion','speed','agility'].includes(id)
+      ? label(71, 'Уровень {0}/{1} · {2}', rank, ranks.length, label('02', 'До конца вылазки'))
+      : label(id === 'guard' ? 56 : 40, 'Уровень {0}/2', rank);
     return {effect, description, duration};
   }
 
-  return {format};
+  return {format, binding, ward};
 })();

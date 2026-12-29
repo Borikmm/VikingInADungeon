@@ -1,4 +1,4 @@
-/* Одна книга для двух разделов карты. Панель изменений не закрывает доступ к полю. */
+/* Обе книги и оба раздела карты используют общую панель изменений. */
 #excel{position:absolute;top:17px;left:18px;z-index:2;max-width:calc(100% - 24px)}
 .book-tools{display:inline-flex;align-items:stretch;border:1px solid #736849;background:#101c30f5;box-shadow:0 3px 14px #0005;border-radius:9px}
 .book-tools button{height:39px;font-size:14px}
@@ -55,6 +55,24 @@
 .pending :is(input,select){border-color:#e7ad55}
 .setting-row [aria-invalid=true]{border-color:#f87f74}
 .problem{color:#ffa092;font-size:12px;text-align:left}
+.wording{text-align:left;padding:4px 0 8px}
+.wording .setting-row label{color:#d8e6f4}
+.wording .setting-row small{flex:1;white-space:normal}
+.wording [data-key]{display:block;width:100%;margin:0;border:1px solid #425974;border-radius:6px;background:#091320;color:#ffedc5;padding:7px 9px;font:inherit;font-size:14px;line-height:1.4;min-height:35px}
+.wording textarea{resize:vertical;max-height:14em;scrollbar-width:thin}
+.wording [data-key]:focus{outline:2px solid #f5bf69;outline-offset:1px}
+.wording.pending [data-key]{border-color:#e7ad55}
+.wording [aria-invalid=true]{border-color:#f87f74}
+.wording .problem:not(:empty){margin-top:5px}
+.bindings:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.bindings button{font-size:11px;gap:5px;padding:3px 6px;border-radius:5px;background:#213651;line-height:1.35}
+.bindings b{font-size:13px;color:var(--gold)}
+.bindings span{width:100%;font-size:11px;color:#acbfd5}
+.settings .sync-note{margin:0 0 8px;font-size:12px;text-align:left;color:#bbd3e6}
+.node .label{width:max-content;max-width:154px;white-space:normal;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:0 2px 1px}
+#inside :is(h2,h3,p,.choice),.delta,.delta [data-location]{overflow-wrap:anywhere;min-width:0}
+.delta span,.description p{white-space:pre-line}
+.delta span,.delta strong{max-width:100%}
 .unlimited{width:fit-content;display:flex;align-items:center;gap:7px;margin:5px 0 0;min-height:25px;cursor:pointer;color:#afc5de}
 .unlimited input{accent-color:#e8bc78;width:16px;height:16px;margin:0}
 .unlimited:has(:checked){color:var(--gold)}

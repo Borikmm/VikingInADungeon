@@ -6,7 +6,7 @@ const phone=matchMedia('(max-width: 739px) and (orientation: portrait)');
 const build=buildState(), roman=['I','II','III','IV','V','VI'];
 const position=new Map(), samples={Giant:0,Hunger:0};
 let focus='Giant', preview=1, section='paths', showBuild=false, toastTimer;
-const esc=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const esc=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const list=Object.keys(paths);
 const width=1060, pageHeight=680, second=850;
 let sharedHeight=pageHeight;
@@ -86,6 +86,8 @@ function drawMap(){
     const label=title(id)+(rank?', ранг '+roman[rank-1]:'')+(blocker?', закрыто. Выбрано «'+title(blocker)+'»':'');
     btn.setAttribute('aria-label',label);
     if(t){
+      const name=btn.querySelector('.label');
+      if(name.textContent!==t.name)name.textContent=t.name;
       const current=t.ranks[(window.balance?.editing&&id===focus&&!showBuild?preview:rank||1)-1];
       btn.dataset.tier=tier(current);
       btn.title=label+' · '+current.rarity;
@@ -120,7 +122,7 @@ function growthLine(id){
 }
 function buildPanel(){
   const rows=[...build.ranks].map(([id,n])=>`<button class="choice" data-goto="${id}">${glyph(byId[id])}
-    <span>${title(id)}</span><b>${roman[n-1]}</b>${icon('next')}</button>`).join('');
+    <span>${esc(title(id))}</span><b>${roman[n-1]}</b>${icon('next')}</button>`).join('');
   return `${category('Моя сборка')}<div class="row-title">${face(build.path || 'Viking')}
     <h2>${build.path?title(build.path):'Викинг'}</h2></div>
     <div class="stats"><b>Талантов · ${build.ranks.size}</b><span>Рангов · ${[...build.ranks.values()].reduce((a,b)=>a+b,0)}</span></div>
@@ -159,11 +161,11 @@ function detail(t){
   if(locked){
     const why=selected?'Ранний «Раскол» остаётся. Повышать ранг с Метателем нельзя.':
       id==='Split'?'«Раскол» доступен только до выбора Метателя.':'Выбрано «'+title(blocked)+'». Освободи '+(paths[blocked]?'путь':'талант')+', чтобы сменить выбор.';
-    info+=`<p class="warning">${icon('lock')}${why}</p>`;
+    info+=`<p class="warning">${icon('lock')}${esc(why)}</p>`;
     action=selected?button('remove','Снять талант','minus','secondary'):
-      `<button class="secondary" data-goto="${blocked}">К выбору «${title(blocked)}» ${icon('next')}</button>`;
+      `<button class="secondary" data-goto="${blocked}">К выбору «${esc(title(blocked))}» ${icon('next')}</button>`;
   } else {
-    if(mates.length)info+=`<p class="warning">${icon('lock')}Исключает ${mates.map(m=>'«'+m.name+'»').join(' и ')}</p>`;
+    if(mates.length)info+=`<p class="warning">${icon('lock')}Исключает ${mates.map(m=>'«'+esc(m.name)+'»').join(' и ')}</p>`;
     action=selected?button('remove','Снять талант','minus','secondary'):button('take','Выбрать талант','plus');
   }
   const ranks=t.ranks.map((rr,i)=>`<button data-rank="${i+1}" data-tier="${tier(rr)}" title="${rr.rarity}" aria-pressed="${preview===i+1}" ${locked&&selected&&!window.balance?.editing?'disabled':''}>${roman[i]}</button>`).join('');

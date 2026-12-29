@@ -1,4 +1,4 @@
-"""Числовые параметры карты Викинга. Клиент передаёт ключи, адреса выбирает сервер."""
+"""Параметры и тексты карты Викинга. Клиент передаёт ключи, адреса выбирает сервер."""
 import json
 from pathlib import Path
 import re
@@ -8,8 +8,24 @@ import xlsx_cells as xlsx
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 BOOK = PROJECT / "Assets/Resources/Баланс/Баланс.xlsx"
+TEXTS = "Тексты.xlsx"
 NEW = "Новые таланты"
 QUALITY = ["Обычная", "Необычная", "Редкая", "Эпическая", "Легендарная"]
+# VikingRewardsManager.TalentInfo и SpeedInfo используют общую строку 69 для интервала.
+CARD_LABELS = {
+    "fury": (24, 25), "riposte": (27, 28), "swing": (30, 31), "guard": (41, 42),
+    "bastion": (44, 45), "agility": (52, 69), "speed": (68, 69),
+}
+TEXT_FIELDS = {
+    "name": ("Название", 80), "effect": ("Короткий эффект", 160), "template": ("Описание", 1000),
+}
+COMMON_TEXTS = {
+    "Таланты": ("feat.half", "feat.pushOne", "feat.pushTwo", "feat.limit", "feat.permanent"),
+    "Уроки талантов": ("feat.wardOne", "feat.wardFew", "feat.wardMany", "feat.limitFew"),
+    "Награды": ("VikingRewardsManager.02", "VikingRewardsManager.40",
+                "VikingRewardsManager.56", "VikingRewardsManager.71"),
+}
+TOKEN = re.compile(r"\{[0-3]\}")
 CLASS_FIELDS = {
     "fury": ("berserker.fury", "Урон за ранг"),
     "guard": ("berserker.guard", "Защита за ранг"),
@@ -58,15 +74,16 @@ def table(sheets, name, heading, ranked=False):
 
 
 def read(book=BOOK):
+    book = Path(book)
     version, sheets = xlsx.load(book)
+    text_book = book.with_name(TEXTS)
+    text_version, labels = xlsx.load(text_book)
     talent = table(sheets, "Таланты", "Уровень", True)
     card = table(sheets, "Карточки", "Редкость")
     path = table(sheets, "Классы", "Значение")
     economy = table(sheets, "Храм и экономика", "Значение")
     special = table(sheets, NEW, "Значение")
-    # Шаблоны этих талантов живут в «Текстах». Редактор меняет только «Баланс».
-    texts = xlsx.load(BOOK.with_name("Тексты.xlsx"))[1]["Таланты"]
-    labels = {code: texts.get("C" + addr[1:]) for addr, code in texts.items() if addr.startswith("A")}
+    label_row = {sheet: table(labels, sheet, "Текст") for sheet in COMMON_TEXTS}
     fields, ranks, values = {}, {}, {}
     raw = (HERE / "catalog.js").read_text(encoding="utf-8")
     catalog = json.loads(raw.split("const vikingCatalog = ", 1)[1].strip().rstrip(";"))
@@ -77,15 +94,32 @@ def read(book=BOOK):
                 f"В «{sheet}» {cell} требуется целое число от {low} до {high}.")
         return v
 
-    def add(key, kind, label, sheet, cell, low, high):
-        value = number(sheet, cell, low, high)
-        field = dict(kind=kind, label=label, sheet=sheet, cell=cell, value=value, min=low, max=high)
+    def register(key, kind, label, file, sheet, cell, value, low, high):
+        field = dict(kind=kind, label=label, file=file, sheet=sheet, cell=cell, value=value, min=low, max=high)
         require(fields.setdefault(key, field) == field, f"Параметр {key} встречается дважды.")
         if kind == "value":
             values[key] = value
         else:
             rank[kind] = value
         rank["fields"].append(key)
+
+    def add(key, kind, label, sheet, cell, low, high):
+        register(key, kind, label, book.name, sheet, cell, number(sheet, cell, low, high), low, high)
+
+    def string(source, sheet, cell):
+        value = source[sheet].get(cell)
+        require(isinstance(value, str) and value.strip(), f"В «{sheet}» {cell} требуется текст.")
+        return value
+
+    def text(key, kind, sheet, balance_cell=None):
+        label, maximum = TEXT_FIELDS[kind]
+        if balance_cell is None:
+            cell = "C" + label_row[sheet](key)
+            source, file = labels, text_book
+        else:
+            cell = balance_cell
+            source, file = sheets, book
+        register(key, kind, label, file.name, sheet, cell, string(source, sheet, cell), 1, maximum)
 
     def parameter(sheet, n, key, kind, label):
         low = number(sheet, "D"+n, 0, 100000)
@@ -121,15 +155,13 @@ def read(book=BOOK):
             if code in SPECIAL_FIELDS:
                 count, knobs = SPECIAL_FIELDS[code]
                 require(len(t["ranks"]) == count, f"Проверьте число рангов {code}.")
-                rank["template"] = labels.get(f"feat.{code}.info{i}")
-                rank["effect"] = labels.get(f"feat.{code}.effect")
                 for kind, label in {**knobs, "rarity": "Редкость"}.items():
                     key = f"feat.{code}.{kind}{i}"
                     parameter(NEW, special(key), key, kind, label)
-            elif code in CLASS_FIELDS or code in ("agility", "speed"):
+                text(f"feat.{code}.info{i}", "template", "Таланты")
+            elif code in CARD_LABELS:
                 name = code + str(i)
                 n = card(name)
-                rank["template"] = sheets["Карточки"].get("K"+n)
                 if code in CLASS_FIELDS:
                     key, label = CLASS_FIELDS[code]
                     parameter("Классы", path(key), key, "value", label)
@@ -141,10 +173,10 @@ def read(book=BOOK):
                     require(sheets["Карточки"].get("I"+n) == key, f"Проверьте код интервала {name}.")
                     add(key, "value", "Интервал в ходах", "Карточки", "E"+n, 1, 30)
                 quality("Карточки", n, "card."+name+".rarity")
+                text(f"card.{name}.info", "template", "Карточки", "K"+n)
             else:
                 n = talent(("feat."+code, i))
                 prefix = f"feat.{code}.{i}."
-                rank["template"] = sheets["Таланты"].get("M"+n)
                 if code in NO_POWER:
                     rank["power"] = number("Таланты", "D"+n, 0, 999)
                 else:
@@ -152,10 +184,19 @@ def read(book=BOOK):
                     add(prefix+"power", "power", POWER.get(code, "Урон"), "Таланты", "D"+n, *bounds)
                 add(prefix+"uses", "uses", "Срабатываний за этаж", "Таланты", "E"+n, 0, 100)
                 quality("Таланты", n, prefix+"rarity")
-            require(isinstance(rank["template"], str) and rank["template"].strip(),
-                    f"В книге отсутствует описание {code} {i}.")
+                text(f"feat.{code}.info{i}", "template", "Таланты", "M"+n)
+            if code in CARD_LABELS:
+                title, effect = CARD_LABELS[code]
+                text(f"VikingRewardsManager.{title}", "name", "Награды")
+                text(f"VikingRewardsManager.{effect}", "effect", "Награды")
+            else:
+                text(f"feat.{code}.name", "name", "Таланты")
+                text(f"feat.{code}.effect", "effect", "Таланты")
 
-    return dict(version=version, busy=xlsx.is_busy(book), fields=fields, ranks=ranks, values=values)
+    texts = {key: string(labels, sheet, "C" + label_row[sheet](key))
+             for sheet, keys in COMMON_TEXTS.items() for key in keys}
+    return dict(version=version+":"+text_version, busy=xlsx.is_busy(book) or xlsx.is_busy(text_book),
+                fields=fields, ranks=ranks, values=values, texts=texts)
 
 
 def backup_dir(book):
@@ -164,26 +205,48 @@ def backup_dir(book):
     return Path(book).parent / "backups"
 
 
+def validate_text(field, value):
+    label = field["label"]
+    require(isinstance(value, str) and value.strip(), f"Заполните поле «{label}».")
+    require(not re.search(r"[<>\x00-\x09\x0b-\x1f\x7f-\x9f\ud800-\udfff\ufffe\uffff]", value),
+            f"Удалите разметку и служебные символы из поля «{label}».")
+    require(field["kind"] == "template" or "\n" not in value, f"Запишите поле «{label}» в одну строку.")
+    # Длина совпадает с ограничением браузера в единицах UTF-16.
+    require(len(value.encode("utf-16-le")) <= 2 * field["max"], f'{label} — до {field["max"]} символов.')
+    require(not re.search(r"[{}]", TOKEN.sub("", value))
+            and sorted(TOKEN.findall(value)) == sorted(TOKEN.findall(field["value"])),
+            f"Проверьте подстановки в поле «{label}». Сохраните все связанные значения.")
+
+
 def save(book, version, changes):
     require(isinstance(changes, dict) and changes, "Список правок пуст.")
+    book = Path(book)
     data = read(book)
     if version != data["version"]:
-        raise xlsx.WorkbookConflict("Книга изменилась. Сверьте правки со свежими значениями.")
-    cells, caches = {}, {}
+        raise xlsx.WorkbookConflict("Одна из книг изменилась. Сверьте правки со свежими значениями.")
+    books = (book, book.with_name(TEXTS))
+    cells = {path.name: {} for path in books}
+    caches = {}
     for key, value in changes.items():
         f = data["fields"].get(key)
         require(f is not None, "Изменять можно только параметры талантов.")
-        require(type(value) is int and f["min"] <= value <= f["max"],
-                f'{f["label"]} — целое число от {f["min"]} до {f["max"]}.')
+        if f["kind"] in TEXT_FIELDS:
+            validate_text(f, value)
+        else:
+            require(type(value) is int and f["min"] <= value <= f["max"],
+                    f'{f["label"]} — целое число от {f["min"]} до {f["max"]}.')
         if value == f["value"]:
             continue
         sheet = f["sheet"]
-        cells.setdefault(sheet, {})[f["cell"]] = value
+        cells[f["file"]].setdefault(sheet, {})[f["cell"]] = value
         require(not f.get("unknownFormula"), "Проверьте формулу редкости на листе «"+sheet+"».")
         if "cache" in f:
             caches.setdefault(sheet, {})[f["cache"]] = QUALITY[value-1]
-    result = xlsx.commit(book, version, cells, backup_dir(book), formula_cache=caches)
+    # Проверить обе версии даже при изменении одной книги. Описание и число связаны.
+    entries = [(path, digest, cells[path.name], caches if path == book else {})
+               for path, digest in zip(books, version.split(":"))]
+    result = xlsx.commit_many(entries, backup_dir(book))
     fresh = read(book)
-    if fresh["version"] != result:
-        raise xlsx.WorkbookConflict("После записи книга изменилась. Проверьте значения.")
+    if fresh["version"] != ":".join(result):
+        raise xlsx.WorkbookConflict("После записи одна из книг изменилась. Проверьте значения.")
     return fresh

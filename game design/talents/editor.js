@@ -18,6 +18,57 @@ window.balance=(()=>{
     if(ranges[f.kind])return n?'Да':'Нет';
     return n;
   }
+  function textField(key,id,i){
+    const f=draft.book.fields[key],owners=draft.owners[key];
+    const shared=owners.some(o=>o.id!==id);
+    const scope=shared?'Ловкость и Двойной ход':owners.length>1?'Все ранги':'Ранг '+roman[i];
+    const attr=`id="text-${key}" aria-label="${f.label}" data-key="${key}" spellcheck="true" lang="ru"`;
+    const content=esc(draft.view(id,i,key).text);
+    const control=f.kind==='template'?`<textarea ${attr} rows="3">${content}</textarea>`:
+      `<input ${attr} type="text" value="${content}">`;
+    return `<div class="wording" data-knob="${key}" title="${f.file} · ${f.sheet} · ${f.cell}">
+      <div class="setting-row"><label for="text-${key}">${f.label}</label><small>${scope}</small>
+        <button data-undo="${key}" aria-label="Вернуть текст из Excel">${icon('undo')}</button>
+      </div>${control}<div class="problem" role="status"></div><div class="bindings"></div>
+    </div>`;
+  }
+  function fitText(input){
+    if(input.tagName!=='TEXTAREA')return;
+    input.style.height='auto';
+    input.style.height=(input.scrollHeight+3)+'px';
+  }
+  function connections(row,view){
+    const links=view.parts.filter(p=>p.key);
+    const details=links.map(part=>{
+      const label=draft.book.fields[part.key].label;
+      const number=part.text.match(/^\d+/)[0];
+      return `<button type="button" data-start="${part.start}" data-length="${number.length}"
+        title="Выделить число в тексте"><b>${number}</b>${esc(label)}</button>`;
+    }).join('');
+    const fixed=view.parts.filter(p=>!p.key).map(p=>p.text);
+    const note=fixed.length?`<span>По правилам игры · ${esc(fixed.join(', '))}</span>`:
+      !links.length&&/\d/.test(view.text)?'<span>В этой строке числа не связаны с настройками.</span>':'';
+    const target=row.querySelector('.bindings');
+    target.innerHTML=details+note;
+    target.hidden=!details&&!note;
+  }
+  function refreshFields(source){
+    for(const input of inside.querySelectorAll('[data-key]')){
+      const k=input.dataset.key,f=draft.book.fields[k],value=draft.current(k);
+      if(input===source)continue;
+      if(Tuning.isText(f)){
+        const text=draft.view(focus,preview-1,k).text;
+        if(input.value!==text)input.value=text;
+        fitText(input);
+      }else if(f.kind==='uses'){
+        const unlimited=value===0;
+        input.value=unlimited?'':value;
+        input.disabled=unlimited;
+        input.placeholder=unlimited?'∞':'';
+        input.closest('[data-knob]').querySelector('[data-always]').checked=unlimited;
+      }else if(input.value!==String(value))input.value=value;
+    }
+  }
   function field(key){
     const f=draft.book.fields[key], n=draft.current(key);
     const unlimited=f.kind==='uses'&&n===0;
@@ -31,7 +82,7 @@ window.balance=(()=>{
       data-key="${key}" ${unlimited?'disabled placeholder="∞"':''} aria-label="${f.label}">`;
     const toggle=f.kind==='uses'?`<label class="unlimited"><input type="checkbox" data-always="${key}" ${unlimited?'checked':''}>Без ограничений</label>`:'';
     const optionsLabel=f.label;
-    return `<div data-knob="${key}" title="${f.sheet} · ${f.cell}">
+    return `<div data-knob="${key}" title="${f.file} · ${f.sheet} · ${f.cell}">
       <div class="setting-row"><span>${f.label}<small>${options?'':min+'–'+f.max}</small></span>
         ${options?`<select aria-label="${optionsLabel}" data-key="${key}">${select}</select>`:number}
         <button data-undo="${key}" title="Вернуть значение из Excel" aria-label="Вернуть значение из Excel">${icon('undo')}</button>
@@ -39,13 +90,13 @@ window.balance=(()=>{
     </div>`;
   }
   function advice(id,i){
-    if(['fury','guard','swing','riposte'].includes(id))return 'Оба ранга связаны. Бонус I равен указанному числу, II — вдвое больше.';
+    if(['fury','guard','swing','riposte'].includes(id))return 'Бонус II вдвое больше I. Итоговый урон учитывает бонус ранга.';
     if(id==='bastion')return 'Запас блоков общий для трёх рангов. На II ранге меняется сила блока, на III щит поглощает весь удар.';
     if(id==='Push')return '−1 означает половину текущего здоровья с округлением вниз, минимум 1.';
     if(id==='Roll')return 'Сила задаёт число врагов в ряд. Начиная со II ранга соседние лучники и маги пропускают ход после приземления.';
     if(id==='Pin')return 'При силе 0–1 задерживается цель, от 2 — ещё один сосед. В тексте игры число целей задано словами.';
     if(id==='Chime'&&i<2)return 'Описание в книге не содержит подстановки бонуса. Число учтено в расчёте.';
-    if(id==='agility'||id==='speed')return 'Интервал 1 даёт дополнительное действие каждый ход.';
+    if(id==='agility'||id==='speed')return 'Короткий эффект общий у «Ловкости» и «Двойного хода». Интервал меняется отдельно для каждого ранга.';
     if(id==='Lure')return 'После каждого блока на поле остаётся отдельный щит.';
     if(growth[id])return 'Предел задаёт суммарную прибавку за вылазку.';
     return '';
@@ -59,7 +110,13 @@ window.balance=(()=>{
     let controls='';
     if(editing){
       if(keys.length){
-        controls=`<fieldset ${loading?'disabled':''}>${keys.map(field).join('')}</fieldset>
+        const textKeys=['name','effect','template'].map(kind=>keys.find(k=>draft.book.fields[k].kind===kind)).filter(Boolean);
+        const numbers=keys.filter(k=>!Tuning.isText(draft.book.fields[k]));
+        const linked=textKeys.some(k=>draft.view(t.id,i,k).parts.some(p=>p.key));
+        controls=`<fieldset ${loading?'disabled':''}>
+          ${textKeys.map(k=>textField(k,t.id,i)).join('')}
+          ${linked?'<small class="sync-note">Числа в тексте и настройках меняются вместе.</small>':''}
+          ${numbers.map(field).join('')}</fieldset>
           ${hint?`<small>${hint}</small>`:''}`;
       }else controls=`<small>${offline?startHelp():draft?'Для этого ранга не найдены числовые параметры.':esc(error)||'Читаю книгу…'}</small>`;
     }
@@ -70,11 +127,11 @@ window.balance=(()=>{
   function mark(){
     const keys=changed(), invalid=keys.filter(blocked);
     save.disabled=!offline&&(!keys.length||!!invalid.length||loading);
-    save.title=offline?'Как открыть редактор для записи в Excel':invalid.length?'Разберите отмеченные правки':keys.length?'Записать все изменения в Баланс.xlsx':'Нет изменений для записи';
+    save.title=offline?'Как открыть редактор для записи в Excel':invalid.length?'Разберите отмеченные правки':keys.length?'Записать все изменения в Excel':'Нет изменений для записи';
     save.querySelector('b').hidden=!keys.length;
     save.querySelector('b').textContent=keys.length;
     changes.dataset.status=offline?'offline':error||invalid.length?'error':draft?.book.busy?'busy':draft?'ok':'';
-    changes.title=offline?'Как подключить Excel':error||(!draft?'Читаю книгу…':draft.book.busy?'Книга открыта в Excel':'Баланс.xlsx · Все изменения');
+    changes.title=offline?'Как подключить Excel':error||(!draft?'Читаю книгу…':draft.book.busy?'Книга открыта в Excel':'Excel · Все изменения');
     if(!review.hidden)summary();
     if(!draft)return;
     for(const n of world.querySelectorAll('.node')){
@@ -87,31 +144,46 @@ window.balance=(()=>{
     for(const row of inside.querySelectorAll('[data-knob]')){
       const key=row.dataset.knob,f=draft.book.fields[key];
       const input=row.querySelector('[data-key]');
-      input.setAttribute('aria-invalid',draft.invalid(key));
+      input.setAttribute('aria-invalid',blocked(key));
       row.classList.toggle('pending',dirty(key));
       const undo=row.querySelector('[data-undo]');
       undo.disabled=!dirty(key);
-      undo.title='Вернуть из Excel · '+display(f,f.value);
-      row.querySelector('.problem').textContent=draft.invalid(key)?`Целое от ${f.min} до ${f.max}`:
-        draft.conflict(key)?'Это поле изменено и в Excel. Сверьте правки слева.':'';
+      if(Tuning.isText(f)){
+        const view=draft.view(focus,preview-1,key);
+        undo.title='Вернуть текст из Excel · '+draft.view(focus,preview-1,key,true).text;
+        const showLinks=!draft.invalid(key)&&f.kind!=='name';
+        connections(row,showLinks?view:{parts:[]});
+        fitText(input);
+      }else undo.title='Вернуть из Excel · '+display(f,f.value);
+      row.querySelector('.problem').textContent=draft.problem(key)||
+        (draft.conflict(key)?'Это поле изменено и в Excel. Сверьте правки слева.':'');
     }
+  }
+  function changeLabel(owners){
+    const groups=new Map();
+    for(const {id,i} of owners){
+      if(!groups.has(id))groups.set(id,[]);
+      groups.get(id).push(roman[i]);
+    }
+    return [...groups].map(([id,ranks])=>esc(title(id))+' '+ranks.join(', ')).join(' · ');
   }
   function summary(){
     const keys=changed();
     const status=offline?startHelp():loading?'Сверяю с Excel…':error?esc(error):
-      draft?.book.busy?'Книга открыта в Excel. Закройте её перед записью.':
+      draft?.book.busy?'Перед записью закройте «Баланс.xlsx» и «Тексты.xlsx» в Excel.':
       saved?'Все правки записаны.':keys.length?'Сохранение запишет все правки сразу.':'Изменений нет.';
     const items=keys.map(k=>{
-      const [{id,i},...linked]=draft.owners[k],f=draft.book.fields[k];
-      const ranks=[i,...linked.map(o=>o.i)].map(x=>roman[x]).join(' и ');
+      const owners=draft.owners[k],{id,i}=owners[0],f=draft.book.fields[k];
+      const before=Tuning.isText(f)?draft.view(id,i,k,true).text:display(f,f.value);
+      const after=Tuning.isText(f)?draft.view(id,i,k).text:display(f,draft.current(k));
       return `<div class="delta"><button data-location="${k}">
-        <strong>${esc(title(id))} ${ranks}</strong>
-        <span>${f.label} · ${display(f,f.value)} → ${display(f,draft.current(k))}</span>
+        <strong>${changeLabel(owners)}</strong>
+        <span>${f.label} · ${esc(f.file)}<br>${esc(before)} → ${esc(after)}</span>
         </button><button data-undo="${k}" title="Вернуть из Excel" aria-label="Вернуть из Excel">${icon('undo')}</button>
-        ${draft.invalid(k)?'<div class="problem">Проверьте значение</div>':draft.conflict(k)?
-          `<div class="resolve">В Excel другое число<button data-keep="${k}">Оставить моё</button><button data-undo="${k}">Взять из Excel</button></div>`:''}</div>`;
+        ${draft.invalid(k)?'<div class="problem">'+esc(draft.problem(k))+'</div>':draft.conflict(k)?
+          `<div class="resolve">В Excel другое значение<button data-keep="${k}">Оставить моё</button><button data-undo="${k}">Взять из Excel</button></div>`:''}</div>`;
     }).join('');
-    review.innerHTML=`<div class="review-head"><strong>Баланс.xlsx</strong><button data-hide aria-label="Закрыть список">${icon('close')}</button></div>
+    review.innerHTML=`<div class="review-head"><strong>Изменения в Excel</strong><button data-hide aria-label="Закрыть список">${icon('close')}</button></div>
       <p role="status">${status}</p>
       <fieldset ${loading?'disabled':''}>${items}
       ${offline?'':`<button class="reload-book" data-reload>${icon('undo')}Обновить из Excel</button>`}
@@ -128,16 +200,19 @@ window.balance=(()=>{
       else sessionStorage.removeItem(storage);
     }catch{}
   }
-  function update(partial=false){
+  function update(source=null){
     persist();
     Tuning.apply(draft.book,draft.changes());
-    if(!partial){
+    if(!source){
       const scroll=panel.scrollTop;
       render(false);
       panel.scrollTop=scroll;
     }else{
       const t=byId[focus],r=t.ranks[preview-1];
+      inside.querySelector('h2').textContent=t.name;
       inside.querySelector('.description').innerHTML=description(t,r);
+      refreshFields(source);
+      if(draft.book.fields[source.dataset.key].kind==='name')drawMap();
       if(growth[focus]){
         $('#kills').max=growthLimit(focus,preview-1,samples[focus]);
         $('#result').innerHTML=growthLine(focus);
@@ -169,7 +244,7 @@ window.balance=(()=>{
       update();
       if(write){
         show(false);
-        toast('Изменения записаны в Баланс.xlsx');
+        toast('Изменения записаны в Excel');
       }else if(changed().some(blocked))show(true);
       else if(changed().length)toast('Черновик сохранён. Проверьте правки перед записью.');
     }catch(e){
@@ -191,15 +266,39 @@ window.balance=(()=>{
       if(el.checked)previousLimit.set(always,draft.current(always));
       draft.set(always,el.checked?0:previousLimit.get(always)||draft.book.fields[always].value||1);
       update();
+    }else if(Tuning.isText(draft.book.fields[key])){
+      draft.editText(focus,preview-1,key,el.value);
+      if(!draft.invalid(key)){
+        const text=draft.view(focus,preview-1,key).text;
+        if(text!==el.value){
+          const caret=el.selectionStart;
+          el.value=text;
+          el.setSelectionRange(caret,caret);
+        }
+      }
+      update(el);
     }else{
       const n=el.value===''?'':Number(el.value);
       draft.set(key,n);
-      update(el.tagName==='INPUT'&&!(draft.book.fields[key].kind==='uses'&&n===0));
+      update(el.tagName==='INPUT'&&!(draft.book.fields[key].kind==='uses'&&n===0)?el:null);
     }
+  });
+  inside.addEventListener('focusout',e=>{
+    const key=e.target.dataset.key;
+    if(!key||!draft||!Tuning.isText(draft.book.fields[key])||draft.invalid(key))return;
+    e.target.value=draft.view(focus,preview-1,key).text;
+    fitText(e.target);
   });
   function act(e){
     const button=e.target.closest('button');
     if(!button)return;
+    if(button.hasAttribute('data-start')){
+      const control=button.closest('.wording').querySelector('[data-key]');
+      const start=Number(button.dataset.start);
+      control.focus();
+      control.setSelectionRange(start,start+Number(button.dataset.length));
+      return;
+    }
     const {hide,reload,location,undo,keep}=button.dataset;
     if(hide!==undefined){show(false);return}
     if(button.id==='tune'){

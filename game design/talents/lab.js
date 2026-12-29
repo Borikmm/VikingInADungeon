@@ -88,9 +88,9 @@
     return `<label class="toggle" title="${esc(tip)}"><input type="checkbox" data-prop="${key}" ${value?'checked':''}><i></i><span>${esc(name)}</span></label>`;
   }
   function numeric(key,name,value,min,max,stepper=false){
-    return `<label class="entry"><span>${name}</span><span class="stepper">
+    return `<label class="entry"><span>${esc(name)}</span><span class="stepper">
       ${stepper?button('dec:'+key,'','','minus'):''}
-      <input aria-label="${name}" inputmode="numeric" type="number" min="${min}" max="${max}" data-prop="${key}" value="${value||0}">
+      <input aria-label="${esc(name)}" inputmode="numeric" type="number" min="${min}" max="${max}" data-prop="${key}" value="${value||0}">
       ${stepper?button('inc:'+key,'','','plus'):''}</span></label>`;
   }
   function disclosure(id,name,content,expanded=false){

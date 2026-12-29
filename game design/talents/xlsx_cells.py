@@ -3,12 +3,12 @@
 Адреса, игровые коды и допустимые диапазоны проверяет вызывающая сторона.
 Формулы не вычисляются. Для известной формулы можно явно передать новый кеш.
 """
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from copy import copy
 from dataclasses import dataclass
 from datetime import datetime
 import hashlib
-from io import BytesIO
+from io import BufferedReader, BytesIO
 import math
 import os
 from pathlib import Path
@@ -143,6 +143,16 @@ def load(path):
 # Байт в исходном XML ищем парсером. Сериализация всего листа меняет префиксы
 # и может испортить ссылки на расширения Excel в mc:Ignorable.
 _TAG = re.compile(rb"""<([^\s/>]+)(?:"[^"]*"|'[^']*'|[^"'>])*>""")
+_ATTRIBUTE = re.compile(rb"""([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+
+
+def _inline_type(opening):
+    # Меняем только t самой ячейки. Общую строку могут использовать другие ячейки.
+    for attribute in _ATTRIBUTE.finditer(opening.string, opening.end(1), opening.end()):
+        if attribute[1] == b"t":
+            group = 2 if attribute[2] is not None else 3
+            return (*attribute.span(group), b"inlineStr")
+    raise WorkbookError("Отсутствует тип текстовой ячейки.")
 
 
 def _patch(xml, updates):
@@ -164,17 +174,25 @@ def _patch(xml, updates):
             opening = _TAG.match(xml, parser.CurrentByteIndex)
             if not opening:
                 raise WorkbookError("Для записи необходим XML в кодировке UTF-8.")
-            value = updates[addr]
+            new = updates[addr]
+            value = new.cached if isinstance(new, Formula) else new
             kind = attrs.get("t", "n")
-            if type(value) is str and "t" not in attrs:
+            inline = type(new) is str
+            if inline:
+                if kind not in ("str", "s", "inlineStr"):
+                    raise WorkbookError(f"Неподходящий тип текстовой ячейки {addr}.")
+                if kind != "inlineStr":
+                    edits.append(_inline_type(opening))
+            elif type(value) is str and "t" not in attrs:
                 # После сохранения другой программой формула может остаться без кеша и типа.
                 edits.append((opening.end()-1, opening.end()-1, b' t="str"'))
             elif kind != ("str" if type(value) is str else "n"):
                 raise WorkbookError(f"Неподходящий тип ячейки {addr}.")
             prefix = opening[1][:-1]  # x:c -> x: или пусто для c
-            target = (prefix, escape(str(value)).encode("utf-8"))
+            text = escape(str(value), {"\r": "&#13;"}).encode("utf-8")
+            target = (prefix, text, inline)
             value_start = None
-        elif target and len(stack) == 5 and stack[-1] == "v":
+        elif target and len(stack) == 5 and stack[-1] in ("v", "is"):
             if value_start is not None:
                 raise WorkbookError("Два значения у одной ячейки.")
             value_start = _TAG.match(xml, parser.CurrentByteIndex)
@@ -183,15 +201,24 @@ def _patch(xml, updates):
 
     def end(name):
         nonlocal target
-        if target and len(stack) == 5 and stack[-1] == "v":
+        if target and len(stack) == 5 and stack[-1] in ("v", "is"):
             tag = value_start
-            if tag[0].endswith(b"/>"):
-                edits.append((tag.end()-2, tag.end(), b">"+target[1]+b"</"+tag[1]+b">"))
+            prefix, text, inline = target
+            if inline:
+                # Строка всегда остаётся текстом, даже когда начинается с "=".
+                node = (b"<"+prefix+b"is><"+prefix+b't xml:space="preserve">'+text
+                        +b"</"+prefix+b"t></"+prefix+b"is>")
+                stop = tag.end() if tag[0].endswith(b"/>") else xml.index(b">", parser.CurrentByteIndex)+1
+                edits.append((tag.start(), stop, node))
+            elif tag[0].endswith(b"/>"):
+                edits.append((tag.end()-2, tag.end(), b">"+text+b"</"+tag[1]+b">"))
             else:
-                edits.append((tag.end(), parser.CurrentByteIndex, target[1]))
+                edits.append((tag.end(), parser.CurrentByteIndex, text))
         elif target and len(stack) == 4:
             if value_start is None:
-                prefix, value = target
+                prefix, value, inline = target
+                if inline:
+                    raise WorkbookError("В текстовой ячейке отсутствует значение.")
                 node = b"<"+prefix+b"v>"+value+b"</"+prefix+b"v>"
                 edits.append((parser.CurrentByteIndex, parser.CurrentByteIndex, node))
             target = None
@@ -219,11 +246,15 @@ def _prepare(data, changes, formula_cache):
                         raise WorkbookError(f"Нельзя обновить кеш формулы {sheet}!{addr}.")
                     new = Formula(current.expression, value)
                 else:
-                    if type(current) not in (int, float) or type(value) is not int:
-                        raise WorkbookError(f"Нужна числовая ячейка и целое значение — {sheet}!{addr}.")
+                    if type(current) is str and type(value) is str:
+                        if (not value.strip() or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", value)
+                                or len(value.encode("utf-16-le")) > 2 * 32767):
+                            raise WorkbookError(f"Недопустимый текст — {sheet}!{addr}.")
+                    elif type(current) not in (int, float) or type(value) is not int:
+                        raise WorkbookError(f"Тип значения не соответствует ячейке {sheet}!{addr}.")
                     new = value
                 if current != new:
-                    pending.setdefault(paths[sheet], {})[addr] = value
+                    pending.setdefault(paths[sheet], {})[addr] = new
                     expected[sheet][addr] = new
     if not pending:
         return data
@@ -338,8 +369,20 @@ def _write(directory, prefix, suffix, data):
 
 
 def commit(path, version, changes, backup_dir, formula_cache=None):
-    """Сохранить {лист: {адрес: int}} при совпадении версии. Вернуть новый SHA-256."""
-    return _transaction(path, version, lambda data: _prepare(data, changes, formula_cache or {}), backup_dir)
+    """Сохранить {лист: {адрес: int или str}} при совпадении версии. Вернуть новый SHA-256."""
+    return commit_many([(path, version, changes, formula_cache)], backup_dir)[0]
+
+
+def commit_many(entries, backup_dir):
+    """Согласованно сохранить (путь, версия, правки, кеш формул), вернуть версии по порядку.
+
+    Блокировка и проверка версии обязательны и для книг без правок. При ошибке
+    второй замены возвращаем первую книгу. Резервные копии остаются на случай
+    аварийного завершения процесса между заменами.
+    """
+    jobs = [(path, version, lambda data, c=changes, f=cache: _prepare(data, c, f or {}) if c or f else data)
+            for path, version, changes, cache in entries]
+    return _transaction(jobs, backup_dir)
 
 
 def transform(path, version, func, backup_dir):
@@ -358,46 +401,100 @@ def transform(path, version, func, backup_dir):
                 raise WorkbookError(f"При добавлении листа изменились данные листа «{sheet}».")
         return updated
 
-    return _transaction(path, version, prepare, backup_dir)
+    return _transaction([(path, version, prepare)], backup_dir)[0]
 
 
-def _transaction(path, version, prepare, backup_dir):
-    path, directory = Path(path), Path(backup_dir)
-    with _errors():
-        _marker(path)
-        with _locked(path) as source:
+@dataclass
+class _Book:
+    path: Path
+    source: BufferedReader
+    before: os.stat_result
+    original: bytes
+    updated: bytes
+    temp: Path = None
+    undo: Path = None
+    after: os.stat_result = None
+
+    def check(self, stream, expected, identity):
+        _marker(self.path)
+        stream.seek(0)
+        if stream.read() != expected or not os.path.samestat(identity, self.path.lstat()):
+            raise WorkbookConflict(f"Файл {self.path.name} изменился. Обновите данные и повторите правки.")
+
+    def stage(self, temps, data):
+        path = _write(self.path.parent, "." + self.path.stem + "-", ".tmp", data)
+        temps.callback(path.unlink, missing_ok=True)
+        os.chmod(path, stat.S_IMODE(self.before.st_mode))
+        return path
+
+    def restore(self):
+        # Нельзя заменять файл, если после нашей записи он уже изменён извне.
+        with _locked(self.path) as current:
+            self.check(current, self.updated, self.after)
+            _replace(self.undo, self.path)
+        if self.path.read_bytes() != self.original:
+            raise WorkbookConflict("Не удалось проверить восстановленную книгу.")
+
+
+def _transaction(jobs, backup_dir):
+    directory = Path(backup_dir)
+    books, replaced = [], []
+    with _errors(), ExitStack() as temps, ExitStack() as locks, ExitStack() as backups:
+        for path, version, prepare in jobs:
+            path = Path(path)
+            if any(path.absolute() == book.path.absolute() for book in books):
+                raise WorkbookError("Повтор одной книги в списке правок.")
+            _marker(path)
+            source = locks.enter_context(_locked(path))
             original = source.read()
-            conflict = "Файл изменился. Обновите данные и повторите правки."
             if _version(original) != version:
-                raise WorkbookConflict(conflict)
+                raise WorkbookConflict(f"Файл {path.name} изменился. Обновите данные и повторите правки.")
             before = os.fstat(source.fileno())
             if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or path.is_symlink():
                 raise WorkbookError("Сохранять можно только в обычный файл без ссылок.")
             if not before.st_mode & stat.S_IWUSR:
                 raise WorkbookBusy("Файл доступен только для чтения.")
-            updated = prepare(original)
-            if updated == original:
-                return version
+            books.append(_Book(path, source, before, original, prepare(original)))
 
-            temp = _write(path.parent, "."+path.stem+"-", ".tmp", updated)
-            backup, replaced = None, False
-            try:
-                os.chmod(temp, stat.S_IMODE(before.st_mode))
-                directory.mkdir(parents=True, exist_ok=True)
-                stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-                backup = _write(directory, f"{path.stem}-{stamp}-", path.suffix, original)
-                _marker(path)
-                source.seek(0)
-                if source.read() != original or not os.path.samestat(before, path.lstat()):
-                    raise WorkbookConflict(conflict)
-                _replace(temp, path)
-                replaced = True
-            finally:
-                temp.unlink(missing_ok=True)
-                if backup and not replaced:
-                    backup.unlink(missing_ok=True)
+        pending = [book for book in books if book.original != book.updated]
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        for book in pending:
+            book.temp = book.stage(temps, book.updated)
+            book.after = book.temp.stat()
+            if len(books) > 1:
+                # Подготовим и откат заранее, пока ошибки записи ещё не опасны.
+                book.undo = book.stage(temps, book.original)
+            directory.mkdir(parents=True, exist_ok=True)
+            backup = _write(directory, f"{book.path.stem}-{stamp}-", book.path.suffix, book.original)
+            backups.callback(backup.unlink, missing_ok=True)
 
-            # После успешной замены чужую последующую правку не откатываем.
-            if path.read_bytes() != updated:
-                raise WorkbookConflict(f"Файл изменился сразу после сохранения. Копия — {backup.name}.")
-            return _version(updated)
+        for book in books:
+            book.check(book.source, book.original, book.before)
+        try:
+            for book in pending:
+                if replaced:
+                    book.check(book.source, book.original, book.before)
+                _replace(book.temp, book.path)
+                replaced.append(book)
+                # С первой замены резервные копии сохраняем даже при последующей ошибке.
+                if len(replaced) == 1:
+                    backups.pop_all()
+            for book in books:
+                if book.temp:
+                    if book.path.read_bytes() != book.updated:
+                        raise WorkbookConflict(f"После записи изменён файл {book.path.name}.")
+                else:
+                    book.check(book.source, book.original, book.before)
+        except BaseException:
+            failed = []
+            for book in reversed(replaced):
+                if book.undo:
+                    try:
+                        book.restore()
+                    except (OSError, WorkbookError):
+                        failed.append(book.path.name)
+            if failed:
+                raise WorkbookConflict(f"Проверьте {', '.join(failed)}. Не удалось завершить откат. "
+                                       f"Резервные копии в {directory}.")
+            raise
+        return [_version(book.updated) for book in books]
