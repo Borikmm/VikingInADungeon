@@ -23,7 +23,7 @@ internal sealed class TalentScene
         int power = feat.HasValue ? Feats.Power(feat.Value, rank) : 0;
         int length = feat switch
         {
-            Feat.Roll => power > 1 ? 4 : 3,
+            Feat.Roll or Feat.Gather => power > 1 ? 4 : 3,
             Feat.Push => rank >= 3 ? 4 : 3,
             Feat.Barrel or Feat.Chips or Feat.Bounce or Feat.Pin or Feat.ReturnHit or Feat.Hook => 4,
             _ => path == HeroPath.Scout || feat == Feat.Chase ? 4 : 3
@@ -294,7 +294,7 @@ internal sealed class TalentScene
             case Feat.Retreat:
             case Feat.Skin:
                 bool shield = feat == Feat.Skin;
-                int source = feat == Feat.Gather ? 2 : 1;
+                int source = feat == Feat.Gather ? _tiles.Length - 1 : 1;
                 var pickup = Picture(_board, "Pickup", shield ? GuardianShield.Icon : HubArt.Rune(1), Cell(source), 77);
                 Walk(1, 1.83f);
                 _animate += t =>
@@ -303,7 +303,21 @@ internal sealed class TalentScene
                     pickup.anchoredPosition = Vector2.Lerp(Cell(source), At(1), collect);
                     pickup.localScale = Vector3.one * (1 - collect);
                 };
-                if (feat == Feat.Retreat)
+                if (feat == Feat.Gather && _rank == 3 && source == 3)
+                {
+                    var gatherCrate = Picture(_board, "Crate", SagaArt.Landscape(0), Cell(2), 86);
+                    var drop = Picture(_board, "Drop", HubArt.Rune(2), Cell(2), 77);
+                    Hit(gatherCrate, 2.76f, true);
+                    _animate += t =>
+                    {
+                        float collect = Phase(t, 3.19f);
+                        drop.anchoredPosition = Vector2.Lerp(Cell(2), At(1), collect);
+                        drop.localScale = Vector3.one * Phase(t, 2.92f, .18f) * (1 - collect);
+                    };
+                    Mark(1, "+1", 2.65f, HubArt.Rune(1), 3.5f);
+                    Mark(1, "+1", 3.56f, HubArt.Rune(2));
+                }
+                else if (feat == Feat.Retreat)
                 {
                     Walk(2, 3.34f, from: 1);
                 }
@@ -487,7 +501,9 @@ internal sealed class TalentScene
         if (feat == Feat.Press)
         {
             Hit(first, 2.86f);
-            Mark(1, "−" + _power, 2.89f, SagaArt.Item(8));
+            Mark(1, "−" + (_rank == 4 ? 5 : _power), 2.89f, SagaArt.Item(8));
+            if (_rank == 4) Mark(1, "−5", 2.17f, SagaArt.Item(8), 2.83f);
+            if (_rank == 3) Mark(1, "−1", 3.55f, HubArt.Star);
         }
         else
         {
@@ -503,7 +519,7 @@ internal sealed class TalentScene
         Incoming(foe, 1.2f);
         bool shield = feat is Feat.Thorns or Feat.Dent;
         bool ward = feat is Feat.Chime or Feat.Cover or Feat.Charge;
-        int loss = feat == Feat.Grit ? DataBook.Int("berserker.penalty", 2) : 1;
+        const int loss = 1; // The Grit example starts with one red heart actually lost.
         Mark(0, shield ? "1" : "−" + loss, shield ? 0 : 1.12f,
             shield ? GuardianShield.Icon : ward ? RewardArt.Armor : SagaArt.Item(8), 2.22f);
         switch (feat)
@@ -523,7 +539,7 @@ internal sealed class TalentScene
             default:
                 Swing(2.78f);
                 Hit(foe, 2.78f);
-                Mark(1, "+" + _power, 2.78f, SagaArt.Symbol(1));
+                Mark(1, "+" + (feat == Feat.Grit ? Math.Min(Feats.Cap(feat, _rank), _power) : _power), 2.78f, SagaArt.Symbol(1));
                 break;
         }
     }
@@ -534,19 +550,21 @@ internal sealed class TalentScene
         switch (path)
         {
             case HeroPath.Berserker:
-                var foe = Enemy(1);
-                Incoming(foe, 1.18f);
-                int incoming = DataBook.Int("berserker.penalty", 2);
                 if (support)
                 {
-                    Mark(0, "−" + Math.Max(0, incoming - _rank * RunBuild.GuardBonus), 1.22f, RewardArt.Armor);
+                    var foe = Enemy(1);
+                    Incoming(foe, 1.18f);
+                    int incoming = DataBook.Int("berserker.penalty", 2);
+                    Mark(0, "−" + Math.Max(0, incoming - RunBuild.GuardReduction(_rank)), 1.22f, RewardArt.Armor);
                 }
                 else
                 {
-                    Mark(0, "−" + incoming, 1.18f, SagaArt.Item(8), 2.25f);
+                    var foe = Enemy(2);
+                    _animate += t => foe.anchoredPosition = Vector2.Lerp(At(2), At(1), Phase(t, .88f));
+                    Mark(0, "!", .38f, TalentArt.Get("fury"), 1.32f);
+                    if (_rank == 4) Mark(1, "−1", 1.38f, HubArt.Star, 2.36f);
                     Swing(2.7f);
                     Hit(foe, 2.7f);
-                    Mark(1, "+" + _rank * RunBuild.FuryBonus, 2.7f, SagaArt.Symbol(1));
                 }
                 break;
             case HeroPath.Guardian:

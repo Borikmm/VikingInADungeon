@@ -64,21 +64,28 @@ namespace Viking.Tests
                 yield return Until(() => CanPress("Canvas/GameOverPanel/Return") || CanPress("HubContinue") ||
                     CanPress("NewRun"), "Tally completed");
                 bool atBoss = CanPress("NewRun");
+                if (atBoss)
+                {
+                    Click("NewRun");
+                    if (CanPress("Canvas/SelectPlayerPanel/BG/Cards/Viking/Play"))
+                    {
+                        Click("Canvas/SelectPlayerPanel/BG/Cards/Viking/Play");
+                    }
+                    if (CanPress("ConfirmRestart")) Click("ConfirmRestart");
+                    yield return Until(() => CanPress("Canvas/GameOverPanel/Return") || CanPress("HubContinue"),
+                        "settle previous run");
+                }
                 if (CanPress("HubContinue"))
                 {
                     Click("HubContinue");
                     Click("VisitHub");
                     yield return Loaded("Menu");
-                    if (CanPress("SkipTour"))
-                    {
-                        Click("SkipTour");
-                        Click("ConfirmSkip");
-                    }
+                    if (GameObject.Find("Tour")) yield return CloseHubIntro();
                     yield return Until(() => CanPress("HubBack"), "first hub visit");
                     Click("HubBack");
                     yield return null;
                 }
-                else if (!atBoss)
+                else
                 {
                     Click("Canvas/GameOverPanel/Return");
                     yield return Loaded("Menu");
@@ -88,7 +95,7 @@ namespace Viking.Tests
                 bool unlocked = (bool)Call(Find("AchievementsManager"), "CheckReward", "PlayerArcher");
                 Assert.IsTrue(!archer || unlocked, "Archer not rescued");
                 UnityEngine.Random.InitState(seed);
-                Click(atBoss ? "NewRun" : "Canvas/Buttons/Start");
+                Click("Canvas/Buttons/Start");
                 if (unlocked)
                 {
                     if (archer)
@@ -518,7 +525,7 @@ namespace Viking.Tests
             if (floor % 5 == 0)
             {
                 var upgrades = new[] { "Оплот", "Стойкость", "Размах", "Засада", "На бегу",
-                    "Отпор", "Ярость", "Ловкость", "Колчан", "Прыть" };
+                    "Отпор", "Боевой клич", "Ловкость", "Колчан", "Прыть" };
                 priorities = upgrades.SelectMany(skill => cards.Keys.Where(key => key.StartsWith(skill)))
                     .Concat(priorities).ToArray();
             }

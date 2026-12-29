@@ -255,8 +255,13 @@ internal static class BattleSkills
 
     internal static bool Wall(MapCell cell) => cell && (cell.HasCrate || cell.IsRock);
 
+    internal static bool WallBonus(Player player, MapCell target, MapCell behind) =>
+        player.Build.Skills.Rank(Feat.Wall) >= 3
+            ? player.Map.Presenter.GetNeighbors(target).Any(Wall)
+            : Wall(behind);
+
     internal static async UniTask<bool> Attack(Player player, Enemy enemy, int damage,
-        bool thrown = false, bool melee = false, bool secondary = false)
+        bool thrown = false, bool melee = false, bool secondary = false, bool grit = false)
     {
         if (!enemy || !enemy.IsAlife)
         {
@@ -290,7 +295,7 @@ internal static class BattleSkills
         {
             effects.Add(Feat.Charge);
         }
-        if (melee && player.HasAxe && skills.Grit)
+        if (grit)
         {
             effects.Add(Feat.Grit);
         }
@@ -299,7 +304,7 @@ internal static class BattleSkills
             Boost(Feat.Dent);
             enemy.Dented = false;
         }
-        if (Wall(behind) && skills.Spend(Feat.Wall))
+        if (WallBonus(player, cell, behind) && skills.Spend(Feat.Wall))
         {
             Boost(Feat.Wall);
         }
@@ -374,7 +379,7 @@ internal static class BattleSkills
         }
     }
 
-    internal static async UniTask DoubleSwing(Player player, BaseEntity[] targets, bool first, bool second)
+    internal static async UniTask DoubleSwing(Player player, BaseEntity[] targets, bool first, bool second, int repeated)
     {
         if (player.Build.Path != HeroPath.Berserker || !player.HasAxe || player.XP <= 0)
         {
@@ -382,9 +387,20 @@ internal static class BattleSkills
         }
 
         int kills = (first ? 1 : 0) + (second ? 1 : 0);
-        if (kills == 1 && await Trigger(player, targets[first ? 1 : 0] as Enemy, Feat.Press))
+        var skills = player.Build.Skills;
+        if (kills == 1 && targets[first ? 1 : 0] is Enemy survivor && survivor && survivor.IsAlife &&
+            skills.Spend(Feat.Press))
         {
-            kills++;
+            int rank = skills.Rank(Feat.Press);
+            int extra = rank == 4 ? Mathf.Max(0, repeated) : skills.Power(Feat.Press);
+            if (extra > 0 && await Damage(survivor, extra, Feat.Press))
+            {
+                kills++;
+            }
+            else if (rank == 3 && survivor && survivor.IsAlife)
+            {
+                survivor.Stun();
+            }
         }
         FieldEvents.BerserkerSwing(Campaign.CurrentFloor, kills);
         if (kills == 2)

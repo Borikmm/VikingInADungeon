@@ -80,19 +80,15 @@ internal static class TacticsLesson
     {
         var board = LessonCard.Example(card);
         var cells = new System.Collections.Generic.List<Image>();
-        int range = Mathf.Max(1, DataBook.Int("mag.range", 2));
-        for (int x = -3; x <= 3; x++)
+        int range = Mathf.Max(1, DataBook.Int("archer.range", 3));
+        float scale = Mathf.Min(1, 2.25f / range);
+        for (int x = -range; x <= range; x++)
         {
-            for (int y = x % 2 == 0 ? -4 : -3; y <= 4; y += 2)
+            for (int y = -2 * range + Mathf.Abs(x); y <= 2 * range - Mathf.Abs(x); y += 2)
             {
-                if (Mathf.Abs(x) == 3 && Mathf.Abs(y) == 3)
-                {
-                    continue;
-                }
                 var cell = SagaHud.Image(board, "Cell", SagaArt.Item(0));
-                SagaHud.Place(cell.transform, .5f, .5f, 100, 68, x * 74, y * 32);
-                if (x == 0 && y != 0 && Mathf.Abs(y) <= 2 * range ||
-                    range >= 2 && Mathf.Abs(x) == 2 && y == 0 || Mathf.Abs(x) == 1 && Mathf.Abs(y) == 1)
+                SagaHud.Place(cell.transform, .5f, .5f, 100 * scale, 68 * scale, x * 74 * scale, y * 32 * scale);
+                if (y != 0 && (x == 0 || Mathf.Abs(x) == Mathf.Abs(y)))
                 {
                     cells.Add(cell);
                     cell.name = "DangerTile";
@@ -100,7 +96,7 @@ internal static class TacticsLesson
             }
         }
         var centre = new Vector2(0, 13);
-        var mage = GuideIllustration.Picture(board, "Mage", SagaArt.Actor(4), centre, 110);
+        var archer = GuideIllustration.Picture(board, "Archer", EnemyAlmanac.Illustration(EnemyType.archer), centre, 110 * scale);
         var cursor = LessonCursor.Draw(board);
         GuideIllustration.Loop(board, 3.78f, time =>
         {
@@ -108,7 +104,7 @@ internal static class TacticsLesson
             cursor.gameObject.SetActive(time < 1.74f);
             float reveal = Mathf.SmoothStep(0, 1, (time - 1.12f) / .32f) -
                 Mathf.SmoothStep(0, 1, (time - 3.48f) / .3f);
-            mage.localScale = Vector3.one * (1 + .21f * Mathf.Sin(reveal * Mathf.PI));
+            archer.localScale = Vector3.one * (1 + .21f * Mathf.Sin(reveal * Mathf.PI));
             foreach (var tile in cells)
             {
                 tile.color = Color.Lerp(Color.white, new Color(1f, .53f, .1f), reveal);

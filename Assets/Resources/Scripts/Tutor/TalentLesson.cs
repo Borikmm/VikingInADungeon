@@ -155,13 +155,13 @@ internal readonly struct TalentLesson
                 var card = VikingRewardsManager.TalentInfo(path, slot, level);
                 bool armed = active && slot == PathTalent.Attack && (path switch
                 {
-                    HeroPath.Berserker => build.Fury > 0,
                     HeroPath.Scout => build.AfterStep,
                     _ => false
                 });
                 int left = !active ? 0 : (path, slot) switch
                 {
-                    (HeroPath.Berserker, PathTalent.Support) => build.Guard > 0 ? 1 : 0,
+                    (HeroPath.Berserker, PathTalent.Support) => build.Guard,
+                    (HeroPath.Berserker, PathTalent.Attack) => build.CanCry ? 1 : 0,
                     (HeroPath.Scout, PathTalent.Support) => build.FreeSteps,
                     (HeroPath.Sniper, PathTalent.Attack) => build.OpeningShots,
                     _ => int.MaxValue
@@ -208,7 +208,7 @@ internal readonly struct TalentLesson
             {
                 Feat.Pierce => DataBook.Format("Trial.Pierce", $"Враг ещё не ранен\nУрон оружием +{power}"),
                 Feat.Breath => DataBook.Format("Trial.Breath", $"Потеря здоровья\nБроня +{power}"),
-                Feat.Gather => DataBook.Text("Trial.Gather", "Шаг рядом с руной\nРуна уже у тебя"),
+                Feat.Gather => DataBook.Text("Trial.Gather", "Шаг к руне\nСобери её на расстоянии"),
                 Feat.Finish => DataBook.Format("Trial.Finish", $"Враг уже ранен\nУрон оружием +{power}"),
                 Feat.Cover => DataBook.Format("Trial.Cover", $"Броня разбита\nСледующий удар врага слабее на {power}"),
                 Feat.Retreat => DataBook.Text("Trial.Retreat", "Ты подобрал руну\nДо хода врагов есть ещё шаг"),
@@ -227,7 +227,8 @@ internal readonly struct TalentLesson
                 Feat.Skin => DataBook.Format("Trial.Skin", $"Щит снова в руке\nБроня +{power}"),
                 Feat.Chime => DataBook.Format("Trial.Chime", $"Броня разбита\nОтвет на {RunBuild.Counter + power} без других талантов"),
                 Feat.Crowd => DataBook.Format("Trial.Crowd", $"Два врага рядом\nВместо {incoming} получишь {Math.Max(0, incoming - power)} урона"),
-                Feat.Grit => DataBook.Format("Trial.Grit", $"Потеряно здоровье\nУрон взмахом +{power}"),
+                Feat.Grit => DataBook.Format("Trial.Grit", $"Ты потерял красное сердце\nУрон взмахом +{Math.Min(Feats.Cap(Feat.Grit, Rank), power)}"),
+                Feat.Press when Rank == 4 => DataBook.Format("Trial.Press", $"Один из двух побеждён\nВторому ещё {5} урона"),
                 Feat.Press => DataBook.Format("Trial.Press", $"Один из двух побеждён\nВторому ещё {power} урона"),
                 Feat.Overflow => DataBook.Format("Trial.Overflow", $"Двое убиты, все сердца целы\nБроня +{power}"),
                 Feat.Pin => power > 1 ? DataBook.Text("Trial.Pin2", "Враг пережил бросок\nОн и его сосед не шагнут") :
@@ -249,8 +250,8 @@ internal readonly struct TalentLesson
         }
         return (_path, _talent) switch
         {
-            (HeroPath.Berserker, PathTalent.Support) => DataBook.Format("Trial.Guard", $"Удар на 1 удвоится до {incoming}\nБроня примет {Math.Max(0, incoming - Rank * RunBuild.GuardBonus)} вместо {incoming}"),
-            (HeroPath.Berserker, PathTalent.Attack) => DataBook.Format("Trial.Fury", $"Берсерк ранен\nУрон топором +{Rank * RunBuild.FuryBonus}"),
+            (HeroPath.Berserker, PathTalent.Support) => DataBook.Format("Trial.Guard", $"Удар на 1 удвоится до {incoming}\nБроня примет {Math.Max(0, incoming - RunBuild.GuardReduction(Rank))} вместо {incoming}"),
+            (HeroPath.Berserker, PathTalent.Attack) => DataBook.Text("Trial.Fury", "Боевой клич\nПритяни врагов и действуй"),
             (HeroPath.Guardian, PathTalent.Support) when Rank == 3 => DataBook.Format("Trial.Bastion3", $"Щит в руке\nБлоков {RunBuild.ShieldUses}, каждый сдержит весь удар"),
             (HeroPath.Guardian, PathTalent.Support) => DataBook.Format("Trial.Bastion", $"Щит в руке\nБлоков {RunBuild.ShieldUses}, каждый сдержит до {(Rank == 2 ? RunBuild.ShieldBlock : 1)} урона"),
             (HeroPath.Guardian, PathTalent.Attack) => DataBook.Format("Trial.Riposte", $"Страж ранен\nВраг получит {RunBuild.Counter + Rank * RunBuild.ReturnBonus} урона"),

@@ -12,7 +12,9 @@ internal sealed class PlayerSnapshot
     public int SpeedRemaining, AgilityPeriod, AgilityRemaining;
     public bool BonusTurn;
     public int Ward, ProtectedTurns, EmpoweredTurns, ExtraDamage, Arrows, FreeSteps;
-    public int Guard, Fury, AimedShots, OpeningShots, ArmorPoints, Steps;
+    public int GritPower;
+    public bool CrySpent, RankedGuard;
+    public int Guard, AimedShots, OpeningShots, ArmorPoints, Steps;
     public FloorBonus Bonus;
     public bool DashReady, IsBossFloor, AfterStep;
     public int[] ChargesUsed;
@@ -32,7 +34,9 @@ public sealed partial class RunBuild
         state.Arrows = Arrows;
         state.FreeSteps = FreeSteps;
         state.Guard = Guard;
-        state.Fury = Fury;
+        state.RankedGuard = true;
+        state.CrySpent = CrySpent;
+        state.GritPower = Skills.GritPower;
         state.AimedShots = AimedShots;
         state.OpeningShots = OpeningShots;
         state.ArmorPoints = ArmorPoints;
@@ -58,8 +62,10 @@ public sealed partial class RunBuild
         Bonus = state.Bonus;
         Arrows = state.Arrows;
         FreeSteps = state.FreeSteps;
-        Guard = state.Guard;
-        Fury = state.Fury;
+        // Old snapshots stored a one-shot damage reduction instead of remaining hits.
+        Guard = Math.Clamp(state.RankedGuard ? state.Guard : state.Guard > 0 ? GuardHits(SupportRank) : 0,
+            0, GuardHits(SupportRank));
+        CrySpent = state.CrySpent;
         AimedShots = state.AimedShots;
         OpeningShots = state.OpeningShots;
         ArmorPoints = state.ArmorPoints;
@@ -68,7 +74,9 @@ public sealed partial class RunBuild
         _afterStep = state.AfterStep;
         Skills.ChargesUsed = state.ChargesUsed;
         Skills.Charged = state.Charged;
-        Skills.Grit = state.Grit;
+        int grit = Skills.Rank(Feat.Grit);
+        Skills.GritPower = grit == 0 ? 0 : Math.Clamp(
+            state.Grit && state.GritPower == 0 ? Skills.Power(Feat.Grit) : state.GritPower, 0, Feats.Cap(Feat.Grit, grit));
         Skills.Covered = state.Covered;
         Skills.BonusStep = state.BonusStep;
         Skills.HasRune = state.HasRune;

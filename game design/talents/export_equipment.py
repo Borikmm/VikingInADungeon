@@ -60,7 +60,7 @@ def export():
     texts = {r["A"]: r["C"] for rows in labels.values() for r in rows if "C" in r}
     values = {r["A"]: int(r["C"]) for sheet in params for r in balance[sheet]
               if r["A"].startswith(("viking.", "throw.", "path.", "berserker.", "guardian.",
-                                    "thrower.", "shop.", "potion.", "bomb.", "rune.", "draw.",
+                                    "thrower.", "feat.Grit.cap", "shop.", "potion.", "bomb.", "rune.", "draw.",
                                     "field.", "ach.FieldBarrel.", "temple."))}
     cards = {}
     for r in balance["Карточки"]:
@@ -107,8 +107,8 @@ def export():
     gear = dict(
         skins=[item(f"skin{i}", k, i) for i, k in enumerate([39, 1, 3, 23, 25, 27])],
         axes=[item(f"axe{i}", k, i) for i, k in enumerate([41, 6, 9, 29, 31, 33])],
-        items=[item(code, 11 + i * 2) for i, code in
-               enumerate(["insurance", "bomb", "immunity", "power", "armor"])],
+        items=[item(code, 13 + i * 2) for i, code in
+               enumerate(["bomb", "immunity", "power", "armor"])],
         allies=allies,
         temple=[texts[f"Temple.Reward{i}"] for i in range(1, 6)]
     )

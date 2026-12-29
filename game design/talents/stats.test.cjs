@@ -35,7 +35,7 @@ test('Доспехи, оружие, достижения и цена слота 
     assert.deepEqual(stats(run({gear})), [5+skin.bonus,1+axe.id,2+axe.id,1,2,0]);
   }
   const a = Stats.defaults();
-  a.bag.push('insurance');
+  a.bag.push('bomb');
   assert.equal(Stats.defaults().bag.length, 0);
 });
 
@@ -67,12 +67,12 @@ test('Берсерк. Прирост за убийства независим о
   assert.equal(max.melee2, 17);
 });
 
-test('Пробой по первой цели, стена отдельно, Ярость и Заряд общие, Задор только на взмах', () => {
+test('Пробой по первой цели, стена отдельно, Заряд общий, Задор только на взмах', () => {
   const input = {floor:9,path:'Berserker',
     ranks:{fury:2,Grit:3,Pierce:1,Finish:1,Charge:4,Wall:4},
-    conditions:{wounded:true,charge:true,full:true,wall2:true}};
+    conditions:{heartsLost:5,charge:true,full:true,wall2:true}};
   const s = run(input);
-  assert.deepEqual([s.melee,s.melee2,s.throw,s.fist], [13,16,11,1]);
+  assert.deepEqual([s.melee,s.melee2,s.throw,s.fist], [13,16,9,1]);
   const clash = run({...input,conditions:{full:true,injured:true}});
   assert.equal(clash.melee, 4);
   assert.ok(clash.warnings.length);
@@ -81,15 +81,45 @@ test('Пробой по первой цели, стена отдельно, Яр
 });
 
 test('Урон Берсерку удваивается до Стойкости, Тесноты, рун, Заслона и брони', () => {
-  const input = {floor:12,path:'Berserker',ranks:{guard:2,Crowd:4,Cover:2},
+  const input = {floor:12,path:'Berserker',ranks:{guard:3,Crowd:4,Cover:2},
     bonuses:{armor:2},conditions:{crowd:true,runeShield:true,cover:true}};
   const s = run(input);
   assert.equal(s.take(5), 2);
   assert.equal(s.receive(5).blue, 2);
   assert.equal(Stats.hit(input,5,'ranged'), 2);
   assert.equal(s.take(2), 0);
-  assert.equal(run({...input,conditions:{spentGuard:true}}).take(3), 4);
+  assert.equal(run({...input,conditions:{spentGuard:2}}).take(3), 4);
   assert.equal(s.take(1000), s.hp);
+});
+
+test('Стойкость расходуется по числу попаданий. Задор зависит только от потерянных красных сердец', () => {
+  const base = {floor:9,path:'Berserker',ranks:{guard:4,Grit:1}};
+  assert.deepEqual([0,1,2,3].map(spentGuard=>run({...base,conditions:{spentGuard}}).take(2)),[1,1,1,4]);
+  const s = run({...base,bonuses:{armor:2}});
+  assert.equal(s.receive(1).afterGuard,2);
+  assert.equal(s.receive(2).afterGrit,0);
+  assert.equal(s.receive(3).afterGrit,1);
+  assert.deepEqual([2,4,6].map(heartsLost=>run({...base,conditions:{heartsLost}}).grit),[2,4,4]);
+  for (const [Grit,cap] of [[1,4],[2,6],[3,10]]) {
+    const charged = run({...base,ranks:{Grit},conditions:{heartsLost:30}});
+    assert.deepEqual([charged.melee,charged.melee2,charged.throw],[2+cap,2+cap,3]);
+  }
+});
+
+test('Боевой клич сохраняет урон оружия. Дожим IV повторяет только фактический урон', () => {
+  for (const [fury,targets,range] of [[1,1,2],[2,2,2],[3,2,3],[4,2,3]]) {
+    const base = {floor:9,path:'Berserker',ranks:{fury,Press:fury}};
+    const s = run(base);
+    assert.deepEqual([s.cry.targets,s.cry.range,s.cry.stun],[targets,range,fury===4]);
+    assert.deepEqual([s.melee,s.throw,s.pressDamage(5)],[2,3,fury===4?5:fury]);
+    assert.equal(run({...base,conditions:{spentCry:true}}).cry,null);
+  }
+});
+
+test('Стену сбоку учитывают III и IV. Несколько преград дают один бонус', () => {
+  const damage = conditions=>[1,2,3,4].map(Wall=>run({ranks:{Wall},bonuses:{edge:4},conditions}).melee);
+  assert.deepEqual(damage({side:true}),[5,5,9,10]);
+  assert.deepEqual(damage({side:true,wall:true}),[7,8,9,10]);
 });
 
 test('Синие сердца, пиво, расходники и броня после раны', () => {
@@ -104,7 +134,7 @@ test('Синие сердца, пиво, расходники и броня по
   assert.deepEqual([mortal.afterHp,mortal.saved], [1,true]);
   assert.equal(run({gear:{temple:5},conditions:{templeSpent:true}}).receive(20).afterHp, 0);
   for (const [path,id,rank,expected] of [
-    [null,'Stock',3,3], [null,'Breath',2,1], ['Berserker','Overflow',4,2],
+    [null,'Stock',3,Math.min(3,ExpeditionData.feats.Stock[2].power)], [null,'Breath',2,1], ['Berserker','Overflow',4,2],
     ['Guardian','Skin',4,3], ['Thrower','Rest',3,3]
   ]) {
     assert.equal(run({path,ranks:{[id]:rank},conditions:{[id]:true}}).ward, expected);
@@ -117,7 +147,8 @@ test('Бонусы предметов требуют применения. «С�
   const s = run({gear,bonuses:{power:1,strike:1},conditions:{power:true,armor:true,runePower:true}});
   assert.deepEqual(stats(s), [3,8,9,1,2,3]);
   assert.equal(s.warnings.length, 0);
-  assert.equal(run({gear:{slots:2,bag:['insurance','insurance']}}).warnings.length, 1);
+  assert.deepEqual(Array.from(Stats.gear.items, item=>item.id), ['bomb','immunity','power','armor']);
+  assert.equal(run({gear:{slots:2,bag:['obsolete','bomb']}}).warnings.length, 1);
   assert.equal(run({gear:{slots:1,bag:['bomb','armor']},conditions:{armor:true}}).ward, 0);
   assert.equal(run({conditions:{power:true}}).melee, 1);
 });

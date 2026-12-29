@@ -54,6 +54,9 @@ namespace Viking.Tests
         [UnityTearDown]
         public IEnumerator CleanUp()
         {
+            // Delayed tutorial lines and fades belong to this scene and its disposable profile.
+            Type.GetType("DG.Tweening.DOTween, DOTween", true)
+                .GetMethod("KillAll", new[] { typeof(bool) }).Invoke(null, new object[] { false });
             // A failed revival test must not make ads available in an unrelated run.
             GameType("YandexGameBridge").GetField("TestVideo", BindingFlags.Static | BindingFlags.NonPublic)
                 .SetValue(null, null);
@@ -125,6 +128,12 @@ namespace Viking.Tests
             if (string.IsNullOrEmpty(folder))
             {
                 yield break;
+            }
+            // A fresh deal starts with invisible cards. Let the last banner land before a layout capture.
+            if (Time.timeScale > 0 && CanPress("InspectBoard") &&
+                RewardButtons().Any(card => card.transform.Find("Visual").GetComponent<CanvasGroup>().alpha < 1))
+            {
+                yield return new WaitForSeconds(1.65f);
             }
             yield return null;
             Canvas.ForceUpdateCanvases();
@@ -250,7 +259,7 @@ namespace Viking.Tests
                 foreach (Transform card in grid)
                 {
                     if (!card.gameObject.activeInHierarchy) continue;
-                    var seal = (RectTransform)card.Find("TalentLabel");
+                    var seal = (RectTransform)card.Find("Visual/TalentLabel");
                     var corners = new Vector3[4];
                     seal.GetWorldCorners(corners);
                     Assert.Less(outline.InverseTransformPoint(corners[1]).y, outline.rect.yMax - 10);
@@ -258,11 +267,6 @@ namespace Viking.Tests
             }
             yield return Snapshot("lesson-" + name);
             Click("LessonOK");
-            if (name == "Tasks")
-            {
-                yield return Lesson("Danger");
-                yield break;
-            }
             if (name == "EnemyHealth")
             {
                 yield return Until(() => GameObject.Find("Guide-EnemyDamage"), "follow-up damage guide");
@@ -271,6 +275,8 @@ namespace Viking.Tests
                 yield break;
             }
             yield return Until(() => !GameObject.Find("LessonOK"), name + " closed");
+            if (name == "Tasks") Assert.IsNull(GameObject.Find("Guide-Danger"));
+            if (name == "Danger" && (GameObject.Find("EncounterOK") || GameObject.Find("Guide-Armor"))) yield break;
             if (name == "AxeThrow" && GameObject.Find("EncounterOK"))
             {
                 // The first tank on floor four introduces itself immediately after the throw lesson.
@@ -588,15 +594,15 @@ namespace Viking.Tests
             var grid = GameObject.Find("Canvas/RewardsPanel/Grid");
             var cards = DrawContaining(1, "ward", "dash", "strike");
             CollectionAssert.AreEquivalent(new[] { "ЗАЩИТА", "ЛОВКОСТЬ", "УРОН" }, cards.Select(card =>
-                Read(card.transform.Find("Category").GetComponent("TextMeshProUGUI"), "text")));
+                Read(card.transform.Find("Visual/Category").GetComponent("TextMeshProUGUI"), "text")));
             var choice = TreeCard("dash");
             var pointer = new PointerEventData(EventSystem.current);
             ExecuteEvents.Execute(choice.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
-            var border = choice.transform.Find("FocusFrame").GetComponent<Graphic>();
+            var border = choice.transform.Find("Visual/FocusFrame").GetComponent<Graphic>();
             Assert.IsTrue(border.enabled);
-            Assert.AreEqual(true, Read(border, "Banner"));
+            Assert.IsTrue(choice.transform.Find("Visual/Sparks").GetComponent<Graphic>().enabled);
             Assert.AreEqual("Header", grid.transform.parent.Find("Heading").GetComponent<Image>().sprite.name);
-            Assert.IsTrue(cards.All(button => button.GetComponent<Image>().sprite.name == "Flag_grey"));
+            Assert.IsTrue(cards.All(button => button.transform.Find("Visual/Cloth").GetComponent<Image>().sprite.name == "Flag_grey"));
             Assert.AreEqual(3, cards.Select(button =>
                 ((Image)Read(button.GetComponent(GameType("RewardCard")), "_image")).sprite).Distinct().Count());
             Assert.IsFalse(border.raycastTarget);
@@ -645,6 +651,8 @@ namespace Viking.Tests
             Call(profile, "MarkRead", "HubTour");
             Call(profile, "MarkRead", "ShopLesson");
             Call(Find("MSManager"), "ReloadLevel");
+            yield return Until(() => CanPress("VisitHub"), "restart tally");
+            Click("VisitHub");
             yield return Loaded("Menu");
             yield return Until(() => CanPress("HubBack"), "restart in the unlocked hub");
             Click("HubBack");

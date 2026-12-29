@@ -18,12 +18,12 @@ test('Без книги остаётся утверждённая подпись
   for (const t of allTalents) t.ranks.forEach(({effect, description, duration}, i) => {
     assert.deepEqual(render(t.id, i), {effect, description, duration});
   });
-  assert.throws(() => render('guard', 2, {}), /Отсутствует ранг/);
+  assert.throws(() => render('guard', 4, {}), /Отсутствует ранг/);
 });
 
 test('Для каждого ранга совпадают подписи, периоды и ограничения из выгрузки', () => {
   const templates = {
-    guard:'На каждом этаже первый удар врага нанесёт тебе на {0} урона меньше.',
+    guard:'В начале этажа снижай урон от ударов врагов на {0}. Защищено ударов — {1}.',
     riposte:'Если враг отнимет красное сердце, ты ударишь в ответ. Босс получит {0} урона.',
     Split:'Когда оружие убивает врага, лишний урон получает враг прямо за ним.\nМаксимум — {0} урона.',
     Stock:'Разбив ящик, ты получишь {3}.',
@@ -78,11 +78,13 @@ test('У «Толкнуть» дальность зависит от ранга,
 });
 
 test('Изменения общих параметров применяются к каждому рангу по формулам VikingRewardsManager', () => {
-  const v = {'berserker.fury':4, 'berserker.guard':3, 'thrower.throw':5, 'guardian.counter':2,
+  const v = {'berserker.pull2':4, 'berserker.range2':5, 'berserker.guard2':3, 'berserker.hits2':2, 'thrower.throw':5, 'guardian.counter':2,
     'guardian.bossCounter':7, 'guardian.riposte':3, 'guardian.strength':6, 'guardian.block':4};
-  assert.equal(render('fury', 1, {}, v).effect, '+8 к урону');
+  assert.equal(render('fury', 1, {template:'{0} целей, дальность {1}.'}, v).description, '4 целей, дальность 5.');
+  assert.equal(render('Grit', 1, {template:'Сила {0}, максимум {1}.', power:2, uses:0}, {'feat.Grit.cap2':7}).description,
+    'Сила 2, максимум 7.');
   assert.equal(render('swing', 1, {}, v).effect, '+10 к урону');
-  assert.equal(render('guard', 1, {template:'Первый удар слабее на {0}.'}, v).description, 'Первый удар слабее на 6.');
+  assert.equal(render('guard', 1, {template:'Ударов: {1}. Снижение: {0}.'}, v).description, 'Ударов: 2. Снижение: 3.');
   assert.deepEqual(render('riposte', 1, {template:'По боссу {0}.'}, v), {
     effect:'В ответ — 8 урона', description:'По боссу 13.', duration:'Уровень 2/2'
   });
@@ -105,9 +107,9 @@ test('У каждого ранга двойного хода свой перио
 test('Форматируемые строки используют порядок аргументов из книги и исходный текст при ошибке', () => {
   const texts = {'VikingRewardsManager.71':'{{{0}}} · {2} · максимум {1}', 'VikingRewardsManager.02':'Вылазка'};
   assert.equal(render('agility', 1, {texts}).duration, '{2} · Вылазка · максимум 4');
-  for (const template of ['{1}', 'Незакрытая {0']) {
-    const text = render('guard', 1, {template}, {'berserker.guard':3});
-    assert.equal(text.description, 'На каждом этаже первый удар врага нанесёт тебе на 6 урона меньше.');
+  for (const template of ['{2}', 'Незакрытая {0']) {
+    const text = render('guard', 1, {template}, {'berserker.guard2':3, 'berserker.hits2':2});
+    assert.equal(text.description, 'В начале этажа снижай урон от ударов врагов на 3. Защищено ударов — 2.');
   }
 });
 

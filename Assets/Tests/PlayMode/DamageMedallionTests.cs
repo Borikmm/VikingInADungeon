@@ -160,24 +160,19 @@ namespace Viking.Tests
             var preview = HoverSheet(badge, "TalentPreview");
             Assert.AreEqual(564, ((RectTransform)preview).rect.width);
             Assert.AreEqual("slot_rim_hover", badge.transform.Find("Rim").GetComponent<Image>().sprite.name);
-            StringAssert.Contains("Ярость", TalentLabel(preview, "Name"));
-            StringAssert.Contains("урону", TalentLabel(preview, "Effect"));
-            StringAssert.DoesNotContain("к урону", TalentLabel(preview, "Details"));
-            Damage(Hero, 1);
-            Assert.IsNull(GameObject.Find("TalentPreview"));
-            Assert.AreEqual("slot_rim_ready", badge.transform.Find("Rim").GetComponent<Image>().sprite.name);
-            yield return Ready();
-            preview = HoverSheet(badge, "TalentPreview");
-            Assert.IsNotNull(preview.Find("status_ready"));
-            Assert.IsTrue((int)Read(build, "Fury") > 0);
-            yield return Snapshot("forge-fury");
+            StringAssert.Contains("Боевой клич", TalentLabel(preview, "Name"));
+            StringAssert.Contains("Раз за этаж", TalentLabel(preview, "Effect"));
+            StringAssert.Contains("притяни", TalentLabel(preview, "Details"));
+            Assert.IsNotNull(preview.Find("status_count"));
+            Assert.IsTrue((bool)Read(build, "CanCry"));
+            yield return Snapshot("forge-cry");
             preview = HoverSheet(GameObject.Find("Learned-feat.Split"), "TalentPreview");
-            Assert.AreEqual("slot_rim_ready", badge.transform.Find("Rim").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("slot_rim_normal", badge.transform.Find("Rim").GetComponent<Image>().sprite.name);
             Assert.IsNull(preview.Find("Effect"));
             Assert.IsNotNull(preview.Find("status_count"));
             yield return Snapshot("forge-split");
             Assert.AreSame(position, Cell(Hero));
-            Assert.IsTrue((int)Read(build, "Fury") > 0);
+            Assert.IsTrue((bool)Read(build, "CanCry"));
         }
 
         private static void CheckForgeDescription(Transform panel)

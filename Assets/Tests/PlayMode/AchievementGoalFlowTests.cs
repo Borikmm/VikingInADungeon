@@ -183,7 +183,7 @@ namespace Viking.Tests
             Exit();
             yield return Until(() => Find("RewardCard"), "first two talents");
             DrawContaining(5, "riposte1", "bastion1");
-            Assert.AreEqual("Путь Стража", TalentLabel(Card("Отпор I").transform, "Category"));
+            Assert.AreEqual("Путь Стража", TalentLabel(Card("Отпор I").transform, "Visual/Category"));
             yield return Snapshot("guardian-talents");
             Card("Оплот I").onClick.Invoke();
             yield return Ready();
@@ -203,6 +203,8 @@ namespace Viking.Tests
             StringAssert.IsMatch(@"""ThrowerKills""\s*:\s*0", saved);
             var manager = Find("MSManager");
             Call(manager, "ReloadLevel");
+            yield return Until(() => CanPress("GameOverPanel/Button"), "restart tally");
+            Click("GameOverPanel/Button");
             yield return Until(() => Find("MSManager") != manager && Map && Hero, "new run");
             Assert.AreEqual("None", Read(Read(Hero, "Build"), "Path").ToString());
             Assert.AreEqual(0, Read(Read(Hero, "Build"), "SupportRank"));

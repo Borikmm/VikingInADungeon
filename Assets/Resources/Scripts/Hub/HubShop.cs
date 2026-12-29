@@ -17,12 +17,12 @@ internal static class HubShop
         _ => DataBook.Text("HubShop.04", "Припасы")
     };
 
-    internal static void Draw(RectTransform page, GearItem selected, Action<GearItem> open, HubTour tour, Action close)
+    internal static void Draw(RectTransform page, GearItem selected, Action<GearItem> open, Action close)
     {
         var items = Expedition.Catalog.Where(item => selected.IsGear || selected.Kind == GearKind.Slot
             ? item.Kind == selected.Kind : !item.IsGear && item.Kind != GearKind.Slot).ToList();
 
-        if (items.Count < 5)
+        if (items.Count == 1)
         {
             var emblem = selected.Kind switch
             {
@@ -34,8 +34,8 @@ internal static class HubShop
         }
         for (int i = 0; i < items.Count; i++)
         {
-            float y = items.Count == 5 ? 216 + i * 133 : 489 + i * 185;
-            Row(page, items[i], selected == items[i], y, items.Count == 5 ? 124 : 168, open);
+            float y = items.Count == 5 ? 216 + i * 133 : items.Count == 4 ? 235 + i * 166 : 489;
+            Row(page, items[i], selected == items[i], y, items.Count == 5 ? 124 : items.Count == 4 ? 151 : 168, open);
         }
 
         if (selected.Kind == GearKind.Slot)
@@ -60,7 +60,7 @@ internal static class HubShop
             HubUi.Text(card, "Life", State(selected), 32, 615, 414, 464, 90,
                 SagaMenu.Gold, false, true);
         }
-        Controls(card, selected, open, tour);
+        Controls(card, selected, open);
     }
 
     private static void Row(Transform parent, GearItem item, bool selected, float y, float height, Action<GearItem> open)
@@ -165,7 +165,6 @@ internal static class HubShop
     {
         GearKind.Skin => DataBook.Format("HubShop.16", $"+{item.Bonus} к здоровью"),
         GearKind.Axe or GearKind.Power => DataBook.Format("HubShop.17", $"+{item.Bonus} к атаке"),
-        GearKind.Insurance => DataBook.Text("HubShop.18", "Сохраняет вещи"),
         GearKind.Immunity => DataBook.Format("HubShop.19", $"Защита на {item.Bonus} хода"),
         GearKind.Armor => DataBook.Format("HubShop.20", $"+{item.Bonus} к броне"),
         GearKind.Bomb => DataBook.Format("HubShop.21", $"Урон по области  {item.Bonus}"),
@@ -201,45 +200,36 @@ internal static class HubShop
         }
         var dialog = HubUi.Info(page, "WearRules", DataBook.Text("HubShop.Durability", "Прочность"),
             ForgeHint.Art("combat_helm"), "Rules", DataBook.Text("HubShop.WearRules",
-                "Оружие и доспехи теряют по 1 ед. прочности после перезапуска, поражения со страховкой или выхода в хаб с победой на 100-м этаже. Переход на 101-й этаж их не изнашивает. При нуле вещь ломается. При поражении без страховки надетые вещи пропадают сразу."), true);
+                "Надетые вещи теряют по 1 ед. прочности после перезапуска, поражения или выхода в хаб с победой на 100-м этаже. При нуле вещь ломается. Переход на 101-й этаж не изнашивает вещи. При поражении или перезапуске припасы из рюкзака пропадают."), true);
         HubUi.Cross(dialog, "CloseWearRules", 895, 54, () => HubUi.Dismiss(dialog));
         dialog.Find("CloseWearRules").localScale = Vector3.one * .72f;
         HubUi.Action(dialog, "AcceptWearRules", 0, DataBook.Text("HubTour.01", "Понятно"),
             485, 393, 356, 99, () => HubUi.Dismiss(dialog));
     }
 
-    private static void Controls(Transform card, GearItem item, Action<GearItem> open, HubTour tour)
+    private static void Controls(Transform card, GearItem item, Action<GearItem> open)
     {
         int count = Expedition.Owned(item);
         bool slot = item.Kind == GearKind.Slot;
         bool gear = item.IsGear;
         int packed = Expedition.Packed(item);
         bool full = Expedition.Bag.Count == Expedition.Slots;
-        bool single = item.Kind == GearKind.Insurance && packed != 0;
-        bool canBuy = tour != null || (!slot || Expedition.Slots < 3) && (!gear || count == 0);
-        bool canEquip = tour == null && (gear ? count > 0 : count > packed && !full && !single);
+        bool canBuy = (!slot || Expedition.Slots < 3) && (!gear || count == 0);
+        bool canEquip = gear ? count > 0 : count > packed && !full;
         bool enough = Expedition.Gold >= item.Price;
         string note = "";
         if (canBuy)
         {
             var buy = HubUi.Plate(card, "Buy-" + item.Id, enough ? 0 : 7, canEquip ? 281 : 461, 516, 371, 105);
-            if (tour != null)
-            {
-                HubUi.Bind(buy, tour.TryBuy);
-                note = DataBook.Text("HubShop.46", "Пробная покупка. Золото не тратится");
-            }
-            else
-            {
-                HubUi.Bind(buy, () => Update(Expedition.Buy(item))).interactable =
-                    enough && HubConstruction.CanTrade(BootStrap.GameInfoManager.Pack, item);
-            }
+            HubUi.Bind(buy, () => Update(Expedition.Buy(item))).interactable =
+                enough && HubConstruction.CanTrade(BootStrap.GameInfoManager.Pack, item);
             HubUi.Text(buy, "Buy", DataBook.Text("HubShop.27", "Купить"), 35, 109, 54, 146, 54, HubUi.Pale);
             HubUi.Price(buy, 263, 54, item.Price);
-            if (tour == null && !enough)
+            if (!enough)
             {
                 note = DataBook.Format("HubShop.28", $"Не хватает золота — {item.Price - Expedition.Gold}");
             }
-            else if (tour == null && !gear && !slot && (full || single))
+            else if (!gear && !slot && full)
             {
                 note = DataBook.Text("HubShop.29", "После покупки останется на складе");
             }
@@ -293,7 +283,7 @@ internal static class HubShop
             if (index >= contents.Count)
             {
                 var empty = HubBanners.Panel(slots, "Empty-" + index, BannerArt.Empty, x, 124, .8f);
-                HubUi.Bind(empty, () => open(Expedition.Item("insurance")));
+                HubUi.Bind(empty, () => open(Expedition.Item("bomb")));
                 continue;
             }
             var item = contents[index];

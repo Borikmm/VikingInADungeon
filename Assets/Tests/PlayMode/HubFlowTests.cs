@@ -113,6 +113,7 @@ namespace Viking.Tests
             Assert.IsTrue(GameObject.Find("Construction/ShopBack/Cross"));
             yield return Snapshot("hub-build");
             PressVisibleButton("Construct");
+            yield return CloseBuildingLesson("Кузница");
             Assert.AreEqual(350, ExpeditionValue("Gold"));
             Assert.AreEqual(2, Read(HubPack, "Buildings"));
             Assert.IsTrue(CanPress("Buy-axe1"));
@@ -123,6 +124,7 @@ namespace Viking.Tests
             PressVisibleButton("ShopBack");
             yield return ApproachShop("Potions");
             Click("Construct");
+            yield return CloseBuildingLesson("Припасы");
             Click("ShopBack");
             Assert.AreEqual(200, ExpeditionValue("Gold"));
             Click("VikingTemple");
@@ -131,6 +133,7 @@ namespace Viking.Tests
             Assert.AreEqual("Construction5", GameObject.Find("Construct/PriceFrame").GetComponent<Image>().sprite.name);
             var previousHammer = sounds["BuildHammer"];
             Click("Construct");
+            Assert.IsNull(GameObject.Find("Tour"));
             Assert.AreEqual(previousHammer, sounds["BuildHammer"], "A failed purchase must not play construction audio");
             Assert.AreEqual(200, ExpeditionValue("Gold"));
             Assert.AreEqual(6, Read(HubPack, "Buildings"));
@@ -174,10 +177,28 @@ namespace Viking.Tests
             Assert.AreEqual(0, Read(build, "Ward"));
         }
 
-        [UnityTest]
-        public IEnumerator FirstHubTourRequiresVisitingEveryCounterWithoutSpending()
+        private static IEnumerator CloseHubIntro()
         {
-            // Earlier versions stored only the slide deck. It must not hide the new guided walk.
+            yield return Until(() => CanPress("GuideContinue"), "hub arrival");
+            Assert.AreEqual("Хаб", TreeText("Tour/GuideCard/GuideTitle"));
+            Click("GuideContinue");
+            yield return Until(() => CanPress("TourOK"), "departure instructions");
+            Assert.AreEqual("В поход", TreeText("Tour/GuideCard/GuideTitle"));
+            Click("TourOK");
+            yield return Until(() => !GameObject.Find("Tour"), "free exploration");
+        }
+
+        private static IEnumerator CloseBuildingLesson(string title)
+        {
+            yield return Until(() => CanPress("BuildingOK"), "building lesson");
+            Assert.AreEqual(title, TreeText("Tour/GuideCard/GuideTitle"));
+            PressVisibleButton("BuildingOK");
+            yield return Until(() => !GameObject.Find("Tour"), "building lesson ends");
+        }
+
+        [UnityTest]
+        public IEnumerator FirstHubVisitAllowsImmediateDepartureAndTeachesOnlyAfterBuilding()
+        {
             Directory.CreateDirectory(_profile);
             File.WriteAllText(Path.Combine(_profile, "gameInfo.json"), @"{""guide.ShopLesson"":true}");
             SceneManager.LoadScene("Menu");
@@ -186,69 +207,53 @@ namespace Viking.Tests
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 777 });
             yield return null;
             OpenMarketAfterDeath();
-            Assert.IsFalse(GameObject.Find("HubDepart").GetComponent<Button>().enabled);
-            yield return Snapshot("hub-first-visit");
-            Click("SkipTour");
-            yield return Snapshot("hub-skip");
-            var backdrop = GameObject.Find("ConfirmTour");
-            var submit = GameObject.Find("ConfirmSkip").GetComponent<Button>();
-            var pointer = new PointerEventData(EventSystem.current);
-            ExecuteEvents.Execute(submit.gameObject, pointer, ExecuteEvents.pointerDownHandler);
-            ExecuteEvents.ExecuteHierarchy(backdrop, pointer, ExecuteEvents.pointerUpHandler);
-            submit.OnPointerUp(pointer);
-            ExecuteEvents.ExecuteHierarchy(backdrop, pointer, ExecuteEvents.pointerClickHandler);
-            Assert.IsTrue(backdrop.activeInHierarchy, "Dragging out of the window cannot skip the tour");
-            ExecuteEvents.ExecuteHierarchy(backdrop, pointer, ExecuteEvents.pointerDownHandler);
-            ExecuteEvents.ExecuteHierarchy(backdrop, pointer, ExecuteEvents.pointerUpHandler);
-            ExecuteEvents.ExecuteHierarchy(backdrop, pointer, ExecuteEvents.pointerClickHandler);
-            Assert.IsTrue(backdrop.activeInHierarchy, "Only an explicit confirmation can skip the tour");
-            Click("CancelSkip");
-            yield return null;
-            Assert.IsNotNull(GameObject.Find("Tour"));
-            Assert.IsNull(GameObject.Find("TourOK"));
-
-            foreach (var (shop, sample) in new[] { ("Skin", "skin2"), ("Axe", "axe2"), ("Potions", "bomb") })
-            {
-                if (shop == "Axe")
-                {
-                    yield return null; // Let the square replace the previous counter in the raycaster.
-                    PressVisibleButton("Shop-Axe");
-                    yield return Until(() => CanPress("Item-axe2"), "guided walk straight to the forge");
-                }
-                else
-                {
-                    yield return ApproachShop(shop);
-                }
-                Assert.IsFalse(GameObject.Find("ShopBack").GetComponent<Button>().enabled);
-                Click("Item-" + sample);
-                yield return Snapshot("hub-trial-" + sample);
-                if (shop == "Axe")
-                {
-                    PressVisibleButton("Details/LifeHelp");
-                    yield return new WaitForSeconds(.3f);
-                    PressVisibleButton("AcceptWearRules");
-                    Assert.IsTrue(GameObject.Find("Tour"));
-                    Assert.IsTrue(CanPress("Buy-" + sample));
-                }
-                Click("Buy-" + sample);
-                Assert.AreEqual(777, ExpeditionValue("Gold"));
-                Assert.IsNull(ExpeditionValue("Skin"));
-                Assert.IsNull(ExpeditionValue("Axe"));
-                Assert.AreEqual(0, ((IList)ExpeditionValue("Bag")).Count);
-                Assert.IsNull(GameObject.Find("TourOK"));
-            }
-            yield return WalkInHub(8, 1);
-            yield return Snapshot("hub-gate-tour");
-            Click("TourOK");
-            Assert.IsNull(GameObject.Find("Tour"));
+            yield return Until(() => CanPress("GuideContinue"), "intro");
+            var traveler = GameObject.Find("Traveler").GetComponent<RectTransform>();
+            var origin = traveler.anchoredPosition;
+            yield return Snapshot("hub-intro");
+            DragOutOfHubDialog("GuideContinue", "Tour");
+            yield return CloseHubIntro();
+            Assert.AreEqual(origin, traveler.anchoredPosition);
             Assert.AreEqual(0, Read(HubPack, "Buildings"));
-            Assert.IsNotNull(GameObject.Find("Locked-1/Price"));
-            Assert.IsNotNull(GameObject.Find("Locked-2/Price"));
-            Assert.IsTrue(GameObject.Find("HubDepart").GetComponent<Button>().enabled);
+            Assert.AreEqual(777, ExpeditionValue("Gold"));
+            Assert.IsEmpty((IList)Read(HubPack, "Stock"));
+            PressVisibleButton("HubDepart");
+            yield return Until(() => CanPress("ConfirmDepart"), "no purchase needed to depart");
+            Click("CancelDepart");
+            yield return null;
+
+            Click("Shop-Skin");
+            yield return Until(() => CanPress("Construct"), "armor plot");
+            Assert.IsNull(GameObject.Find("Tour"));
+            Click("Construct");
+            yield return Until(() => CanPress("BuildingOK"), "armor lesson");
+            yield return Snapshot("hub-first-building");
+            yield return CloseBuildingLesson("Доспехи");
+            Assert.IsTrue(CanPress("Buy-skin1"));
+            Assert.AreEqual(1, Read(HubPack, "Buildings"));
+            Assert.IsEmpty((IList)Read(HubPack, "Stock"));
+            Click("ShopBack");
+            yield return null;
+            Click("HubHelp");
+            yield return Until(() => CanPress("Replay-ShopLesson"), "replay on the square");
+            Click("Replay-ShopLesson");
+            yield return Until(() => CanPress("GuideContinue"), "replay opens");
+            Click("GuideNext");
+            Click("GuideNext");
+            Assert.AreEqual("Доспехи", TreeText("GuideCard/GuideTitle"));
+            Assert.AreEqual("3 / 3", TreeText("GuideCard/GuideCount"));
+            Click("LessonOK");
+            yield return Until(() => CanPress("LessonsBack"), "return to the lesson list");
+            Click("LessonsBack");
+            yield return Until(() => !GameObject.Find("HubLessons"), "return to the square");
+            Click("Shop-Skin");
+            Assert.IsTrue(CanPress("Buy-skin1"));
+            Assert.IsNull(GameObject.Find("Tour"));
+            Click("ShopBack");
             Click("HubBack");
             yield return null;
             OpenMarketAfterDeath();
-            Assert.IsNull(GameObject.Find("Tour"), "The tour is not forced again");
+            Assert.IsNull(GameObject.Find("Tour"), "The introduction is not forced again");
         }
 
         [UnityTest]
@@ -278,7 +283,7 @@ namespace Viking.Tests
                 Assert.AreEqual("Прочность", TreeText("WearRules/Panel/Title"));
                 CheckForgeDescription(GameObject.Find("WearRules/Panel").transform);
                 var rules = TreeText("WearRules/Panel/Rules");
-                foreach (string word in new[] { "100-м этаже", "101-й этаж", "перезапуска", "со страховкой", "без страховки", "ломается" })
+                foreach (string word in new[] { "100-м этаже", "101-й этаж", "перезапуска", "поражения", "припасы", "ломается" })
                 {
                     StringAssert.Contains(word, rules);
                 }
@@ -413,7 +418,7 @@ namespace Viking.Tests
             (int)GameType("DataBook").GetMethod("Int").Invoke(null, new object[] { key, -1 });
 
         [UnityTest]
-        public IEnumerator HubKeepsInsuredGearThroughCombatAndProfileReload()
+        public IEnumerator HubKeepsWornGearThroughCombatAndProfileReload()
         {
             Directory.CreateDirectory(_profile);
             File.WriteAllText(Path.Combine(_profile, "gameInfo.json"),
@@ -436,18 +441,18 @@ namespace Viking.Tests
             Click("Buy-axe2");
             Click("ShopBack");
             yield return ApproachShop("Potions");
-            Click("Item-insurance");
-            Click("Buy-insurance");
+            Click("Item-bomb");
+            Click("Buy-bomb");
             Click("ShopBack");
             Assert.AreEqual("Рюкзак", TreeText("Bag/Slots"));
-            var policy = GameObject.Find("Unpack-0");
+            var supply = GameObject.Find("Unpack-0");
             var hover = new PointerEventData(EventSystem.current);
-            ExecuteEvents.Execute(policy, hover, ExecuteEvents.pointerEnterHandler);
+            ExecuteEvents.Execute(supply, hover, ExecuteEvents.pointerEnterHandler);
             CheckForgeDescription(GameObject.Find("UnpackHint").transform);
             StringAssert.Contains("убрать", TreeText("UnpackHint/Status"));
-            StringAssert.Contains("прочности", TreeText("UnpackHint/Details"));
+            StringAssert.Contains("урона", TreeText("UnpackHint/Details"));
             yield return Snapshot("hub-backpack-hint");
-            ExecuteEvents.Execute(policy, hover, ExecuteEvents.pointerExitHandler);
+            ExecuteEvents.Execute(supply, hover, ExecuteEvents.pointerExitHandler);
             Assert.IsNull(GameObject.Find("UnpackHint"));
             yield return Snapshot("hub-prepared");
             int remaining = (int)ExpeditionValue("Gold");
@@ -460,7 +465,7 @@ namespace Viking.Tests
             var pack = Read(loaded, "Pack");
             Assert.AreEqual("axe2", Read(pack, "Axe"));
             Assert.AreEqual("skin2", Read(pack, "Skin"));
-            CollectionAssert.Contains((IList)Read(pack, "Bag"), "insurance");
+            CollectionAssert.Contains((IList)Read(pack, "Bag"), "bomb");
             UnityEngine.Random.InitState(1066);
             Click("Canvas/Buttons/Start");
             yield return Loaded("SampleScene");
@@ -483,12 +488,12 @@ namespace Viking.Tests
                 Assert.IsNotNull(ExpeditionValue("Axe"));
                 yield break;
             }
-            yield return Until(() => CanPress("VisitHub"), "insured end screen");
+            yield return Until(() => CanPress("VisitHub"), "defeat report");
             yield return new WaitForSeconds(.4f);
-            yield return Snapshot("hub-insured");
+            yield return Snapshot("hub-defeat");
             Click("VisitHub");
             yield return Loaded("Menu");
-            yield return Until(() => CanPress("HubBack"), "insured loadout");
+            yield return Until(() => CanPress("HubBack"), "worn loadout");
             Assert.NotNull(ExpeditionValue("Skin"));
             Assert.NotNull(ExpeditionValue("Axe"));
             Assert.GreaterOrEqual((int)ExpeditionValue("Gold"), remaining);
@@ -500,7 +505,7 @@ namespace Viking.Tests
             var active = GameObject.Find($"Inventory-Axe/Durability-{weaponLife - 2}").GetComponent<Image>();
             var spent = GameObject.Find($"Inventory-Axe/Durability-{weaponLife - 1}").GetComponent<Image>();
             Assert.Greater(active.color.a, spent.color.a);
-            yield return Snapshot("hub-insured-wear");
+            yield return Snapshot("hub-defeat-wear");
         }
 
         [UnityTest]
@@ -563,9 +568,7 @@ namespace Viking.Tests
             UnlockHub();
             yield return null;
             OpenMarketAfterDeath();
-            yield return Until(() => CanPress("SkipTour"), "Market lesson");
-            Click("SkipTour");
-            Click("ConfirmSkip");
+            yield return CloseHubIntro();
             Assert.IsNull(GameObject.Find("Tour"));
             Assert.IsNull(GameObject.Find("Canvas/Buttons/Start"), "Menu must not overlap the map");
             yield return WalkInHub(5, 3);
@@ -662,10 +665,10 @@ namespace Viking.Tests
             yield return Until(() => CanPress("HubBack"), "Defeat returns to the market");
             Assert.IsNull(GameObject.Find("HubLessons"), "Shop lesson only appears automatically once");
             Assert.AreEqual(afterKill, ExpeditionValue("Gold"), "Collected gold survives defeat");
-            Assert.IsNull(ExpeditionValue("Skin"));
-            Assert.IsNull(ExpeditionValue("Axe"));
+            Assert.AreEqual("skin2", Read(ExpeditionValue("Skin"), "Id"));
+            Assert.AreEqual("axe2", Read(ExpeditionValue("Axe"), "Id"));
             Assert.IsNotNull(GameObject.Find("Empty-1"), "Extra slot survives defeat");
-            Assert.AreEqual("Trainees0", GameObject.Find("Traveler/Hero").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("Jarls0", GameObject.Find("Traveler/Hero").GetComponent<Image>().sprite.name);
             Click("HubBack");
             Assert.IsFalse(CanPress("Canvas/Buttons/OpenHub"));
         }

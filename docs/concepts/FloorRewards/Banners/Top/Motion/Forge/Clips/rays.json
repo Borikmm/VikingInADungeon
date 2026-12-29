@@ -1,0 +1,24 @@
+{
+  "id": "rays",
+  "name": "Лучи у пола",
+  "group": "Окно",
+  "anchor": "window.back",
+  "preview": {
+    "start": 1.25,
+    "at": 1.78,
+    "end": 4.52
+  },
+  "description": "Два веера лучей медленно поворачиваются под нижними углами.",
+  "textures": [
+    "rays",
+    "beam"
+  ],
+  "centres": [
+    [0,920],
+    [1600,920]
+  ],
+  "radius": 450,
+  "angularSpeedRad": 0.11,
+  "alpha": 0.25,
+  "sheets": []
+}

@@ -3,21 +3,56 @@ using UnityEngine.EventSystems;
 
 public static class HubLesson
 {
-    internal static LessonSlide[] Slides() => new[]
+    internal static LessonSlide[] Introduction() => new[]
     {
-        new LessonSlide(DataBook.Text("HubLesson.01", "Хаб"), DataBook.Text("HubLesson.17", "На участках можно построить лавки и храм."),
+        new LessonSlide(DataBook.Text("HubLesson.01", "Хаб"),
+            DataBook.Text("HubLesson.17", "Здесь можно купить снаряжение для похода."),
+            DataBook.Text("HubTour.Plots", "Нажми на участок, и герой сам подойдёт к нему."),
+            DataBook.Text("HubTour.Build", "Построй здание, чтобы узнать, зачем оно нужно."), DrawMarket),
+        new LessonSlide(HubGround.Title(HubGround.Gate),
+            DataBook.Text("HubLesson.18", "Нажми на пещеру «В поход»."),
+            DataBook.Text("HubTour.Depart", "Подтверди выход, чтобы спуститься в подземелье."),
             DataBook.Text("HubLesson.03", "Пиво из бочки даёт два синих сердца на поход."),
-            DataBook.Text("HubLesson.18", "У пещеры можно начать поход."), DrawMarket),
-        new LessonSlide(DataBook.Text("HubLesson.05", "Снаряжение"), DataBook.Text("HubLesson.06", "Оружие усиливает атаки, одежда даёт сердца."),
-            DataBook.Text("HubLesson.07", "При перезапуске вещи теряют 1 ед. прочности."),
-            DataBook.Text("HubLesson.08", "Поражение без страховки лишит тебя вещей."), card => LessonCard.Icon(card, HubArt.Weapon(2)), true),
-        new LessonSlide(DataBook.Text("HubLesson.09", "Рюкзак"), DataBook.Text("HubLesson.10", "Бери зелья и бомбы с собой."),
-            DataBook.Text("HubLesson.11", "В бою нажми на предмет, чтобы его применить."),
-            DataBook.Text("HubLesson.12", "Новый слот останется с тобой навсегда."), card => LessonCard.Icon(card, HubArt.Bag)),
-        new LessonSlide(DataBook.Text("HubLesson.13", "Страховка"), DataBook.Text("HubLesson.14", "Положи страховку в рюкзак до вылазки."),
-            DataBook.Text("HubLesson.15", "При поражении припасы сохранятся."),
-            DataBook.Text("HubLesson.16", "У вещей −1 к прочности. При 0 они ломаются."), card => LessonCard.Icon(card, HubArt.Icon(Expedition.Item("insurance"))))
+            card => LessonCard.Icon(card, HubArt.Stall(HubGround.Gate)))
     };
+
+    internal static LessonSlide Building(int plot) => plot switch
+    {
+        HubGround.Armor => new LessonSlide(HubGround.Title(plot),
+            DataBook.Text("HubTour.Armor", "Доспехи добавляют красные сердца."),
+            DataBook.Text("HubTour.Try", "Выбери доспехи и примерь их перед покупкой."),
+            DataBook.Text("HubTour.Equip", "Купленную вещь герой сразу наденет."),
+            card => LessonCard.Icon(card, HubArt.Icon(Expedition.Item("skin2")))),
+        HubGround.Forge => new LessonSlide(HubGround.Title(plot),
+            DataBook.Text("HubTour.Forge", "Новое оружие усилит твои атаки."),
+            DataBook.Text("HubTour.Weapon", "Выбери оружие и сравни его урон с прежним."),
+            DataBook.Text("HubTour.Store", "Чтобы вернуть вещь на склад, нажми «Снять»."),
+            card => LessonCard.Icon(card, HubArt.Icon(Expedition.Item("axe2")))),
+        HubGround.Supplies => new LessonSlide(HubGround.Title(plot),
+            DataBook.Text("HubLesson.10", "Перед боем сложи зелья и бомбы в рюкзак."),
+            DataBook.Text("HubLesson.11", "В бою нажми на предмет, чтобы применить его."),
+            DataBook.Text("HubTour.Stock", "Если рюкзак полон, покупка останется на складе."),
+            card => LessonCard.Icon(card, HubArt.Bag)),
+        HubGround.Shrine => new LessonSlide(HubGround.Title(plot),
+            DataBook.Text("HubTour.Temple", "Улучшай храм, чтобы получать дары."),
+            DataBook.Text("HubTour.Gifts", "Нажми на дар, чтобы узнать о нём больше."),
+            DataBook.Text("HubTour.Permanent", "Дары останутся с тобой после поражения."),
+            card => LessonCard.Icon(card, TempleView.Icon)),
+        _ => throw new System.ArgumentOutOfRangeException(nameof(plot))
+    };
+
+    internal static LessonSlide[] Slides()
+    {
+        var slides = new System.Collections.Generic.List<LessonSlide>(Introduction());
+        foreach (int plot in new[] { HubGround.Armor, HubGround.Forge, HubGround.Supplies, HubGround.Shrine })
+        {
+            if (HubConstruction.Built(BootStrap.GameInfoManager.Pack, plot))
+            {
+                slides.Add(Building(plot));
+            }
+        }
+        return slides.ToArray();
+    }
 
     private static void DrawMarket(RectTransform card)
     {

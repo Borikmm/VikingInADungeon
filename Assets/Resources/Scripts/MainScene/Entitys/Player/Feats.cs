@@ -39,9 +39,9 @@ public static class Feats
             "За потерю красного сердца ты получишь {3}.",
             RewardCategory.Protection, Rarity.Rare, new[] { 1, 1, 1 }, new[] { 1, 2, 3 }),
         // Gather
-        new("Дальний сбор", "Руна на соседней клетке",
-            "После шага ты можешь забрать одну руну с соседней клетки на выбор.",
-            RewardCategory.Agility, Rarity.Unusual, new[] { 1, 1, 1 }, new[] { 1, 2, 3 }),
+        new("Дальний сбор", "Подбор рун на расстоянии",
+            "После шага выбери одну руну в радиусе {0} кл.",
+            RewardCategory.Agility, Rarity.Unusual, new[] { 1, 2, 2 }, new[] { 1, 2, 3 }),
         // Finish
         new("Добивание", "Удар по раненому",
             "Раненому врагу твоё оружие нанесёт на {0} урона больше.",
@@ -108,16 +108,16 @@ public static class Feats
             RewardCategory.Protection, Rarity.Epic, new[] { 1, 1, 1, 2 }, new[] { 1, 2, 3, 3 }),
         // Grit
         new("Задор", "Мощный взмах",
-            "Потеря красного сердца усилит следующий взмах топора на {0} урона.",
-            RewardCategory.Damage, Rarity.Rare, new[] { 1, 2, 3 }, new[] { 0, 0, 0 }),
+            "За каждое потерянное красное сердце прибавь +{0} к следующему взмаху топора, максимум +{1}. Бросок не тратит бонус.",
+            RewardCategory.Damage, Rarity.Rare, new[] { 1, 1, 1 }, new[] { 0, 0, 0 }),
         // Press
         new("Дожим", "Удар по двоим",
             "Если взмах топора убьёт одного из двух врагов, второй получит ещё {0} урона.",
-            RewardCategory.Damage, Rarity.Rare, new[] { 1, 1, 2, 2 }, new[] { 2, 3, 3, 4 }),
+            RewardCategory.Damage, Rarity.Rare, new[] { 1, 2, 3, 0 }, new[] { 0, 0, 0, 0 }),
         // Overflow
         new("Через край", "Броня за исцеление",
             "Лишнее лечение за убийство двух врагов одним взмахом даст тебе {3}.",
-            RewardCategory.Protection, Rarity.Rare, new[] { 1, 1, 2, 2 }, new[] { 1, 2, 2, 3 }),
+            RewardCategory.Protection, Rarity.Rare, new[] { 1, 1, 2 }, new[] { 1, 2, 2 }),
         // Pin
         new("Пригвоздить", "Враг теряет шаг",
             "Если враг переживёт бросок топора, он не сможет двигаться 1 ход, но сможет атаковать.",
@@ -201,7 +201,7 @@ public static class Feats
         int min = feat switch
         {
             Feat.Push => -1,
-            Feat.Giant or Feat.Hunger or Feat.Roll => 1,
+            Feat.Giant or Feat.Hunger or Feat.Roll or Feat.Gather => 1,
             _ => 0
         };
         int max = feat switch { Feat.Call => 4, Feat.Roll => 2, _ => 999 };
@@ -212,7 +212,7 @@ public static class Feats
         feat == Feat.Giant ? 12 - 2 * rank : 30 - 6 * rank), 1, 999);
 
     internal static int Cap(Feat feat, int rank) => Math.Clamp(DataBook.Int(Id(feat) + ".cap" + rank,
-        feat == Feat.Giant ? 2 * rank : 1 + rank), 1, 999);
+        feat == Feat.Grit ? rank == 3 ? 10 : 2 + 2 * rank : feat == Feat.Giant ? 2 * rank : 1 + rank), 1, 999);
 
     internal static bool Lure(int rank, string property) => rank > 0 &&
         DataBook.Int("feat.Lure." + property + rank, property == "arrows" || rank == 2 ? 1 : 0) > 0;
@@ -230,7 +230,14 @@ public static class Feats
         rank = Math.Clamp(rank, 1, Max(feat));
         int power = Power(feat, rank);
         int uses = Uses(feat, rank);
-        string pattern = rule.Description;
+        string pattern = (feat, rank) switch
+        {
+            (Feat.Wall, >= 3) => "Если рядом с врагом есть скала или ящик, твоё оружие нанесёт ему на {0} урона больше.",
+            (Feat.Gather, 3) => rule.Description + " Разбей все ящики в этом радиусе и сразу забери их руны.",
+            (Feat.Press, 3) => "Если взмах топора убьёт одного из двух врагов, второй получит ещё {0} урона и пропустит ход.",
+            (Feat.Press, 4) => "Если взмах топора убьёт одного из двух врагов, второй получит двойной урон от взмаха.",
+            _ => rule.Description
+        };
         if (rank > 1 && feat == Feat.Pin)
         {
             pattern = "Если враг переживёт бросок, он и его сосед на 1 ход потеряют шаг, но смогут атаковать.";
@@ -255,7 +262,7 @@ public static class Feats
         }
         pattern = DataBook.Text(Id(feat) + ".info" + rank, pattern);
         string strength = power == -1 ? DataBook.Text("feat.half", "половина твоего здоровья, минимум 1") : power.ToString();
-        string text = pattern.Replace("{0}", strength).Replace("{1}", uses.ToString());
+        string text = pattern.Replace("{0}", strength).Replace("{1}", (feat == Feat.Grit ? Cap(feat, rank) : uses).ToString());
         if (feat == Feat.Giant || feat == Feat.Hunger)
         {
             text = pattern.Replace("{0}", strength).Replace("{1}", Step(feat, rank).ToString())

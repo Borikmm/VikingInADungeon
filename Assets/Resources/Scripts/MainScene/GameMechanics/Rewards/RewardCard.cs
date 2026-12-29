@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
+public partial class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
     IPointerUpHandler, ISelectHandler, IDeselectHandler
 {
     [SerializeField] private TMP_Text _name;
@@ -13,12 +13,11 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
     private BaseReward _reward;
     private Button _button;
-    private SagaFocus _focus;
+    private Image _cloth;
     private Image _fold;
     private Image _halo;
     private Image _rays;
     private Image _light;
-    private Image _sparks;
     private Image _medal;
     private Image _ornament;
     private readonly Image[] _stars = new Image[5];
@@ -38,10 +37,8 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     private TMP_Text _effect;
     private TMP_Text _footer;
     private TMP_Text _take;
-    private Vector2 _home;
     private bool _pressed;
     private bool _chosen;
-    private float _nextFrame;
     private BaseRewardsManager _panel;
 
     private void Awake()
@@ -50,7 +47,13 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _button.transition = Selectable.Transition.None;
         GetComponent<GridLayoutGroup>().enabled = false;
         _bg.type = Image.Type.Simple;
-        _bg.color = Color.white;
+        // The root stays in the navigation grid. Only its non-interactive child moves.
+        _bg.color = Color.clear;
+        _visual = SagaMenu.Place(SagaMenu.Create(transform, "Visual"));
+        _opacity = _visual.gameObject.AddComponent<CanvasGroup>();
+        _opacity.blocksRaycasts = false;
+        _cloth = Layer("Cloth");
+        SagaMenu.Place(_cloth.transform);
         _image.raycastTarget = false;
         _image.preserveAspect = true;
 
@@ -58,14 +61,17 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _halo = Layer("Halo");
         _rays = Layer("Rays");
         _light = Layer("Bloom", "light/bloom");
-        _sparks = Layer("Sparks");
+        _left = Layer("WingLeft");
+        _right = Layer("WingRight");
         _medal = Layer("Medal");
-        _image.transform.SetAsLastSibling();
-        _focus = SagaFocus.Create(transform);
-        _focus.rectTransform.sizeDelta = new Vector2(10, 10);
-        _focus.enabled = false;
+        _image.transform.SetParent(_visual, false);
+        _crop = SagaMenu.Create(_visual, "IllustrationMask");
+        _crop.gameObject.AddComponent<RectMask2D>();
+        _glow = RewardFire.Create(_crop, "Ring", DrawMedal);
+        _rim = RewardFire.Create(_visual, "Sparks", DrawRim);
+        _focus = RewardFire.Create(_visual, "FocusFrame", DrawOutline);
         _ornament = Layer("PathOrnament", "tier/path");
-        _tier = Caption(transform, "Rarity");
+        _tier = Caption(_visual, "Rarity");
         for (int i = 0; i < _stars.Length; i++)
         {
             _stars[i] = Layer("Star", "tier/star");
@@ -79,21 +85,22 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         _owner.preserveAspect = true;
         _symbol = Layer("CategoryIcon");
         _symbol.preserveAspect = true;
-        _category = Caption(transform, "Category");
+        _category = Caption(_visual, "Category");
         _ribbon = Layer("NameRibbon");
         _name.font = _description.font = _category.font;
-        _name.transform.SetAsLastSibling();
-        _description.transform.SetAsLastSibling();
-        _effect = Caption(transform, "Effect");
+        _name.transform.SetParent(_visual, false);
+        _description.transform.SetParent(_visual, false);
+        _effect = Caption(_visual, "Effect");
         _clock = Layer("Clock");
-        _footer = Caption(transform, "Duration");
+        _footer = Caption(_visual, "Duration");
         _choice = Layer("Select", "Select/normal");
+        _shine = RewardFire.Create(_choice.transform, "Shine", DrawShine);
         _check = RewardArt.Part(_choice.transform, "Taken", "glyph/taken");
         _take = Caption(_choice.transform, "Choose");
         _take.color = AshArt.Ink;
     }
 
-    private Image Layer(string id, string key = null) => RewardArt.Part(transform, id, key);
+    private Image Layer(string id, string key = null) => RewardArt.Part(_visual, id, key);
 
     private static TMP_Text Caption(Transform parent, string id) =>
         AshArt.Label(parent, id, "", 24, 0, 0, 1, 1, AshArt.Cream);
@@ -142,24 +149,19 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         var card = (RunReward)reward;
         _panel = GetComponentInParent<BaseRewardsManager>();
         _button.interactable = true;
-        _home = _bg.rectTransform.anchoredPosition;
-        _chosen = _pressed = false;
-        _focus.color = SagaMenu.Gold;
-        Focus(false);
-        _check.gameObject.SetActive(false);
 
         float width = _bg.rectTransform.rect.width;
         float mid = width / 2;
         bool compact = width > 450;
         bool narrow = width < 400;
-        _focus.Banner = !compact;
         string tone = RewardArt.Material(card);
-        _bg.sprite = RewardArt.Get((compact ? "Compact/" : "Flag/") + tone);
+        _cloth.sprite = RewardArt.Get((compact ? "Compact/" : "Flag/") + tone);
         _image.sprite = reward.Sprite;
         SagaSampling.Apply(_image);
         _image.useSpriteMesh = reward.Sprite == GuardianShield.Icon;
 
-        Illustration(card, tone, index, width, compact, narrow);
+        Illustration(card, tone, width, compact, narrow);
+        SetMotion(card, index, width, compact);
         Badges(card, mid, compact);
         Quality(card, mid, compact, narrow);
 
@@ -175,7 +177,9 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
                 : note != null && note.Contains("/") ? note : null;
             note = rank == null ? card.Warning : rank + " · " + card.Warning;
         }
-        note ??= DataBook.Text("VikingRewardsManager.02", "До конца забега");
+        note ??= card.IsPath ? string.Empty : DataBook.Text("VikingRewardsManager.02", "До конца забега");
+        _footer.gameObject.SetActive(note.Length > 0);
+        _clock.gameObject.SetActive(note.Length > 0);
         _clock.sprite = RewardArt.Get(card.Warning != null ? "glyph/warn"
             : card.TalentOwner.HasValue && note.Contains("/") ? "glyph/rank" : "glyph/clock");
         _ribbon.gameObject.SetActive(!compact);
@@ -197,7 +201,9 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             Put(_ribbon, mid, 307.5f, width * .92f, 61);
             Text(_name, reward.Name, mid, 307.5f, width * .79f, 57, narrow ? 33 : 40);
             Text(_effect, AshArt.Mark(card.Effect), mid, 373, width * .79f, 63, 28, true);
-            Text(_description, AshArt.Mark(reward.Description), mid, 461, width * .8f, 106, narrow ? 22 : 23.5f, true);
+            bool moreSpace = card.IsPath && note.Length == 0;
+            Text(_description, AshArt.Mark(reward.Description), mid, moreSpace ? 478 : 461,
+                width * .8f, moreSpace ? 142 : 106, narrow ? 22 : 23.5f, true);
             Put(_clock, width * .13f, 537, 23, 23);
             Text(_footer, note, mid + 13, 537, width * .72f, 42, 19, true);
             Put(_choice, mid, 594.5f, 248, 61);
@@ -206,17 +212,16 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         }
     }
 
-    private void Illustration(RunReward card, string tone, int index, float width, bool compact, bool narrow)
+    private void Illustration(RunReward card, string tone, float width, bool compact, bool narrow)
     {
         _fold.gameObject.SetActive(!compact);
         _halo.gameObject.SetActive(!compact);
         _rays.gameObject.SetActive(!compact);
         _light.gameObject.SetActive(!compact);
-        _medal.gameObject.SetActive(!compact);
-        _sparks.gameObject.SetActive(!compact);
+        _medal.sprite = RewardArt.Get("Medal/" + tone);
+        _left.sprite = _right.sprite = RewardArt.Get("Wing/" + tone);
         if (compact)
         {
-            // The compact blank already includes the medal, divider and button.
             Put(_image, 95, 78.5f, 53.33f, 53.33f);
             return;
         }
@@ -228,11 +233,6 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         Put(_rays, mid, 156.5f, width * .92f, 265);
         Put(_halo, mid, 166, width * .54f, 254);
         Put(_light, mid, 152, width * .54f, 252);
-        int stars = (int)card.Rarity >= 3 ? 7 : 3;
-        _sparks.sprite = RewardArt.Get($"sparks/{stars}-{index + 1}");
-        Put(_sparks, mid, 156.5f, width * .92f, 265);
-        _medal.sprite = RewardArt.Get("Medal/" + tone);
-        Put(_medal, mid, 158, narrow ? 218 : 228, narrow ? 159.86f : 167.19f);
         float size = card.IsPath ? 111.72f : narrow ? 91.55f : 95.75f;
         Put(_image, mid, 158, size, size);
     }
@@ -296,62 +296,43 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         }
     }
 
-    private void Update()
+    private void Focus(bool active)
     {
-        if (!_reward || Time.time < _nextFrame || !_sparks.gameObject.activeSelf)
+        if (!_reward || _chosen || _muted)
         {
             return;
         }
-        _nextFrame = Time.time + 1f / 30;
-        float pulse = .5f + .5f * Mathf.Sin(Time.time * 2.7f + transform.GetSiblingIndex());
-        _sparks.color = new Color(1, 1, 1, .52f + .48f * pulse);
-        _image.transform.localScale = Vector3.one * (1 + pulse * .035f);
-    }
-
-    private void Focus(bool active)
-    {
-        if (_chosen)
+        if (_focused != active)
         {
-            return;
+            _focused = active;
+            _from = _lift;
+            _changed = Time.time;
         }
         _focus.enabled = active;
         _choice.sprite = RewardArt.Get(!active ? "Select/normal" : _pressed ? "Select/press" : "Select/hover");
-        _bg.rectTransform.anchoredPosition = _home + Vector2.up * (!active ? 0 : _pressed ? -2 : 5);
-        Tint(active ? _pressed ? 1.18f : 1.07f : 1);
-    }
-
-    private void Tint(float gain)
-    {
-        var color = new Color(gain, gain, gain, 1);
-        foreach (var graphic in GetComponentsInChildren<Graphic>(true))
-        {
-            graphic.canvasRenderer.SetColor(color);
-        }
     }
 
     internal void Confirm(BaseReward reward)
     {
         _chosen = reward == _reward;
+        _muted = !_chosen;
+        _focused = _pressed = false;
+        _lift = _from = 0;
         _focus.enabled = _chosen;
         _choice.sprite = RewardArt.Get(_chosen ? "Select/taken" : "Select/muted");
         _check.gameObject.SetActive(_chosen);
-        _bg.rectTransform.anchoredPosition = _home + Vector2.up * (_chosen ? 3 : 0);
-        Tint(_chosen ? 1 : .62f);
         if (_chosen)
         {
             _take.text = DataBook.Text("RewardCard.Taken", "Выбрано");
             _take.rectTransform.anchoredPosition += Vector2.right * 16;
-            _focus.color = AshArt.Mint;
         }
     }
 
     private void OnDisable()
     {
-        _pressed = false;
         if (_focus)
         {
-            _focus.enabled = false;
-            _bg.rectTransform.anchoredPosition = _home;
+            ResetMotion();
         }
     }
 
@@ -387,7 +368,8 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         if (_pressed)
         {
             _pressed = false;
-            Focus(_button.IsInteractable());
+            Focus(_button.IsInteractable() && EventSystem.current &&
+                EventSystem.current.currentSelectedGameObject == gameObject);
         }
     }
 

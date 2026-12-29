@@ -116,8 +116,9 @@ namespace Viking.Tests
             Assert.IsNotNull(GameObject.Find("Learned-guard2"));
             Damage(Hero, 1);
             var next = ((Component)position).GetComponentsInChildren<Transform>().Last(t => t.name == "ReceivedHit");
-            StringAssert.StartsWith("0 ", TalentLabel(next, "Number"));
-            Assert.AreEqual(before - 2, Read(Hero, "XP"));
+            StringAssert.Contains("−1", TalentLabel(next, "Number"));
+            Assert.AreEqual(before - 3, Read(Hero, "XP"));
+            Assert.AreEqual(1, Read(build, "Guard"));
         }
 
         [UnityTest]
@@ -132,9 +133,10 @@ namespace Viking.Tests
             Call(Hero, "NextStage", false);
             var plate = (RectTransform)GameObject.Find("TalentBar").transform;
             Assert.AreEqual(new Vector2(312, 170), plate.sizeDelta);
-            Assert.AreEqual("Ярость II", TalentLabel(plate, "Label"));
+            Assert.AreEqual("Боевой клич II", TalentLabel(plate, "Label"));
             var fury = plate.Find("Learned-fury2");
-            Assert.IsFalse(fury.Find("Remaining").gameObject.activeSelf);
+            Assert.AreEqual("1", TalentLabel(fury, "Remaining/Label"));
+            Assert.IsNotNull(GameObject.Find("BattleCry"));
             yield return Snapshot("forge-single");
 
             Call(build, "Upgrade", Enum.Parse(GameType("PathTalent"), "Support"));
@@ -166,7 +168,7 @@ namespace Viking.Tests
             yield return Snapshot("forge-eight");
             Call(build, "AddArmor", 1);
             Damage(Hero, 2);
-            foreach (var id in new[] { "fury2", "feat.Charge", "feat.Grit" })
+            foreach (var id in new[] { "feat.Charge", "feat.Grit" })
             {
                 var cell = plate.Find("Learned-" + id);
                 Assert.IsTrue(cell.Find("Remaining/Plus").gameObject.activeInHierarchy);
@@ -182,7 +184,7 @@ namespace Viking.Tests
             ExecuteEvents.Execute(guard.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
             Assert.AreEqual("slot_rim_hover", guard.Find("Rim").GetComponent<Image>().sprite.name);
             Assert.AreEqual("0", TalentLabel(guard, "Remaining/Label"));
-            Assert.AreEqual("slot_rim_ready", fury.Find("Rim").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("slot_rim_normal", fury.Find("Rim").GetComponent<Image>().sprite.name);
             var sheet = GameObject.Find("TalentPreview");
             Assert.IsNotNull(sheet);
             StringAssert.Contains("Стойкость", TalentLabel(sheet.transform, "Name"));

@@ -10,6 +10,27 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         [UnityTest]
+        public IEnumerator VikingPortraitTogglesDescriptionWithoutStartingRun()
+        {
+            SceneManager.LoadScene("Menu");
+            yield return Loaded("Menu");
+            PressVisibleButton("VikingPortrait");
+            yield return null;
+            CheckForgeDescription(GameObject.Find("VikingHint").transform);
+            Assert.AreEqual("Викинг", TreeText("VikingHint/Label"));
+            StringAssert.Contains("скучных подземелий", TreeText("VikingHint/Details"));
+            yield return Snapshot("viking-hint");
+            PressVisibleButton("ArcherLock");
+            Assert.IsNull(GameObject.Find("VikingHint"));
+            Assert.IsTrue(GameObject.Find("ArcherHint"));
+            PressVisibleButton("VikingPortrait");
+            Assert.IsNull(GameObject.Find("ArcherHint"));
+            PressVisibleButton("VikingPortrait");
+            Assert.IsNull(GameObject.Find("VikingHint"));
+            Assert.AreEqual("Menu", SceneManager.GetActiveScene().name);
+        }
+
+        [UnityTest]
         public IEnumerator ArcherSealTracksRescueProfileAndReset()
         {
             SceneManager.LoadScene("Menu");

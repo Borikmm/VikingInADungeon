@@ -145,7 +145,7 @@ internal static class LessonBook
         }
         if (Profile.HasRead("Danger"))
         {
-            lessons.Add(Topic("Danger", DataBook.Text("LessonBook.30", "Дальность атаки"), SagaArt.Actor(4), TacticsLesson.Danger));
+            lessons.Add(Topic("Danger", DataBook.Text("LessonBook.30", "Дальность атаки"), EnemyAlmanac.Illustration(EnemyType.archer), TacticsLesson.Danger));
         }
         if (Profile.HasRead("AxeThrow"))
         {

@@ -53,8 +53,8 @@ namespace Viking.Tests
             yield return Until(() => CanPress("LessonOK"), "range replay");
             var example = GameObject.Find("GuideCard/Example").transform;
             var tiles = example.GetComponentsInChildren<Image>().Where(tile => tile.name == "DangerTile").ToList();
-            Assert.AreEqual(10, tiles.Count);
-            Assert.IsNotNull(example.Find("Mage"));
+            Assert.AreEqual(6 * (int)GameType("DataBook").GetMethod("Int").Invoke(null, new object[] { "archer.range", 3 }), tiles.Count);
+            Assert.IsNotNull(example.Find("Archer"));
             Assert.IsFalse(example.Find("Cursor").GetComponent<Graphic>().raycastTarget);
             yield return Until(() => tiles.All(tile => tile.color.g < .7f), "highlight danger after pointer tap");
             yield return Snapshot("lessons-danger");
@@ -124,9 +124,7 @@ namespace Viking.Tests
             UnlockHub();
             yield return null;
             OpenMarketAfterDeath();
-            yield return Until(() => CanPress("SkipTour"), "hub arrival");
-            Click("SkipTour");
-            Click("ConfirmSkip");
+            yield return CloseHubIntro();
             yield return Until(() => CanPress("HubBack"), "hub lesson closed");
             var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
             Assert.AreEqual(true, Call(profile, "HasRead", "ShopLesson"));
@@ -170,7 +168,7 @@ namespace Viking.Tests
                 Assert.IsNull(GameObject.Find("LessonOK"));
                 Click("GuideNext");
             }
-            Assert.GreaterOrEqual(visits, 3);
+            Assert.AreEqual(1, visits, "Undeveloped plots do not reveal their lessons yet");
             Assert.IsTrue(CanPress("LessonOK"));
             Click("GuidePrevious");
             Assert.IsNull(GameObject.Find("LessonOK"));

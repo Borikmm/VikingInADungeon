@@ -226,7 +226,7 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                             throw new InvalidDataException(location + " — неизвестный талант.");
                         }
                         int level = Value(2, 1, Feats.Max(talent));
-                        Put(id + ".power" + level, Value(3, talent == Feat.Push ? -1 : 0, 999).ToString());
+                        Put(id + ".power" + level, Value(3, talent == Feat.Push ? -1 : talent == Feat.Gather ? 1 : 0, 999).ToString());
                         Put(id + ".uses" + level, Value(4, 0, 100).ToString());
                         Put(id + ".rarity" + level, Value(5, 1, 5).ToString());
                         if (!legacyTalents)
@@ -266,15 +266,15 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                         // Only talent rows have a substitution guide in M. Other card text stays in Тексты.xlsx.
                         if (!legacyTalents && !string.IsNullOrWhiteSpace(fields[12]))
                         {
-                            Description("card." + id + ".info", fields[10], fields[12].Contains("{0}") ? 1 : 0);
+                            Description("card." + id + ".info", fields[10], fields[12].Contains("{1}") ? 2 : fields[12].Contains("{0}") ? 1 : 0);
                         }
                         if (!string.IsNullOrWhiteSpace(fields[8]))
                         {
-                            Put(fields[8], Value(4, 1, 30).ToString());
+                            Put(fields[8], Value(4, 1, id.StartsWith("fury", StringComparison.Ordinal) ? 6 : 30).ToString());
                         }
                         if (!string.IsNullOrWhiteSpace(fields[9]))
                         {
-                            Put(fields[9], Value(5, 1, 30).ToString());
+                            Put(fields[9], Value(5, id.StartsWith("fury", StringComparison.Ordinal) ? 2 : 1, 30).ToString());
                         }
                         break;
                     case "Сердца":
@@ -339,11 +339,22 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
         if (rows.Keys.Any(key => key.StartsWith("feat.", StringComparison.Ordinal)
             && key.Contains(".rarity")))
         {
+            for (int rank = 1; rank <= RunBuild.MaxRank(HeroPath.Berserker, PathTalent.Attack); rank++)
+            {
+                foreach (string field in new[] { "guard", "hits", "range", "pull" })
+                {
+                    if (!rows.ContainsKey("berserker." + field + rank))
+                    {
+                        throw new InvalidDataException("Нет параметра Берсерка " + field + rank);
+                    }
+                }
+            }
             foreach (var feat in Feats.All)
             {
                 // The four path talents have dedicated parameter sets on «Новые таланты».
                 string[] fields = feat switch
                 {
+                    Feat.Grit => new[] { "power", "uses", "rarity", "cap" },
                     Feat.Lure => new[] { "arrows", "magic", "barrier", "rarity" },
                     Feat.Giant or Feat.Hunger => new[] { "step", "power", "cap", "rarity" },
                     _ => new[] { "power", "uses", "rarity" }

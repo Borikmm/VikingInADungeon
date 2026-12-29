@@ -71,11 +71,13 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
             "roll", 294, 80, Reroll);
         _reroll.gameObject.SetActive(false);
         CreateInspectButtons(shade);
+        _motion = new RewardStage(shade, Cards, banner, _eye, _reroll, _adButton);
         InitHandlers();
         BootStrap.EventBus.Register(this as IEventReceiver<PlayerChouseReward>);
     }
 
     private Image _tick;
+    private RewardStage _motion;
     private Button _eye;
     private bool _confirming;
     private Button _back;
@@ -125,9 +127,12 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     private Button ActionButton(string id, string label, string icon, float w, float h,
         UnityEngine.Events.UnityAction click)
     {
-        var background = RewardArt.Part(transform, id, icon == "eye" ? "Action/dark" : "Action/teal");
-        background.raycastTarget = true;
-        var button = background.gameObject.AddComponent<Button>();
+        var target = SagaHud.Image(transform, id, null);
+        target.color = Color.clear;
+        target.raycastTarget = true;
+        var background = RewardArt.Part(target.transform, "Face", icon == "eye" ? "Action/dark" : "Action/teal");
+        SagaMenu.Place(background.transform);
+        var button = target.gameObject.AddComponent<Button>();
         button.targetGraphic = background;
         button.onClick.AddListener(click);
         RewardArt.Part(background.transform, "Icon", "glyph/" + icon, 56, h / 2, 44, 44);
@@ -174,6 +179,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         _heading.transform.parent.gameObject.SetActive(!inspect);
         _rewardsGrid.gameObject.SetActive(!inspect);
         _adButton.gameObject.SetActive(!inspect && _hadAd);
+        _motion.Inspect(inspect);
     }
 
     private void InspectTree()
@@ -210,6 +216,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     private void OnDisable()
     {
         _confirming = false;
+        _motion?.Hide();
         if (Inspecting && EventSystem.current)
         {
             EventSystem.current.sendNavigationEvents = _canNavigate;
@@ -288,6 +295,8 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     protected void SetHeading(string title, string subtitle)
     {
         _heading.text = title;
+        _heading.rectTransform.anchoredPosition = new Vector2(452, subtitle.Length == 0 ? -82 : -60);
+        _subtitle.gameObject.SetActive(subtitle.Length != 0);
         _subtitle.text = subtitle;
         _subtitle.fontSizeMax = subtitle.Length > 42 ? 17 : 27;
     }
@@ -363,6 +372,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         }
         _spawnedCardsList.Clear();
         SetNavigation();
+        _motion.Deal(_cards);
     }
 
     private static (float Width, float Gap) CardSize(int count) =>
@@ -400,6 +410,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         At(_back.transform, 1437, 52.5f, 318, 97);
         At(_reroll.transform, 170, 61, 294, 80);
         At(_adButton.transform, 800, 856, 426, 70);
+        _motion?.Fit(scale, heal);
     }
 
     private static void PlaceCard(Transform target, int index, int count)
@@ -426,6 +437,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         {
             card.GetComponent<RewardCard>().Confirm(reward);
         }
+        _motion.Confirm();
         StartCoroutine(CommitChoice(reward));
     }
 
@@ -482,6 +494,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
 
     private void LateUpdate()
     {
+        _motion?.Tick();
         var events = EventSystem.current;
         var keys = Keyboard.current;
         if (Inspecting && !_lesson && keys != null && keys.escapeKey.wasPressedThisFrame)

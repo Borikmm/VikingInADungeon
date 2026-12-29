@@ -1,5 +1,5 @@
 'use strict';
-// UI-06 and UI-07. Run with --check to reproduce the three atlases in memory only.
+// UI-06 and UI-07. Run with --check to reproduce the atlases in memory only.
 // Dynamic text, icons, rank and ownership always come from Unity, never from the mock profiles.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -120,6 +120,39 @@ async function group(key, ids, width, height) {
     await sprite(key, await merge(width, height, layers));
 }
 
+// Keep moving parts separate. Only flatten layers that share the same transform.
+async function movingParts(layout) {
+    async function paint(key, parts, [x, y, w, h], tone, scale) {
+        const layers = await Promise.all(parts.map(async ({id, box: [left, top, width, height], mirror}) => ({
+            input: await sharp(path.join(kit, 'PNG', id.replace('{tone}', tone) + '.png'))
+                .flop(Boolean(mirror)).resize(width * 2, height * 2, {fit: 'fill'}).png().toBuffer(),
+            left: (left - x) * 2, top: (top - y) * 2
+        })));
+        await sprite(key, await merge(w * 2, h * 2, layers), scale);
+    }
+
+    const {header, compact, medal} = layout.sprites;
+    await paint('Header', header.parts.filter(p => p.id !== 'heading/axe'), [0, -10, 904, 155], '', .55);
+    await sprite('heading/axe', path.join(kit, 'PNG/heading/axe.png'), .55);
+    // The five rarity tones omit the Scout's jade path. Use every flag in the manifest.
+    const tones = Object.keys(layout.blankPixels).filter(key => key.startsWith('Flag/')).map(key => key.slice(5));
+    for (const tone of tones) {
+        await paint('Compact/' + tone, [...compact.parts, {id: 'rule/summary', box: [27, 157, 433, 1]}],
+            [0, 0, 487, 320], tone, .48);
+        await paint('Medal/' + tone, medal.parts.filter(p => !p.id.includes('wing')), [44, 4, 212, 212], tone, .38);
+        await paint('Wing/' + tone, medal.parts.filter(p => p.id.includes('wing') && !p.mirror),
+            [0, 20, 94, 122], tone, .38);
+    }
+
+    // One UI mesh uses a 4×4 grid of effects, including the original 4 px gutters.
+    const atlas = path.join(kit, 'Motion/Forge/Atlas.png');
+    const bytes = await sharp(atlas).resize(512, 512).png({palette: true, colours: 256, dither: 0}).toBuffer();
+    const file = path.join(resources, 'RewardFire.png');
+    const rect = {name: 'RewardFire', width: 512, height: 512, left: 0, top: 0, border: [0, 0, 0, 0]};
+    sheets.set(file, {bytes, meta: metadata(file + '.meta', [rect], 512)});
+    console.log('RewardFire 512x512', bytes.length, 'bytes');
+}
+
 async function build() {
     await group('tree/wood', ['tree/halo', 'tree/trunk', 'tree/boughs', 'tree/roots', 'tree/leaves-left',
         '!tree/boughs', '!tree/roots', 'tree/leaves-right', 'tree/lights'], 1030, 550);
@@ -140,18 +173,27 @@ async function build() {
     await pack('AshTree', 2048);
     assert.equal(queue.length, 0, 'Tree atlas overflow');
 
-    for (const key of Object.keys(data(kit, 'Layout.json').blankPixels)) {
-        if (key.startsWith('Tall/')) continue;
-        const scale = key.startsWith('Medal') ? .38 : key.startsWith('Flag') ? .47 :
-            key.startsWith('Compact') ? .48 : .55;
+    const layout = data(kit, 'Layout.json');
+    await movingParts(layout);
+    for (const key of Object.keys(layout.blankPixels)) {
+        if (/^(Tall\/|Compact\/|Medal\/|Header$)/.test(key)) continue;
+        const scale = key.startsWith('Flag') ? .47 : .55;
         await sprite(key, path.join(kit, 'Blanks', key + '.png'), scale);
     }
     for (const key of Object.keys(data(kit, 'Atlas.json').sprites)) {
-        if (!/^(sparks|glyph|type|category|rays|halo|fold)\//.test(key) &&
+        if (!/^(glyph|type|category|rays|halo|fold)\//.test(key) &&
             !['light/bloom', 'label/portrait', 'tier/path', 'tier/star', 'window/shade'].includes(key)) continue;
-        const scale = key === 'window/shade' ? .06 : key.startsWith('sparks/') ? .37 :
+        const scale = key === 'window/shade' ? .06 :
             /^(rays|halo|fold)\//.test(key) ? .19 : .62;
         await sprite(key, path.join(kit, 'PNG', key + '.png'), scale);
+    }
+    const exported = new Set(queue.map(piece => piece.name));
+    for (const key of Object.keys(layout.blankPixels).filter(name => name.startsWith('Tall/'))) {
+        const tone = key.slice(5);
+        for (const id of ['Flag', 'Compact', 'Medal', 'Wing', 'Ribbon', 'rays', 'halo', 'fold']) {
+            assert(exported.has(id + '_' + tone), 'Missing card sprite ' + id + '/' + tone);
+        }
+        if (tone !== 'grey') assert(exported.has('Scope_' + tone), 'Missing path label ' + tone);
     }
     // Existing heart, quest and lesson effects. Render the old vector source without writing obsolete cards.
     const {loot} = require(path.join(concepts, 'Interface10/reward-plates.cjs'));
@@ -161,7 +203,10 @@ async function build() {
     ]) {
         await sprite(key, await sharp(legacy).extract({left, top, width, height}).png().toBuffer());
     }
+    const marks = queue.filter(piece => /^(glyph|category|type|tier)_/.test(piece.name));
+    queue = queue.filter(piece => !marks.includes(piece));
     await pack('RewardStyles', 2048);
+    queue.push(...marks);
     await pack('RewardMarks', 1024);
     assert.equal(queue.length, 0, 'Reward atlas overflow');
     for (const [file, {bytes, meta}] of sheets) {

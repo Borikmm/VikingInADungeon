@@ -42,18 +42,21 @@ namespace Viking.Tests
             yield return Snapshot("hub-first-visit");
             PressVisibleButton("VisitHub");
             yield return Loaded("Menu");
-            yield return Until(() => CanPress("SkipTour"), "existing tour");
+            yield return Until(() => CanPress("GuideContinue"), "hub arrival");
             Assert.IsFalse((bool)Read(ExpeditionState(), "HubIntroduction"));
         }
 
         [UnityTest]
-        public IEnumerator RestartWithEnoughGoldWaitsForDefeatBeforeUnlockingHub()
+        public IEnumerator RestartShowsTheTallyAndOpensTheHubWhenRunesReachTheThreshold()
         {
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
             var first = Find("MSManager");
             Click("Pause");
             yield return null; // The active canvas must register Restart with GraphicRaycaster.
             PressVisibleButton("PausePanel/Restart");
+            yield return Until(() => CanPress("GameOverPanel/Button"), "first tally");
+            Assert.IsNotNull(GameObject.Find("LootSummary"));
+            Click("GameOverPanel/Button");
             yield return Until(() => Find("MSManager") != first && Map && Hero, "restart with hub locked");
             yield return Ready();
             Assert.AreEqual(1, JourneyValue("CurrentFloor"));
@@ -64,30 +67,28 @@ namespace Viking.Tests
             state.GetType().GetField("RunesGathered").SetValue(state, 1);
             Click("Pause");
             yield return null;
-            var previous = Find("MSManager");
             PressVisibleButton("PausePanel/Restart");
-            yield return Until(() => Find("MSManager") != previous && Map && Hero, "restart before first defeat");
-            yield return Ready();
+            yield return Until(() => CanPress("HubContinue"), "earned hub after restart");
             Assert.AreEqual(500, ExpeditionValue("Gold"));
-            Assert.AreEqual(1, JourneyValue("CurrentFloor"));
-            Assert.AreEqual(false, JourneyValue("Unlocked"));
+            StringAssert.EndsWith("+500", TreeText("LootSummary"));
+            Assert.IsTrue((bool)JourneyValue("Unlocked"));
             Assert.AreEqual(0, Read(state, "RunesGathered"));
             Assert.AreEqual(0, Read(Read(state, "Income"), "Other"));
-            Damage(Hero, 999);
-            yield return Until(() => CanPress("HubContinue"), "earned hub after defeat");
+            Assert.AreEqual(2, Read(Read(HubPack, "Stats"), "Restarts"));
+            Assert.AreEqual(0, Read(Read(HubPack, "Stats"), "Defeats"));
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
-            yield return Until(() => CanPress("SkipTour"), "interrupted introduction resumes");
+            yield return Until(() => CanPress("GuideContinue"), "interrupted introduction resumes");
         }
 
         [UnityTest]
-        public IEnumerator RestartFromAPassageWearsBothEquippedItemsOnceAndKeepsInsurance()
+        public IEnumerator RestartFromAPassageWarnsBeforeLosingSuppliesAndWearsEquippedItemsOnce()
         {
             yield return LoadAtHall(21);
             PrepareBuiltHub();
             GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 900 });
             var expedition = GameType("Expedition");
-            foreach (var id in new[] { "axe1", "skin1", "insurance" })
+            foreach (var id in new[] { "axe1", "skin1", "bomb" })
             {
                 var item = expedition.GetMethod("Item").Invoke(null, new object[] { id });
                 Assert.IsTrue((bool)expedition.GetMethod("Buy").Invoke(null, new[] { item }));
@@ -99,6 +100,21 @@ namespace Viking.Tests
             Assert.AreEqual(21, JourneyValue("CurrentFloor"));
             Click("Pause");
             Click("PausePanel/Restart");
+            yield return Until(() => CanPress("ConfirmRestart"), "restart warning");
+            StringAssert.Contains("Припасы", TreeText("RestartPrompt/Panel/Warning"));
+            yield return Snapshot("restart-prompt");
+            DragOutOfHubDialog("ConfirmRestart", "RestartPrompt");
+            Click("CancelRestart");
+            yield return null;
+            Assert.IsTrue(CanPress("PausePanel/Restart"));
+            Assert.AreEqual(0, Read(Read(HubPack, "Stats"), "Restarts"));
+            Assert.AreEqual("bomb", Read(((IList)ExpeditionValue("Bag"))[0], "Id"));
+            Click("PausePanel/Restart");
+            Click("ConfirmRestart");
+            yield return Until(() => CanPress("VisitHub"), "settle restart");
+            StringAssert.Contains("Припасы", TreeText("GameOverPanel/GearOutcome"));
+            Assert.IsNull(Read(ExpeditionState(), "Passage"));
+            Click("VisitHub");
             yield return Loaded("Menu");
             Assert.IsTrue(CanPress("HubBack"));
             Assert.AreEqual(1, JourneyValue("NextFloor"));
@@ -109,7 +125,9 @@ namespace Viking.Tests
                 var item = ExpeditionValue(slot);
                 Assert.AreEqual((int)Read(item, "Life") - 1, expedition.GetMethod("Durability").Invoke(null, new[] { item }));
             }
-            Assert.AreEqual("insurance", Read(((IList)ExpeditionValue("Bag"))[0], "Id"));
+            Assert.IsEmpty((IList)ExpeditionValue("Bag"));
+            CollectionAssert.DoesNotContain((IList)Read(HubPack, "Stock"), "bomb");
+            Assert.AreEqual(1, Read(Read(HubPack, "Stats"), "Restarts"));
             Click("HubBack");
             yield return null;
             Assert.IsFalse(CanPress("OpenHub"));
@@ -268,6 +286,7 @@ namespace Viking.Tests
             PressVisibleButton("VikingTemple");
             yield return Until(() => CanPress("Construct"), "reach the temple");
             PressVisibleButton("Construct");
+            yield return CloseBuildingLesson("Храм викингов");
             Assert.AreEqual("TempleStages0", SpriteName("Counter/Temple"));
             Assert.AreEqual(9300, ExpeditionValue("Gold"));
             yield return null;
@@ -368,7 +387,7 @@ namespace Viking.Tests
             Assert.AreEqual(252, ((RectTransform)cards[4].transform).anchoredPosition.x);
             foreach (var card in cards)
             {
-                Assert.AreEqual("Разовая", TalentLabel(card.transform, "TalentLabel/Caption"));
+                Assert.AreEqual("Разовая", TalentLabel(card.transform, "Visual/TalentLabel/Caption"));
                 Assert.IsNotEmpty(RenderedRewardText(card));
             }
             Assert.IsFalse(CanPress("Reroll"), "An exhausted deck cannot offer another reward");
@@ -401,6 +420,7 @@ namespace Viking.Tests
             Assert.IsFalse(CanPress("RaiseTemple"));
             yield return Until(() => CanPress("Construct"), "automatic approach to the temple");
             PressVisibleButton("Construct");
+            yield return CloseBuildingLesson("Храм викингов");
             yield return null;
             yield return Snapshot("temple");
             PressVisibleButton("Gift-1");
@@ -436,14 +456,14 @@ namespace Viking.Tests
             var cards = RewardButtons();
             Assert.AreEqual(6, cards.Length);
             Assert.AreEqual("roger", Read(RewardOf(cards[5]), "Id"));
-            Assert.AreEqual("Усиление", TalentLabel(cards[5].transform, "TalentLabel/Caption"));
+            Assert.AreEqual("Усиление", TalentLabel(cards[5].transform, "Visual/TalentLabel/Caption"));
             Assert.AreSame(cards[5], cards[2].navigation.selectOnDown);
             Assert.AreSame(cards[1], cards[4].navigation.selectOnUp);
             foreach (var card in cards)
             {
                 Assert.IsNotEmpty(RenderedRewardText(card));
             }
-            Assert.GreaterOrEqual(cards.Count(card => card.transform.Find("TalentSeal").gameObject.activeSelf), 3);
+            Assert.GreaterOrEqual(cards.Count(card => card.transform.Find("Visual/TalentSeal").gameObject.activeSelf), 3);
             CheckHandFits((Component)Read(Find("MSManager"), "rewardsManager"), cards);
             yield return Snapshot("temple-six-cards");
         }

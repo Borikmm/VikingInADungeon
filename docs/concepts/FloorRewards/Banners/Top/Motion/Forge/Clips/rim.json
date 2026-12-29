@@ -1,0 +1,23 @@
+{
+  "id": "rim",
+  "name": "Огоньки по шву",
+  "group": "Ожидание",
+  "anchor": "card.edge",
+  "preview": {
+    "start": 1.25,
+    "at": 1.78,
+    "end": 4.52
+  },
+  "description": "Два огонька с короткими хвостами обходят шов по длине контура.",
+  "textures": [
+    "trail",
+    "star",
+    "glow-heat"
+  ],
+  "cyclesPerSecond": 0.235,
+  "count": 2,
+  "phaseStep": 0.27,
+  "tailFraction": 0.055,
+  "segments": 11,
+  "sheets": []
+}

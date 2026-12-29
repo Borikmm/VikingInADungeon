@@ -135,7 +135,7 @@ class EditorTests(unittest.TestCase):
             if isinstance(value, str):
                 length = len(value.encode("utf-16-le")) // 2
                 changes[key] = value + "я" * (field["max"] - length)
-        self.assertEqual(len(changes), 206)
+        self.assertEqual(len(changes), 209)
         body = json.dumps({"version": self.version, "changes": changes}).encode("ascii")
         self.assertLessEqual(len(body), server.LIMIT)
         status, saved = self.request("POST", body=body, headers=self.headers)

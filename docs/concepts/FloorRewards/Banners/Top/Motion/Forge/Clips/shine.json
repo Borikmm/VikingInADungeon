@@ -1,0 +1,24 @@
+{
+  "id": "shine",
+  "name": "Блик кнопки",
+  "group": "Появление",
+  "anchor": "card.cta",
+  "preview": {
+    "start": 0.64,
+    "at": 1.05,
+    "end": 1.78
+  },
+  "description": "Один блик при посадке, наведении и подтверждении. Ограничен формой кнопки.",
+  "textures": [
+    "sweep"
+  ],
+  "events": [
+    "land",
+    "hover",
+    "confirm"
+  ],
+  "delay": [0.17,0,0],
+  "duration": [0.7,0.64,0.68],
+  "alpha": [0.49,0.57,0.9],
+  "sheets": []
+}

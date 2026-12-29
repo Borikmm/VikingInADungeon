@@ -25,6 +25,10 @@ namespace VikingInADungeon.Tests
         [TestCase("Intercept", "1/1 1/2 2/2 3/3")]
         [TestCase("Split", "2/1 2/2 3/2 4/3")]
         [TestCase("Charge", "1/0 2/0 3/0 4/0")]
+        [TestCase("Grit", "1/0 1/0 1/0")]
+        [TestCase("Press", "1/0 2/0 3/0 0/0")]
+        [TestCase("Gather", "1/1 2/2 2/3")]
+        [TestCase("Overflow", "1/1 1/2 2/2")]
         [TestCase("Wall", "2/0 3/0 4/0 5/0")]
         [TestCase("Roll", "1/1 1/2 2/3")]
         [TestCase("Call", "0/1 0/2 1/2")]
@@ -32,7 +36,6 @@ namespace VikingInADungeon.Tests
         [TestCase("Hunger", "1/0 1/0")]
         [TestCase("Rest", "1/1 2/1 3/1")]
         [TestCase("Chase", "1/1 1/2 1/3 1/4")]
-        [TestCase("Stock", "1/1 2/1 3/1")]
         [TestCase("Chips", "1/1 2/1 3/2")]
         [TestCase("Bounce", "1/2 2/2 3/3")]
         [TestCase("Push", "0/1 1/1 1/2 -1/2")]
@@ -56,6 +59,22 @@ namespace VikingInADungeon.Tests
                 Assert.AreEqual(uses == 0 ? int.MaxValue : uses, Call(copy, "Remaining", feat));
             }
             Assert.IsFalse((bool)Call(_skills, "Learn", feat));
+        }
+
+        [Test]
+        public void StockUsesThePowerAndChargesImportedFromTheCurrentWorkbook()
+        {
+            var read = Game("DataBook").GetMethod("Int", BindingFlags.Static | BindingFlags.Public);
+            int Value(string key, int rank) => (int)read.Invoke(null, new object[] { "feat.Stock." + key + rank, -1 });
+            var tiers = new string[3];
+            for (int i = 1; i <= tiers.Length; i++)
+            {
+                int power = Value("power", i), uses = Value("uses", i);
+                Assert.That(power, Is.InRange(0, 999));
+                Assert.That(uses, Is.InRange(0, 100));
+                tiers[i-1] = $"{power}/{uses}";
+            }
+            PowerAndChargesSurviveOnlyAsRanks("Stock", string.Join(" ", tiers));
         }
 
         [TestCase("Guardian", 2, 2)]
@@ -107,7 +126,7 @@ namespace VikingInADungeon.Tests
             {
                 Assert.AreEqual(0, Call(_skills, "Rank", Feat(added)));
             }
-            Assert.AreEqual(path == "Guardian", Call(_hero, "CanUpgrade", Enum.Parse(Game("PathTalent"), "Support")));
+            Assert.AreEqual(path is "Guardian" or "Berserker", Call(_hero, "CanUpgrade", Enum.Parse(Game("PathTalent"), "Support")));
         }
 
         [Test]
@@ -220,31 +239,61 @@ namespace VikingInADungeon.Tests
             }
         }
 
-        [TestCase(1, 1)]
-        [TestCase(2, 0)]
-        public void GuardAppliesToOneDoubledHitBeforeArmorThenReturnsOnDescent(int rank, int blueLost)
+        [TestCase(1, 1, 1)]
+        [TestCase(2, 2, 1)]
+        [TestCase(3, 2, 2)]
+        [TestCase(4, 3, 3)]
+        public void GuardProtectsFirstHitsAfterDoublingAndResets(int rank, int hits, int reduction)
         {
             Call(_hero, "Choose", Enum.Parse(Game("HeroPath"), "Berserker"));
             for (int i = 0; i < rank; i++)
-            {
                 Call(_hero, "Upgrade", Enum.Parse(Game("PathTalent"), "Support"));
-            }
             int Read(string name) => (int)Game("RunBuild").GetProperty(name, Instance).GetValue(_hero);
             var empty = Enum.Parse(Game("FloorBonus"), "None");
             Call(_hero, "Descend", false, empty);
-            Call(_hero, "AddArmor", 1);
             Assert.AreEqual(0, Call(_hero, "TakeHit", 0));
-            Assert.AreEqual(rank, Read("Guard"));
-            Assert.AreEqual(0, Call(_hero, "TakeHit", 1));
-            Assert.AreEqual(2, Read("Incoming"));
-            Assert.AreEqual(0, Read("Guard"));
-            Assert.AreEqual(1 - blueLost, Read("Ward"));
-            Assert.AreEqual(1 + blueLost, Call(_hero, "TakeHit", 1));
-            Call(_hero, "Descend", false, empty);
-            Assert.AreEqual(rank, Read("Guard"));
             Assert.AreEqual(2, Call(_hero, "ResolveHazard", 1, false));
-            Assert.AreEqual(rank, Read("Guard"), "Ice and chandeliers are not enemy hits");
-            Assert.AreEqual(2 - rank, Call(_hero, "TakeHit", 1));
+            Assert.AreEqual(hits, Read("Guard"));
+            for (int i = 0; i < hits; i++)
+                Assert.AreEqual(4 - reduction, Call(_hero, "TakeHit", 2));
+            Assert.AreEqual(0, Read("Guard"));
+            Assert.AreEqual(4, Call(_hero, "TakeHit", 2));
+            Call(_hero, "Descend", false, empty);
+            Assert.AreEqual(hits, Read("Guard"));
+            Call(_hero, "AddArmor", 1);
+            Assert.AreEqual(0, Call(_hero, "TakeHit", 1));
+            Assert.AreEqual(reduction >= 2 ? 1 : 0, Read("Ward"));
+        }
+
+        [TestCase(1, 4)]
+        [TestCase(2, 6)]
+        [TestCase(3, 10)]
+        public void GritStacksOnlyRedLossAndWaitsForAnArmedSwing(int rank, int cap)
+        {
+            Call(_hero, "Choose", Enum.Parse(Game("HeroPath"), "Berserker"));
+            for (int i = 0; i < rank; ++i) Call(_skills, "Learn", Feat("Grit"));
+            Call(_hero, "AddArmor", 2);
+            Call(_hero, "TakeHit", 1);
+            Assert.AreEqual(2, Call(_hero, "PreviewAttack", 1, true));
+            for (int i = 1; i <= 6; i++)
+            {
+                Call(_hero, "TakeHit", 1);
+                Assert.AreEqual(2 + Math.Min(cap, 2 * i), Call(_hero, "PreviewAttack", 1, true));
+            }
+            Assert.AreEqual(3, Call(_hero, "Throw", 2));
+            Assert.AreEqual(1, Call(_hero, "Attack", 1, false));
+            Assert.AreEqual(2 + cap, Call(_hero, "Attack", 1, true));
+            Assert.AreEqual(2, Call(_hero, "Attack", 1, true));
+        }
+
+        [Test]
+        public void LegacyFourthOverflowIsClampedAndNoLongerOffered()
+        {
+            var ranks = (int[])Game("RunSkills").GetField("Ranks").GetValue(_skills);
+            ranks[Convert.ToInt32(Feat("Overflow"))] = 4;
+            Assert.AreEqual(3, Call(_skills, "Rank", Feat("Overflow")));
+            Assert.AreEqual(false, Call(_skills, "CanLearn", Feat("Overflow")));
+            Assert.AreEqual(3, Call(Call(_skills, "Copy"), "Rank", Feat("Overflow")));
         }
 
         [Test]
@@ -255,7 +304,9 @@ namespace VikingInADungeon.Tests
             {
                 Call(_skills, "Learn", Feat(id));
             }
-            bool Flag(string key) => (bool)_skills.GetType().GetField(key, Instance).GetValue(_skills);
+            bool Flag(string key) => key == "Grit"
+                ? (bool)_skills.GetType().GetProperty(key, Instance).GetValue(_skills)
+                : (bool)_skills.GetType().GetField(key, Instance).GetValue(_skills);
             Call(_hero, "AddArmor", 1);
             Assert.AreEqual(0, Call(_hero, "ResolveHit", 1, true));
             Assert.IsTrue(Flag("Charged") && Flag("Covered") && !Flag("Grit"));
@@ -264,7 +315,7 @@ namespace VikingInADungeon.Tests
             Assert.IsTrue(Flag("Grit") && !Flag("Covered"));
             Assert.AreEqual(1, Call(_hero, "PreviewAttack", 1, false), "Fists ignore both prepared effects");
             Assert.AreEqual(4, Call(_hero, "PreviewThrow", 2), "A throw uses Charge without Grit");
-            Assert.AreEqual(4, Call(_hero, "PreviewAttack", 1, true), "The swing combines Charge and Grit");
+            Assert.AreEqual(6, Call(_hero, "PreviewAttack", 1, true), "The swing combines Charge and three lost hearts");
             Assert.IsTrue(Flag("Charged") && Flag("Grit"), "A preview never spends an effect");
             Call(_hero, "Descend", false, Enum.Parse(Game("FloorBonus"), "None"));
             Assert.IsFalse(Flag("Grit") || Flag("Charged") || Flag("Covered"));

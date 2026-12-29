@@ -115,15 +115,30 @@ public class MenuManager : MonoBehaviour
         CommitStart();
     }
 
-    private static void CommitStart()
+    private void CommitStart()
     {
-        var pack = BootStrap.GameInfoManager.Pack;
-        var journey = pack.Journey;
+        var journey = BootStrap.GameInfoManager.Pack.Journey;
         if (journey.Passage != null)
         {
-            pack.Stats.Restarts++;
-            pack.WearEquipped();
-            pack.SettleRunes(journey.RunesGathered);
+            Transform canvas = _classManager.transform.parent;
+            var selected = BootStrap.GameInfoManager.PlayerClassNow;
+            Campaign.PrepareHero();
+            ExpeditionBar.ConfirmRestart(canvas, () =>
+            {
+                if (journey.Passage == null) return;
+                int floor = journey.Passage.Floor;
+                // The post-boss passage points ahead. Its next floor has not been entered yet.
+                if (!journey.InProgress && Campaign.IsBoss(floor - 1)) floor--;
+                string outcome = ExpeditionBar.LossSummary();
+                var income = Campaign.End(defeated: true, restart: true);
+                _classManager.gameObject.SetActive(false);
+                HallWelcome.RestartResult(canvas, floor, income, outcome, () =>
+                {
+                    BootStrap.GameInfoManager.PlayerClassNow = selected;
+                    Depart();
+                });
+            });
+            return;
         }
         journey.Start(1);
         Expedition.Save();

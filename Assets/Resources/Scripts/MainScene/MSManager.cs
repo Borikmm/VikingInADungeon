@@ -61,7 +61,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         loop.InitPlayer(_player);
         _overlay.gameObject.SetActive(false);
         SagaHud.Game(this, _player, _gameOverPanel);
-        _bag = ExpeditionBar.Create(this, _player, _gameOverPanel);
+        _bag = ExpeditionBar.Create(_player, _gameOverPanel);
         _guidance = map.gameObject.AddComponent<RunGuidance>();
     }
 
@@ -126,23 +126,24 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         {
             return;
         }
-        _changingFloor = true;
-        if (!_ended)
+        if (!_ended && _bag)
         {
-            // One wear per equipped item. Restarting after defeat has already settled the gear.
-            _ended = true;
-            _checkpoint?.Stop();
-            BootStrap.GameInfoManager.Pack.Stats.Restarts++;
-            BootStrap.GameInfoManager.Pack.WearEquipped();
-            Campaign.End();
-            if (Campaign.Unlocked)
+            ExpeditionBar.ConfirmRestart(_gameOverPanel.transform.parent, () =>
             {
-                MenuManager.ReturnToHub = true;
-                ExitInMenu();
-                return;
-            }
+                if (_ended || _changingFloor) return;
+                _ended = true;
+                var pause = _gameOverPanel.transform.parent.Find("PausePanel");
+                if (pause) pause.gameObject.SetActive(false);
+                BootStrap.EventBus.Raise(new CanNotAction());
+                map.Presenter.ClearPlayerMove();
+                Settle(restart: true);
+            });
+            return;
         }
-        else if (_player && _player.XP <= 0 && Fellowship.Recruited(1))
+
+        // Retry on the result screen must never settle the same expedition twice.
+        _changingFloor = true;
+        if (_ended && Fellowship.Recruited(1))
         {
             MenuManager.ChooseHeroAfterDefeat = true;
             ExitInMenu();
@@ -216,17 +217,15 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             _ended = false;
             _player.Revive();
             SaveTurn(true);
-        }, Settle);
+        }, () => Settle());
     }
 
-    private void Settle()
+    private void Settle(bool restart = false)
     {
         _checkpoint?.Stop();
-        bool won = _player.XP > 0;
-        var income = Campaign.End(!won);
-        var stats = BootStrap.GameInfoManager.Pack.Stats;
-        if (!won) stats.Defeats++;
-        bool insured = Expedition.Finish(won);
+        bool won = !restart && _player.XP > 0;
+        string outcome = won ? null : ExpeditionBar.LossSummary();
+        var income = Campaign.End(!won, restart);
         _bag.gameObject.SetActive(false);
         if (_player.XP <= 0)
         {
@@ -236,18 +235,18 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             {
                 if (!this || !music || music != BootStrap.MusicManager) return;
                 music.PlaySound("DefeatSong", oneSound: true);
-                ShowResult(insured, won, income);
+                ShowResult(won, income, outcome);
             });
             return;
         }
-        ShowResult(insured, won, income);
+        ShowResult(won, income, outcome);
     }
 
-    private void ShowResult(bool insured, bool won, RunIncome income)
+    private void ShowResult(bool won, RunIncome income, string outcome = null)
     {
         _gameOverPanel.transform.SetAsLastSibling();
         _gameOverPanel.SetActive(true);
-        _bag.Finish(insured, won, income);
+        ExpeditionBar.Finish(_gameOverPanel.transform, _stage, income, outcome, won ? this : null);
         var group = _gameOverPanel.GetComponent<CanvasGroup>();
         group.DOFade(1, 0.25f).SetLink(_gameOverPanel);
     }
@@ -267,7 +266,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _overlay.gameObject.SetActive(true);
         _overlay.enabled = true;
         _overlay.color = new Color(0, 0, 0, 0);
-        await _overlay.DOFade(1, 0.18f).AsyncWaitForCompletion();
+        await _overlay.DOFade(1, 0.18f).SetLink(gameObject).AsyncWaitForCompletion();
         if (!this)
         {
             return;
@@ -286,7 +285,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _player.NextStage(Campaign.IsBoss(_stage));
         map.Skip = false;
         EffectsManager.CanWinter = true;
-        await _overlay.DOFade(0, 0.18f).AsyncWaitForCompletion();
+        await _overlay.DOFade(0, 0.18f).SetLink(gameObject).AsyncWaitForCompletion();
         if (!this)
         {
             return;
@@ -450,7 +449,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         {
             _bag.gameObject.SetActive(false);
             _changingFloor = false;
-            ShowResult(false, true, income);
+            ShowResult(true, income);
             return;
         }
         ExitInMenu();
@@ -476,7 +475,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     public void VisitHub()
     {
-        if (!_ended || !_player || _player.XP > 0 || !Campaign.Unlocked)
+        if (!_ended || _changingFloor || !_gameOverPanel.activeSelf || !Campaign.Unlocked)
         {
             return;
         }

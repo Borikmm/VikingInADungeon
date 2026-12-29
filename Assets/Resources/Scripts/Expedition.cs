@@ -5,7 +5,7 @@ using UnityEngine;
 
 public enum GearKind
 {
-    Skin, Axe, Insurance, Bomb, Immunity, Power, Armor, Slot
+    Skin, Axe, Bomb = 3, Immunity, Power, Armor, Slot
 }
 
 public sealed class GearItem
@@ -196,8 +196,7 @@ public sealed class ExpeditionPack
         {
             Axe = Axe == item.Id ? null : item.Id;
         }
-        else if (Bag.Count < Slots && Stock.Count(id => id == item.Id) > Bag.Count(id => id == item.Id) &&
-            (item.Kind != GearKind.Insurance || !Bag.Contains(item.Id)))
+        else if (Bag.Count < Slots && Stock.Count(id => id == item.Id) > Bag.Count(id => id == item.Id))
         {
             Bag.Add(item.Id);
         }
@@ -223,38 +222,29 @@ public sealed class ExpeditionPack
         return true;
     }
 
-    internal void WearEquipped()
+    public void Finish(bool won)
     {
-        Skin = Resolve(Skin, true);
-        Axe = Resolve(Axe, true);
-    }
-
-    public bool Finish(bool won)
-    {
-        bool insured = !won && Take(Bag.IndexOf("insurance"), true);
-        if (!won && !insured)
+        if (!won)
         {
-            // Lost provisions were never used by the hero.
-            foreach (var id in Bag) Stock.Remove(id);
+            // Abandoned supplies are lost without counting as items used in combat.
+            foreach (var id in Bag)
+            {
+                Stock.Remove(id);
+            }
             Bag.Clear();
-            Skin = Resolve(Skin, false);
-            Axe = Resolve(Axe, false);
         }
-        else
-        {
-            WearEquipped();
-        }
-        return insured;
+        Skin = Resolve(Skin);
+        Axe = Resolve(Axe);
     }
 
-    private string Resolve(string id, bool keepGear)
+    private string Resolve(string id)
     {
         var item = Expedition.Item(id);
         if (item == null)
         {
             return null;
         }
-        if (keepGear && Life(item) > 1)
+        if (Life(item) > 1)
         {
             Wear.Add(id);
             return id;
@@ -317,13 +307,6 @@ public static class Expedition
         Save(true);
     }
 
-    public static bool Finish(bool won)
-    {
-        bool insured = Pack.Finish(won);
-        Save(true);
-        return insured;
-    }
-
     internal static bool Save(bool changed = true)
     {
         if (changed && !RunCheckpoint.DeferSave())
@@ -357,7 +340,6 @@ public static class Expedition
             new GearItem("axe3", DataBook.Text("Expedition.29", "Клык зимы"), DataBook.Text("Expedition.30", "На стали искрится иней."), GearKind.Axe, 564, 3, 3, 4),
             new GearItem("axe4", DataBook.Text("Expedition.31", "Жар горы"), DataBook.Text("Expedition.32", "Гномы ковали его в сердце вулкана."), GearKind.Axe, 1008, 4, 4, 5),
             new GearItem("axe5", DataBook.Text("Expedition.33", "Звездопад"), DataBook.Text("Expedition.34", "Золотые руны сияют даже в темноте."), GearKind.Axe, 1560, 5, 5, 8),
-            new GearItem("insurance", DataBook.Text("Expedition.11", "Страховка"), DataBook.Text("Expedition.12", "При поражении спасает припасы. Оружие и доспехи теряют по 1 прочности и ломаются при 0."), GearKind.Insurance, 72),
             new GearItem("bomb", DataBook.Text("Expedition.13", "Бомба"), DataBook.Format("Expedition.14", $"Взрывается вокруг врага. Радиус — {radius}."), GearKind.Bomb, 34, 3),
             new GearItem("immunity", DataBook.Text("Expedition.15", "Бессмертие"), DataBook.Text("Expedition.16", "Не получаешь урон."), GearKind.Immunity, 58, 3),
             new GearItem("power", DataBook.Text("Expedition.17", "Сила"), DataBook.Format("Expedition.18", $"Усиливает атаки на {damage} хода."), GearKind.Power, 28, 2),

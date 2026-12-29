@@ -21,7 +21,19 @@ public sealed class RunSkills
     public int GiantHealth, HungerDamage;
     [NonSerialized] private int[] _spent;
     [NonSerialized] internal bool Charged;
-    [NonSerialized] internal bool Grit;
+    [NonSerialized] internal int GritPower;
+    internal bool Grit => GritPower > 0;
+
+    internal void Wound(int hearts)
+    {
+        int rank = Rank(Feat.Grit);
+        if (rank == 0 || hearts <= 0) return;
+        int cap = Feats.Cap(Feat.Grit, rank);
+        if (GritPower < cap && Spend(Feat.Grit))
+        {
+            GritPower = (int)Math.Min(cap, GritPower + (long)hearts * Power(Feat.Grit));
+        }
+    }
     [NonSerialized] internal bool Covered;
     [NonSerialized] internal bool BonusStep;
     [NonSerialized] internal bool HasRune;
@@ -162,6 +174,7 @@ public sealed class RunSkills
     internal void OnFloor()
     {
         _spent = null;
-        Killed = Charged = Grit = Covered = HasRune = BonusStep = false;
+        GritPower = 0;
+        Killed = Charged = Covered = HasRune = BonusStep = false;
     }
 }

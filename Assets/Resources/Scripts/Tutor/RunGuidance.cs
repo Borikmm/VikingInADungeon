@@ -27,6 +27,7 @@ public sealed class RunGuidance : MonoBehaviour
     private bool _closing;
     private bool _onBoard;
     private bool _pendingPath;
+    private bool _pendingRange;
     private bool _armorExplained;
     private string _key;
 
@@ -173,11 +174,17 @@ public sealed class RunGuidance : MonoBehaviour
         RefreshClass();
         _player.RefreshStatus();
         bool direct = DeveloperMode.TakeDirectStart();
+        _pendingRange = false;
         foreach (var actor in _map.entitiesOnMap)
         {
             if (actor is Enemy enemy)
             {
                 var type = enemy is DungeonBoss ? EnemyType.Boss : enemy.Type;
+                // An interrupted introduction can leave an almanac record without the range lesson.
+                if (!direct && type == EnemyType.archer && NeedsLesson("Danger"))
+                {
+                    _pendingRange = true;
+                }
                 if (Profile.HasEncountered(type)) continue;
                 Profile.RecordEncounter(type);
                 if (direct) continue;
@@ -208,11 +215,6 @@ public sealed class RunGuidance : MonoBehaviour
                 return;
             }
         }
-        if (floor == 2 && NeedsLesson("Danger"))
-        {
-            TeachRange();
-            return;
-        }
         // The basic Viking already has a playable introduction. His card remains
         // available from the portrait, and opens automatically on explicit selection.
         bool chosenHero = floor == 1 && (_player is PlayerArcher ||
@@ -242,6 +244,12 @@ public sealed class RunGuidance : MonoBehaviour
         }
         if (!HasPendingEncounter)
         {
+            if (_pendingRange)
+            {
+                _pendingRange = false;
+                TeachRange();
+                return;
+            }
             TryTeachArmor();
             return;
         }
@@ -303,7 +311,7 @@ public sealed class RunGuidance : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (_pendingPath || HasPendingEncounter)
+        if (_pendingPath || HasPendingEncounter || _pendingRange)
         {
             TryEncounter();
             return;
@@ -461,8 +469,9 @@ public sealed class RunGuidance : MonoBehaviour
         {
             return;
         }
-        if (_key == "Tasks" && NeedsLesson("Danger"))
+        if (_key == "Encounter-archer" && _pendingRange)
         {
+            _pendingRange = false;
             TeachRange();
             return;
         }

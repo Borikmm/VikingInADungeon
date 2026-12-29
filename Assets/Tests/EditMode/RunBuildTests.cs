@@ -414,19 +414,16 @@ namespace VikingInADungeon.Tests
         }
 
         [Test]
-        public void BerserkerNeedsAnActualWoundForFuryAndFistsCannotSpendIt()
+        public void BattleCryHasFourRanksAndDoesNotInflateDamage()
         {
             Choose("Berserker");
-            Upgrade("Attack");
-            Upgrade("Support");
-            Upgrade("Support");
+            for (int i = 0; i < 5; i++) Upgrade("Attack");
             Descend();
-            Assert.That(TakeHit(1), Is.Zero);
-            Assert.That(Call("Attack", 1, true), Is.EqualTo(2));
+            Assert.AreEqual(4, Read<int>("AttackRank"));
             Assert.That(TakeHit(1), Is.EqualTo(2));
             Assert.That(Call("Attack", 1, false), Is.EqualTo(1));
-            Assert.That(Call("PreviewThrow", 2), Is.EqualTo(4));
-            Assert.That(Call("Throw", 2), Is.EqualTo(4));
+            Assert.That(Call("PreviewThrow", 2), Is.EqualTo(3));
+            Assert.That(Call("Throw", 2), Is.EqualTo(3));
             Assert.That(Call("Attack", 1, true), Is.EqualTo(2));
         }
 

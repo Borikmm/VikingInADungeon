@@ -1,0 +1,25 @@
+{
+  "id": "heat",
+  "name": "Тёплый свет",
+  "group": "Окно",
+  "anchor": "window.back",
+  "preview": {
+    "start": 1.25,
+    "at": 1.78,
+    "end": 4.52
+  },
+  "description": "Подсветка над заголовком и у нижних углов плавно меняет яркость.",
+  "textures": [
+    "glow-sky",
+    "glow-hot"
+  ],
+  "centres": [
+    [800,48,850,225],
+    [0,865,335,480],
+    [0,904,310,95]
+  ],
+  "mirrorX": 1600,
+  "frequencyRad": 2.3,
+  "fadeIn": 0.38,
+  "sheets": []
+}

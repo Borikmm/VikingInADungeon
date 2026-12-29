@@ -27,6 +27,105 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator BattleCryPullsNearestWithoutSpendingATurnAndStunsOnlyThoseMoved()
+        {
+            yield return OpenRouteBoard();
+            var far = (Component)Enemies[0];
+            PutWarrior(far, 3);
+            var near = SpawnWarrior(3, 2);
+            var adjacent = SpawnWarrior(2, 0);
+            yield return null;
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Berserker"));
+            var build = Read(Hero, "Build");
+            var attack = Enum.Parse(GameType("PathTalent"), "Attack");
+            for (int i = 0; i < 4; i++) Call(build, "Upgrade", attack);
+            Call(Hero, "NextStage", false);
+            var hp = Read(Hero, "XP");
+            var steps = Read(build, "Steps");
+            Click("BattleCry");
+            yield return Until(() => (bool)Read(build, "CrySpent") && !(bool)Read(Hero, "IsBusy"), "cry completed");
+            foreach (var target in new[] { near, far })
+            {
+                Assert.AreEqual(1, HexDistance(Cell(Hero), Cell(target)));
+                Assert.AreSame(target, Read(Cell(target), "EntityInside"));
+                Assert.AreEqual(true, Read(target, "Stunned"));
+            }
+            Assert.AreSame(RouteCell(2, 0), Cell(adjacent));
+            Assert.AreEqual(false, Read(adjacent, "Stunned"));
+            Assert.AreEqual(hp, Read(Hero, "XP"));
+            Assert.AreEqual(steps, Read(build, "Steps"));
+            Assert.AreEqual(true, Read(Hero, "CanAction"));
+            Assert.AreEqual(false, Read(build, "CanCry"));
+            Call(Hero, "NextStage", false);
+            Assert.AreEqual(true, Read(build, "CanCry"));
+        }
+
+        [UnityTest]
+        public IEnumerator PressFourRepeatsSurvivingFirstTargetsDamageAfterSecondDies()
+        {
+            yield return OpenRouteBoard();
+            var first = (Component)Enemies[0];
+            PutWarrior(first, 1);
+            SpawnWarrior(2, 0);
+            yield return null;
+            first.GetType().GetField("_xp", Members).SetValue(first, 20);
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Berserker"));
+            var build = Read(Hero, "Build");
+            for (int i = 0; i < 3; i++) Call(build, "UpgradeDamage");
+            Train("Press", 4);
+            Click("Meele attack");
+            Tap(Cell(first));
+            yield return Ready();
+            Assert.AreEqual(10, Read(first, "XP"), "5 from axe, then 5 from Press IV");
+            Assert.AreEqual(1, Enemies.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator GatherThreeOpensAllNearbyCratesAndCollectsTheirRunesForOneCharge()
+        {
+            yield return OpenRouteBoard();
+            PutWarrior((Component)Enemies[0], 7);
+            var skills = Train("Gather", 3);
+            var build = Read(Hero, "Build");
+            for (int y = 2; y <= 4; y++)
+            {
+                var cell = RouteCell(3, y);
+                var item = new GameObject("Crate").AddComponent(GameType("FloorPickup"));
+                item.transform.SetParent(((Component)cell).transform, false);
+                Call(item, "Init", cell, Hero, Enum.Parse(GameType("FloorObject"), "Crate"));
+                Call(cell, "SetObjectInside", item.gameObject);
+            }
+            Tap(Cell(Hero));
+            Tap(RouteCell(3, 1));
+            yield return Ready();
+            Assert.AreSame(RouteCell(3, 1), Cell(Hero));
+            Assert.IsNull(Read(RouteCell(3, 2), "Pickup"));
+            Assert.IsNull(Read(RouteCell(3, 3), "Pickup"));
+            Assert.AreEqual(true, Read(RouteCell(3, 4), "HasCrate"));
+            Assert.AreEqual(2, (int)Read(build, "StrikeRunes") + (int)Read(build, "ShieldRunes"));
+            Assert.AreEqual(2, Call(skills, "Remaining", Enum.Parse(GameType("Feat"), "Gather")));
+        }
+
+        [UnityTest]
+        public IEnumerator WallThreeCountsSideObstaclesOnlyOnce()
+        {
+            yield return OpenRouteBoard();
+            var target = (Component)Enemies[0];
+            PutWarrior(target, 1);
+            var cell = Cell(target);
+            Call(RouteCell(2, 1), "MakeRock");
+            Call(RouteCell(4, 1), "MakeRock");
+            Train("Wall", 2);
+            Assert.AreEqual(false, Battle("WallBonus", Hero, cell, RouteCell(3, 2)));
+            Train("Wall");
+            Assert.AreEqual(true, Battle("WallBonus", Hero, cell, RouteCell(3, 2)));
+            target.GetType().GetField("_xp", Members).SetValue(target, 20);
+            Battle("Attack", Hero, target, 5, false, false, false, false);
+            Assert.AreEqual(11, Read(target, "XP"));
+            yield return new WaitForSeconds(.4f);
+        }
+
+        [UnityTest]
         public IEnumerator RollReachesOnlyTheFirstOpenCellBehindContiguousEnemies()
         {
             yield return OpenRouteBoard();
@@ -266,7 +365,7 @@ namespace Viking.Tests
             yield return Snapshot("wall-charge");
             var power = Call(Read(Hero, "Build"), "Attack", 1, true);
             Assert.AreEqual(2, power);
-            Battle("Attack", Hero, target, power, false, false, false);
+            Battle("Attack", Hero, target, power, false, false, false, false);
             Assert.AreEqual(6, Read(target, "XP"));
             var hit = ((Component)RouteCell(3, 1)).transform.Find("TalentHit");
             Assert.IsNotNull(hit.Find("Wall"));
@@ -274,7 +373,7 @@ namespace Viking.Tests
             Assert.AreEqual("−4", Read(hit.Find("Number").GetComponent("TextMeshPro"), "text"));
             Assert.IsFalse((bool)Read(skills, "Charged"));
             yield return new WaitForSeconds(.3f);
-            Battle("Attack", Hero, target, 1, false, false, false);
+            Battle("Attack", Hero, target, 1, false, false, false, false);
             Assert.AreEqual(3, Read(target, "XP"));
             yield return new WaitForSeconds(.4f);
         }
@@ -328,7 +427,7 @@ namespace Viking.Tests
             yield return new WaitForSeconds(.45f);
             Assert.AreEqual(10, Read(target, "XP"));
             Assert.AreEqual(health, Read(Hero, "XP"));
-            Battle("Attack", Hero, target, 1, false, false, false);
+            Battle("Attack", Hero, target, 1, false, false, false, false);
             Assert.AreEqual(8, Read(target, "XP"));
             Assert.IsFalse((bool)Read(target, "Dented"));
             yield return new WaitForSeconds(.3f);
@@ -365,14 +464,14 @@ namespace Viking.Tests
             target.GetType().GetField("_xp", Members).SetValue(target, 9);
             var skills = Train("Bounce");
             var feat = Enum.Parse(GameType("Feat"), "Bounce");
-            Battle("Attack", Hero, target, 1, true, false, false);
+            Battle("Attack", Hero, target, 1, true, false, false, false);
             Assert.AreEqual(2, Call(skills, "Remaining", feat));
             yield return new WaitForSeconds(.4f);
 
             var left = SpawnWarrior(2, 2);
             yield return null;
             left.GetType().GetField("_xp", Members).SetValue(left, 5);
-            Battle("Attack", Hero, target, 1, true, false, false);
+            Battle("Attack", Hero, target, 1, true, false, false, false);
             Assert.AreEqual(4, Read(left, "XP"));
             Assert.AreEqual(7, Read(target, "XP"));
             Assert.AreEqual(1, Call(skills, "Remaining", feat));
@@ -402,7 +501,7 @@ namespace Viking.Tests
             yield return null;
             Train("Pin", 2);
             target.GetType().GetField("_xp", Members).SetValue(target, 5);
-            Battle("Attack", Hero, target, 1, true, false, false);
+            Battle("Attack", Hero, target, 1, true, false, false, false);
             Assert.IsTrue((bool)Read(target, "Rooted"));
             Assert.IsTrue((bool)Read(second, "Rooted"));
             int hp = (int)Read(Hero, "XP");

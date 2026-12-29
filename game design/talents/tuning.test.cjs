@@ -12,17 +12,17 @@ function model(){
 }
 function sample(){
   return {
-    values:{'berserker.fury':1,'draw.epic':7},
+    values:{'thrower.throw':1,'draw.epic':7},
     ranks:{
       Pierce:[{fields:['damage','uses','tier'],power:2,uses:1,rarity:3,template:'Урон {0}'}],
-      fury:[1,2].map(()=>({fields:['berserker.fury'],rarity:3})),
+      swing:[1,2].map(()=>({fields:['thrower.throw'],rarity:3})),
       Giant:[{fields:['step','power','cap'],step:10,cap:2,power:1,rarity:3}],
       Call:[{fields:['block'],power:0,uses:1,rarity:3}],
       Lure:[{fields:['magic'],arrows:1,magic:0,barrier:0,rarity:3}]
     },
     fields:{
       damage:{kind:'power',min:0,max:999,value:2},uses:{kind:'uses',min:0,max:100,value:1},
-      tier:{kind:'rarity',min:1,max:5,value:3},'berserker.fury':{kind:'value',value:1,min:1,max:20},
+      tier:{kind:'rarity',min:1,max:5,value:3},'thrower.throw':{kind:'value',value:1,min:1,max:20},
       step:{kind:'step',value:10},power:{kind:'power',value:1},cap:{kind:'cap',value:2},
       magic:{kind:'magic',value:0},block:{kind:'power',value:0}
     }
@@ -31,15 +31,15 @@ function sample(){
 
 test('Сила, частота, редкость и связанный коэффициент работают до записи и после отмены',()=>{
   const {Tuning,Stats,byId,ExpeditionData}=model(),book=sample();
-  const attack=()=>Stats.compute({path:'Berserker',floor:60,ranks:{fury:2,Pierce:1},conditions:{wounded:true,full:true}}).melee;
+  const attack=()=>Stats.compute({path:'Thrower',floor:60,ranks:{swing:2,Pierce:1},conditions:{full:true}}).throw;
   Tuning.apply(book,{});
   const base=attack();
-  Tuning.apply(book,{damage:7,uses:0,tier:4,'berserker.fury':3});
+  Tuning.apply(book,{damage:7,uses:0,tier:4,'thrower.throw':3});
   const {description,duration,rarity,weight}=byId.Pierce.ranks[0];
   assert.deepEqual([description,duration,rarity,weight],['Урон 7','Без ограничений','Эпический',7]);
   assert.equal(ExpeditionData.feats.Pierce[0].uses,0);
-  assert.match(byId.fury.ranks[0].effect,/\+3/);
-  assert.match(byId.fury.ranks[1].effect,/\+6/);
+  assert.match(byId.swing.ranks[0].effect,/\+3/);
+  assert.match(byId.swing.ranks[1].effect,/\+6/);
   assert.equal(attack()-base,9);
   Tuning.apply(book,{});
   assert.equal(attack(),base);
@@ -52,8 +52,8 @@ test('Черновик объединяет независимые измене�
   a.set('damage',5);
   a.set('uses',0);
   a.set('tier',4);
-  a.set('berserker.fury',3);
-  assert.equal(a.owners['berserker.fury'].length,2);
+  a.set('thrower.throw',3);
+  assert.equal(a.owners['thrower.throw'].length,2);
   book.fields.damage.value=4;
   book.fields.tier.value=4;
   const b=Tuning.draft(book,a.edits);

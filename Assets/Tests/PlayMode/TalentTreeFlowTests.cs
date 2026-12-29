@@ -20,10 +20,15 @@ namespace Viking.Tests
 
         private static void PressVisibleButton(string key)
         {
-            Canvas.ForceUpdateCanvases();
             var target = GameObject.Find(key);
             Assert.IsNotNull(target, key);
-            var button = target.GetComponent<Button>();
+            PressVisibleButton(target.GetComponent<Button>());
+        }
+
+        private static void PressVisibleButton(Button button)
+        {
+            Canvas.ForceUpdateCanvases();
+            string key = button.name;
             var canvas = button.GetComponentInParent<Canvas>().rootCanvas;
             var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             var rect = (RectTransform)button.transform;
@@ -92,7 +97,7 @@ namespace Viking.Tests
             Assert.IsFalse(CanPress("MoreTalents"));
             Assert.IsFalse(CanPress("OpenCommonTalents"));
             Assert.AreEqual("CommonTalent0", TreeCard("feat.Pierce").transform
-                .Find("TalentSeal/TalentOwner").GetComponent<Image>().sprite.name);
+                .Find("Visual/TalentSeal/TalentOwner").GetComponent<Image>().sprite.name);
             yield return Snapshot("talent-row");
             PressVisibleButton("InspectBoard");
             yield return null;
@@ -188,7 +193,7 @@ namespace Viking.Tests
             {
                 string id = (string)Read(RewardOf(option), "Id");
                 Assert.IsFalse(id is "feat.ReturnHit" or "feat.Hook" or "feat.Pin" or "feat.Gather" or "feat.Breath");
-                Assert.IsTrue(option.transform.Find("TalentSeal").gameObject.activeSelf);
+                Assert.IsTrue(option.transform.Find("Visual/TalentSeal").gameObject.activeSelf);
             }
             Assert.AreEqual("Thrower", Read(RewardOf(TreeCard("feat.Chips")), "TalentOwner").ToString());
             yield return Snapshot("thrower-talents");
@@ -203,7 +208,7 @@ namespace Viking.Tests
             yield return Snapshot("tree-hud");
             PressVisibleButton("OpenTree");
             yield return new WaitForSeconds(.4f);
-            CheckTreeMap(0, 58, 8);
+            CheckTreeMap(0, 62, 8);
             Assert.IsTrue((bool)Read(Presenter, "ReadingStory"));
             Assert.IsFalse((bool)Read(Hero, "CanAction"));
             Assert.IsFalse(EventSystem.current.sendNavigationEvents);
@@ -233,7 +238,7 @@ namespace Viking.Tests
             Assert.AreEqual("Новое умение", TreeText("TreeEffect"));
             PressVisibleButton("TreePaths");
             yield return null;
-            CheckTreeMap(0, 58, 8);
+            CheckTreeMap(0, 62, 8);
             Assert.IsEmpty(KnownTalents);
             PressVisibleButton("TreeClose");
             yield return Ready();
@@ -313,6 +318,8 @@ namespace Viking.Tests
             PressVisibleButton("TreeClose");
             yield return Ready();
             Call(Find("MSManager"), "ReloadLevel");
+            yield return Until(() => CanPress("GameOverPanel/Button"), "restart tally");
+            Click("GameOverPanel/Button");
             yield return null;
             yield return Loaded("SampleScene");
             yield return Ready();
@@ -384,7 +391,7 @@ namespace Viking.Tests
             var build = Read(Hero, "Build");
             var strength = Read(build, "DamageUpgrades");
             GameType("TalentTree").GetMethod("RevealAll", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
-            Assert.AreEqual(68, KnownTalents.Count);
+            Assert.AreEqual(72, KnownTalents.Count);
             Assert.AreEqual(strength, Read(build, "DamageUpgrades"));
             Assert.AreEqual("Scout", Read(build, "Path").ToString());
             PressVisibleButton("OpenTree");

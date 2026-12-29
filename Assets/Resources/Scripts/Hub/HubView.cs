@@ -11,7 +11,6 @@ public sealed class HubView : MonoBehaviour
     private const float Height = 1080;
     private readonly Dictionary<(int x, int y), Image> _tiles = new();
     private HubGround _ground;
-    private HubTour _tour;
     private RectTransform _page;
     private RectTransform _actor;
     private RectTransform _notice;
@@ -51,11 +50,8 @@ public sealed class HubView : MonoBehaviour
         HubUi.Art(root, "Hall", SagaArt.Slice("Tavern", 0, new Rect(0, 0, 1672, 941), 1672, 941),
             960, 540, Width, Height, false);
         view.OnRectTransformDimensionsChange();
-        if (!BootStrap.GameInfoManager.HasRead("HubTour"))
-        {
-            view._tour = new HubTour(view.OpenMap, view.FinishTour);
-        }
         view.OpenMap();
+        HubTour.Welcome(view.transform);
         return view;
     }
 
@@ -118,12 +114,6 @@ public sealed class HubView : MonoBehaviour
         }
     }
 
-    private void FinishTour()
-    {
-        _tour = null;
-        OpenMap();
-    }
-
     private void OpenMap()
     {
         Page(HubBanner.Name, false, OpenMap);
@@ -143,26 +133,19 @@ public sealed class HubView : MonoBehaviour
         }
         Traveler();
         MarkSteps();
-        if (_tour == null)
+        LegendTemple.Entrance(_page);
+        Barrel(0);
+        Barrel(HubGround.Width - 1);
+        HubShop.Inventory(_page, null, Inspect, OpenMap);
+        _notice = HubBanners.Panel(_page, "Notice", BannerArt.Notice, 960, 164);
+        HubBanners.Text(_notice, "Risk", DataBook.Text("HubView.09",
+            "При поражении или перезапуске припасы в рюкзаке пропадут."), 28, 470, 33, 827, 48, HubBanners.Cream);
+        if (BootStrap.GameInfoManager.Pack.Beer)
         {
-            LegendTemple.Entrance(_page);
-            Barrel(0);
-            Barrel(HubGround.Width - 1);
-            HubShop.Inventory(_page, null, Inspect, OpenMap);
-            _notice = HubBanners.Panel(_page, "Notice", BannerArt.Notice, 960, 164);
-            HubBanners.Text(_notice, "Risk", DataBook.Text("HubView.09",
-                "Без страховки при поражении потеряешь всё, что взял с собой."), 28, 470, 33, 827, 48, HubBanners.Cream);
-            if (BootStrap.GameInfoManager.Pack.Beer)
-            {
-                _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
-                    DataBook.Text("HubBeer.Active", "В следующем походе у героя будет два синих сердца.");
-            }
-            _actor.SetAsLastSibling();
+            _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
+                DataBook.Text("HubBeer.Active", "В следующем походе у героя будет два синих сердца.");
         }
-        else
-        {
-            _tour.Draw(_page);
-        }
+        _actor.SetAsLastSibling();
     }
 
     private void Traveler()
@@ -320,7 +303,6 @@ public sealed class HubView : MonoBehaviour
             _steps = null;
             blocker.gameObject.SetActive(false);
             Destroy(blocker.gameObject);
-            _tour?.Next();
             if (enter != null)
             {
                 enter();
@@ -332,11 +314,6 @@ public sealed class HubView : MonoBehaviour
 
     private void Arrived()
     {
-        if (_tour != null)
-        {
-            OpenMap();
-            return;
-        }
         var message = _notice.GetComponentInChildren<TMPro.TMP_Text>();
         message.color = SagaMenu.Cream;
         if (_position.y == HubGround.Height - 1 && (_position.x == 0 || _position.x == HubGround.Width - 1))
@@ -405,18 +382,14 @@ public sealed class HubView : MonoBehaviour
         }
         if (!_ground.Near(_position, id))
         {
-            var door = _tour?.Entrance ?? _ground.Door(_position, id);
+            var door = _ground.Door(_position, id);
             if (!door.HasValue)
             {
                 return;
             }
-            if (_tour == null)
-            {
-                _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
-                    DataBook.Text("HubView.12", "Герой идёт к цели…");
-            }
-            // The tour ends at the gate. Its final acknowledgement never launches a run.
-            Walk(door.Value, _tour != null && id == HubGround.Gate ? null : () => Visit(id, preferred));
+            _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
+                DataBook.Text("HubView.12", "Герой идёт к цели…");
+            Walk(door.Value, () => Visit(id, preferred));
             return;
         }
 
@@ -431,11 +404,15 @@ public sealed class HubView : MonoBehaviour
             HubUi.Action(dialog, "CancelDepart", 7, DataBook.Text("HubGate.No", "Нет"),
                 675, 341, 336, 125, () => HubUi.Dismiss(dialog));
         }
-        else if (_tour == null && id < HubGround.Seats && !HubConstruction.Built(BootStrap.GameInfoManager.Pack, id))
+        else if (id < HubGround.Seats && !HubConstruction.Built(BootStrap.GameInfoManager.Pack, id))
         {
             void Return() => Visit(id, preferred);
             Page(HubGround.Title(id), true, Return);
-            HubConstruction.Draw(_page, id, Return, OpenMap);
+            HubConstruction.Draw(_page, id, () =>
+            {
+                Return();
+                HubTour.Built(transform, id);
+            }, OpenMap);
         }
         else if (id == HubGround.Shrine)
         {
@@ -451,7 +428,7 @@ public sealed class HubView : MonoBehaviour
             {
                 HubGround.Armor => GearKind.Skin,
                 HubGround.Forge => GearKind.Axe,
-                _ => GearKind.Insurance
+                _ => GearKind.Bomb
             };
             OpenShop(preferred ?? Expedition.Catalog.First(item => item.Kind == kind));
         }
@@ -494,16 +471,8 @@ public sealed class HubView : MonoBehaviour
 
     private void OpenShop(GearItem item)
     {
-        _tour?.Next();
         Page(HubShop.Title(item), true, () => OpenShop(item));
-        HubShop.Draw(_page, item, OpenShop, _tour, OpenMap);
-        if (_tour == null)
-        {
-            HubShop.Inventory(_page, item, Inspect, OpenMap);
-        }
-        else
-        {
-            _tour.Draw(_page);
-        }
+        HubShop.Draw(_page, item, OpenShop, OpenMap);
+        HubShop.Inventory(_page, item, Inspect, OpenMap);
     }
 }

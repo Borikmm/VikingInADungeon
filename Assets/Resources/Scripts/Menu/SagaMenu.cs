@@ -17,6 +17,7 @@ public static class SagaMenu
         Art(title, Resources.Load<Sprite>("Saga/Title")).preserveAspect = true;
 
         var buttons = Place(canvas.Find("Buttons"));
+        VikingSeal.Create(buttons);
         buttons.Find("Tavern").gameObject.SetActive(false);
         StatsWindow.Entrance(buttons);
         var settings = buttons.Find("Settings");

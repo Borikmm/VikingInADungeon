@@ -107,6 +107,29 @@ internal sealed class HallWelcome : MonoBehaviour
             1280, 896, 590, 134, () => Accept(restart));
     }
 
+    internal static void RestartResult(Transform canvas, int floor, RunIncome income, string outcome, Action depart)
+    {
+        // The selected hero starts only after the previous run's rewards have been counted.
+        canvas.Find("Buttons").gameObject.SetActive(false);
+        canvas.Find("BG/Title").gameObject.SetActive(false);
+        var panel = SagaMenu.Place(SagaMenu.Create(canvas, "GameOverPanel"));
+        panel.gameObject.AddComponent<CanvasGroup>();
+        var overlay = SagaHud.Image(panel, "Overlay", null);
+        SagaMenu.Place(overlay.transform);
+        overlay.color = new Color32(2, 10, 14, 244);
+        overlay.raycastTarget = true;
+        SagaHud.Image(panel, "BG", null);
+        SagaHud.Text(panel, "", 51).name = "Score";
+        SagaHud.Text(panel, "", 59).name = "ResultTitle";
+        SagaHud.Button(panel, "Button", "", 0, () => depart());
+        SagaHud.Result(panel, () => BootStrap.LoadScene(0), () =>
+        {
+            MenuManager.ReturnToHub = true;
+            BootStrap.LoadScene(0);
+        });
+        ExpeditionBar.Finish(panel, floor, income, outcome);
+    }
+
     internal static void Resume(Transform canvas, Action begin, Action resume)
     {
         if (canvas.Find("SavedRun")) return;

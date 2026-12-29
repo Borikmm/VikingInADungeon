@@ -47,6 +47,9 @@ public class PlayerAttackMode : PlayerMode
             .Take(_model.IsHaveWeapon ? _model.RadiusAttack - 1 : 0)
             .Prepend(target).ToArray();
 
+        bool grit = _thisPlayer.HasAxe && _thisPlayer.Build.Skills.Grit;
+        int firstHealth = targets[0].XP;
+        int secondHealth = targets.Length > 1 ? targets[1].XP : 0;
         int damage = _thisPlayer.Build.Attack(_thisPlayer.MeleePower, _thisPlayer.HasAxe);
         _map.Presenter.ClearPlayerMove();
         // Apply both hits on contact. Recovery and any surviving target's flash overlap.
@@ -54,14 +57,14 @@ public class PlayerAttackMode : PlayerMode
         var second = UniTask.FromResult(false);
         void Hit()
         {
-            first = BattleSkills.Attack(_thisPlayer, (Enemy)targets[0], damage, melee: true);
+            first = BattleSkills.Attack(_thisPlayer, (Enemy)targets[0], damage, melee: true, grit: grit);
             if (targets.Length > 1)
             {
-                second = BattleSkills.Attack(_thisPlayer, (Enemy)targets[1], damage, melee: true, secondary: true);
+                second = BattleSkills.Attack(_thisPlayer, (Enemy)targets[1], damage, melee: true, secondary: true, grit: grit);
             }
             if (_thisPlayer.HasAxe || _thisPlayer.Build.IsArcher)
             {
-                _thisPlayer.Build.Skills.Grit = _thisPlayer.Build.Skills.Charged = false;
+                _thisPlayer.Build.Skills.Charged = false;
             }
         }
 
@@ -79,7 +82,10 @@ public class PlayerAttackMode : PlayerMode
         bool killedSecond = await second;
         if (targets.Length > 1)
         {
-            await BattleSkills.DoubleSwing(_thisPlayer, targets, killedFirst, killedSecond);
+            // Repeat the surviving target's actual loss, including its own modifiers and armour.
+            int repeated = killedFirst == killedSecond ? 0 : killedFirst
+                ? secondHealth - targets[1].XP : firstHealth - targets[0].XP;
+            await BattleSkills.DoubleSwing(_thisPlayer, targets, killedFirst, killedSecond, repeated);
             _thisPlayer.EndSwing();
             AchievementsManager.Instance.AddProgress("DoubleStrike", 1);
         }

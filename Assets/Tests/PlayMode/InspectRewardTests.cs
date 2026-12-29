@@ -105,9 +105,9 @@ namespace Viking.Tests
             yield return null;
             foreach (var card in cards)
             {
-                Assert.IsTrue(card.transform.Find("TalentLabel").gameObject.activeInHierarchy);
-                Assert.IsFalse(card.transform.Find("TalentSeal").gameObject.activeSelf);
-                Assert.AreEqual("Разовая", TalentLabel(card.transform, "TalentLabel/Caption"));
+                Assert.IsTrue(card.transform.Find("Visual/TalentLabel").gameObject.activeInHierarchy);
+                Assert.IsFalse(card.transform.Find("Visual/TalentSeal").gameObject.activeSelf);
+                Assert.AreEqual("Разовая", TalentLabel(card.transform, "Visual/TalentLabel/Caption"));
                 string text = RenderedRewardText(card);
                 if ((string)Read(RewardOf(card), "Id") == "strike")
                 {
@@ -117,7 +117,7 @@ namespace Viking.Tests
                 }
             }
             yield return Snapshot("rewards-one-floor");
-            Assert.AreEqual(3, cards.Select(button => button.transform.Find("TypeBand")
+            Assert.AreEqual(3, cards.Select(button => button.transform.Find("Visual/TypeBand")
                 .GetComponent<Image>().sprite).Distinct().Count());
 
             bool navigation = EventSystem.current.sendNavigationEvents;
@@ -219,6 +219,96 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator ForgeShowsBothBonusesAndKeepsTheHitBoxFixedAcrossInspection()
+        {
+            yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
+            yield return OpenRewardChoice();
+            var panel = (Component)Read(Find("MSManager"), "rewardsManager");
+            Call(panel, "SetRewards", 4);
+            var cards = RewardButtons();
+            var offers = cards.Select(RewardOf).ToArray();
+            var berserker = TreeCard("berserker");
+            var target = (RectTransform)berserker.transform;
+            var visual = (RectTransform)target.Find("Visual");
+            var home = target.anchoredPosition;
+            var opacity = visual.GetComponent<CanvasGroup>();
+            Assert.AreEqual(0, opacity.alpha);
+            Assert.IsFalse(opacity.blocksRaycasts);
+            Assert.IsFalse(panel.transform.Find("Heading/Subtitle").gameObject.activeSelf);
+            Assert.IsNotNull(panel.transform.Find("Heading/LeftAxe"));
+            Assert.IsNotNull(panel.transform.Find("Heading/RightAxe"));
+            yield return Until(() => cards.All(button => button.GetComponent<Image>().raycastTarget),
+                "all banners arriving");
+            yield return new WaitForSeconds(.9f);
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(1, opacity.alpha);
+            Assert.AreEqual(home, target.anchoredPosition);
+            var effect = visual.Find("Effect").GetComponent("TextMeshProUGUI");
+            var visible = StripMarkup((string)Read(effect, "text"));
+            StringAssert.Contains("+3", visible);
+            StringAssert.Contains("+1 к урону", visible);
+            Assert.IsFalse((bool)Read(effect, "isTextOverflowing"));
+            StringAssert.Contains("УДВОЕН", TalentLabel(visual, "Duration"));
+            Assert.AreEqual("glyph_warn", visual.Find("Clock").GetComponent<Image>().sprite.name);
+            foreach (var card in cards.Where(card => card != berserker))
+            {
+                Assert.IsFalse(card.transform.Find("Visual/Duration").gameObject.activeSelf);
+                Assert.IsFalse(card.transform.Find("Visual/Clock").gameObject.activeSelf);
+            }
+            var fire = GameType("RewardFire");
+            var effects = panel.GetComponentsInChildren<Graphic>().Where(g => g.GetType() == fire).ToArray();
+            Assert.IsNotEmpty(effects);
+            Assert.IsTrue(effects.All(g => !g.raycastTarget && g.mainTexture && g.canvasRenderer));
+            yield return Snapshot("forge-viking");
+
+            berserker.Select();
+            yield return Until(() => visual.anchoredPosition.y > 7 && visual.localScale.x > 1.019f, "focus lifted");
+            Assert.AreEqual(home, target.anchoredPosition);
+            Assert.IsTrue(visual.Find("FocusFrame").GetComponent<Graphic>().enabled);
+            yield return Snapshot("forge-focus");
+            Click("InspectBoard");
+            Assert.IsFalse(panel.transform.Find("ForgeBack").GetComponent<Graphic>().enabled);
+            Assert.IsFalse(panel.transform.Find("ForgeFront").GetComponent<Graphic>().enabled);
+            Assert.AreEqual(Vector3.one, visual.localScale);
+            Click("BackToRewards");
+            CollectionAssert.AreEqual(offers, RewardButtons().Select(RewardOf));
+            Assert.AreEqual(1, opacity.alpha);
+            Assert.IsTrue(panel.transform.Find("ForgeFront").GetComponent<Graphic>().enabled);
+            Assert.IsFalse(visual.Find("FocusFrame").GetComponent<Graphic>().enabled);
+            Assert.AreEqual(home, target.anchoredPosition);
+            Time.timeScale = .2f;
+            PressVisibleButton(berserker);
+            cards[1].onClick.Invoke();
+            Assert.IsTrue(cards.All(b => !b.IsInteractable()));
+            Assert.IsTrue(visual.Find("Select/Taken").gameObject.activeInHierarchy);
+            Assert.AreEqual("Выбрано", TalentLabel(visual, "Select/Choose"));
+            yield return new WaitForSeconds(.055f);
+            yield return Snapshot("forge-chosen");
+            Time.timeScale = 8;
+            yield return Until(() => !panel.gameObject.activeSelf, "one confirmation");
+            yield return Ready();
+            Assert.AreEqual("Berserker", Read(Read(Hero, "Build"), "Path").ToString());
+        }
+
+        [UnityTest]
+        public IEnumerator ForgeArcherPathsHaveNoDurationOrClock()
+        {
+            yield return LoadDamageHero(@"{""FirstBlood"":1}", true);
+            yield return OpenRewardChoice();
+            var panel = (Component)Read(Find("MSManager"), "rewardsManager");
+            Call(panel, "SetRewards", 4);
+            var cards = RewardButtons();
+            Assert.AreEqual(2, cards.Length);
+            foreach (var card in cards)
+            {
+                Assert.IsFalse(card.transform.Find("Visual/Duration").gameObject.activeSelf);
+                Assert.IsFalse(card.transform.Find("Visual/Clock").gameObject.activeSelf);
+            }
+            yield return new WaitForSeconds(1.6f);
+            yield return Snapshot("forge-archer");
+        }
+
+        [UnityTest]
         public IEnumerator RogerKeepsTheThreeUsualChoicesAndCanBeTrainedOncePerReward()
         {
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
@@ -232,9 +322,8 @@ namespace Viking.Tests
             Assert.AreEqual(3, RewardButtons().Length);
             Assert.IsTrue(RewardButtons().All(button => (bool)Read(RewardOf(button), "IsPath")));
             Canvas.ForceUpdateCanvases();
-            var subtitle = panel.transform.Find("Heading").GetChild(1).GetComponent("TextMeshProUGUI");
-            StringAssert.Contains("только при броске", (string)Read(subtitle, "text"));
-            Assert.IsFalse((bool)Read(subtitle, "isTextOverflowing"));
+            StringAssert.Contains("к урону броска", StripMarkup(TalentLabel(TreeCard("thrower").transform, "Visual/Effect")));
+            yield return new WaitForSeconds(1.6f);
             yield return Snapshot("thrower-bonus");
 
             Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
@@ -258,8 +347,8 @@ namespace Viking.Tests
             CollectionAssert.AreEqual(cards, RewardButtons());
             cards[3].onClick.Invoke();
             Assert.IsTrue(cards.All(card => !card.IsInteractable()));
-            Assert.AreEqual("Выбрано", TalentLabel(cards[3].transform, "Select/Choose"));
-            Assert.IsTrue(cards[3].transform.Find("Select/Taken").gameObject.activeInHierarchy);
+            Assert.AreEqual("Выбрано", TalentLabel(cards[3].transform, "Visual/Select/Choose"));
+            Assert.IsTrue(cards[3].transform.Find("Visual/Select/Taken").gameObject.activeInHierarchy);
             cards[3].onClick.Invoke();
             yield return Ready();
             Assert.AreEqual(1, Read(state, "Roger"));
@@ -329,23 +418,23 @@ namespace Viking.Tests
             {
                 var reward = RewardOf(choice);
                 Assert.AreEqual((string)Read(reward, "Id") == "armor" ? "Epic" : "Unusual", Read(reward, "Rarity").ToString());
-                Assert.AreEqual("Усиление", TalentLabel(choice.transform, "TalentLabel/Caption"));
+                Assert.AreEqual("Усиление", TalentLabel(choice.transform, "Visual/TalentLabel/Caption"));
             }
             foreach (int floor in new[] { 6, 8 })
             {
                 DrawContaining(floor == 6 ? 6 : 10, floor == 6 ? "armor" : "riposte2");
                 string expected = floor == 6 ? "Epic" : "Legendary";
                 var card = RewardButtons().First(b => Read(RewardOf(b), "Rarity").ToString() == expected);
-                Assert.IsTrue(card.transform.Find("Halo").gameObject.activeInHierarchy);
-                Assert.IsTrue(card.transform.Find("Rarity").gameObject.activeInHierarchy);
+                Assert.IsTrue(card.transform.Find("Visual/Halo").gameObject.activeInHierarchy);
+                Assert.IsTrue(card.transform.Find("Visual/Rarity").gameObject.activeInHierarchy);
                 if (floor == 8)
                 {
                     card.Select();
-                    var frame = card.transform.Find("FocusFrame");
-                    Assert.IsTrue(frame.GetComponent<Image>().enabled);
-                    Assert.Greater(card.transform.Find("TalentSeal").GetSiblingIndex(), frame.GetSiblingIndex());
-                    Assert.AreEqual("Талант", TalentLabel(card.transform, "TalentLabel/Caption"));
-                    Assert.IsTrue(card.transform.Find("TalentLabel").gameObject.activeInHierarchy);
+                    var frame = card.transform.Find("Visual/FocusFrame");
+                    Assert.IsTrue(frame.GetComponent<Graphic>().enabled);
+                    Assert.Greater(card.transform.Find("Visual/TalentSeal").GetSiblingIndex(), frame.GetSiblingIndex());
+                    Assert.AreEqual("Талант", TalentLabel(card.transform, "Visual/TalentLabel/Caption"));
+                    Assert.IsTrue(card.transform.Find("Visual/TalentLabel").gameObject.activeInHierarchy);
                 }
                 yield return Snapshot("rewards-" + expected);
             }

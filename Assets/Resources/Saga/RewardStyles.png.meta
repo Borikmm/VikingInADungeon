@@ -10,193 +10,193 @@ TextureImporter:
     second: Action_teal
   - first:
       213: 21300004
-    second: category_arrows
+    second: Armor
   - first:
       213: 21300006
-    second: category_range
-  - first:
-      213: 21300008
     second: Compact_blue
   - first:
-      213: 21300010
+      213: 21300008
     second: Compact_green
   - first:
-      213: 21300012
+      213: 21300010
     second: Compact_grey
   - first:
-      213: 21300014
+      213: 21300012
     second: Compact_jade
   - first:
-      213: 21300016
+      213: 21300014
     second: Compact_red
   - first:
-      213: 21300018
+      213: 21300016
     second: Compact_violet
   - first:
-      213: 21300020
+      213: 21300018
     second: Flag_blue
   - first:
-      213: 21300022
+      213: 21300020
     second: Flag_green
   - first:
-      213: 21300024
+      213: 21300022
     second: Flag_grey
   - first:
-      213: 21300026
+      213: 21300024
     second: Flag_jade
   - first:
-      213: 21300028
+      213: 21300026
     second: Flag_red
   - first:
-      213: 21300030
+      213: 21300028
     second: Flag_violet
   - first:
-      213: 21300032
+      213: 21300030
     second: fold_blue
   - first:
-      213: 21300034
+      213: 21300032
     second: fold_green
   - first:
-      213: 21300036
+      213: 21300034
     second: fold_grey
   - first:
-      213: 21300038
+      213: 21300036
     second: fold_jade
   - first:
-      213: 21300040
+      213: 21300038
     second: fold_red
   - first:
-      213: 21300042
+      213: 21300040
     second: fold_violet
   - first:
-      213: 21300044
-    second: glyph_taken
+      213: 21300042
+    second: Halo
   - first:
-      213: 21300046
+      213: 21300044
     second: halo_blue
   - first:
-      213: 21300048
+      213: 21300046
     second: halo_green
   - first:
-      213: 21300050
+      213: 21300048
     second: halo_grey
   - first:
+      213: 21300050
+    second: halo_jade
+  - first:
       213: 21300052
-    second: Header
+    second: halo_red
   - first:
       213: 21300054
-    second: label_portrait
+    second: halo_violet
   - first:
       213: 21300056
-    second: Medal_blue
+    second: Header
   - first:
       213: 21300058
-    second: Medal_green
+    second: heading_axe
   - first:
       213: 21300060
-    second: Medal_grey
+    second: label_portrait
   - first:
       213: 21300062
-    second: Medal_red
+    second: light_bloom
   - first:
       213: 21300064
-    second: Medal_violet
+    second: Medal_blue
   - first:
       213: 21300066
-    second: Ribbon_blue
+    second: Medal_green
   - first:
       213: 21300068
-    second: Ribbon_green
+    second: Medal_grey
   - first:
       213: 21300070
-    second: Ribbon_grey
+    second: Medal_jade
   - first:
       213: 21300072
-    second: Ribbon_jade
+    second: Medal_red
   - first:
       213: 21300074
-    second: Ribbon_red
+    second: Medal_violet
   - first:
       213: 21300076
-    second: Ribbon_violet
+    second: rays_blue
   - first:
       213: 21300078
-    second: Scope_blue
+    second: rays_green
   - first:
       213: 21300080
-    second: Scope_common
+    second: rays_grey
   - first:
       213: 21300082
-    second: Scope_green
+    second: rays_jade
   - first:
       213: 21300084
-    second: Scope_jade
+    second: rays_red
   - first:
       213: 21300086
-    second: Scope_orange
+    second: rays_violet
   - first:
       213: 21300088
-    second: Scope_red
+    second: Ribbon_blue
   - first:
       213: 21300090
-    second: Scope_violet
+    second: Ribbon_green
   - first:
       213: 21300092
-    second: Select_hover
+    second: Ribbon_grey
   - first:
       213: 21300094
-    second: Select_muted
+    second: Ribbon_jade
   - first:
       213: 21300096
-    second: Select_normal
+    second: Ribbon_red
   - first:
       213: 21300098
-    second: Select_press
+    second: Ribbon_violet
   - first:
       213: 21300100
-    second: Select_taken
+    second: Scope_blue
   - first:
       213: 21300102
-    second: Spark
+    second: Scope_common
   - first:
       213: 21300104
-    second: sparks_3-1
+    second: Scope_green
   - first:
       213: 21300106
-    second: sparks_3-2
+    second: Scope_jade
   - first:
       213: 21300108
-    second: sparks_3-3
+    second: Scope_orange
   - first:
       213: 21300110
-    second: sparks_3-4
+    second: Scope_red
   - first:
       213: 21300112
-    second: sparks_7-1
+    second: Scope_violet
   - first:
       213: 21300114
-    second: sparks_7-2
+    second: Select_hover
   - first:
       213: 21300116
-    second: sparks_7-3
+    second: Select_muted
   - first:
       213: 21300118
-    second: sparks_7-4
+    second: Select_normal
   - first:
       213: 21300120
-    second: tier_path
+    second: Select_press
   - first:
       213: 21300122
-    second: tier_star
+    second: Select_taken
   - first:
       213: 21300124
-    second: Type_boost
+    second: Spark
   - first:
       213: 21300126
-    second: Type_once
+    second: Type_boost
   - first:
       213: 21300128
-    second: type_path
+    second: Type_once
   - first:
       213: 21300130
     second: Type_path
@@ -206,6 +206,24 @@ TextureImporter:
   - first:
       213: 21300134
     second: window_shade
+  - first:
+      213: 21300136
+    second: Wing_blue
+  - first:
+      213: 21300138
+    second: Wing_green
+  - first:
+      213: 21300140
+    second: Wing_grey
+  - first:
+      213: 21300142
+    second: Wing_jade
+  - first:
+      213: 21300144
+    second: Wing_red
+  - first:
+      213: 21300146
+    second: Wing_violet
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -292,7 +310,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 446
-        y: 197
+        y: 189
         width: 341
         height: 95
       alignment: 0
@@ -312,7 +330,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 446
-        y: 98
+        y: 90
         width: 341
         height: 95
       alignment: 0
@@ -328,13 +346,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: category_arrows
+      name: Armor
       rect:
         serializedVersion: 2
-        x: 1994
-        y: 1204
-        width: 52
-        height: 52
+        x: 1816
+        y: 1816
+        width: 222
+        height: 222
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -342,28 +360,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ba86816600d3788ba6f5c0d14c58a787
+      spriteID: 3bce2ecd8347b0f2f20366a38f5b6bab
       internalID: 21300004
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: category_range
-      rect:
-        serializedVersion: 2
-        x: 1994
-        y: 1148
-        width: 52
-        height: 52
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2c1dc6178e92e77729fcb7f92791cfae
-      internalID: 21300006
       vertices: []
       edges: []
       weights: []
@@ -372,7 +370,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 818
-        y: 1105
+        y: 1097
         width: 468
         height: 307
       alignment: 0
@@ -383,7 +381,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: b66b4c3484a07ae98c394f80c2f642dd
-      internalID: 21300008
+      internalID: 21300006
       vertices: []
       edges: []
       weights: []
@@ -392,7 +390,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 474
-        y: 296
+        y: 288
         width: 468
         height: 307
       alignment: 0
@@ -403,7 +401,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 82b91f44302b4018c95db03717859fb7
-      internalID: 21300010
+      internalID: 21300008
       vertices: []
       edges: []
       weights: []
@@ -412,7 +410,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 296
+        y: 288
         width: 468
         height: 307
       alignment: 0
@@ -423,7 +421,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 8577cc9feb202187deded3b7f40f99b2
-      internalID: 21300012
+      internalID: 21300010
       vertices: []
       edges: []
       weights: []
@@ -432,7 +430,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1290
-        y: 794
+        y: 786
         width: 468
         height: 307
       alignment: 0
@@ -443,7 +441,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 4ffa1e7027d8f52ac4bcb47efeb98bec
-      internalID: 21300014
+      internalID: 21300012
       vertices: []
       edges: []
       weights: []
@@ -452,7 +450,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1290
-        y: 1105
+        y: 1097
         width: 468
         height: 307
       alignment: 0
@@ -463,7 +461,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 2129b18c4af094f61afe6ec8959bbeec
-      internalID: 21300016
+      internalID: 21300014
       vertices: []
       edges: []
       weights: []
@@ -472,7 +470,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 818
-        y: 794
+        y: 786
         width: 468
         height: 307
       alignment: 0
@@ -483,7 +481,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: dc758b1b576280aa096cf00dd55a2f24
-      internalID: 21300018
+      internalID: 21300016
       vertices: []
       edges: []
       weights: []
@@ -492,7 +490,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 1241
+        y: 1233
         width: 404
         height: 630
       alignment: 0
@@ -503,7 +501,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: e8e809024e959a1c84824d29e65ad738
-      internalID: 21300020
+      internalID: 21300018
       vertices: []
       edges: []
       weights: []
@@ -512,7 +510,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1408
-        y: 1416
+        y: 1408
         width: 404
         height: 630
       alignment: 0
@@ -523,7 +521,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: cdf931cdd414e8a9901b14b31b591ad6
-      internalID: 21300022
+      internalID: 21300020
       vertices: []
       edges: []
       weights: []
@@ -532,7 +530,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1000
-        y: 1416
+        y: 1408
         width: 404
         height: 630
       alignment: 0
@@ -543,7 +541,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 77c583e6599a2071f46c9eb780460ae8
-      internalID: 21300024
+      internalID: 21300022
       vertices: []
       edges: []
       weights: []
@@ -552,7 +550,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 410
-        y: 607
+        y: 599
         width: 404
         height: 630
       alignment: 0
@@ -563,7 +561,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: d1a3557537cfa28da8a9c69ab917af04
-      internalID: 21300026
+      internalID: 21300024
       vertices: []
       edges: []
       weights: []
@@ -572,7 +570,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 607
+        y: 599
         width: 404
         height: 630
       alignment: 0
@@ -583,7 +581,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 33cb8ace4e7592ae90885de4da68fdfa
-      internalID: 21300028
+      internalID: 21300026
       vertices: []
       edges: []
       weights: []
@@ -592,7 +590,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 410
-        y: 1241
+        y: 1233
         width: 404
         height: 630
       alignment: 0
@@ -603,7 +601,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: cb5ba95403560d239e075e56017301df
-      internalID: 21300030
+      internalID: 21300028
       vertices: []
       edges: []
       weights: []
@@ -611,8 +609,8 @@ TextureImporter:
       name: fold_blue
       rect:
         serializedVersion: 2
-        x: 1268
-        y: 489
+        x: 818
+        y: 1424
         width: 163
         height: 101
       alignment: 0
@@ -623,7 +621,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 84013e1adb4102bb25ac1e3125994519
-      internalID: 21300032
+      internalID: 21300030
       vertices: []
       edges: []
       weights: []
@@ -631,8 +629,8 @@ TextureImporter:
       name: fold_green
       rect:
         serializedVersion: 2
-        x: 946
-        y: 347
+        x: 1848
+        y: 1711
         width: 163
         height: 101
       alignment: 0
@@ -643,7 +641,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 049251964efbf7366825e09e75f31802
-      internalID: 21300034
+      internalID: 21300032
       vertices: []
       edges: []
       weights: []
@@ -651,8 +649,8 @@ TextureImporter:
       name: fold_grey
       rect:
         serializedVersion: 2
-        x: 818
-        y: 1601
+        x: 1848
+        y: 1606
         width: 163
         height: 101
       alignment: 0
@@ -663,7 +661,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: d9bbd7b285c47527ff69ea93fba94e47
-      internalID: 21300036
+      internalID: 21300034
       vertices: []
       edges: []
       weights: []
@@ -671,8 +669,8 @@ TextureImporter:
       name: fold_jade
       rect:
         serializedVersion: 2
-        x: 818
-        y: 1496
+        x: 1848
+        y: 1501
         width: 163
         height: 101
       alignment: 0
@@ -683,7 +681,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 02d26a3f6d4fb1b3a09b4f2ab33b74eb
-      internalID: 21300038
+      internalID: 21300036
       vertices: []
       edges: []
       weights: []
@@ -691,8 +689,8 @@ TextureImporter:
       name: fold_red
       rect:
         serializedVersion: 2
-        x: 1816
-        y: 1432
+        x: 1848
+        y: 1396
         width: 163
         height: 101
       alignment: 0
@@ -703,7 +701,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 07fbb620a21b77e5b08373d782beda64
-      internalID: 21300040
+      internalID: 21300038
       vertices: []
       edges: []
       weights: []
@@ -711,8 +709,8 @@ TextureImporter:
       name: fold_violet
       rect:
         serializedVersion: 2
-        x: 1762
-        y: 813
+        x: 1848
+        y: 1291
         width: 163
         height: 101
       alignment: 0
@@ -723,18 +721,18 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 93f8662d16a939eaefb0d5c2ffe16f52
-      internalID: 21300042
+      internalID: 21300040
       vertices: []
       edges: []
       weights: []
     - serializedVersion: 2
-      name: glyph_taken
+      name: Halo
       rect:
         serializedVersion: 2
-        x: 1983
-        y: 1473
-        width: 60
-        height: 60
+        x: 946
+        y: 32
+        width: 292
+        height: 292
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -742,8 +740,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4ba4c12e3b77ebd5df804a609caf88b2
-      internalID: 21300044
+      spriteID: b640ce366fa808e09a68059f4bbf8636
+      internalID: 21300042
       vertices: []
       edges: []
       weights: []
@@ -751,8 +749,8 @@ TextureImporter:
       name: halo_blue
       rect:
         serializedVersion: 2
-        x: 1929
-        y: 817
+        x: 1737
+        y: 249
         width: 97
         height: 97
       alignment: 0
@@ -763,7 +761,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 7f31ff73d35a9ce62b87b2bbc367b237
-      internalID: 21300046
+      internalID: 21300044
       vertices: []
       edges: []
       weights: []
@@ -771,8 +769,8 @@ TextureImporter:
       name: halo_green
       rect:
         serializedVersion: 2
-        x: 1929
-        y: 716
+        x: 1242
+        y: 10
         width: 97
         height: 97
       alignment: 0
@@ -783,7 +781,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 709f1c4a2b4e8caaf3afd3a88be8518b
-      internalID: 21300048
+      internalID: 21300046
       vertices: []
       edges: []
       weights: []
@@ -791,8 +789,8 @@ TextureImporter:
       name: halo_grey
       rect:
         serializedVersion: 2
-        x: 1912
-        y: 615
+        x: 1343
+        y: 10
         width: 97
         height: 97
       alignment: 0
@@ -803,7 +801,67 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 79541970b3bf9f18bca1db32c61fb6bb
+      internalID: 21300048
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: halo_jade
+      rect:
+        serializedVersion: 2
+        x: 1444
+        y: 10
+        width: 97
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bd5e67a334fe2d31e06e5587bcedaac
       internalID: 21300050
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: halo_red
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 187
+        width: 97
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62b54d1fb6fc1991ab7f48e7fc2b0e14
+      internalID: 21300052
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: halo_violet
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 86
+        width: 97
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 483682b73f620eba73728b34a81449a9
+      internalID: 21300054
       vertices: []
       edges: []
       weights: []
@@ -812,7 +870,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 1875
+        y: 1867
         width: 994
         height: 171
       alignment: 0
@@ -823,7 +881,27 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 74ba6d991d8f5fb9eea73fe72fbdc42b
-      internalID: 21300052
+      internalID: 21300056
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heading_axe
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 1698
+        width: 165
+        height: 165
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad6a7c184fe4c44af3bdd2fb72bc705f
+      internalID: 21300058
       vertices: []
       edges: []
       weights: []
@@ -831,8 +909,8 @@ TextureImporter:
       name: label_portrait
       rect:
         serializedVersion: 2
-        x: 1975
-        y: 17
+        x: 740
+        y: 13
         width: 69
         height: 69
       alignment: 0
@@ -843,7 +921,27 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 064e85a24a6899b5e5aa433766a46e84
-      internalID: 21300054
+      internalID: 21300060
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: light_bloom
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 328
+        width: 312
+        height: 312
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2deb9f18e815966e0394a2969f0f5703
+      internalID: 21300062
       vertices: []
       edges: []
       weights: []
@@ -851,10 +949,10 @@ TextureImporter:
       name: Medal_blue
       rect:
         serializedVersion: 2
-        x: 1816
-        y: 1537
-        width: 228
-        height: 167
+        x: 1242
+        y: 111
+        width: 161
+        height: 161
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -863,7 +961,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 47d6acc6c12740db604661e82e6d9b24
-      internalID: 21300056
+      internalID: 21300064
       vertices: []
       edges: []
       weights: []
@@ -871,10 +969,10 @@ TextureImporter:
       name: Medal_green
       rect:
         serializedVersion: 2
-        x: 1816
-        y: 1708
-        width: 228
-        height: 167
+        x: 1846
+        y: 331
+        width: 161
+        height: 161
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -883,7 +981,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 47d5ceba45e9bc09ca2244c2e2157e83
-      internalID: 21300058
+      internalID: 21300066
       vertices: []
       edges: []
       weights: []
@@ -891,10 +989,10 @@ TextureImporter:
       name: Medal_grey
       rect:
         serializedVersion: 2
-        x: 1816
-        y: 1879
-        width: 228
-        height: 167
+        x: 1848
+        y: 496
+        width: 161
+        height: 161
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -903,7 +1001,27 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 1d862cbf61df987353b48f15fc437931
-      internalID: 21300060
+      internalID: 21300068
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Medal_jade
+      rect:
+        serializedVersion: 2
+        x: 1572
+        y: 20
+        width: 161
+        height: 161
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e2530265fa1dc42a0e44c4f945bb13f
+      internalID: 21300070
       vertices: []
       edges: []
       weights: []
@@ -911,10 +1029,10 @@ TextureImporter:
       name: Medal_red
       rect:
         serializedVersion: 2
-        x: 1762
-        y: 918
-        width: 228
-        height: 167
+        x: 1572
+        y: 185
+        width: 161
+        height: 161
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -923,7 +1041,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 925bc81ca31d01ab6614c77328274820
-      internalID: 21300062
+      internalID: 21300072
       vertices: []
       edges: []
       weights: []
@@ -931,10 +1049,10 @@ TextureImporter:
       name: Medal_violet
       rect:
         serializedVersion: 2
-        x: 1762
-        y: 1089
-        width: 228
-        height: 167
+        x: 1407
+        y: 111
+        width: 161
+        height: 161
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -943,7 +1061,127 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 7dce213df7f021bd93a7b5c179f453c1
-      internalID: 21300064
+      internalID: 21300074
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_blue
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 1186
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff31c23e565517ad98600ce2cd280911
+      internalID: 21300076
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_green
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 1081
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c49d7a62704d3359ea050d71be4411f5
+      internalID: 21300078
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_grey
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 976
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cb12ceea82d920d0639c03b001cbfaf
+      internalID: 21300080
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_jade
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 871
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb9cc3d7512121cd8ea8dbdc1b95bb7e
+      internalID: 21300082
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_red
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 766
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44fa1ef418c17cba8c51d7728a1c0077
+      internalID: 21300084
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rays_violet
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 661
+        width: 163
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 435aae788039a010d5fa8b7f9b81ef08
+      internalID: 21300086
       vertices: []
       edges: []
       weights: []
@@ -952,7 +1190,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 225
+        y: 217
         width: 440
         height: 67
       alignment: 0
@@ -963,7 +1201,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 0acd43109e4382c800ccbd573cf5e70e
-      internalID: 21300066
+      internalID: 21300088
       vertices: []
       edges: []
       weights: []
@@ -972,7 +1210,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 818
-        y: 652
+        y: 644
         width: 440
         height: 67
       alignment: 0
@@ -983,7 +1221,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 94088ba8fb363527f23738c937f4d9e5
-      internalID: 21300068
+      internalID: 21300090
       vertices: []
       edges: []
       weights: []
@@ -992,7 +1230,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 818
-        y: 723
+        y: 715
         width: 440
         height: 67
       alignment: 0
@@ -1003,7 +1241,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: b4787e7c14b0760fbed7b6e8e66543ee
-      internalID: 21300070
+      internalID: 21300092
       vertices: []
       edges: []
       weights: []
@@ -1012,7 +1250,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 12
+        y: 4
         width: 440
         height: 67
       alignment: 0
@@ -1023,7 +1261,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 9b318aa543be9ff6b80b5032c97f76eb
-      internalID: 21300072
+      internalID: 21300094
       vertices: []
       edges: []
       weights: []
@@ -1032,7 +1270,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 83
+        y: 75
         width: 440
         height: 67
       alignment: 0
@@ -1043,7 +1281,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: e4d070ff11c6617e78bd9fcb9e2bf34f
-      internalID: 21300074
+      internalID: 21300096
       vertices: []
       edges: []
       weights: []
@@ -1052,7 +1290,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 154
+        y: 146
         width: 440
         height: 67
       alignment: 0
@@ -1063,7 +1301,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: fa9032cf43c49aa528033c4ecfc6bccf
-      internalID: 21300076
+      internalID: 21300098
       vertices: []
       edges: []
       weights: []
@@ -1071,8 +1309,8 @@ TextureImporter:
       name: Scope_blue
       rect:
         serializedVersion: 2
-        x: 740
-        y: 44
+        x: 1242
+        y: 276
         width: 290
         height: 48
       alignment: 0
@@ -1083,7 +1321,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: eb5588183f0233641841db8a7870821c
-      internalID: 21300078
+      internalID: 21300100
       vertices: []
       edges: []
       weights: []
@@ -1091,8 +1329,8 @@ TextureImporter:
       name: Scope_common
       rect:
         serializedVersion: 2
-        x: 1729
-        y: 90
+        x: 1536
+        y: 578
         width: 290
         height: 48
       alignment: 0
@@ -1103,7 +1341,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: fb63cf0fb84222fff6c30cb2bf484810
-      internalID: 21300080
+      internalID: 21300102
       vertices: []
       edges: []
       weights: []
@@ -1111,8 +1349,8 @@ TextureImporter:
       name: Scope_green
       rect:
         serializedVersion: 2
-        x: 1435
-        y: 142
+        x: 1536
+        y: 734
         width: 290
         height: 48
       alignment: 0
@@ -1123,7 +1361,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: a5ebc993e2955a66286ca4e743c47d8a
-      internalID: 21300082
+      internalID: 21300104
       vertices: []
       edges: []
       weights: []
@@ -1131,8 +1369,8 @@ TextureImporter:
       name: Scope_jade
       rect:
         serializedVersion: 2
-        x: 1435
-        y: 90
+        x: 1536
+        y: 630
         width: 290
         height: 48
       alignment: 0
@@ -1143,7 +1381,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: f21ef193d905862072055edd4657f4d5
-      internalID: 21300084
+      internalID: 21300106
       vertices: []
       edges: []
       weights: []
@@ -1151,8 +1389,8 @@ TextureImporter:
       name: Scope_orange
       rect:
         serializedVersion: 2
-        x: 1435
-        y: 38
+        x: 1262
+        y: 526
         width: 290
         height: 48
       alignment: 0
@@ -1163,7 +1401,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 29b2705cc0e3c9edb687eaa75fa54172
-      internalID: 21300086
+      internalID: 21300108
       vertices: []
       edges: []
       weights: []
@@ -1172,7 +1410,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 446
-        y: 44
+        y: 38
         width: 290
         height: 48
       alignment: 0
@@ -1183,7 +1421,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: a29e8392ae31d38bc4b7f06cca2a2b01
-      internalID: 21300088
+      internalID: 21300110
       vertices: []
       edges: []
       weights: []
@@ -1191,8 +1429,8 @@ TextureImporter:
       name: Scope_violet
       rect:
         serializedVersion: 2
-        x: 1729
-        y: 142
+        x: 1536
+        y: 682
         width: 290
         height: 48
       alignment: 0
@@ -1203,7 +1441,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 1498e253123af0ca5ca70233fb0590f1
-      internalID: 21300090
+      internalID: 21300112
       vertices: []
       edges: []
       weights: []
@@ -1211,8 +1449,8 @@ TextureImporter:
       name: Select_hover
       rect:
         serializedVersion: 2
-        x: 1757
-        y: 442
+        x: 1262
+        y: 374
         width: 288
         height: 72
       alignment: 0
@@ -1223,7 +1461,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 537b88a494e7196a592721f238c711b2
-      internalID: 21300092
+      internalID: 21300114
       vertices: []
       edges: []
       weights: []
@@ -1231,8 +1469,8 @@ TextureImporter:
       name: Select_muted
       rect:
         serializedVersion: 2
-        x: 1757
-        y: 214
+        x: 1554
+        y: 350
         width: 288
         height: 72
       alignment: 0
@@ -1243,7 +1481,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 07f5823b817fc55b132d42593c5ea1ac
-      internalID: 21300094
+      internalID: 21300116
       vertices: []
       edges: []
       weights: []
@@ -1251,8 +1489,8 @@ TextureImporter:
       name: Select_normal
       rect:
         serializedVersion: 2
-        x: 1757
-        y: 518
+        x: 1262
+        y: 450
         width: 288
         height: 72
       alignment: 0
@@ -1263,7 +1501,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 139530206c06cc71d7217e5294ba0702
-      internalID: 21300096
+      internalID: 21300118
       vertices: []
       edges: []
       weights: []
@@ -1271,8 +1509,8 @@ TextureImporter:
       name: Select_press
       rect:
         serializedVersion: 2
-        x: 1757
-        y: 366
+        x: 1556
+        y: 502
         width: 288
         height: 72
       alignment: 0
@@ -1283,7 +1521,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 947b0b5fb9b0faa381cd77a2f37fcd4b
-      internalID: 21300098
+      internalID: 21300120
       vertices: []
       edges: []
       weights: []
@@ -1291,8 +1529,8 @@ TextureImporter:
       name: Select_taken
       rect:
         serializedVersion: 2
-        x: 1757
-        y: 290
+        x: 1554
+        y: 426
         width: 288
         height: 72
       alignment: 0
@@ -1303,7 +1541,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 5686134c98551002d3ae76dd2c5bc9f0
-      internalID: 21300100
+      internalID: 21300122
       vertices: []
       edges: []
       weights: []
@@ -1312,7 +1550,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 818
-        y: 1706
+        y: 1529
         width: 165
         height: 165
       alignment: 0
@@ -1323,207 +1561,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 1abd15e2a6092820a2c2aa3d3f04d2ca
-      internalID: 21300102
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: sparks_3-1
-      rect:
-        serializedVersion: 2
-        x: 791
-        y: 96
-        width: 318
-        height: 196
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0b5e0ed9bdbc9c60be445e01e0d4be7b
-      internalID: 21300104
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: sparks_3-2
-      rect:
-        serializedVersion: 2
-        x: 946
-        y: 452
-        width: 318
-        height: 196
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e5b840cf2d94afd8e87862719aa0aeec
-      internalID: 21300106
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: sparks_3-3
-      rect:
-        serializedVersion: 2
-        x: 1113
-        y: 252
-        width: 318
-        height: 196
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b3b4bb43f26426c9002fc7f21299741d
-      internalID: 21300108
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: sparks_3-4
-      rect:
-        serializedVersion: 2
-        x: 1113
-        y: 52
-        width: 318
-        height: 196
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2178cf04d332484312e21a49872fca61
-      internalID: 21300110
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: sparks_7-1
-      rect:
-        serializedVersion: 2
-        x: 1268
-        y: 594
-        width: 318
-        height: 196
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 66cb6e6b941f4cf95c6e81b465dda3b2
-      internalID: 21300112
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: sparks_7-2
-      rect:
-        serializedVersion: 2
-        x: 1590
-        y: 594
-        width: 318
-        height: 196
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b40098ef696bbbbeb1df20f417fcbe50
-      internalID: 21300114
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: sparks_7-3
-      rect:
-        serializedVersion: 2
-        x: 1435
-        y: 394
-        width: 318
-        height: 196
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 878d961645b8e33eb6124b73370a4e71
-      internalID: 21300116
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: sparks_7-4
-      rect:
-        serializedVersion: 2
-        x: 1435
-        y: 194
-        width: 318
-        height: 196
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f9a6e04926f78ed334e82c3ff52da755
-      internalID: 21300118
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tier_path
-      rect:
-        serializedVersion: 2
-        x: 1034
-        y: 2
-        width: 285
-        height: 46
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 3a076f6949f1c441ae61cb45e5bbf8ea
-      internalID: 21300120
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tier_star
-      rect:
-        serializedVersion: 2
-        x: 818
-        y: 1428
-        width: 64
-        height: 64
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 78ab639bc630a580dd7ab91869772f1d
-      internalID: 21300122
+      internalID: 21300124
       vertices: []
       edges: []
       weights: []
@@ -1531,8 +1569,8 @@ TextureImporter:
       name: Type_boost
       rect:
         serializedVersion: 2
-        x: 1762
-        y: 1312
+        x: 1262
+        y: 630
         width: 242
         height: 48
       alignment: 0
@@ -1543,7 +1581,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 034c85bfbc0a9e4f52beee1cc193ac5c
-      internalID: 21300124
+      internalID: 21300126
       vertices: []
       edges: []
       weights: []
@@ -1551,8 +1589,8 @@ TextureImporter:
       name: Type_once
       rect:
         serializedVersion: 2
-        x: 1762
-        y: 1364
+        x: 1262
+        y: 682
         width: 242
         height: 48
       alignment: 0
@@ -1563,26 +1601,6 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: a254c903a22670567cf75aaccc52aeb2
-      internalID: 21300126
-      vertices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: type_path
-      rect:
-        serializedVersion: 2
-        x: 1994
-        y: 1092
-        width: 52
-        height: 52
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 50ce59eaf3dbb7b62f4e4fbd5f07cb94
       internalID: 21300128
       vertices: []
       edges: []
@@ -1591,8 +1609,8 @@ TextureImporter:
       name: Type_path
       rect:
         serializedVersion: 2
-        x: 1762
-        y: 1260
+        x: 1262
+        y: 578
         width: 242
         height: 48
       alignment: 0
@@ -1611,8 +1629,8 @@ TextureImporter:
       name: Type_talent
       rect:
         serializedVersion: 2
-        x: 1729
-        y: 38
+        x: 1262
+        y: 734
         width: 242
         height: 48
       alignment: 0
@@ -1631,8 +1649,8 @@ TextureImporter:
       name: window_shade
       rect:
         serializedVersion: 2
-        x: 1994
-        y: 1061
+        x: 892
+        y: 257
         width: 48
         height: 27
       alignment: 0
@@ -1647,72 +1665,198 @@ TextureImporter:
       vertices: []
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Wing_blue
+      rect:
+        serializedVersion: 2
+        x: 1762
+        y: 1117
+        width: 71
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0b96fb469b674ac072f63ac05f445b5
+      internalID: 21300136
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wing_green
+      rect:
+        serializedVersion: 2
+        x: 1762
+        y: 1214
+        width: 71
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 871296358d46e2b583512f1a13135deb
+      internalID: 21300138
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wing_grey
+      rect:
+        serializedVersion: 2
+        x: 1762
+        y: 1311
+        width: 71
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f218384da211ff3738e99ace0df47400
+      internalID: 21300140
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wing_jade
+      rect:
+        serializedVersion: 2
+        x: 1762
+        y: 826
+        width: 71
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63af66c01c01c50198814be4b9500677
+      internalID: 21300142
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wing_red
+      rect:
+        serializedVersion: 2
+        x: 1762
+        y: 923
+        width: 71
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9992dcb306ca587a747d7de7cd04be4b
+      internalID: 21300144
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wing_violet
+      rect:
+        serializedVersion: 2
+        x: 1762
+        y: 1020
+        width: 71
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f8754763ebd745408d72c1d7d52b6f9
+      internalID: 21300146
+      vertices: []
+      edges: []
+      weights: []
     nameFileIdTable:
       Action_dark: 21300000
       Action_teal: 21300002
-      category_arrows: 21300004
-      category_range: 21300006
-      Compact_blue: 21300008
-      Compact_green: 21300010
-      Compact_grey: 21300012
-      Compact_jade: 21300014
-      Compact_red: 21300016
-      Compact_violet: 21300018
-      Flag_blue: 21300020
-      Flag_green: 21300022
-      Flag_grey: 21300024
-      Flag_jade: 21300026
-      Flag_red: 21300028
-      Flag_violet: 21300030
-      fold_blue: 21300032
-      fold_green: 21300034
-      fold_grey: 21300036
-      fold_jade: 21300038
-      fold_red: 21300040
-      fold_violet: 21300042
-      glyph_taken: 21300044
-      halo_blue: 21300046
-      halo_green: 21300048
-      halo_grey: 21300050
-      Header: 21300052
-      label_portrait: 21300054
-      Medal_blue: 21300056
-      Medal_green: 21300058
-      Medal_grey: 21300060
-      Medal_red: 21300062
-      Medal_violet: 21300064
-      Ribbon_blue: 21300066
-      Ribbon_green: 21300068
-      Ribbon_grey: 21300070
-      Ribbon_jade: 21300072
-      Ribbon_red: 21300074
-      Ribbon_violet: 21300076
-      Scope_blue: 21300078
-      Scope_common: 21300080
-      Scope_green: 21300082
-      Scope_jade: 21300084
-      Scope_orange: 21300086
-      Scope_red: 21300088
-      Scope_violet: 21300090
-      Select_hover: 21300092
-      Select_muted: 21300094
-      Select_normal: 21300096
-      Select_press: 21300098
-      Select_taken: 21300100
-      Spark: 21300102
-      sparks_3-1: 21300104
-      sparks_3-2: 21300106
-      sparks_3-3: 21300108
-      sparks_3-4: 21300110
-      sparks_7-1: 21300112
-      sparks_7-2: 21300114
-      sparks_7-3: 21300116
-      sparks_7-4: 21300118
-      tier_path: 21300120
-      tier_star: 21300122
-      Type_boost: 21300124
-      Type_once: 21300126
-      type_path: 21300128
+      Armor: 21300004
+      Compact_blue: 21300006
+      Compact_green: 21300008
+      Compact_grey: 21300010
+      Compact_jade: 21300012
+      Compact_red: 21300014
+      Compact_violet: 21300016
+      Flag_blue: 21300018
+      Flag_green: 21300020
+      Flag_grey: 21300022
+      Flag_jade: 21300024
+      Flag_red: 21300026
+      Flag_violet: 21300028
+      fold_blue: 21300030
+      fold_green: 21300032
+      fold_grey: 21300034
+      fold_jade: 21300036
+      fold_red: 21300038
+      fold_violet: 21300040
+      Halo: 21300042
+      halo_blue: 21300044
+      halo_green: 21300046
+      halo_grey: 21300048
+      halo_jade: 21300050
+      halo_red: 21300052
+      halo_violet: 21300054
+      Header: 21300056
+      heading_axe: 21300058
+      label_portrait: 21300060
+      light_bloom: 21300062
+      Medal_blue: 21300064
+      Medal_green: 21300066
+      Medal_grey: 21300068
+      Medal_jade: 21300070
+      Medal_red: 21300072
+      Medal_violet: 21300074
+      rays_blue: 21300076
+      rays_green: 21300078
+      rays_grey: 21300080
+      rays_jade: 21300082
+      rays_red: 21300084
+      rays_violet: 21300086
+      Ribbon_blue: 21300088
+      Ribbon_green: 21300090
+      Ribbon_grey: 21300092
+      Ribbon_jade: 21300094
+      Ribbon_red: 21300096
+      Ribbon_violet: 21300098
+      Scope_blue: 21300100
+      Scope_common: 21300102
+      Scope_green: 21300104
+      Scope_jade: 21300106
+      Scope_orange: 21300108
+      Scope_red: 21300110
+      Scope_violet: 21300112
+      Select_hover: 21300114
+      Select_muted: 21300116
+      Select_normal: 21300118
+      Select_press: 21300120
+      Select_taken: 21300122
+      Spark: 21300124
+      Type_boost: 21300126
+      Type_once: 21300128
       Type_path: 21300130
       Type_talent: 21300132
       window_shade: 21300134
+      Wing_blue: 21300136
+      Wing_green: 21300138
+      Wing_grey: 21300140
+      Wing_jade: 21300142
+      Wing_red: 21300144
+      Wing_violet: 21300146

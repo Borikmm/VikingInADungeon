@@ -8,8 +8,8 @@ const ExpeditionData = {
     "viking.melee": 1,
     "viking.throw": 2,
     "throw.floor": 4,
-    "berserker.fury": 1,
-    "berserker.guard": 1,
+    "feat.Grit.cap1": 4,
+    "feat.Grit.cap2": 6,
     "berserker.heal": 2,
     "berserker.health": 3,
     "berserker.penalty": 2,
@@ -21,6 +21,7 @@ const ExpeditionData = {
     "guardian.strength": 2,
     "path.weapon": 1,
     "thrower.throw": 1,
+    "feat.Grit.cap3": 10,
     "rune.capacity": 2,
     "rune.power": 2,
     "rune.shield": 1,
@@ -57,7 +58,6 @@ const ExpeditionData = {
     "shop.axe5.price": 1560,
     "shop.axe5.bonus": 5,
     "shop.axe5.life": 8,
-    "shop.insurance.price": 72,
     "shop.bomb.price": 34,
     "shop.bomb.bonus": 3,
     "shop.armor.price": 24,
@@ -109,10 +109,26 @@ const ExpeditionData = {
     "speed.interval2": 3,
     "reward.rogerHealth": 1,
     "reward.rogerPower": 1,
+    "berserker.pull1": 1,
+    "berserker.range1": 2,
+    "berserker.pull2": 2,
+    "berserker.range2": 2,
+    "berserker.guard1": 1,
+    "berserker.hits1": 1,
+    "berserker.guard2": 1,
+    "berserker.hits2": 2,
     "thrower.interval1": 5,
     "thrower.interval2": 4,
     "thrower.interval3": 3,
-    "thrower.interval4": 2
+    "thrower.interval4": 2,
+    "berserker.pull3": 2,
+    "berserker.range3": 3,
+    "berserker.pull4": 2,
+    "berserker.range4": 3,
+    "berserker.guard3": 2,
+    "berserker.hits3": 2,
+    "berserker.guard4": 3,
+    "berserker.hits4": 3
   },
   "cards": {
     "heal2": {
@@ -199,11 +215,11 @@ const ExpeditionData = {
         "uses": 1
       },
       {
-        "power": 1,
+        "power": 2,
         "uses": 2
       },
       {
-        "power": 1,
+        "power": 2,
         "uses": 3
       }
     ],
@@ -473,30 +489,30 @@ const ExpeditionData = {
         "uses": 0
       },
       {
-        "power": 2,
+        "power": 1,
         "uses": 0
       },
       {
-        "power": 3,
+        "power": 1,
         "uses": 0
       }
     ],
     "Press": [
       {
         "power": 1,
-        "uses": 2
-      },
-      {
-        "power": 1,
-        "uses": 3
+        "uses": 0
       },
       {
         "power": 2,
-        "uses": 3
+        "uses": 0
       },
       {
-        "power": 2,
-        "uses": 4
+        "power": 3,
+        "uses": 0
+      },
+      {
+        "power": 0,
+        "uses": 0
       }
     ],
     "Overflow": [
@@ -511,10 +527,6 @@ const ExpeditionData = {
       {
         "power": 2,
         "uses": 2
-      },
-      {
-        "power": 2,
-        "uses": 3
       }
     ],
     "Pin": [
@@ -775,14 +787,6 @@ const ExpeditionData = {
       }
     ],
     "items": [
-      {
-        "id": "insurance",
-        "name": "Страховка",
-        "description": "При поражении спасает припасы. Оружие и доспехи теряют по 1 прочности и ломаются при 0.",
-        "bonus": 0,
-        "life": 0,
-        "price": 72
-      },
       {
         "id": "bomb",
         "name": "Бомба",

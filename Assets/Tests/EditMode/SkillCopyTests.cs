@@ -40,8 +40,8 @@ namespace VikingInADungeon.Tests
                     ["card.guard2.info"] = "Урон снижен на {0}."
                 });
                 Assert.AreEqual("Предел 12, за этаж 3", Plain(Label(Description("Split", 2), "Description")));
-                int bonus = (int)Game("RunBuild").GetProperty("GuardBonus").GetValue(null);
-                Assert.AreEqual($"Урон снижен на {2 * bonus}.", Plain(Label(Guard(2), "Description")));
+                int bonus = (int)Game("RunBuild").GetMethod("GuardReduction").Invoke(null, new object[] { 2 });
+                Assert.AreEqual($"Урон снижен на {bonus}.", Plain(Label(Guard(2), "Description")));
                 Assert.AreEqual(first, Label(Description("Split", 1), "Description"));
                 Assert.AreEqual(guard, Label(Guard(1), "Description"));
             }
@@ -62,17 +62,17 @@ namespace VikingInADungeon.Tests
             Assert.AreEqual(frequency, Label(card, "Duration"));
         }
 
-        [TestCase(1)]
-        [TestCase(2)]
-        public void GuardDescriptionIncludesTriggerAndReductionWithoutItsHeading(int rank)
+        [TestCase(1, 1, 1)]
+        [TestCase(2, 1, 2)]
+        [TestCase(3, 2, 2)]
+        [TestCase(4, 3, 3)]
+        public void GuardDescriptionIncludesTriggerAndReductionWithoutItsHeading(int rank, int amount, int hits)
         {
-            var card = Guard(rank);
-            int amount = rank * (int)Game("RunBuild").GetProperty("GuardBonus").GetValue(null);
-            string text = Label(card, "Description");
-            StringAssert.Contains("каждом этаже", text);
-            StringAssert.Contains("первый удар", text);
-            CheckEmphasis(text, $"{amount} урона");
-            StringAssert.Contains($"{amount} урона меньше", Plain(text));
+            string text = Label(Guard(rank), "Description");
+            StringAssert.Contains("В начале этажа", text);
+            StringAssert.Contains($"на {amount}.", Plain(text));
+            StringAssert.Contains($"ударов — {hits}.", Plain(text));
+            CheckEmphasis(text, amount.ToString());
         }
 
         [TestCase(1)]

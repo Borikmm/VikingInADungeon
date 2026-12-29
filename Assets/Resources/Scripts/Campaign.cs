@@ -327,11 +327,7 @@ public static class Campaign
     internal static void FinishVictory()
     {
         if (Record.LastBoss != Last || Record.Passage?.Floor != Last + 1) return;
-        var pack = BootStrap.GameInfoManager.Pack;
-        pack.SettleRunes(Record.RunesGathered);
-        Record.LastBoss = 0;
-        Record.ClearRun();
-        Expedition.Finish(true);
+        End(defeated: false);
     }
 
     internal static string RuneSummary => DataBook.Format("Temple.Runes",
@@ -344,12 +340,21 @@ public static class Campaign
         if (!Unlocked && Expedition.Gold >= Expedition.HubThreshold) Record.HubIntroduction = true;
     }
 
-    internal static RunIncome End(bool defeated = false)
+    internal static RunIncome End(bool defeated, bool restart = false)
     {
-        BootStrap.GameInfoManager.Pack.SettleRunes(Record.RunesGathered);
-        if (defeated) CheckHubGoal();
+        var pack = BootStrap.GameInfoManager.Pack;
+        pack.SettleRunes(Record.RunesGathered);
+        if (defeated)
+        {
+            CheckHubGoal();
+            if (restart) pack.Stats.Restarts++;
+            else pack.Stats.Defeats++;
+        }
         var income = Record.Income;
+        Record.LastBoss = 0;
         Record.ClearRun();
+        // One write settles runes, gear and provisions and consumes the checkpoint together.
+        pack.Finish(!defeated);
         Expedition.Save();
         return income;
     }

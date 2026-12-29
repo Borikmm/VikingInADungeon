@@ -58,7 +58,7 @@ internal static class HubConstruction
     {
         HubGround.Forge => DataBook.Text("HubBuild.Forge", "Кузнец выкует топоры и луки. Новое оружие усилит атаку героя."),
         HubGround.Armor => DataBook.Text("HubBuild.Armor", "Здесь можно купить доспехи. В начале вылазки они дадут герою дополнительные красные сердца."),
-        HubGround.Supplies => DataBook.Text("HubBuild.Supplies", "Здесь продаются зелья, бомбы и страховка. Припасы из рюкзака можно взять в поход."),
+        HubGround.Supplies => DataBook.Text("HubBuild.Supplies", "Здесь продаются зелья и бомбы. Припасы из рюкзака можно взять в поход."),
         _ => DataBook.Text("HubBuild.Temple", "Дары храма усиливают героя навсегда. Каждый новый уровень храма открывает ещё один дар.")
     };
 

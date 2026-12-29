@@ -120,7 +120,6 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
             GearKind.Power => DataBook.Format("Bag.Power", $"Оружие наносит на {item.Bonus} урона больше. Число ходов — {DataBook.Int("potion.power", 3)}."),
             GearKind.Armor => DataBook.Format("Bag.Armor", $"До {item.Bonus} синих сердец защитят красные. Неиспользованные сердца исчезнут в конце этажа."),
             GearKind.Immunity => DataBook.Format("Bag.Immunity", $"Герой не получает урона. Число ходов — {item.Bonus}."),
-            GearKind.Insurance => DataBook.Text("Bag.Insurance", "При гибели припасы сохранятся, а надетые вещи потеряют по 1 ед. прочности. При нулевой прочности вещь сломается."),
             _ => item.Description
         };
     }

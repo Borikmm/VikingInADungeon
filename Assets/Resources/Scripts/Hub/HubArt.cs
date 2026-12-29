@@ -116,10 +116,11 @@ public static class HubArt
         // Calibrated to the empty hand at the right edge, with the grip below the axe head.
         return (tier, path) switch
         {
-            (0, HeroPath.Berserker) => new Vector3(.52f, .31f),
+            // Trainees.png: centre of the grip at x = 418, 909 and 433 respectively.
+            (0, HeroPath.Berserker) => new Vector3(.39f, .32f),
             (0, HeroPath.Guardian) => new Vector3(.55f, .285f),
-            (0, HeroPath.Thrower) => new Vector3(.56f, .32f),
-            (0, _) => new Vector3(.57f, .305f),
+            (0, HeroPath.Thrower) => new Vector3(.46f, .37f),
+            (0, _) => new Vector3(.435f, .35f),
             (1, HeroPath.Berserker or HeroPath.Guardian) => new Vector3(.43f, .27f),
             (1, HeroPath.Thrower) => new Vector3(.48f, .32f),
             (1, _) => new Vector3(.47f, .30f),
@@ -158,7 +159,6 @@ public static class HubArt
         {
             GearKind.Axe => Weapon(item.Tier, archer),
             GearKind.Skin => Portrait(HeroPath.None, archer, item.Tier),
-            GearKind.Insurance => Goods(2),
             GearKind.Bomb => Goods(3),
             GearKind.Immunity => Goods(4),
             GearKind.Power => Goods(5),

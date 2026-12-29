@@ -27,8 +27,8 @@ const RankText = (() => {
   // Те же коэффициенты нужны в обе стороны. Например, у «Отпора»
   // из итогового урона сначала вычитается урон без таланта.
   const cards = {
-    fury:   ['25', '+{0} к урону'],
-    guard:  ['42', 'Первый удар слабее'],
+    fury:   ['25', 'Раз за этаж'],
+    guard:  ['42', 'Защита в начале боя'],
     swing:  ['31', '+{0} к урону'],
     riposte:['28', 'В ответ — {0} урона'],
     bastion:['45', 'Блоков щитом — {0}'],
@@ -46,9 +46,9 @@ const RankText = (() => {
     const effect = kind === 'effect';
     if (cards[id]) {
       switch (id) {
-        case 'fury': return effect && param('berserker.fury', rank);
+        case 'fury': return !effect && param('berserker.' + (token === '{0}' ? 'pull' : 'range') + rank);
         case 'swing': return effect && param('thrower.throw', rank);
-        case 'guard': return !effect && param('berserker.guard', rank);
+        case 'guard': return !effect && param('berserker.' + (token === '{0}' ? 'guard' : 'hits') + rank);
         case 'riposte': return param('guardian.riposte', rank,
           effect ? value('guardian.counter') : value('guardian.bossCounter', 2));
         case 'bastion': return effect ? param('guardian.strength', 1, 0, 2)
@@ -64,7 +64,8 @@ const RankText = (() => {
       case '{0}': return power === -1
         ? {text:texts['feat.half'] || 'половина твоего здоровья, минимум 1'}
         : {kind:'power', text:String(power)};
-      case '{1}': return growth ? {kind:'step', text:String(row.step)}
+      case '{1}': return id === 'Grit' ? param('feat.Grit.cap' + rank)
+        : growth ? {kind:'step', text:String(row.step)}
         : {kind:'uses', text:String(clamp(row.uses ?? 0, 0, 100))};
       case '{2}': return growth ? {kind:'cap', text:String(row.cap)}
         : {text:rank >= 3 ? texts['feat.pushTwo'] || '1–2 клетки' : texts['feat.pushOne'] || '1 клетку'};
@@ -104,15 +105,18 @@ const RankText = (() => {
     const detail = part('template', '{0}');
     if (detail) {
       const defaults = {
-        guard:'На каждом этаже первый удар врага нанесёт тебе на {0} урона меньше.',
+        guard:'В начале этажа снижай урон от ударов врагов на {0}. Защищено ударов — {1}.',
+        fury:'Без траты хода притяни врагов на соседние клетки. Целей до {0}, дальность — {1} кл.' + (rank === 4 ? ' Притянутые враги оглушены.' : ''),
         riposte:'Если враг отнимет красное сердце, ты ударишь в ответ. Босс получит {0} урона.',
         bastion:'Щит поглотит до {0} урона от каждого удара. Упавший щит можно поднять снова.'
       };
-      description = fill(row.template, defaults[id], detail.text);
+      description = id === 'guard' || id === 'fury'
+        ? fill(row.template, defaults[id], detail.text, part('template', '{1}').text)
+        : fill(row.template, defaults[id], detail.text);
     }
-    const duration = ['bastion','speed','agility'].includes(id)
+    const duration = ['guard','fury','bastion','speed','agility'].includes(id)
       ? label(71, 'Уровень {0}/{1} · {2}', rank, ranks.length, label('02', 'До конца вылазки'))
-      : label(id === 'guard' ? 56 : 40, 'Уровень {0}/2', rank);
+      : label(40, 'Уровень {0}/2', rank);
     return {effect, description, duration};
   }
 

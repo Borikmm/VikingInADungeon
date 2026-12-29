@@ -27,20 +27,18 @@ COMMON_TEXTS = {
 }
 TOKEN = re.compile(r"\{[0-3]\}")
 CLASS_FIELDS = {
-    "fury": ("berserker.fury", "Урон за ранг"),
-    "guard": ("berserker.guard", "Защита за ранг"),
     "swing": ("thrower.throw", "Урон броска за ранг"),
     "riposte": ("guardian.riposte", "Урон ответа за ранг"),
     "bastion": ("guardian.strength", "Блоков щитом"),
 }
 POWER = {
-    "Cover": "Снижение урона", "Crowd": "Снижение урона", "Roll": "Врагов в ряд",
+    "Gather": "Дальность сбора", "Cover": "Снижение урона", "Crowd": "Снижение урона", "Roll": "Врагов в ряд",
     "Pin": "Число целей", "Split": "Предел урона", "Chime": "Бонус к ответу",
     "Charge": "Бонус к урону", "Grit": "Бонус к взмаху", "Dent": "Бонус к удару",
     **dict.fromkeys(("Skin", "Rest", "Overflow", "Stock", "Breath"), "Синие сердца"),
 }
 # Сила в D есть и у этих действий, но её не читает бой.
-NO_POWER = {"Gather", "Chase", "Disarm", "Retreat", "Hook"}
+NO_POWER = {"Chase", "Disarm", "Retreat", "Hook"}
 GROWTH = {"step": "Убийств за шаг", "power": "Прибавка", "cap": "Предел прибавки"}
 SPECIAL_FIELDS = {
     "Giant": (3, GROWTH), "Hunger": (2, GROWTH),
@@ -162,7 +160,14 @@ def read(book=BOOK):
             elif code in CARD_LABELS:
                 name = code + str(i)
                 n = card(name)
-                if code in CLASS_FIELDS:
+                if code in ("guard", "fury"):
+                    knobs = (("pull", "Число целей", 1, 6), ("range", "Дальность клича", 2, 30)) if code == "fury" else (
+                        ("guard", "Снижение урона", 1, 30), ("hits", "Защищённых ударов", 1, 30))
+                    for (suffix, label, low, high), col, key_col in zip(knobs, "EF", "IJ"):
+                        key = f"berserker.{suffix}{i}"
+                        require(sheets["Карточки"].get(key_col+n) == key, f"Проверьте код {key}.")
+                        add(key, "value", label, "Карточки", col+n, low, high)
+                elif code in CLASS_FIELDS:
                     key, label = CLASS_FIELDS[code]
                     parameter("Классы", path(key), key, "value", label)
                     if code == "bastion" and i == 2:
@@ -177,11 +182,14 @@ def read(book=BOOK):
             else:
                 n = talent(("feat."+code, i))
                 prefix = f"feat.{code}.{i}."
-                if code in NO_POWER:
+                if code in NO_POWER or (code == "Press" and i == 4):
                     rank["power"] = number("Таланты", "D"+n, 0, 999)
                 else:
-                    bounds = (1, 2) if code == "Roll" else (-1 if code == "Push" else 0, 999)
+                    bounds = (1, 2) if code == "Roll" else (-1 if code == "Push" else 1 if code == "Gather" else 0, 999)
                     add(prefix+"power", "power", POWER.get(code, "Урон"), "Таланты", "D"+n, *bounds)
+                if code == "Grit":
+                    key = f"feat.Grit.cap{i}"
+                    parameter("Классы", path(key), key, "value", "Предел прибавки за взмах")
                 add(prefix+"uses", "uses", "Срабатываний за этаж", "Таланты", "E"+n, 0, 100)
                 quality("Таланты", n, prefix+"rarity")
                 text(f"feat.{code}.info{i}", "template", "Таланты", "M"+n)

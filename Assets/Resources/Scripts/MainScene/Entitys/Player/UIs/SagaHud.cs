@@ -125,7 +125,11 @@ public static class SagaHud
             });
             Place(clear.transform, .5f, .5f, 540, 122, 0, -398);
         }
-        var panel = result.transform;
+        Result(result.transform, game.ExitInMenu, game.VisitHub);
+    }
+
+    internal static void Result(Transform panel, UnityEngine.Events.UnityAction exit, UnityEngine.Events.UnityAction visit)
+    {
         var shade = panel.Find("Overlay");
         shade.SetAsFirstSibling();
         var backdrop = panel.Find("BG").GetComponent<Image>();
@@ -140,7 +144,7 @@ public static class SagaHud
         againImage.color = Color.white;
         var againText = again.GetComponentInChildren<TMP_Text>();
         againText.text = DataBook.Text("SagaHud.07", "Ещё раз");
-        foreach (var text in result.GetComponentsInChildren<TMP_Text>(true))
+        foreach (var text in panel.GetComponentsInChildren<TMP_Text>(true))
         {
             text.font = Font;
             text.color = Ink;
@@ -173,8 +177,8 @@ public static class SagaHud
         var skull = Image(panel, "DefeatSkull", SagaArt.Slice("DefeatSkull", 0,
             new Rect(0, 0, 256, 256), 256, 256));
         Place(skull.transform, .5f, .5f, 115, 115, 0, 359);
-        Button(panel, "Return", DataBook.Text("SagaHud.10", "В меню"), 1, game.ExitInMenu);
-        Button(panel, "VisitHub", DataBook.Text("ExpeditionBar.01", "В хаб"), 0, game.VisitHub);
+        Button(panel, "Return", DataBook.Text("SagaHud.10", "В меню"), 1, exit);
+        Button(panel, "VisitHub", DataBook.Text("ExpeditionBar.01", "В хаб"), 0, visit);
     }
 
     public static Image Health(XPBar health, Player player)

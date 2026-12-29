@@ -33,12 +33,6 @@ const coin = sun(64,68,54,"#a85311")+shape("M29 96v12M42 107v8M56 110v9M70 111v8
 const plus = (bg="#00b693",stroke=ink)=>shape("M53 29H75V53H99V75H75V99H53V75H29V53H53Z",bg,stroke,4);
 const slot = shape("M7 25 25 7H103L121 25V103L103 121H25L7 103Z",svg("slate"),"#9d9c99",4)+
     shape("M13 25 25 13H103L115 25","none","#fff3ce",3)+plus("#ffdf88");
-const insurance = shape("M48 51 24 11H47L64 32 81 11H104L78 51","#e94324")+
-    shape("M38 43Q64 25 90 43L109 45V72Q104 99 64 121Q24 99 19 72V45Z",gold)+
-    shape("M64 43Q79 55 99 55Q102 85 64 109Q26 85 29 55Q49 55 64 43",svg("sea"))+
-    shape("M44 76V65A20 20 0 0 1 84 65V76H74V65A10 10 0 0 0 54 65V76",gold)+
-    shape("M39 66H89V89L64 105 39 89Z",gold)+
-    shape("M58 90 60 81A7 7 0 1 1 68 81L70 90Z",ink,ink,1)+gloss(94,49,14);
 const bomb = shape("M68 41Q61 17 89 20","none",ink,13)+shape("M68 41Q61 17 89 20","none","#eb8027",6)+
     shape("M103 8 104 17 119 14 112 26 121 32 109 33 115 45 100 37 96 49 90 33 78 33 82 22 75 13 92 16Z","#ff7420","#8d180d",3)+
     gloss(98,25,17,"#ffff92")+shape("M39 45 48 26 77 33 78 52Z",gold)+sun(53,78,43,svg("steel"))+
@@ -99,7 +93,8 @@ const bow=rich=>{
         half+`<g transform="translate(0 128)scale(1 -1)">${half}</g>`+
         shape("M58 50H79V78H58Z",svg("leather"))+shape("M58 55 78 61M58 67 78 73","none",rich?"#ffcd42":"#b3edff",4)+gloss(60,33,10);
 };
-const symbols=[coin,slot,insurance,bomb,
+// Leave the former third tile empty so saved atlas coordinates stay stable.
+const symbols=[coin,slot,"",bomb,
     formula("violet",shape("M63 40C23 5 0 46 18 70L63 112 108 70C126 46 103 5 63 40Z","#fff5ab","#50217f",7),0),
     formula("ruby",rotate(38,blade),1),formula("sky",shield,2),bag,
     rune("ruby",rotate(39,blade)),rune("sky",shield),star,shadow,axe(false),axe(true),bow(false),bow(true)];

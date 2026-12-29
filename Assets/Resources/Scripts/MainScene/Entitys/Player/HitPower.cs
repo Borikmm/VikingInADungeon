@@ -13,7 +13,6 @@ internal readonly struct HitPower
     internal readonly int Weapon;
     internal readonly int Edge;
     internal readonly int PathBonus;
-    internal readonly int Fury;
     internal readonly int Hunger;
     internal readonly int Swing;
     internal readonly int Aim;
@@ -25,7 +24,7 @@ internal readonly struct HitPower
     internal readonly int Strike;
     internal readonly int Potion;
 
-    internal int Total => Base + Weapon + Edge + PathBonus + Hunger + Fury + Swing + Aim + MovingShot +
+    internal int Total => Base + Weapon + Edge + PathBonus + Hunger + Swing + Aim + MovingShot +
         Charge + Grit + Rune + Strike + Potion;
 
     internal HitPower(RunBuild build, HitKind kind, int power)
@@ -50,7 +49,6 @@ internal readonly struct HitPower
             bool pathApplies = Path != HeroPath.None && Path != HeroPath.Guardian &&
                 (Path != HeroPath.Thrower || kind == HitKind.Throw);
             PathBonus = pathApplies ? RunBuild.PathDamage : 0;
-            Fury = build.Fury;
             Hunger = Path == HeroPath.Berserker ? build.Skills.HungerDamage : 0;
         }
         if (kind == HitKind.Throw && Path == HeroPath.Thrower)
@@ -64,7 +62,7 @@ internal readonly struct HitPower
             MovingShot = build.AfterStep ? build.AttackRank * RunBuild.ScoutBonus : 0;
         }
         Charge = build.Skills.Charged ? build.Skills.Power(Feat.Charge) : 0;
-        Grit = kind == HitKind.Axe && build.Skills.Grit ? build.Skills.Power(Feat.Grit) : 0;
+        Grit = kind == HitKind.Axe ? build.Skills.GritPower : 0;
         Rune = build.StrikeRunes > 0 ? RunBuild.RuneDamage : 0;
         Strike = build.Bonus == FloorBonus.Strike ? RunBuild.StrikeDamage : 0;
         Potion = build.ExtraDamage;

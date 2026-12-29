@@ -42,7 +42,6 @@ const Stats = (() => {
       if (!id) continue;
       if (!Object.hasOwn(supplies, id)) warnings.push('Неизвестный предмет в рюкзаке.');
       else if (bag.length >= g.slots) warnings.push('В рюкзаке нет места для «' + supplies[id].name + '».');
-      else if (id === 'insurance' && bag.includes(id)) warnings.push('В вылазку можно взять одну страховку.');
       else bag.push(id);
     }
     return {...g, bag};
@@ -84,6 +83,11 @@ const Stats = (() => {
       const active = !!read(input.conditions, id);
       situation.push({id, name, active});
       return active;
+    }
+    function counter(id, name, max) {
+      const value = count(read(input.conditions, id), max);
+      if (max > 0) situation.push({id, name, value, max});
+      return value;
     }
     const floor = count(input.floor) || 1;
     const boss = [20, 50, 100].includes(floor), endless = floor > 100;
@@ -135,23 +139,30 @@ const Stats = (() => {
     const immuneTurns = doses('immunity', 'Действует бессмертие') * supplies.immunity.bonus;
     const strike = b.strike && !flag('spentStrike', 'Первый удар уже нанесён') ? v['reward.strike'] : 0;
     const firstKillHeal = killHeal + (b.strike ? v['reward.strikeHeal'] : 0);
-    const wounded = flag('wounded', 'После потери красного сердца', !!(rank.fury || rank.Grit));
-    const fury = wounded ? (rank.fury || 0) * v['berserker.fury'] : 0;
-    const grit = wounded ? power('Grit') : 0;
+    const gritCap = rank.Grit ? v['feat.Grit.cap' + rank.Grit] : 0;
+    const heartsLost = counter('heartsLost', 'Красных сердец потеряно после взмаха · Задор', gritCap);
+    const grit = Math.min(gritCap, heartsLost * power('Grit'));
+    const cry = rank.fury && !flag('spentCry','Боевой клич уже использован') ? {
+      range:v['berserker.range' + rank.fury], targets:v['berserker.pull' + rank.fury], stun:rank.fury === 4
+    } : null;
     const charge = flag('charge', 'Готов «Заряд» после потери синего сердца', !!rank.Charge) ? power('Charge') : 0;
     const pathPower = berserker || thrower ? v['path.weapon'] : 0;
     const swing = (rank.swing || 0) * v['thrower.throw'];
     const baseHit = v[boss ? 'viking.bossMelee' : 'viking.melee'];
     const baseThrow = v[boss ? 'viking.bossThrow' : 'viking.throw'];
-    const common = axe.bonus + edge + growthBonus.Hunger + rune + empowered + strike + fury + charge;
+    const common = axe.bonus + edge + growthBonus.Hunger + rune + empowered + strike + charge;
     const meleeBase = baseHit + common + (thrower ? 0 : pathPower) + grit;
     const throwBase = baseThrow + common + pathPower + swing;
     const full = flag('full', 'У цели все сердца · Пробой', !!rank.Pierce);
     const injured = flag('injured', 'Цель ранена · Добивание', !!rank.Finish);
     if (full && injured) warnings.push('Выбраны два состояния цели. Учтён только «Пробой».');
     const target = full ? power('Pierce') : injured ? power('Finish') : 0;
-    const wall = flag('wall', 'За целью скала или ящик', !!rank.Wall) ? power('Wall') : 0;
-    const wall2 = flag('wall2', 'За второй целью скала или ящик', !!rank.Wall && berserker) ? power('Wall') : 0;
+    const behind = flag('wall', 'За целью скала или ящик', !!rank.Wall);
+    const behind2 = flag('wall2', 'За второй целью скала или ящик', !!rank.Wall && berserker);
+    const side = flag('side', 'Сбоку от цели скала или ящик', rank.Wall >= 3);
+    const side2 = flag('side2', 'Сбоку от второй цели скала или ящик', rank.Wall >= 3 && berserker);
+    const wall = behind || side ? power('Wall') : 0;
+    const wall2 = behind2 || side2 ? power('Wall') : 0;
     const dent = flag('dent', 'На цели есть «Вмятина»', !!rank.Dent) ? power('Dent') : 0;
     const melee = meleeBase + target + wall + dent;
     const thrown = throwBase + target + wall + dent;
@@ -201,7 +212,9 @@ const Stats = (() => {
     const lure = flag('lure', 'Снаряд проходит через упавший щит', !!rank.Lure && blocks < maxBlocks);
     const silence = flag('disarm', 'Выстрел уже сбит', !!rank.Disarm);
     const stunned = flag('stunned', 'Лучник или маг оглушён рядом с героем после переката', rank.Roll >= 2);
-    const guard = rank.guard && !flag('spentGuard', 'Стойкость уже сработала') ? rank.guard*v['berserker.guard'] : 0;
+    const guardHits = rank.guard ? v['berserker.hits' + rank.guard] : 0;
+    const guardLeft = guardHits - counter('spentGuard', 'Ударов уже принято · Стойкость', guardHits);
+    const guard = guardLeft ? v['berserker.guard' + rank.guard] : 0;
     const crowd = flag('crowd', 'Рядом два врага или больше', !!rank.Crowd) ? power('Crowd') : 0;
     const cover = flag('cover', 'После потери брони готов «Заслон»', !!rank.Cover) ? power('Cover') : 0;
     const temple = g.temple >= 5 && !flag('templeSpent', 'Храм уже спас от гибели');
@@ -226,7 +239,8 @@ const Stats = (() => {
       const counter = afterHp && chime ? reflection + power('Chime') : afterHp && red ? reflection : 0;
       const thorns = afterHp && blocked && !ranged ? power('Thorns') : 0;
       const afterWard = red && afterHp ? Math.min(hp, power('Breath')) : ward-blue;
-      return {incoming, red, blue, blocked, counter, thorns, saved, afterHp, afterWard, skipsTurn, usedDisarm,
+      return {incoming, red, blue, afterGuard:guardLeft - Number(guardLeft > 0 && incoming > 0),
+        afterGrit:Math.min(gritCap, grit + red * power('Grit')), blocked, counter, thorns, saved, afterHp, afterWard, skipsTurn, usedDisarm,
         afterBlocks:blocks - Number(blocked > 0), dent:!!(blocked && rank.Dent),
         cover:!!(broke && rank.Cover), charge:!!(blue && rank.Charge)};
     }
@@ -234,10 +248,13 @@ const Stats = (() => {
 
     // Отдельные попадания не усиливают прямой урон оружия.
     // Для «Раскола» предполагается, что за целью есть живой враг и удар не заблокирован.
-    function splitDamage(enemyHp, kind='melee') {
-      if (enemyHp <= 0 || (kind === 'second' ? wall2 : wall)) return 0;
-      const direct = kind === 'throw' ? thrown : kind === 'second' ? melee2 : melee;
+    function splitDamage(enemyHp, kind='melee', back = kind === 'second' ? behind2 : behind, direct) {
+      if (enemyHp <= 0 || back) return 0;
+      direct ??= kind === 'throw' ? thrown : kind === 'second' ? melee2 : melee;
       return Math.min(power('Split'), Math.max(0, direct - count(enemyHp)));
+    }
+    function pressDamage(actual) {
+      return rank.Press === 4 ? count(actual) : power('Press');
     }
     const speed = rank.speed ? v[rank.speed === 1 ? 'speed.interval' : 'speed.interval2'] : 0;
     const agility = rank.agility ? v['thrower.interval' + rank.agility] : 0;
@@ -261,7 +278,6 @@ const Stats = (() => {
     if (powerTurns) effects.push('Сила · ходов до окончания ' + powerTurns + '. Повторное зелье продлевает действие.');
     if (immuneTurns) effects.push('Бессмертие · ходов до окончания ' + immuneTurns + '. Удары не тратят щит и броню.');
     if (g.bag.includes('bomb')) effects.push('Бомба наносит ' + supplies.bomb.bonus + ' урона цели и соседям. Радиус ' + v['bomb.radius'] + '.');
-    if (g.bag.includes('insurance')) effects.push(supplies.insurance.description);
     if (g.temple) effects.push(...gear.temple.slice(0, g.temple));
 
     function parts(entries) {
@@ -272,15 +288,20 @@ const Stats = (() => {
     info(boss ? 'Основа на боссе' : 'Основа оружия', 'Удар ' + baseHit + ' · бросок ' + baseThrow);
     const both = parts([[axe.name,axe.bonus], ['Заточка',edge], [paths[path]?.name,thrower ? 0 : pathPower],
       ['Голод секиры',growthBonus.Hunger], ['Руна',rune], ['Сила',empowered], ['Натиск',strike],
-      ['Ярость',fury], ['Заряд',charge]]);
+      ['Заряд',charge]]);
     if (both) info('Удар и бросок', both);
-    if (grit) info('Только взмах', 'Задор +' + grit);
+    if (rank.Grit) info('Только взмах', 'Задор +' + grit + ' из +' + gritCap);
+    if (cry) info('Боевой клич', 'Целей до ' + cry.targets + ' · дальность ' + cry.range + ' кл.' +
+      (cry.stun ? ' · оглушение притянутых' : '') + ' · без траты хода');
+    if (rank.Gather) info('Дальний сбор', 'Радиус ' + power('Gather') + ' кл. · одна руна' +
+      (rank.Gather === 3 ? ' и все ящики с подбором рун' : ''));
     if (thrower) info('Только бросок', parts([['Метатель',pathPower], ['Размах',swing]]));
     if (!canThrow) info('Бросок закрыт', 'Откроется на этаже ' + v['throw.floor']);
     if (target || wall || dent) info('По первой цели', parts([[full ? 'Пробой' : 'Добивание',target],
       ['Удар о стену',wall], ['Вмятина',dent]]));
     if (berserker) info('Вторая цель', 'Удар ' + melee2 + (wall2 ? ' · Удар о стену +' + wall2 : ''));
-    if (rank.Press) info('Дожим', 'Ещё ' + power('Press') + ' по выжившей цели взмаха');
+    if (rank.Press) info('Дожим', rank.Press === 4 ? 'Повторяет урон взмаха по выжившей цели'
+      : 'Ещё ' + power('Press') + ' по выжившей цели взмаха' + (rank.Press === 3 ? ' · оглушение' : ''));
     if (rank.Split) info('Раскол', 'Лишний урон по врагу за целью, до ' + power('Split'));
     if (rank.Bounce) info('Отскок', power('Bounce') + ' по одному соседу цели броска');
     if (rank.Chips) info('Щепки', 'По ' + power('Chips') + ' двум соседям ящика');
@@ -306,7 +327,7 @@ const Stats = (() => {
     if (rank.Thorns) info('Шипы', power('Thorns') + ' соседу при блоке');
     if (rank.Chime) info('Звон стали', 'Ответ при потере последнего синего сердца ' + (reflection + power('Chime')));
     if (berserker) info('Получаемый урон', '×' + v['berserker.penalty'] +
-      (guard ? ' · Стойкость −' + guard : '') + (crowd ? ' · Теснота −' + crowd : ''));
+      (guard ? ' · Стойкость −' + guard + ' · осталось ударов ' + guardLeft : '') + (crowd ? ' · Теснота −' + crowd : ''));
     if (shieldRune || cover) info('До брони', [shieldRune ? 'Руна щита −' + shieldRune : '',
       cover ? 'Заслон −' + cover : ''].filter(Boolean).join(' · '));
     if (ally) info(ally.name + ' · ур. ' + ally.level, 'Здоровье ' + ally.hp + ' · атака ' + ally.damage +
@@ -316,7 +337,8 @@ const Stats = (() => {
 
     return {floor, path, boss, endless, hp, currentHp, melee, melee2, throw:thrown, fist, canThrow, range,
       ward, wardCapacity, startWard, wardLimit, blocks, maxBlocks, blockPower, reflection, push,
-      groundShields, splitDamage, powerTurns, immuneTurns,
+      guardLeft, grit, cry, pressDamage, pressRank:rank.Press, wall, wallPower:power('Wall'), wallRank:rank.Wall,
+      gatherRange:power('Gather'), gatherCrates:rank.Gather === 3, groundShields, splitDamage, powerTurns, immuneTurns,
       killHeal, firstKillHeal, entryHeal, agility, speed, ally, extras, growthBonus,
       details, effects, situation, warnings, receive, take};
   }

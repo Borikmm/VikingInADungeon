@@ -44,7 +44,7 @@ namespace Viking.Tests
             Campaign.GetMethod("Restore", Internal).Invoke(_history, null);
         }
 
-        [TestCase(false, "viking", 59)]
+        [TestCase(false, "viking", 63)]
         [TestCase(true, "archer", 33)]
         public void PreviewShowsOnlyTheHeroAndDoesNotSaveAnything(bool archer, string hero, int total)
         {
@@ -158,7 +158,7 @@ namespace Viking.Tests
                 Assert.IsTrue(nodes.Values.All(Known));
                 Assert.AreEqual(1, nodes.Values.Count(Active));
             }
-            Assert.AreEqual(68, Field<List<string>>("Talents").Count);
+            Assert.AreEqual(72, Field<List<string>>("Talents").Count);
             SetUp();
             Assert.AreEqual(1, Nodes(Blank()).Values.Count(Known));
         }

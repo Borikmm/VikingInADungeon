@@ -11,6 +11,24 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         [UnityTest]
+        public IEnumerator StarterAxesFollowTheHandWhenChoosingAPath()
+        {
+            foreach (string path in new[] { "Berserker", "Thrower" })
+            {
+                yield return LoadDamageHero("{}", false);
+                var axe = Hero.GetComponentsInChildren<SpriteRenderer>()
+                    .Single(view => view.enabled && view.sprite && view.sprite.name == "Arsenal0");
+                Assert.Less(Vector2.Distance(axe.transform.position - Hero.transform.position,
+                    new Vector2(.435f, .35f)), .015f);
+                Call(Hero, "ChoosePath", System.Enum.Parse(GameType("HeroPath"), path));
+                yield return null;
+                var hand = path == "Berserker" ? new Vector2(.39f, .32f) : new Vector2(.46f, .37f);
+                Assert.Less(Vector2.Distance(axe.transform.position - Hero.transform.position, hand), .015f, path);
+                yield return Snapshot("grip-" + path);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator BattleAppliesIndependentDetailToActorsItemsButtonsAndTiles()
         {
             yield return LoadDamageHero("{}", false);

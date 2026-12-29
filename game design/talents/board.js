@@ -11,7 +11,7 @@ const BattleBoard=(()=>{
   }
   function portrait(n){return sprite(outfits[n]+'Portraits',selectedFigure(),3,2)}
   function axe(n){return n>0&&n<5?sprite('ForgeAxes',n-1,2,2):sprite('Arsenal',n,3,2)}
-  function item(id){return sprite('HubGoods',['coin','slot','insurance','bomb','immunity','power','armor','bag'].indexOf(id),4,4)}
+  function item(id){return sprite('HubGoods',['coin','slot',null,'bomb','immunity','power','armor','bag'].indexOf(id),4,4)}
   function companion(type){return sprite('Companions',({bjorn:0,archer:1,prisoner:1,roger:2,hound:3})[type],2,2)}
   const typeNames={
     abyss:'Провал',rock:'Скала',crate:'Ящик',runePower:'Руна силы',runeShield:'Руна щита',
@@ -79,24 +79,56 @@ const BattleBoard=(()=>{
     if(c.exit)parts.push(typeNames.exit);
     return parts.join(' · ')||'Свободная клетка';
   }
+  // Для выбранной клетки геометрия поля имеет приоритет над ручным примером в «Условиях в бою».
+  function against(model,stats,enemy){
+    const hero=model.hero, distance=Floors.distance(hero,enemy);
+    const axial=c=>c.y-Math.floor(c.x/2);
+    const obstacles=model.field.objects.filter(o=>['rock','crate'].includes(o.type)&&Floors.distance(o,enemy)===1);
+    const behind=obstacles.some(o=>(o.x-enemy.x)*distance===enemy.x-hero.x &&
+      (axial(o)-axial(enemy))*distance===axial(enemy)-axial(hero));
+    const wall=behind||stats.wallRank>=3&&obstacles.length ? stats.wallPower : 0;
+    const melee=stats.melee-stats.wall+wall;
+    return {melee,thrown:stats.throw-stats.wall+wall,wall,behind};
+  }
+  function cryTargets(model,cry){
+    if(!cry)return [];
+    const free=model.cells.filter(c=>c.adjacent&&!c.blocked&&!c.piece).length;
+    const distance=e=>Floors.distance(e,model.hero);
+    return model.field.enemies.filter(e=>!['boss','hound','roger'].includes(e.type)&&distance(e)>1&&distance(e)<=cry.range)
+      .sort((a,b)=>distance(a)-distance(b)||a.y-b.y||a.x-b.x).slice(0,Math.min(free,cry.targets));
+  }
+  function gatherAt(model,stats,cell){
+    const nearby=model.field.objects.filter(o=>!at(o,cell)&&Floors.distance(o,cell)<=stats.gatherRange);
+    const rune=!['crate','runePower','runeShield'].includes(cell.piece?.type)&&
+      nearby.some(o=>o.type==='runePower'||o.type==='runeShield');
+    const crates=stats.gatherCrates?nearby.filter(o=>o.type==='crate').length:0;
+    return {rune,crates};
+  }
   function summary(model,stats,id){
     const c=model.cells.find(t=>key(t)===id);
     const free=model.cells.filter(t=>t.free);
     const exposed=free.filter(t=>t.threats.length);
     const danger=model.cells.find(t=>t.piece?.type==='hero').threats;
     const info=`<b>Вариантов шага · ${free.length}</b> · под угрозой ${exposed.length} · угрожают герою ${danger.length}`;
-    const fits=n=>model.field.enemies.filter(e=>e.hp+(e.armor||0)<=n).length;
-    if(!c)return `<strong>${info}</strong><span>Одного удара хватит на ${fits(stats.melee)} из ${model.field.enemies.length}${stats.canThrow?', броска — на '+fits(stats.throw):''}. Выберите цель для расчёта.</span>`;
+    const fits=kind=>model.field.enemies.filter(e=>e.hp+(e.armor||0)<=against(model,stats,e)[kind]).length;
+    const pulled=cryTargets(model,stats.cry);
+    if(!c)return `<strong>${info}</strong><span>Одного удара хватит на ${fits('melee')} из ${model.field.enemies.length}${stats.canThrow?', броска — на '+fits('thrown'):''}. Выберите цель для расчёта.</span>`;
     const p=c.piece;
     let text='';
     if(p?.enemy){
       const kind=p.type==='mage'?'magic':p.type==='archer'?'ranged':'melee';
       const hit=stats.receive(p.damage,kind,Floors.distance(c,model.hero));
-      const actual=Math.max(0,stats.melee-(p.armor||0));
-      const spill=stats.splitDamage(p.hp+(p.armor||0));
+      const {melee,wall,behind}=against(model,stats,p);
+      const actual=Math.max(0,melee-(p.armor||0));
+      const spill=stats.splitDamage(p.hp+(p.armor||0),'melee',behind,melee);
       text=`ОЗ ${p.hp} · до героя ${Floors.distance(c,model.hero)} кл. · первый удар топором −${actual}`;
+      if(wall)text+=' · «Удар о стену» +'+wall;
+      if(pulled.some(t=>at(t,p)))text+=' · клич притянет'+(stats.cry.stun?' и оглушит':'');
+      if(stats.pressRank&&actual<p.hp)text+=' · если взмах убьёт вторую цель, «Дожим» +'+stats.pressDamage(actual)+
+        (stats.pressRank===3&&actual+stats.pressDamage(actual)<p.hp?' и оглушение':'');
       if(spill)text+=' · «Раскол» до '+spill;
       text+=`. Удар врага на ${p.damage} → −${hit.red} ОЗ`+(hit.blue?', −'+hit.blue+' брони':'');
+      if(hit.afterGrit>stats.grit)text+=' · после удара «Задор» +'+hit.afterGrit;
       if(hit.skipsTurn)text+=' · оглушён, пропускает ход';
       if(hit.blocked)text+=' · блок '+hit.blocked;
       if(hit.counter||hit.thorns)text+=' · в ответ '+(hit.counter+hit.thorns);
@@ -118,6 +150,11 @@ const BattleBoard=(()=>{
     else if(p?.type==='ice')text='После ухода героя лёд расколется в конце хода. Урон · '+p.damage+'.';
     else if(c.blocked)text='Клетка перекрыта.';
     else text=(c.free?'Можно шагнуть. ':'')+(c.threats.length?'В зоне атаки — '+c.threats.map(e=>e.name).join(', '):'С текущих позиций под прямым ударом не находится.');
+    if(c.free&&stats.gatherRange){
+      const {rune,crates}=gatherAt(model,stats,c);
+      if(rune||crates)text+=' Дальний сбор при свободном запасе — '+
+        [rune?'одна руна на выбор':'',crates?'ящиков с подбором рун: '+crates:''].filter(Boolean).join(' и ')+'.';
+    }
     return `<strong>${esc(description(c))} <small>${c.x}, ${c.y}</small></strong><span>${text}</span>`;
   }
 
@@ -144,5 +181,5 @@ const BattleBoard=(()=>{
         ${opt.coords?'<i class="coords">'+n+'</i>':''}</button>`;
     }).join('');
   }
-  return {draw,analyze,summary,targets,key,portrait,axe,companion,item,sprite,outfits};
+  return {draw,analyze,summary,against,cryTargets,gatherAt,targets,key,portrait,axe,companion,item,sprite,outfits};
 })();

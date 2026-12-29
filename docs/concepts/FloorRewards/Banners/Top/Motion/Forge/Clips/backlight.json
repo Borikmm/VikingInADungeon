@@ -1,0 +1,21 @@
+{
+  "id": "backlight",
+  "name": "Луч за картой",
+  "group": "Наведение",
+  "anchor": "card.back",
+  "preview": {
+    "start": 3.35,
+    "at": 3.72,
+    "end": 4.68
+  },
+  "description": "Веер лучей и мягкая засветка выделяют активную карту. После выбора лучи ярче.",
+  "textures": [
+    "glow-heat",
+    "rays"
+  ],
+  "factor": 1.5,
+  "angularSpeedRad": 0.24,
+  "alphaFocus": 0.33,
+  "alphaChosen": 0.68,
+  "sheets": []
+}

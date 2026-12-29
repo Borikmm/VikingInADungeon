@@ -1,0 +1,20 @@
+{
+  "id": "glints",
+  "name": "Звёздочки вокруг значка",
+  "group": "Ожидание",
+  "anchor": "card.medal",
+  "preview": {
+    "start": 1.25,
+    "at": 1.78,
+    "end": 4.52
+  },
+  "description": "Каждая точка поднимается, вращается и гаснет. Их число растёт с редкостью.",
+  "textures": [
+    "star"
+  ],
+  "base": 4,
+  "perTier": 2,
+  "travelY": -153,
+  "cyclesPerSecond": [0.35,0.59],
+  "sheets": []
+}

@@ -345,24 +345,40 @@ internal sealed partial class FieldEvents
         }
         bool stepped = field._steppedOnPickup;
         field._steppedOnPickup = false;
-        if (stepped || !player.Build.Skills.Ready(Feat.Gather))
+        var skills = player.Build.Skills;
+        if (!skills.Ready(Feat.Gather)) return;
+
+        int range = skills.Power(Feat.Gather);
+        var nearby = player.Map.Model.NumberDictMapCells.Values
+            .Where(cell => cell != hero && cell.Pickup && BattleSkills.Distance(hero, cell) <= range)
+            .OrderBy(cell => cell.Number).Select(cell => cell.Pickup).ToList();
+        bool gathered = false;
+        // Only runes lying on the ground before this step participate in the ordinary choice.
+        if (!stepped)
         {
-            return;
+            var choices = nearby.Where(item => item.Available).ToList();
+            if (choices.Count > 0)
+            {
+                var rune = choices.Count > 1 || choices[0].Linked
+                    ? await RuneChoice.GatherAsync(player, choices) : choices[0];
+                if (!player || !player.Map || player.Map.Events != field) return;
+                gathered = rune && rune.Collect(true);
+            }
         }
-        var choices = player.Map.Presenter.GetNeighbors(hero).Select(cell => cell.Pickup)
-            .Where(item => item && item.Available).ToList();
-        if (choices.Count == 0)
+        if (skills.Rank(Feat.Gather) >= 3)
         {
-            return;
+            foreach (var item in nearby)
+            {
+                if (!item || item.Kind != FloorObject.Crate) continue;
+                item.BreakCrate();
+                if (item.Kind == FloorObject.Crate) continue;
+                gathered = true;
+                if (item.Available) item.Collect(true);
+            }
         }
-        var rune = choices[0];
-        if (choices.Count > 1 || rune.Linked)
+        if (gathered)
         {
-            rune = await RuneChoice.GatherAsync(player, choices);
-        }
-        if (player && rune && rune.Collect(true))
-        {
-            player.Build.Skills.Spend(Feat.Gather);
+            skills.Spend(Feat.Gather);
             SkillFX.Signal(player, Feat.Gather);
         }
     }

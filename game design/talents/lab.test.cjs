@@ -23,7 +23,7 @@ test('Порядок загрузки, веса и редкости всех р�
     assert.equal(r.weight,ExpeditionData.values['draw.'+keys[i]]);
     ranks++;
   }
-  assert.equal(ranks,125);
+  assert.equal(ranks,128);
 });
 
 test('Отображение волн, расстановка без объектов, цели и характеристики на любом обычном этаже',()=>{
@@ -47,6 +47,23 @@ test('Отображение волн, расстановка без объек�
   assert.ok(B.targets({...pos,type:'mage'},{x:5,y:2}));
   assert.ok(!B.targets({...pos,type:'mage'},{x:6,y:4}));
   assert.ok(B.targets({...pos,type:'warrior',boneRange:3},{x:5,y:2}));
+});
+
+test('Геометрия поля определяет цели клича, стену и область сбора после шага',()=>{
+  const adjacent={x:3,y:1,type:'warrior'}, near={x:3,y:2,type:'archer'}, far={x:3,y:3,type:'warrior'};
+  const enemies=[far,{x:4,y:2,type:'boss'},{x:2,y:2,type:'hound'},adjacent,near];
+  const field={player:{x:3,y:0},width:11,height:8,objects:[],enemies};
+  const cry=Stats.compute({path:'Berserker',ranks:{fury:4}}).cry;
+  const model=B.analyze(field);
+  assert.deepEqual(Array.from(B.cryTargets(model,cry)),[near,far]);
+  assert.deepEqual(Array.from(B.cryTargets(model,{...cry,range:2})),[near]);
+  field.objects=[{x:2,y:1,type:'rock'},{x:4,y:1,type:'crate'}];
+  assert.deepEqual([1,2,3,4].map(Wall=>B.against(model,Stats.compute({ranks:{Wall}}),adjacent).wall),[0,0,4,5]);
+  field.enemies=[];
+  field.objects=[{x:3,y:2,type:'crate'},{x:3,y:3,type:'crate'},{x:3,y:4,type:'crate'},{x:4,y:3,type:'runePower'}];
+  assert.equal(B.against(model,Stats.compute({ranks:{Wall:2}}),adjacent).wall,3);
+  assert.deepEqual([1,2,3].map(Gather=>({...B.gatherAt(model,Stats.compute({ranks:{Gather}}),adjacent)})),
+    [{rune:false,crates:0},{rune:true,crates:0},{rune:true,crates:2}]);
 });
 
 test('Постраничный расчёт воспроизводит полную историю и ту же сборку',()=>{

@@ -1,0 +1,23 @@
+{
+  "id": "fire",
+  "name": "Огонь в углах",
+  "group": "Окно",
+  "anchor": "window.back",
+  "preview": {
+    "start": 1.25,
+    "at": 1.78,
+    "end": 4.52
+  },
+  "description": "Огонь идёт вверх от краёв поля, за картами. Стороны горят в разном ритме.",
+  "textures": [
+    "glow-heat",
+    "glow-hot",
+    "star"
+  ],
+  "perSide": 42,
+  "xReach": 234,
+  "yReach": 204,
+  "cyclesPerSecond": [0.42,0.92],
+  "rightPhase": 0.37,
+  "sheets": []
+}

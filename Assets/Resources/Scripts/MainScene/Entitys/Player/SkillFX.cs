@@ -98,7 +98,7 @@ internal sealed class SkillFX : MonoBehaviour
                 {
                     _stack.Add(Feat.Grit);
                 }
-                if (skills.Ready(Feat.Wall) && BattleSkills.Wall(BattleSkills.Behind(_player, cell)))
+                if (skills.Ready(Feat.Wall) && BattleSkills.WallBonus(_player, cell, BattleSkills.Behind(_player, cell)))
                 {
                     _stack.Add(Feat.Wall);
                 }

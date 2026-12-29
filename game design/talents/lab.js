@@ -108,7 +108,8 @@
   function breakdown(s){
     const inputs=numeric('remaining','Осталось ОЗ',s.currentHp,1,s.hp,true)+
       (state.remaining?button('heal','Полное здоровье','bare wide','plus'):'')+
-      s.situation.map(q=>check('conditions.'+q.id,q.name,q.active)).join('');
+      s.situation.map(q=>q.max ? numeric('conditions.'+q.id,q.name,q.value,0,q.max,true)
+        : check('conditions.'+q.id,q.name,q.active)).join('');
     const bonus=Object.keys(subNames).map(id=>['dash','strike','power','ward'].includes(id)
       ?check('bonuses.'+id,subNames[id],state.bonuses[id])
       :numeric('bonuses.'+id,subNames[id],state.bonuses[id],0,

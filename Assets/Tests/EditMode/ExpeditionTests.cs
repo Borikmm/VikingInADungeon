@@ -38,31 +38,43 @@ namespace Viking.Tests
         }
 
         [Test]
-        public void InsuranceCoversOneDeathAndLeavesStoredItemsAlone()
+        public void DefeatChargesWornGearAndLosesOnlyPackedSupplies()
         {
             Buy("skin1");
             Buy("skin2");
             Buy("axe2");
-            Buy("insurance");
+            Buy("bomb");
             Buy("bomb");
             int remaining = Value<int>("Gold");
-            CollectionAssert.AreEqual(new[] { "insurance" }, Value<List<string>>("Bag"));
-            Assert.True(Apply<bool>("Finish", false));
+            CollectionAssert.AreEqual(new[] { "bomb" }, Value<List<string>>("Bag"));
+            Apply<object>("Finish", false);
             Assert.AreEqual("skin2", Value<string>("Skin"));
             Assert.AreEqual("axe2", Value<string>("Axe"));
             Assert.AreEqual(ConfiguredLife("skin2") - 1, Apply<int>("Life", Item("skin2")));
             Assert.AreEqual(ConfiguredLife("axe2") - 1, Apply<int>("Life", Item("axe2")));
             Assert.AreEqual(ConfiguredLife("skin1"), Apply<int>("Life", Item("skin1")));
-            Assert.AreEqual(0, Value<List<string>>("Bag").Count);
-            Assert.False(Apply<bool>("Finish", false));
-            Assert.IsNull(Value<string>("Skin"));
-            Assert.IsNull(Value<string>("Axe"));
-            CollectionAssert.AreEquivalent(new[] { "skin1", "bomb" }, Value<List<string>>("Stock"));
+            Assert.IsEmpty(Value<List<string>>("Bag"));
+            CollectionAssert.AreEquivalent(new[] { "skin1", "skin2", "axe2", "bomb" }, Value<List<string>>("Stock"));
             Assert.AreEqual(remaining, Value<int>("Gold"));
         }
 
         [Test]
-        public void InsuranceCannotKeepBrokenGearAndBothSetsShareDurability()
+        public void LegacySupplyIsDiscardedWithoutDisplacingOtherGear()
+        {
+            Buy("axe1");
+            Buy("bomb");
+            Value<List<string>>("Stock").Add("insurance");
+            Value<List<string>>("Bag").Insert(0, "insurance");
+            Pack.GetMethod("Restore", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(_state, null);
+            CollectionAssert.AreEqual(new[] { "bomb" }, Value<List<string>>("Bag"));
+            CollectionAssert.AreEquivalent(new[] { "bomb", "axe1" }, Value<List<string>>("Stock"));
+            Assert.AreEqual("axe1", Value<string>("Axe"));
+            Assert.AreEqual(ConfiguredLife("axe1"), Apply<int>("Life", Item("axe1")));
+        }
+
+        [Test]
+        public void BothSetsUseTheSameDurabilityAndVictoryKeepsSupplies()
         {
             int previous = 0;
             for (int i = 1; i <= 5; i++)
@@ -80,11 +92,12 @@ namespace Viking.Tests
             }
             Buy("skin1");
             Buy("axe1");
-            Apply<bool>("Finish", true);
-            Buy("insurance");
-            Assert.True(Apply<bool>("Finish", false));
-            Assert.IsNull(Value<string>("Skin"));
-            Assert.IsNull(Value<string>("Axe"));
+            Buy("bomb");
+            Apply<object>("Finish", true);
+            CollectionAssert.AreEqual(new[] { "bomb" }, Value<List<string>>("Bag"));
+            CollectionAssert.Contains(Value<List<string>>("Stock"), "bomb");
+            Assert.AreEqual(ConfiguredLife("axe1") - 1, Apply<int>("Life", Item("axe1")));
+            Assert.AreEqual(ConfiguredLife("skin1") - 1, Apply<int>("Life", Item("skin1")));
         }
 
         [Test]
@@ -93,33 +106,29 @@ namespace Viking.Tests
             Buy("axe2");
             Value<List<string>>("Wear").AddRange(new[] { "axe2", "axe2", "axe2", "axe2" });
             Assert.AreEqual(1, Apply<int>("Life", Item("axe2")));
-            Apply<bool>("Finish", true);
+            Apply<object>("Finish", true);
             Assert.AreEqual(0, Apply<int>("Life", Item("axe2")));
             Assert.False(Value<List<string>>("Stock").Contains("axe2"));
         }
 
         [Test]
-        public void RestartBreaksOnlyWornGearAndNeverSpendsInsurance()
+        public void DefeatBreaksOnlyWornGearAtZero()
         {
             Buy("skin2");
             Buy("skin1");
             Buy("axe1");
-            Buy("insurance");
-            var wear = Pack.GetMethod("WearEquipped",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
             var stored = Apply<int>("Life", Item("skin2"));
             int initial = Apply<int>("Life", Item("axe1"));
             for (int left = initial - 1; left >= 0; left--)
             {
-                wear.Invoke(_state, null);
+                Apply<object>("Finish", false);
                 Assert.AreEqual(left, Apply<int>("Life", Item("axe1")));
                 Assert.AreEqual(left, Apply<int>("Life", Item("skin1")));
                 Assert.AreEqual(stored, Apply<int>("Life", Item("skin2")));
             }
             Assert.IsNull(Value<string>("Skin"));
             Assert.IsNull(Value<string>("Axe"));
-            CollectionAssert.AreEqual(new[] { "insurance" }, Value<List<string>>("Bag"));
-            CollectionAssert.AreEquivalent(new[] { "insurance", "skin2" }, Value<List<string>>("Stock"));
+            CollectionAssert.AreEquivalent(new[] { "skin2" }, Value<List<string>>("Stock"));
         }
 
         [Test]
@@ -153,12 +162,12 @@ namespace Viking.Tests
             int life = Apply<int>("Life", weapon);
             Assert.Greater(life, 0);
             Assert.True(Apply<bool>("TryEquip", weapon));
-            Assert.False(Apply<bool>("Finish", true));
+            Apply<object>("Finish", true);
             Assert.AreEqual(life, Apply<int>("Life", weapon));
             Assert.True(Apply<bool>("TryEquip", weapon));
             for (int i = life; i > 0; i--)
             {
-                Assert.False(Apply<bool>("Finish", true));
+                Apply<object>("Finish", true);
                 Assert.AreEqual(i - 1, Apply<int>("Life", weapon));
             }
             Assert.IsNull(Value<string>("Axe"));
@@ -173,6 +182,7 @@ namespace Viking.Tests
             importer.GetMethod("Validate").Invoke(null, null);
             var lookup = Type.GetType("DataBook, Assembly-CSharp", true).GetMethod("Text");
             foreach (string key in new[] { "warrior.1.gold", "wave.19.count", "shop.bomb.price",
+                "HubTour.Plots", "HubTour.Depart", "Restart.Supplies", "Loot.WearAndBag",
                 "Voyage16.First", "Voyage16.Frost", "Voyage16.New", "Voyage16.Resume",
                 "Temple.Reroll", "Temple.Twin", "Temple.Saved", "Temple.Crown", "Temple.Stone",
                 "Damage.Unarmed", "Loading.Caption",

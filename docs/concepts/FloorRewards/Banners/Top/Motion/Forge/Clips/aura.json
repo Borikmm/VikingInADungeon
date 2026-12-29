@@ -1,0 +1,22 @@
+{
+  "id": "aura",
+  "name": "Ореол медальона",
+  "group": "Ожидание",
+  "anchor": "card.medal",
+  "preview": {
+    "start": 1.25,
+    "at": 1.78,
+    "end": 4.52
+  },
+  "description": "Два тёплых пятна за краями медальона поддерживают движение огненных дуг.",
+  "textures": [
+    "glow-hot",
+    "glow-heat"
+  ],
+  "centres": [
+    [76,0,72,76],
+    [69,-11,29,39]
+  ],
+  "mirrored": true,
+  "sheets": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "cinders",
+  "name": "Искры у крыльев",
+  "group": "Ожидание",
+  "anchor": "card.medal",
+  "preview": {
+    "start": 1.25,
+    "at": 1.78,
+    "end": 4.52
+  },
+  "description": "Мелкие горячие частицы поднимаются по обе стороны от значка.",
+  "textures": [
+    "ember",
+    "glow-heat"
+  ],
+  "count": 22,
+  "travelY": -148,
+  "cyclesPerSecond": [0.45,0.77],
+  "sheets": []
+}

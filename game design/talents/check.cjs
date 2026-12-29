@@ -18,7 +18,8 @@ test('Каждый талант встречается один раз, с оп�
   assert.equal(Object.keys(paths).length,3);
   assert.equal(ids.length,41);
   assert.deepEqual(['Giant','Hunger','Lure','Call'].map(id=>byId[id].icon),[44,45,46,47]);
-  for(const id of ['bastion','Roll'])assert.equal(byId[id].ranks.length,3);
+  for(const id of ['guard','fury','Press'])assert.equal(byId[id].ranks.length,4);
+  for(const id of ['bastion','Roll','Overflow'])assert.equal(byId[id].ranks.length,3);
   assert.deepEqual([...Object.values(layouts).flat(2)].sort(),[...ids].sort());
   for(const [key,rows] of Object.entries(layouts)){
     assert.equal(rows.flat().length,key==='None'?17:8);
@@ -124,6 +125,7 @@ test('Обновление из Excel не меняет ни один ранг �
   const mismatches=[];
   for(const t of refreshed){
     assert.equal(book.ranks[t.id].length,t.ranks.length,t.id);
+    assert.equal(byId[t.id].name,t.name,t.id);
     t.ranks.forEach((row,i)=>{
       const expected=byId[t.id].ranks[i];
       for(const field of ['effect','description','duration','rarity','weight']){
@@ -132,4 +134,27 @@ test('Обновление из Excel не меняет ни один ранг �
     });
   }
   assert.deepEqual(mismatches,[]);
+
+  // Связанные числа в одном шаблоне должны менять свои параметры и только свой ранг.
+  const sandbox=vm.runInNewContext([...scripts,'stats.js'].map(read).join('\n')+
+    '\n;({Tuning,Stats})');
+  const draft=sandbox.Tuning.draft(book);
+  for(const [id,index,fields,edited] of [
+    ['guard',3,['berserker.guard4','berserker.hits4'],[2,4]],
+    ['fury',2,['berserker.pull3','berserker.range3'],[3,4]],
+    ['Grit',1,['feat.Grit.2.power','feat.Grit.cap2'],[2,7]],
+    ['Gather',2,['feat.Gather.3.power'],[3]]
+  ]){
+    const row=book.ranks[id][index], key=row.fields.find(k=>book.fields[k].kind==='template');
+    const template=row.template.replace(/\{(\d)\}/g,(_,n)=>edited[+n]);
+    draft.editText(id,index,key,template);
+    assert.ok(!draft.invalid(key),id);
+    fields.forEach((field,i)=>assert.equal(draft.current(field),edited[i],field));
+  }
+  sandbox.Tuning.apply(book,draft.changes());
+  const s=sandbox.Stats.compute({path:'Berserker',ranks:{guard:4,fury:3,Grit:2,Gather:3},conditions:{heartsLost:5}});
+  assert.deepEqual([s.guardLeft,s.take(2),s.cry.targets,s.cry.range,s.grit,s.gatherRange],[4,2,3,4,7,3]);
+  const unchanged=sandbox.Stats.compute({path:'Berserker',ranks:{guard:1,fury:1,Grit:1,Gather:1},conditions:{heartsLost:5}});
+  assert.deepEqual([unchanged.guardLeft,unchanged.take(2),unchanged.cry.targets,unchanged.cry.range,unchanged.grit,unchanged.gatherRange],
+    [1,3,1,2,4,1]);
 });

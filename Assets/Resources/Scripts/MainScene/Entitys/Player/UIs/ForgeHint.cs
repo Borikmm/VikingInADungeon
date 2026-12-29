@@ -172,6 +172,7 @@ internal sealed class ForgeHint : MonoBehaviour
                 vertical = true;
                 break;
             case Anchor.Lock:
+                start = left + 16;
                 upper = cy + 128;
                 lower = bottom - 20;
                 vertical = true;

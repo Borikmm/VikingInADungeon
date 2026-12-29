@@ -29,9 +29,9 @@ class TalentBookTests(unittest.TestCase):
         ranks = self.data["ranks"]
         sheets = xlsx.load(self.book)[1]
         numbers = {k: f for k, f in self.fields.items() if isinstance(f["value"], int)}
-        self.assertEqual(len(numbers), 346)
+        self.assertEqual(len(numbers), 366)
         self.assertEqual(len(ranks), 41)
-        self.assertEqual(sum(map(len, ranks.values())), 125)
+        self.assertEqual(sum(map(len, ranks.values())), 128)
         self.assertEqual(sum(f["sheet"] == "Новые таланты" for f in self.fields.values()), 37)
         self.assertEqual(len({(f["file"], f["sheet"], f["cell"]) for f in self.fields.values()}), len(self.fields))
         self.assertEqual({k for rows in ranks.values() for row in rows for k in row["fields"]}, set(self.fields))
@@ -43,10 +43,20 @@ class TalentBookTests(unittest.TestCase):
                 kind = {"D": "power", "E": "uses", "F": "rarity"}[col]
                 self.assertEqual(key, f"{code}.{sheet['C'+n]}.{kind}")
             elif f["sheet"] == "Карточки":
-                self.assertEqual(key, {"C": f"card.{code}.rarity", "E": sheet.get("I"+n)}[col])
+                self.assertEqual(key, {"C": f"card.{code}.rarity", "E": sheet.get("I"+n), "F": sheet.get("J"+n)}[col])
             else:
                 self.assertEqual((key, col), (code, "C"))
-        shared = {"fury": "berserker.fury", "guard": "berserker.guard", "swing": "thrower.throw",
+        for name, first, second in [("guard", "guard", "hits"), ("fury", "pull", "range")]:
+            self.assertEqual(len(ranks[name]), 4)
+            for i, row in enumerate(ranks[name], 1):
+                self.assertIn(f"berserker.{first}{i}", row["fields"])
+                self.assertIn(f"berserker.{second}{i}", row["fields"])
+        self.assertNotIn("feat.Press.4.power", numbers)
+        self.assertEqual(len(ranks["Overflow"]), 3)
+        for i in range(1, 4):
+            self.assertIn(f"feat.Grit.cap{i}", ranks["Grit"][i-1]["fields"])
+            self.assertIn(f"feat.Gather.{i}.power", ranks["Gather"][i-1]["fields"])
+        shared = {"swing": "thrower.throw",
                   "riposte": "guardian.riposte", "bastion": "guardian.strength"}
         for code, key in shared.items():
             for i, rank in enumerate(ranks[code], 1):
@@ -74,7 +84,7 @@ class TalentBookTests(unittest.TestCase):
         labels = xlsx.load(self.texts)[1]
         sheets = xlsx.load(self.book)[1]
         strings = {k: f for k, f in self.fields.items() if isinstance(f["value"], str)}
-        self.assertEqual(Counter(f["kind"] for f in strings.values()), {"name": 41, "effect": 40, "template": 125})
+        self.assertEqual(Counter(f["kind"] for f in strings.values()), {"name": 41, "effect": 40, "template": 128})
         for key, field in strings.items():
             self.assertRegex(key, r"^[A-Za-z0-9._-]+$")
             sheet, addr = field["sheet"], field["cell"]
@@ -171,7 +181,7 @@ class TalentBookTests(unittest.TestCase):
 
     def test_reject_whole_batch(self):
         valid = {"feat.Pierce.1.power": (self.fields["feat.Pierce.1.power"]["value"]+1) % 1000}
-        invalid = [("feat.Roll.1.power", 0), ("feat.Roll.3.power", 3), ("feat.Roll.2.uses", 101), ("feat.Gather.1.power", 3), ("draw.rare", 10),
+        invalid = [("feat.Roll.1.power", 0), ("feat.Roll.3.power", 3), ("feat.Roll.2.uses", 101), ("feat.Gather.1.power", 0), ("berserker.pull4", 7), ("berserker.range1", 1), ("draw.rare", 10),
                    ("Таланты!D2", 7), ("feat.Push.1.power", -2), ("feat.Split.1.power", -1),
                    ("feat.Split.1.uses", 101), ("card.fury1.rarity", 6), ("feat.Push.1.rarity", 0),
                    ("thrower.interval4", 31), ("guardian.block", self.fields["guardian.block"]["max"]+1)]

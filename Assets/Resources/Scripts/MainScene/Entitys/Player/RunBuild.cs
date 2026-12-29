@@ -34,8 +34,11 @@ public sealed partial class RunBuild
     public static int MaxDamageUpgrades => DataBook.Int("reward.edgeCap", 8); // Предел заточек
     public static int MaxHealthUpgrades => DataBook.Int("reward.heartCap", 10); // Предел закалок
     public int WeaponPower { get; set; }
-    public static int FuryBonus => DataBook.Int("berserker.fury", 1); // Ярость, бонус к следующему удару за ранг
-    public static int GuardBonus => DataBook.Int("berserker.guard", 1); // Стойкость, снижение первого урона за ранг
+    public static int CryTargets(int rank) => DataBook.Int("berserker.pull" + rank, rank == 1 ? 1 : 2);
+    public static int CryRange(int rank) => DataBook.Int("berserker.range" + rank, rank <= 2 ? 2 : 3);
+    public static int GuardReduction(int rank) => DataBook.Int("berserker.guard" + rank, Math.Max(1, rank - 1));
+    public static int GuardHits(int rank) => rank <= 0 ? 0 :
+        DataBook.Int("berserker.hits" + rank, rank == 1 ? 1 : rank == 4 ? 3 : 2);
     public static int ScoutBonus => DataBook.Int("scout.shot", 1); // Бонус Следопыта к выстрелу после шага за ранг
     public static int ReturnBonus => DataBook.Int("guardian.riposte", 1); // Бонус к ответному удару за ранг Отпора
     public static int ThrowBonus => DataBook.Int("thrower.throw", 1); // Бонус к броску за ранг Размаха
@@ -74,7 +77,8 @@ public sealed partial class RunBuild
     public int SupportRank { get; private set; }
     public int FreeSteps { get; private set; }
     public int Guard { get; private set; }
-    public int Fury { get; private set; }
+    internal bool CrySpent { get; set; }
+    internal bool CanCry => Path == HeroPath.Berserker && AttackRank > 0 && !CrySpent;
     public int AimedShots { get; private set; }
     private bool _afterStep;
     internal bool AfterStep => _afterStep;
@@ -120,7 +124,7 @@ public sealed partial class RunBuild
     internal void Restore(Descent run)
     {
         Skills = run.Skills?.Copy() ?? new RunSkills();
-        AttackRank = Math.Clamp(run.Attack, 0, 2);
+        AttackRank = Math.Clamp(run.Attack, 0, MaxRank(Path, PathTalent.Attack));
         SupportRank = Math.Clamp(run.Support, 0, MaxRank(Path, PathTalent.Support));
         // Save the actual number of cards, including all picks after the final boss.
         bool endless = run.Floor > Campaign.Last;
@@ -201,9 +205,10 @@ public sealed partial class RunBuild
         return true;
     }
 
-    internal static int MaxRank(HeroPath path, PathTalent talent) =>
+    public static int MaxRank(HeroPath path, PathTalent talent) =>
         (path, talent) switch
         {
+            (HeroPath.Berserker, _) => 4,
             (HeroPath.Thrower, PathTalent.Support) => 4,
             (HeroPath.Guardian, PathTalent.Support) => 3,
             _ => 2
@@ -287,8 +292,8 @@ public sealed partial class RunBuild
         CancelDash();
         ArmorPoints = MaxArmor;
         IsBossFloor = boss;
-        Guard = Path == HeroPath.Berserker ? SupportRank * GuardBonus : 0;
-        Fury = 0;
+        Guard = Path == HeroPath.Berserker ? GuardHits(SupportRank) : 0;
+        CrySpent = false;
         AimedShots = Path == HeroPath.Sniper ? AttackRank * AimCharges : 0;
         OpeningShots = AimedShots;
         FreeSteps = Path == HeroPath.Scout ? SupportRank : 0;
@@ -395,6 +400,7 @@ public sealed partial class RunBuild
     public int Attack(int damage, bool armed)
     {
         int result = PreviewAttack(damage, armed);
+        if (armed) Skills.GritPower = 0;
         if (armed || IsArcher)
         {
             ConsumeAttackBonus();
@@ -405,7 +411,6 @@ public sealed partial class RunBuild
     private void ConsumeAttackBonus()
     {
         _afterStep = false;
-        Fury = 0;
         if (StrikeRunes > 0)
         {
             StrikeRunes--;
@@ -418,11 +423,18 @@ public sealed partial class RunBuild
 
     public int TakeHit(int damage) => ResolveHit(damage, false);
 
-    internal int ResolveHit(int damage, bool surrounded) => ApplyDefense(damage, surrounded, true);
+    internal int ResolveHit(int damage, bool surrounded) => ResolveLoss(damage, surrounded, true);
 
-    internal int ResolveHazard(int damage, bool surrounded) => ApplyDefense(damage, surrounded, false);
+    internal int ResolveHazard(int damage, bool surrounded) => ResolveLoss(damage, surrounded, false);
 
-    private int ApplyDefense(int damage, bool surrounded, bool enemyHit)
+    private int ResolveLoss(int damage, bool surrounded, bool enemyHit)
+    {
+        int loss = ApplyDefense(damage, surrounded, enemyHit);
+        Skills.Wound(loss);
+        return loss;
+    }
+
+    internal int ApplyDefense(int damage, bool surrounded, bool enemyHit)
     {
         BeforeCrowd = -1;
         Prevented = 0;
@@ -436,10 +448,10 @@ public sealed partial class RunBuild
         {
             Incoming = damage * DataBook.Int("berserker.penalty", 2);
             damage = Incoming;
-            if (enemyHit)
+            if (enemyHit && Guard > 0)
             {
-                damage = Math.Max(0, damage - Guard);
-                Guard = 0;
+                damage = Math.Max(0, damage - GuardReduction(SupportRank));
+                Guard--;
             }
             if (surrounded && damage > 0 && Skills.Spend(Feat.Crowd))
             {
@@ -476,14 +488,6 @@ public sealed partial class RunBuild
         if (BrokeWard && !Skills.Covered)
         {
             Skills.Covered = Skills.Spend(Feat.Cover);
-        }
-        if (damage > 0 && !Skills.Grit)
-        {
-            Skills.Grit = Skills.Spend(Feat.Grit);
-        }
-        if (Path == HeroPath.Berserker && damage > 0)
-        {
-            Fury = AttackRank * FuryBonus;
         }
         return damage;
     }

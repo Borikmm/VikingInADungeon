@@ -19,6 +19,20 @@ namespace Viking.Tests
 
         private static readonly List<string> SeenGuides = new();
 
+        [UnityTest]
+        public IEnumerator AttackRangeWaitsForTheFirstEnemyArcher()
+        {
+            yield return LoadDamageHero("{}", false);
+            var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
+            Call(profile, "ChangeProperty", "guide.SkipBasics", false);
+            Call(profile, "MarkRead", "Tasks");
+            for (int floor = 2; floor <= 6; floor++)
+            {
+                yield return DescendWithoutCards();
+                Assert.AreEqual(floor >= 5, Call(profile, "HasRead", "Danger"), "Floor " + floor);
+            }
+        }
+
         private static IEnumerator ReadEncounters()
         {
             var guidance = Find("RunGuidance");
@@ -50,8 +64,17 @@ namespace Viking.Tests
                 ExecuteEvents.ExecuteHierarchy(page.gameObject, input, ExecuteEvents.pointerClickHandler);
                 Assert.IsTrue(button.IsInteractable());
                 yield return Snapshot(page.name);
+                bool archer = page.name == "Guide-Encounter-archer";
+                var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
+                bool teachRange = archer && !(bool)Call(profile, "HasRead", "SkipBasics") &&
+                    !(bool)Call(profile, "HasRead", "Danger");
                 Click("EncounterOK");
                 yield return Until(() => !card, "first encounter dismissed");
+                if (teachRange)
+                {
+                    yield return Lesson("Danger");
+                    Assert.AreEqual(true, Call(profile, "HasRead", "Danger"));
+                }
             }
         }
 

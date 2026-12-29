@@ -1,0 +1,73 @@
+body{--accent:#ffcf74;--dim:#593214;--wash:#2e1f19;background:radial-gradient(ellipse at 42% -20%,var(--wash),#09121e 64%,#080e18)}
+body[data-theme="1"]{--accent:#88ffdb;--dim:#135050;--wash:#0d3942}
+body[data-theme="2"]{--accent:#cbbaff;--dim:#49317a;--wash:#302045}
+main{width:min(calc(100vw - 24px),max(900px,calc((100dvh - 163px)*16/9)),1920px)}
+h1 span{color:var(--accent)}
+.tools{gap:7px}
+.tools button,.tools select{background:#121f32;font-size:14px;min-height:36px}
+.tools button[aria-pressed=true]{border-color:var(--accent);background:var(--dim);color:var(--accent)}
+#pause{min-width:106px}
+#before{gap:7px}
+#before svg{width:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#styles{margin:10px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#styles button{font-size:17px;letter-spacing:.1px;background:#111f32;min-height:46px;color:#c3d0dd}
+#styles button span{font-size:13px;color:#baccdd;border:1px solid #53677f;background:#102235;line-height:24px;width:25px;border-radius:8px}
+#styles button[aria-pressed=true]{color:var(--accent);border:1px solid var(--accent);background:linear-gradient(180deg,var(--dim),#0e1928 155%);box-shadow:inset 0 -3px 0 #01071e55}
+#styles button[aria-pressed=true] span{background:var(--accent);color:#182337;border-color:transparent}
+#styles button:before{content:'';width:25px;height:25px;background:var(--sigil) center/contain no-repeat;order:-1}
+#styles [data-style="0"]{--sigil:url("flame.svg")}
+#styles [data-style="1"]{--sigil:url("rune.svg")}
+#styles [data-style="2"]{--sigil:url("bolt.svg")}
+footer{gap:10px;font-size:14px}
+.links{flex:none}
+footer a,footer button{color:var(--accent)}
+#stage{box-shadow:0 10px 34px #0006,0 0 0 1px #53677f}
+#game{visibility:hidden}
+#game.playing{visibility:visible}
+#game .deck{filter:none}
+#game .reward,#game .reward:is(:hover,:active,:focus-visible,.picked),#game .action,#game .art,#game .cta{transition:none;animation:none;filter:none;outline:none}
+#game .reward,#game .reward:enabled:hover,#game .reward:enabled:active{transform:var(--pose,none);transform-origin:center}
+#game .reward .cta{filter:drop-shadow(0 4px 1px #1b10129c)}
+#game .reward .cta.claimed{filter:hue-rotate(95deg) brightness(1.05)}
+#game .sparks{display:none}
+#game .reward:focus-visible{outline:2px solid #ffefb4;outline-offset:1px}
+#game .banner{transform-origin:50% 0}
+#game .action{z-index:5}
+#game .undo{z-index:6}
+#game .sky,#game .magic{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#game .magic{z-index:4}
+#game .banner{z-index:2}
+#game .offers{z-index:1}
+#game .frame,#game .reward .plate{filter:drop-shadow(0 5px 5px #0304119e)}
+#game .claimed .check{width:24px;height:24px}
+#game .mark-kind,#game .mark-scope{pointer-events:none}
+#game .reward .illustration{overflow:visible;clip-path:none}
+#game .illustration .view,#game .illustration .sparks{clip-path:polygon(5% 0,95% 0,100% 9%,100% 100%,0 100%,0 9%)}
+#game .reward .art,#game .reward .crest{transform-origin:50% 50%}
+#game .reward .crest{filter:none}
+#game .reward .view [data-sprite^="rays/"]{opacity:.52}
+#game .reward .view [data-sprite^="halo/"]{opacity:.8}
+#game .deck>.reward{isolation:isolate}
+#game .reward.muted{filter:saturate(.6)}
+#game .action:focus-visible{outline:2px solid #ffecab}
+#game .action:hover{filter:brightness(1.15)}
+body.demonstrating .undo,.capture .undo{visibility:hidden}
+body.demonstrating #game .reward{cursor:default}
+.capture #styles{display:none}
+#game .reward .art{filter:none}
+@media(max-width:980px){
+ body:not(.capture) main{width:calc(100vw - 18px);max-width:100%;padding-top:7px}
+ header,.tools,footer{flex-wrap:wrap;justify-content:center;gap:6px}
+ #styles button{font-size:14px;padding:4px 7px;gap:6px}
+ #styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .tools button,.tools select{font-size:12px;min-height:34px;padding:0 8px}
+ .links{flex:auto;justify-content:center;flex-wrap:wrap}
+ footer{text-align:center;font-size:12px}
+}
+@media(max-width:650px){
+ #styles button{font-size:12px;flex-direction:column;white-space:normal;line-height:1.04}
+ #styles button span{display:none}
+ #styles button:before{width:20px;height:20px}
+ #pause{min-width:74px}.tools select{max-width:90vw}
+ h1,h1 span{font-size:17px}
+}

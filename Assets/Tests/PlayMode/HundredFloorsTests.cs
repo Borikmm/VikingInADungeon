@@ -160,6 +160,10 @@ namespace Viking.Tests
             Assert.IsTrue((bool)expedition.GetMethod("Buy").Invoke(null, new[] { skin }));
             int Life() => (int)expedition.GetMethod("Durability").Invoke(null, new[] { skin });
             int initial = Life();
+            var supply = expedition.GetMethod("Item").Invoke(null, new object[] { "bomb" });
+            Assert.IsTrue((bool)expedition.GetMethod("Buy").Invoke(null, new[] { supply }));
+            int balance = (int)ExpeditionValue("Gold");
+            record.GetType().GetField("RunesGathered").SetValue(record, 1);
             string before = JsonUtility.ToJson(Read(record, "Passage"));
             Click("Canvas/Buttons/Start");
             yield return null;
@@ -178,10 +182,32 @@ namespace Viking.Tests
             Assert.AreEqual(initial, Life());
             Click("Canvas/SelectPlayerPanel/BG/Buttons/Right");
             Click("Canvas/SelectPlayerPanel/BG/Cards/Archer/Play");
+            yield return Until(() => CanPress("CancelRestart"), "confirm replacement");
+            StringAssert.Contains("Припасы", TreeText("RestartPrompt/Panel/Warning"));
+            Click("CancelRestart");
+            yield return null;
+            Assert.AreEqual(before, JsonUtility.ToJson(Read(record, "Passage")));
+            Assert.AreEqual(initial, Life());
+            Assert.AreEqual(1, ((IList)ExpeditionValue("Bag")).Count);
+            Assert.AreEqual(1, Read(record, "RunesGathered"));
+            Assert.AreEqual(balance, ExpeditionValue("Gold"));
+            Click("Canvas/SelectPlayerPanel/BG/Cards/Archer/Play");
+            Click("ConfirmRestart");
+            yield return Until(() => CanPress("GameOverPanel/Button"), "previous expedition tally");
+            Assert.IsNull(Read(record, "Passage"));
+            StringAssert.StartsWith("Этаж 50", TreeText("GameOverPanel/Score"));
+            StringAssert.EndsWith("+603", TreeText("LootSummary"));
+            Assert.AreEqual(0, Read(record, "RunesGathered"));
+            Assert.AreEqual(balance + 3, ExpeditionValue("Gold"));
+            Assert.AreEqual(initial - 1, Life());
+            Assert.IsEmpty((IList)ExpeditionValue("Bag"));
+            yield return Snapshot("restart-tally");
+            PressVisibleButton("GameOverPanel/Button");
             yield return Loaded("SampleScene");
             yield return Ready();
             Assert.AreEqual(1, JourneyValue("CurrentFloor"));
             Assert.AreEqual(initial - 1, Life(), "Confirmed replacement costs one use, even after reloading");
+            Assert.AreEqual(balance + 3, ExpeditionValue("Gold"), "Retry must not pay runes twice");
             Assert.AreEqual(true, Read(Read(Hero, "Build"), "IsArcher"));
         }
 

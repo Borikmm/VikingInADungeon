@@ -279,6 +279,58 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         }
     }
 
+    // A cry only relocates enemies. Do not start a turn, reset effects or advance SpeedManager.
+    internal async UniTask BattleCryAsync()
+    {
+        if (!CanUseItem || !Build.CanCry || Map.Events == null) return;
+        var origin = ThisMapSell;
+        var free = Map.Presenter.GetNeighbors(origin)
+            .Where(cell => cell.CanEnemyEnter && cell.Hollow && !cell.DroppedShield).ToList();
+        var targets = Map.entitiesOnMap.OfType<Enemy>()
+            .Where(e => e && e.IsAlife && e.ThisMapSell && e is not (DungeonBoss or ChainHound or HostileRoger))
+            .Select(e => (enemy: e, distance: BattleSkills.Distance(origin, e.ThisMapSell)))
+            .Where(pair => pair.distance > 1 && pair.distance <= RunBuild.CryRange(Build.AttackRank))
+            .OrderBy(pair => pair.distance).ThenBy(pair => pair.enemy.ThisMapSell.Number)
+            .Take(Mathf.Min(free.Count, RunBuild.CryTargets(Build.AttackRank))).ToArray();
+        if (targets.Length == 0)
+        {
+            PickupEffect.Label(origin, TalentArt.Get("fury"), DataBook.Text("Field.NoTargets", "Нет цели"));
+            return;
+        }
+
+        Build.CrySpent = true;
+        IsBusy = true;
+        BootStrap.EventBus.Raise(new CanNotAction());
+        Map.Presenter.ClearPlayerMove();
+        RefreshStatus();
+        try
+        {
+            BootStrap.MusicManager.PlaySound("Punch");
+            foreach (var target in targets)
+            {
+                var enemy = target.enemy;
+                var cell = free.OrderBy(c => BattleSkills.Distance(c, enemy.ThisMapSell)).ThenBy(c => c.Number).First();
+                free.Remove(cell);
+                Map.Presenter.ReserveMove(enemy.ThisMapSell, cell, enemy.gameObject);
+                await enemy.MovePlayerAsync(cell);
+                if (!this || !Map || !enemy || !cell) return;
+                Map.Presenter.FinishMove(cell, enemy.gameObject);
+                if (Build.AttackRank == 4) enemy.Stun();
+            }
+        }
+        finally
+        {
+            if (this && Map)
+            {
+                IsBusy = false;
+                BootStrap.EventBus.Raise(new CanAction());
+                RedrawMayBeMove();
+                RefreshStatus();
+                RunCheckpoint.DeferSave();
+            }
+        }
+    }
+
     internal void BeginFieldAction()
     {
         IsBusy = true;
@@ -541,11 +593,11 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         int runes = Build.ShieldRunes;
         var skills = Build.Skills;
         bool charged = skills.Charged;
-        bool grit = skills.Grit;
+        int grit = skills.GritPower;
         bool surrounded = skills.Ready(Feat.Crowd) && Map &&
             BattleSkills.Neighbors(this, ThisMapSell).Skip(1).Any();
         // Бездна обходит щиты, но смертельный исход обрабатывается вместе с храмом и возрождением.
-        int loss = fall ? _xp : enemyHit ? Build.ResolveHit(damage, surrounded) : Build.ResolveHazard(damage, surrounded);
+        int loss = fall ? _xp : Build.ApplyDefense(damage, surrounded, enemyHit);
         int absorbed = ward - Build.Ward;
         int taken = 0;
         if (loss > 0)
@@ -581,7 +633,9 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         {
             SkillFX.Signal(this, Feat.Charge);
         }
-        if (!grit && skills.Grit)
+        // Only actual red hearts lost count, including a lethal hit reduced by the temple.
+        skills.Wound(taken);
+        if (skills.GritPower > grit)
         {
             SkillFX.Signal(this, Feat.Grit);
         }
