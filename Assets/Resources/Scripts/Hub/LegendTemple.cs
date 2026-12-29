@@ -18,7 +18,8 @@ internal sealed class LegendTemple : MonoBehaviour
     internal static void Entrance(RectTransform page)
     {
         var gate = Frame(page, "Legends", 1395, 68, 182, 112, "frame/enamel");
-        var art = HubUi.Art(gate, "Temple", Illustration, 91, 42, 102, 68);
+        // The compressed texture is square. Both views restore the source's 3:2 proportions.
+        var art = HubUi.Art(gate, "Temple", Illustration, 91, 42, 102, 68, false);
         Text(gate, "Title", Title, 22, 91, 89, 166, HubBanners.Gold);
         if (!Campaign.LegendsOpen)
         {

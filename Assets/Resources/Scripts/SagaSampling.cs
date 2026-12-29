@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.UI;
+
+// Two render paths share the same detail targets. Never modify a shared texture:
+// Objects contains both the stone floor and independently scaled items.
+internal static class SagaSampling
+{
+    private const float Actor = -.65f;
+    private const float Item = -.58f;
+    private const float Interface = -.50f;
+    private const float Tile = -.34f;
+    private static readonly Dictionary<(bool ui, float bias), Material> Materials = new();
+
+    internal static void Apply(Image image)
+    {
+        image.material = For(image.sprite, true);
+    }
+
+    internal static void Apply(SpriteRenderer renderer)
+    {
+        var material = For(renderer.sprite, false);
+        if (material)
+        {
+            renderer.sharedMaterial = material;
+        }
+    }
+
+    private static Material For(Sprite sprite, bool ui)
+    {
+        if (!sprite || !sprite.texture || sprite.texture.mipmapCount <= 1)
+        {
+            return null;
+        }
+
+        var texture = sprite.texture;
+        float target = texture.name switch
+        {
+            "Objects" => sprite.name is "Objects0" or "Objects1" ? Tile : Item,
+            "Cast" or "Paths" or "Raiders" or "Bulwarks" or "Lords" or "Companions"
+                or "Trainees" or "Hird" or "Jarls" or "Frost" or "Dragon" or "Asgard"
+                or "Portraits" or "TraineesPortraits" or "HirdPortraits" or "JarlsPortraits"
+                or "FrostPortraits" or "DragonPortraits" or "AsgardPortraits" => Actor,
+            "Arsenal" or "ForgeAxe" or "ForgeAxes" or "Bows" or "MasterBows" or "Fist"
+                or "FieldRelics" or "HallRelics" or "HubGoods" or "Symbols" or "Talents"
+                or "CommonTalent" or "Gauntlets" => Item,
+            "Frames" or "Plates" or "Banners" or "ForgePanel" or "Insignia" or "Tasks"
+                or "Cards" or "Actions" or "ActionsArcher" or "RewardPlates" or "Trim"
+                or "Shops" or "Temple" or "TempleMarks" or "LegendTemple" => Interface,
+            _ => 0
+        };
+        if (target == 0)
+        {
+            return null;
+        }
+
+        // WebGL has no per-sampler LOD bias. Native samplers already apply the
+        // importer's offset, so only add the difference on those backends.
+        bool shaderOnly = Application.platform == RuntimePlatform.WebGLPlayer ||
+            SystemInfo.graphicsDeviceType == GraphicsDeviceType.OpenGLES3;
+        float bias = shaderOnly ? target : target - texture.mipMapBias;
+        if (!Materials.TryGetValue((ui, bias), out var material) || !material)
+        {
+            var shader = Resources.Load<Shader>(ui ? "Shaders/SagaUI" : "Shaders/SagaSprite");
+            if (!shader || !shader.isSupported)
+            {
+                return null;
+            }
+            material = new Material(shader) { name = ui ? "Saga UI" : "Saga sprite" };
+            material.SetFloat("_DetailBias", bias);
+            Materials[(ui, bias)] = material;
+        }
+        return material;
+    }
+}

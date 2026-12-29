@@ -78,7 +78,11 @@ internal sealed class DamageMedallion
 
         int damage = hit.Total;
         _flight.enabled = throwing;
-        _weapon.sprite = weapon;
+        if (_weapon.sprite != weapon)
+        {
+            _weapon.sprite = weapon;
+            SagaSampling.Apply(_weapon);
+        }
         float size = throwing ? 48 : 66;
         SagaHud.Place(_weapon.transform, .5f, .5f, size, size, -87.6f, throwing ? 9.6f : 2);
         _amount.text = damage > 0 ? ForgeHud.Compact(damage) : "—";

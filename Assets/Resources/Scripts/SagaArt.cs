@@ -110,6 +110,7 @@ public static class SagaArt
 
     internal static void Style(UnityEngine.UI.Image image)
     {
+        SagaSampling.Apply(image);
         image.type = image.sprite && image.sprite.border != Vector4.zero
             ? UnityEngine.UI.Image.Type.Sliced
             : UnityEngine.UI.Image.Type.Simple;
@@ -150,6 +151,7 @@ public static class SagaArt
         var parent = renderer.transform.parent;
         var scale = parent ? parent.lossyScale : Vector3.one;
         renderer.sprite = sprite;
+        SagaSampling.Apply(renderer);
         renderer.sortingOrder = order;
         renderer.transform.localScale = new Vector3(
             width / (scale.x * sprite.bounds.size.x),

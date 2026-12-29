@@ -156,6 +156,7 @@ public class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         string tone = RewardArt.Material(card);
         _bg.sprite = RewardArt.Get((compact ? "Compact/" : "Flag/") + tone);
         _image.sprite = reward.Sprite;
+        SagaSampling.Apply(_image);
         _image.useSpriteMesh = reward.Sprite == GuardianShield.Icon;
 
         Illustration(card, tone, index, width, compact, narrow);

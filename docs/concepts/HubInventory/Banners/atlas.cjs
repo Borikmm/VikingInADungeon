@@ -5,7 +5,8 @@ const path = require('node:path');
 const { Resvg } = require('@resvg/resvg-js');
 const { DOMParser, XMLSerializer } = require('@xmldom/xmldom');
 const { PNG } = require('pngjs');
-const atlas = new PNG({width: 2048, height: 1024});
+// Power-of-two dimensions keep mipmapped WebGL imports block-compressed.
+const atlas = new PNG({width: 2048, height: 2048});
 const entries = [];
 const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
 const range = (first, last) => Array.from({length: last - first + 1}, (_, i) => first + i);
@@ -59,7 +60,8 @@ for (const [name, file] of Object.entries({Plus:'currency-plus', Help:'help', Di
 const bag = fs.readFileSync(path.join(__dirname, 'Icons/backpack.png')).toString('base64');
 put('Pack', '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="152" height="152">' +
     '<image xlink:href="data:image/png;base64,' + bag + '" width="152" height="152"/></svg>', 1);
-layer('Guide', 'guide', [...range(2,6),8,9,11,12], [136,42,1328,816], .667);
+// Match LessonBook's 1594 × 979 panel at the reference resolution.
+layer('Guide', 'guide', [...range(2,6),8,9,11,12], [136,42,1328,816], 1.2);
 layer('Shield', 'guide', [7], [511,73,100,104], 1.2);
 layer('Selected', 'guide', [15,16,17,18,20], [206,187,230,84]);
 layer('Tab', 'guide', range(21,24), [444,187,230,84]);

@@ -221,6 +221,7 @@ public class XPBar : MonoBehaviour
         foreach (var image in heart.GetComponentsInChildren<Image>(true))
         {
             image.sprite = SagaArt.Item(8);
+            SagaSampling.Apply(image);
             image.raycastTarget = false;
             image.preserveAspect = true;
             image.rectTransform.anchorMin = Vector2.zero;

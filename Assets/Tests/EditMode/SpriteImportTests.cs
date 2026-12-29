@@ -6,6 +6,27 @@ namespace VikingInADungeon.Tests
 {
     public sealed class SpriteImportTests
     {
+        [TestCase("LegendTemple", 792, 528)]
+        [TestCase("Banners", 2048, 2048)]
+        public void LargePanelsKeepEnoughDetailForFullHd(string sheet, int width, int height)
+        {
+            var texture = Resources.Load<Texture2D>("Saga/" + sheet);
+            Assert.IsNotNull(texture, sheet);
+            Assert.GreaterOrEqual(texture.width, width);
+            Assert.GreaterOrEqual(texture.height, height);
+            Assert.Greater(texture.mipmapCount, 1, "The same artwork is also used at smaller sizes.");
+        }
+
+        [TestCase("SagaSprite")]
+        [TestCase("SagaUI")]
+        public void DetailShaderImportsWithoutErrors(string name)
+        {
+            var shader = Resources.Load<Shader>("Shaders/" + name);
+            Assert.IsNotNull(shader, name);
+            Assert.IsFalse(ShaderUtil.ShaderHasError(shader), name);
+            Assert.GreaterOrEqual(shader.FindPropertyIndex("_DetailBias"), 0);
+        }
+
         [TestCase("Saga/BattleHud.png", FilterMode.Bilinear)]
         [TestCase("Saga/Talents.png", FilterMode.Bilinear)]
         [TestCase("Saga/Menu.png", FilterMode.Bilinear)]

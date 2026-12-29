@@ -4,7 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 
-test("the WebGL loading gauge follows Unity progress and reports startup failure", () => {
+async function loadTemplate(width, height, ratio) {
     const html = fs.readFileSync(path.resolve(__dirname, "../../Assets/WebGLTemplates/Yandex/index.html"), "utf8");
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\{\{\{[^}]+\}\}\}/g, "0");
     const fields = {};
@@ -15,7 +15,11 @@ test("the WebGL loading gauge follows Unity progress and reports startup failure
             removeAttribute(key) { delete this[key]; }
         };
     }
-    let update, loader;
+    const rect = { width, height };
+    fields["unity-canvas"] = { getBoundingClientRect: () => rect };
+    const module = {};
+    let update, loader, initialRatio;
+    const window = { devicePixelRatio: ratio };
     const document = {
         getElementById: id => fields[id],
         addEventListener() {},
@@ -23,13 +27,24 @@ test("the WebGL loading gauge follows Unity progress and reports startup failure
         head: { appendChild(element) { loader = element; } }
     };
     vm.runInNewContext(script, {
-        window: {}, document,
+        window, document,
         createUnityInstance(canvas, options, report) {
             update = report;
-            return Promise.resolve();
+            initialRatio = module.devicePixelRatio = options.devicePixelRatio;
+            return Promise.resolve({ Module: module });
         }
     });
     loader.onload();
+    await Promise.resolve();
+    return {
+        fields, update, loader, initialRatio, module,
+        resize(width, height) { Object.assign(rect, { width, height }); },
+        changeDensity(value) { window.devicePixelRatio = value; }
+    };
+}
+
+test("the WebGL loading gauge follows Unity progress and reports startup failure", async () => {
+    const { fields, update, loader } = await loadTemplate(1280, 720, 1);
     for (const [value, expected] of [[0, 0], [.51, 51], [.47, 51], [.999, 99], [1, 100]]) {
         update(value);
         assert.equal(fields.percentage.textContent, expected + "%");
@@ -40,6 +55,29 @@ test("the WebGL loading gauge follows Unity progress and reports startup failure
     loader.onerror();
     assert.ok(fields.loading.classList.has("failed"));
     assert.match(fields.caption.textContent, /Не удалось загрузить игру/);
+});
+
+test("high-density canvases gain detail up to Full HD without reducing large displays", async () => {
+    for (const [width, height, dpr, expected] of [
+        [640, 360, 3, 3], [640, 360, 4, 3], [800, 450, 3, 2.4],
+        [1280, 720, 3, 2], [1920, 1080, 2, 2], [2560, 1440, 1, 1],
+        [640, 360, 1.25, 1.25], [0, 0, 3, 2], [640, 360, undefined, 1]
+    ]) {
+        const run = await loadTemplate(width, height, dpr);
+        assert.equal(run.initialRatio, expected);
+        assert.equal(run.module.devicePixelRatio, expected);
+    }
+});
+
+test("the render budget tracks the fitted canvas and repeated DPI changes without a reload", async () => {
+    const run = await loadTemplate(640, 360, 3);
+    run.resize(1280, 720);
+    assert.equal(run.module.devicePixelRatio, 2);
+    run.changeDensity(1.5);
+    assert.equal(run.module.devicePixelRatio, 1.5);
+    run.resize(640, 360);
+    run.changeDensity(3);
+    assert.equal(run.module.devicePixelRatio, 3);
 });
 
 function start(hostname = "game.example", search = "") {

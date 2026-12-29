@@ -147,6 +147,23 @@
     for (const event of ["contextmenu", "selectstart", "dragstart", "gesturestart"]) {
       document.addEventListener(event, e => e.preventDefault());
     }
+    function renderPixelRatio() {
+      const ratio = window.devicePixelRatio || 1;
+      if (ratio <= 2) return ratio;
+      const { width, height } = canvas.getBoundingClientRect();
+      if (!width || !height) return 2;
+      // Only spend extra pixels above 2x up to Full HD on smaller screens.
+      const budget = Math.min(1920 / width, 1080 / height);
+      return Math.min(ratio, Math.max(2, budget));
+    }
+    function followDisplay(instance) {
+      // The loader copies startup options. Let Unity recheck density during its
+      // own canvas sync, including monitor changes that leave CSS size unchanged.
+      Object.defineProperty(instance.Module, "devicePixelRatio", {
+        configurable: true,
+        get: renderPixelRatio
+      });
+    }
     const loader = document.createElement("script");
     loader.src = "Build/{{{ LOADER_FILENAME }}}";
     loader.onerror = fail;
@@ -161,13 +178,13 @@
         productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
         productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
         autoSyncPersistentDataPath: true,
-        devicePixelRatio: Math.min(2, window.devicePixelRatio || 1),
+        devicePixelRatio: renderPixelRatio(),
         showBanner(message, type) {
           if (type === "error") {
             fail();
           }
         }
-      }, advance).catch(fail);
+      }, advance).then(followDisplay).catch(fail);
     };
     document.head.appendChild(loader);
   </script>

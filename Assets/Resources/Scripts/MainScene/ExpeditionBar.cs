@@ -420,7 +420,12 @@ public sealed class ExpeditionBar : MonoBehaviour
         for (int i = 0; i < _slots.Count; i++)
         {
             _slots[i].GetComponent<BattleHint>().Supply(i < bag.Count ? bag[i] : null);
-            _slots[i].sprite = i < bag.Count ? HubArt.Icon(bag[i]) : HubArt.EmptySlot;
+            var icon = i < bag.Count ? HubArt.Icon(bag[i]) : HubArt.EmptySlot;
+            if (_slots[i].sprite != icon)
+            {
+                _slots[i].sprite = icon;
+                SagaSampling.Apply(_slots[i]);
+            }
             _slots[i].color = i < bag.Count ? Color.white : new Color(1, 1, 1, .63f);
         }
     }
