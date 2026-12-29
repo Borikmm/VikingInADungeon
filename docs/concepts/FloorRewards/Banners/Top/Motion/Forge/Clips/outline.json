@@ -1,0 +1,21 @@
+{
+  "id": "outline",
+  "name": "Золотая обводка",
+  "group": "Наведение",
+  "anchor": "card.edge",
+  "preview": {
+    "start": 3.35,
+    "at": 3.72,
+    "end": 4.68
+  },
+  "description": "По периметру появляется светлый кант с бликами на углах. Текст верхней метки остаётся чистым.",
+  "textures": [
+    "edge",
+    "star",
+    "glow-heat"
+  ],
+  "width": 2.4,
+  "alpha": 0.92,
+  "lightRadius": 41,
+  "sheets": []
+}

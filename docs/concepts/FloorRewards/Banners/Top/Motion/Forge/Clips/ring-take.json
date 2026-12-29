@@ -1,0 +1,38 @@
+{
+  "id": "ring-take",
+  "name": "Вспышка выбора",
+  "group": "Выбор",
+  "anchor": "card.medal",
+  "preview": {
+    "start": 4.75,
+    "at": 4.99,
+    "end": 6.45
+  },
+  "description": "Самое яркое кольцо возникает в момент выбора. В кадре 0,16 с уже видна отдача.",
+  "textures": [
+    "shock",
+    "ring",
+    "flash",
+    "glow-heat"
+  ],
+  "localTime": "confirm",
+  "ring": {
+    "radius": 111,
+    "duration": 0.75,
+    "strength": 1.48
+  },
+  "sheets": [
+    {
+      "file": "../Sheets/ring-take.png",
+      "size": [1920,720],
+      "cell": [240,240],
+      "columns": 8,
+      "frameCount": 23,
+      "fps": 30,
+      "duration": 0.75,
+      "logicalSize": 633.10345,
+      "pivot": [0.5,0.5],
+      "loop": false
+    }
+  ]
+}

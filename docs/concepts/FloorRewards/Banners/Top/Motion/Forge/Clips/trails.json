@@ -1,0 +1,24 @@
+{
+  "id": "trails",
+  "name": "След к секирам",
+  "group": "Выбор",
+  "anchor": "card.back",
+  "preview": {
+    "start": 4.8,
+    "at": 5.15,
+    "end": 5.97
+  },
+  "description": "При выборе две звезды поднимаются от концов перекладины к секирам. Траектория проходит за заголовком.",
+  "textures": [
+    "trail",
+    "glow-heat",
+    "star"
+  ],
+  "localTime": "confirm",
+  "duration": 0.94,
+  "startInset": [17,18],
+  "offsetX": 48,
+  "offsetY": -58,
+  "trailSegments": 20,
+  "sheets": []
+}

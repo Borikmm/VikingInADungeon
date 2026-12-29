@@ -2,7 +2,7 @@
 // The same window, examples and click logic as the approved banner kit.
 window.rewardMotion=(()=>{
  const kit=window.bannerStudy,params=new URLSearchParams(location.search);
- const fixed=params.has('capture'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const fixed=params.has('capture')||document.body.hasAttribute('data-forge-kit'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const tabs=[
   ['forge','Искры кузни','Знамёна падают по очереди. При выборе от краёв разлетаются искры.'],
   ['north','Северные руны','Сияние проходит за окном. Вокруг значка вращаются два кольца.'],
@@ -15,7 +15,7 @@ window.rewardMotion=(()=>{
   ...[0,6,7,10,11,8,2,9,14].map(i=>kit.samples[i])
  ];
  const selectTime=4.85,duration=7;
- let kind=Math.max(0,Math.min(2,Math.trunc(+params.get('variant')||1)-1));
+ let kind=document.body.hasAttribute('data-forge-kit')?0:Math.max(0,Math.min(2,Math.trunc(+params.get('variant')||1)-1));
  let view,time=0,previous,readyForMotion=false,selectedAt=null;
  let auto=fixed||params.has('demo'),paused=!fixed&&reduced.matches,rendering=false;
  let target=-1,enteredAt=-1,oldTarget=-1,leftAt=-1,pressed=-1;

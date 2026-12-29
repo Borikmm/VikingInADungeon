@@ -11,6 +11,9 @@ const modes=[
  {core:'#e2fff7',hot:'#66ffe8',aura:'#10cda9',side:'#45bbff',sky:'#087992'},
  {core:'#fff4ff',hot:'#b6caff',aura:'#9561ff',side:'#36caff',sky:'#6f34ff'}
 ];
+// The layer viewer uses exactly the same draw calls as the approved comparison.
+let solo='';
+const visible=id=>!solo||solo===id;
 const blooms=new Map();
 function halo(c,x,y,rx,ry,color,opacity=1){
  if(opacity<.004||rx<.1||ry<.1)return;
@@ -126,15 +129,15 @@ function glowRays(c,x,y,r,angle,col,alpha){
 function atmosphere(c,kind,t,m,fade){
  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=fade;
  const beat=.5+.5*sin(t*2.3);
- halo(c,800,48,850,225,m.sky,.45+.13*beat);
+ if(visible('heat'))halo(c,800,48,850,225,m.sky,.45+.13*beat);
  if(kind===1)aurora(c,t,m,.74);
- if(kind===0)fire(c,t,m,fade);
+ if(kind===0&&visible('fire'))fire(c,t,m,fade);
  for(const side of [0,1]){
   const x=side*1600;
   if(kind===0){
-   halo(c,x,865,335,480,m.sky,.68+beat*.2);
-   halo(c,x,904,310,95,m.hot,.47+.22*beat);
-   glowRays(c,x,920,450,t*.11+side,m.aura,fade*.25);
+   if(visible('heat'))halo(c,x,865,335,480,m.sky,.68+beat*.2);
+   if(visible('heat'))halo(c,x,904,310,95,m.hot,.47+.22*beat);
+   if(visible('rays'))glowRays(c,x,920,450,t*.11+side,m.aura,fade*.25);
   }else if(kind===1){
    halo(c,x,758,220,710,m.side,.38);
    halo(c,x,922,480,250,m.aura,.38);
@@ -148,7 +151,7 @@ function atmosphere(c,kind,t,m,fade){
    if(z<.46)bolt(c,x,100,x+(side?-50:50),660,t,140+side,m,98,.64*sin(z/.46*PI)**3);
   }
  }
- for(let i=0;i<100;i++){
+ if(visible('embers'))for(let i=0;i<100;i++){
   const speed=.07+.17*noise(i*3),phase=cycle(noise(i+61)+speed*t);
   const x=noise(i+164)*1600+40*sin(phase*5+i),y=kind===1?phase*960-32:926-phase*970;
   const v=sin(PI*phase)**.7*(.54+.4*sin(i+t*2)),d=1+3.4*noise(i+55);
@@ -177,12 +180,13 @@ function border(c,a,m,time,focus,taken,age){
   return pts[0];
  }
  const shine=Math.max(focus,taken);
- if(shine>.01){
+ if(visible('outline')&&shine>.01){
   glowLine(c,pts,m,2.4,shine*.92);
   for(const [x,y] of [pts[0],pts[1],pts[3]]){
    halo(c,x,y,41,39,m.aura,.55*shine);star(c,x,y,shine*(7+3*sin(time*4)),m,shine,time);
   }
  }
+ if(!visible('rim'))return;
  const intro=age>=0&&age<1?sin(PI*age):0;
  for(let j=0;j<2;j++){
   const z=j*.5+time*.235+.27*a.idx;
@@ -231,7 +235,7 @@ function runeWheel(c,r,t,m,p){
  }
 }
 function forge(c,t,m,p,f){
- for(let i=0;i<3;i++){
+ if(visible('arcs'))for(let i=0;i<3;i++){
   const a=t*(1.5+i*.35)+TAU*i/3,r=73+7*i+2*sin(t*3);
   const pts=[];
   for(let j=0;j<24;j++){
@@ -243,7 +247,7 @@ function forge(c,t,m,p,f){
   const [x,y]=pts.at(-1);
   star(c,x,y,6+f*4,m,p,t+i);
  }
- for(let i=0;i<22;i++){
+ if(visible('cinders'))for(let i=0;i<22;i++){
   const u=cycle(noise(i*13)+t*(.45+.32*noise(i)));
   const x=(i%2?1:-1)*(65+noise(17+i)*94+8*sin(i+u*5));
   const y=82-u*148,v=sin(PI*u)**1.35;
@@ -293,7 +297,7 @@ function medallion(c,a,m,kind,t,age,hover,focus,win,impact){
  c.beginPath();c.rect(-a.mx/k+8,-(a.small?46:78)/k,2*a.mx/k-16,(a.small?92:148)/k);c.clip();
  const magnitude=.56+.07*a.rank+.36*focus+.25*win;
  const glint=.5+.5*sin(t*3.1+a.idx);
- for(const side of [-1,1]){
+ if(visible('aura'))for(const side of [-1,1]){
   halo(c,side*76,0,72,76,m.aura,.22*magnitude+.1*glint);
   halo(c,side*69,-11,29,39,m.hot,.27*magnitude);
  }
@@ -306,7 +310,7 @@ function medallion(c,a,m,kind,t,age,hover,focus,win,impact){
  }
  if(kind===2)storm(c,clock,m,magnitude,focus);
  const count=4+a.rank*2;
- for(let j=0;j<count;j++){
+ if(visible('glints'))for(let j=0;j<count;j++){
   const u=cycle(j*.718+t*(.35+.24*noise(j))+a.idx*.235);
   const side=j%2?1:-1;
   const x=side*(78+noise(j+15)*78+15*sin(4*u+j));
@@ -316,13 +320,17 @@ function medallion(c,a,m,kind,t,age,hover,focus,win,impact){
   else star(c,x,y,(4+noise(j+3)*5+focus*3)*v,m,v,t+j,.85+noise(j));
  }
  const land=age-impact;
- ringBurst(c,0,0,80,land/.65,m,.85);
- ringBurst(c,0,0,67,hover/.5,m,.54);
- if(win>0)ringBurst(c,0,0,111,a.pickedAt/.75,m,1.48);
+ if(visible('ring-land'))ringBurst(c,0,0,80,land/.65,m,.85);
+ if(visible('ring-focus'))ringBurst(c,0,0,67,hover/.5,m,.54);
+ if(win>0&&visible('ring-take'))ringBurst(c,0,0,111,a.pickedAt/.75,m,1.48);
  c.restore();
 }
 function framePose(a,i,N,kind,age,focus,win,pressed){
  const n=i-(N-1)/2,d=a.small?.62:1;
+ if(!visible('arrival'))age=2;
+ if(!visible('lift'))focus=0;
+ if(!visible('press'))pressed=0;
+ if(!visible('confirm'))win=0;
  let dy=0,dx=0,scale=1,angle=0,sy=1,alpha=1;
  if(kind===0){
   const entry=sat(age/.35);
@@ -384,19 +392,19 @@ function header(view,t,m,kind,pick){
  const {sky,fx,axes,title,shade,actions}=view;
  const q=ease(t/.45),drop=-(1-q)*148,land=Math.max(0,t-.26);
  const k=kind===1?.4:1;
- const shift=drop+12*k*sin(land*19)*Math.exp(-land*6);
- shade.style.opacity=smooth(t/.28);
+ const shift=visible('header')?drop+12*k*sin(land*19)*Math.exp(-land*6):0;
+ shade.style.opacity=visible('shade')?smooth(t/.28):1;
  title.style.translate=`0px ${shift}px`;
- title.style.opacity=smooth(t/.18);
+ title.style.opacity=visible('header')?smooth(t/.18):1;
  for(const a of actions){
-  a.style.opacity=smooth((t-.05)/.32);
-  a.style.translate=`${(1-q)*(a.matches('.roll')?-180:a.matches('.heal')?0:180)}px 0`;
+  a.style.opacity=visible('actions')?smooth((t-.05)/.32):1;
+  a.style.translate=visible('actions')?`${(1-q)*(a.matches('.roll')?-180:a.matches('.heal')?0:180)}px 0`:'none';
  }
  for(const [i,{node,x,y}] of axes.entries()){
   const dir=i?1:-1,spin=72*(1-q)+15*sin(land*17)*Math.exp(-land*5)+3*sin(2*t);
-  node.style.rotate=`${dir*spin}deg`;
+  node.style.rotate=visible('axes')?`${dir*spin}deg`:'0deg';
   const r=y+shift;
-  halo(sky,x,r,217,162,m.aura,.46+.15*sin(t*3));
+  if(visible('axe-light'))halo(sky,x,r,217,162,m.aura,.46+.15*sin(t*3));
   if(kind===1){
    sky.save();sky.translate(x,r);sky.scale(.86,.86);runeWheel(sky,101,t*dir,m,.82);sky.restore();
   }else if(kind===2){
@@ -404,10 +412,11 @@ function header(view,t,m,kind,pick){
    bolt(sky,x,r,x+dir*255,r-47*sin(t*4),t,98+i,m,55,.8*sin(PI*u)**3);
   }
   const gleam=cycle(t*.56+i*.54);
-  star(fx,x+dir*31,r-35,15*sin(PI*gleam)**4,m,.95,t*.65);
-  if(kind===0)sparks(fx,x,r,t-.33,m,.83,29,i*37);
-  if(pick>0)sparks(fx,x,r,pick-.24,m,1.22,38,i*37);
+  if(visible('axe-light'))star(fx,x+dir*31,r-35,15*sin(PI*gleam)**4,m,.95,t*.65);
+  if(kind===0&&visible('axe-hit'))sparks(fx,x,r,t-.33,m,.83,29,i*37);
+  if(pick>0&&visible('echo'))sparks(fx,x,r,pick-.24,m,1.22,38,i*37);
  }
+ if(!visible('headline'))return;
  const runner=cycle(t/2.95);
  for(const side of [-1,1]){
   const x=800+side*305*(1-2*runner);
@@ -420,29 +429,30 @@ function animateParts(a,t,kind,focus,hover,win,land){
  const theta=t*(kind===1?2:3.2)+a.idx*1.83;
  const wave=sin(theta),kick=hover<1?sin(PI*hover)**2:0;
  const bounce=land<0?0:sin(land*17)*Math.exp(-4.3*land);
- a.bob=(a.small?.55:1)*((kind===1?4:2.5)*wave-6*bounce-3*focus);
+ a.bob=visible('crest')?(a.small?.55:1)*((kind===1?4:2.5)*wave-6*bounce-3*focus):0;
  a.crest.style.translate=`0px ${a.bob}px`;
  const f=1+.048*wave+.105*focus+.085*win+.16*bounce;
- a.art.style.scale=String(f);
+ a.art.style.scale=visible('icon')?String(f):'1';
  let angle=3*sin(theta*.85)+bounce*12;
  if(a.identity==='speed')angle+=360*smooth((hover-.06)/.96);
  else if(a.identity==='Split')angle+=kick*21*sin(hover*13);
  else angle-=19*kick*cos(hover*6);
- a.art.style.rotate=`${angle}deg`;
+ a.art.style.rotate=visible('icon')?`${angle}deg`:'0deg';
  for(const wing of a.wings){
   const right=wing.classList.contains('reverse');
-  const tilt=(right?1:-1)*(3.1*wave-6*focus-12*bounce-9*kick);
+  const tilt=visible('wings')?(right?1:-1)*(3.1*wave-6*focus-12*bounce-9*kick):0;
   const pivot=right?-38:38;
   wing.style.transform=`translateX(${pivot}%) rotate(${tilt}deg) translateX(${-pivot}%)`+(right?' scaleX(-1)':'');
  }
  a.stars.forEach((star,j)=>{
+  if(!visible('stars')){star.style.scale='1';star.style.rotate='0deg';return}
   const age=land+.12-j*.082;
   const twinkle=Math.max(0,sin(theta*1.42-j*.8))**5;
   const pop=age>0?Math.exp(-4*age)*sin(20*age):0;
   star.style.scale=String(smooth((age+.12)/.12)*(1+.44*pop+.12*twinkle));
   star.style.rotate=`${-12*pop+6*twinkle}deg`;
  });
- a.cta.style.scale=String(1+.045*focus+.028*win);
+ a.cta.style.scale=visible('cta')?String(1+.045*focus+.028*win):'1';
 }
 function landing(c,a,m,kind,t,land,focus,hover,win){
  const {w,h,small,pickedAt}=a,top=small?8:20;
@@ -450,8 +460,8 @@ function landing(c,a,m,kind,t,land,focus,hover,win){
  for(const side of [-1,1]){
   const x=side<0?15:w-15,spill=side<0?a.mx-70:a.mx+70;
   if(kind===0){
-   sparks(c,x,top,land,m,power,41,side*97+a.idx*5,-88);
-   sparks(c,spill,a.my,hover,m,.72*power,21,side*4,-45);
+   if(visible('impact'))sparks(c,x,top,land,m,power,41,side*97+a.idx*5,-88);
+   if(visible('hover-sparks'))sparks(c,spill,a.my,hover,m,.72*power,21,side*4,-45);
   }else if(kind===1){
    const u=cycle(t*.21+.21*a.idx+side*.13),y=h-65-u*(h-108);
    gem(c,x,y,8+focus*4,m.hot,.9*sin(PI*u));
@@ -484,16 +494,17 @@ function landing(c,a,m,kind,t,land,focus,hover,win){
     sparks(c,x,y,pickedAt-.57,m,power,31,37+side,-95);
     sparks(c,x,top,pickedAt,m,power,32,55+side,-36);
    }else{
-    sparks(c,x,y,pickedAt,m,power*1.45,62,47+side,-178);
-    sparks(c,x,top,pickedAt,m,power,42,35+side,-68);
+    if(visible('lower-burst'))sparks(c,x,y,pickedAt,m,power*1.45,62,47+side,-178);
+    if(visible('upper-burst'))sparks(c,x,top,pickedAt,m,power,42,35+side,-68);
    }
-   halo(c,x,y,110,110,m.hot,Math.exp(-3.2*pickedAt));
+   if(visible('lower-burst'))halo(c,x,y,110,110,m.hot,Math.exp(-3.2*pickedAt));
   }
  }
- if(!small){
+ if(!small&&visible('pole')){
   streak(c,0,8,w,25,land/.65,m,.85);
   streak(c,0,8,w,25,hover/.65,m,.92);
  }
+ if(!visible('shine'))return;
  streak(c,...a.button,hover/.64,m,.57);
  streak(c,...a.button,(land-.17)/.7,m,.49);
  if(win)streak(c,...a.button,pickedAt/.68,m,.9);
@@ -536,7 +547,7 @@ function draw(view,kind,t,states,selected=-1,pickedAt=-1){
   const {focus,hover,pressed}=states[i];
   const age=t-.18-step*(kind===2?abs(i-(N-1)/2):i);
   const land=age-impact;
-  const win=selected===i?1:0,dim=selected>=0&&!win?smooth(pickedAt/.4):0;
+  const win=selected===i?1:0,dim=visible('confirm')&&selected>=0&&!win?smooth(pickedAt/.4):0;
   a.pickedAt=pickedAt;
   const {dx,dy,angle,sx,sy,alpha}=framePose(a,i,N,kind,age,focus,win,pressed);
   const x=a.x+dx,y=a.y+dy,cx=x+a.w*.5,cy=y+a.h*.5;
@@ -547,7 +558,7 @@ function draw(view,kind,t,states,selected=-1,pickedAt=-1){
   animateParts(a,t,kind,focus,hover,win,land);
   if(alpha<.001)continue;
   const flare=Math.max(focus,win);
-  if(flare){
+  if(flare&&visible('backlight')){
    halo(sky,cx,cy,a.w*.93,a.h*.94,m.aura,flare*.97);
    glowRays(sky,cx,y+a.my,a.w*1.5,t*.24,m.hot,flare*(win?.68:.33));
   }
@@ -556,7 +567,7 @@ function draw(view,kind,t,states,selected=-1,pickedAt=-1){
    const edge=cx<800?x+20:x+a.w-20;
    bolt(sky,axe.x,axe.y,edge,y+19,t,89+i,m,52,.97*Math.exp(-4.8*abs(land)));
   }
-  if(win)connect(sky,view,a,kind,t,m,pickedAt,x,y);
+  if(win&&visible('trails'))connect(sky,view,a,kind,t,m,pickedAt,x,y);
   fx.save();
   fx.globalAlpha=alpha*(1-.85*dim);
   fx.translate(cx,cy);fx.rotate(angle);fx.scale(sx,sy);fx.translate(-a.w/2,-a.h/2);
@@ -572,5 +583,7 @@ function draw(view,kind,t,states,selected=-1,pickedAt=-1){
   fx.restore();
  }
 }
-return {build,draw};
+// Raw artwork for offline strips. The game and the comparison do not import the kit.
+const artwork={halo,star,line,glowLine,glowRays,arc,ringBurst,sparks,forge,streak,noise,framePose,animateParts,header,colors:modes[0]};
+return {build,draw,artwork,isolate(id=''){solo=id}};
 })();

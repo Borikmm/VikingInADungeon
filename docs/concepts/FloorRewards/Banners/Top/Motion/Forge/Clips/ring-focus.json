@@ -1,0 +1,38 @@
+{
+  "id": "ring-focus",
+  "name": "Кольцо при наведении",
+  "group": "Наведение",
+  "anchor": "card.medal",
+  "preview": {
+    "start": 3.35,
+    "at": 3.72,
+    "end": 4.68
+  },
+  "description": "В момент входа фокуса вокруг значка один раз расходится тонкое кольцо.",
+  "textures": [
+    "shock",
+    "ring",
+    "flash",
+    "glow-heat"
+  ],
+  "localTime": "hover",
+  "ring": {
+    "radius": 67,
+    "duration": 0.5,
+    "strength": 0.54
+  },
+  "sheets": [
+    {
+      "file": "../Sheets/ring-focus.png",
+      "size": [1920,480],
+      "cell": [240,240],
+      "columns": 8,
+      "frameCount": 15,
+      "fps": 30,
+      "duration": 0.5,
+      "logicalSize": 386.89655,
+      "pivot": [0.5,0.5],
+      "loop": false
+    }
+  ]
+}

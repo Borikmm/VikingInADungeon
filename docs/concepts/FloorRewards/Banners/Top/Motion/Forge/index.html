@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<base href="../../../../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Искры кузни · Эффекты окна наград</title>
+<link rel="stylesheet" href="screen.css">
+<link rel="stylesheet" href="looks.css">
+<link rel="stylesheet" href="Banners/labels.css">
+<link rel="stylesheet" href="Banners/Top/kit.css">
+<link rel="stylesheet" href="Banners/Top/Motion/motion.css">
+<link rel="stylesheet" href="Banners/Top/Motion/Forge/view.css">
+</head>
+<body data-forge-kit>
+<main>
+<header>
+ <h1><img alt="" width="34" height="38" src="Banners/Top/Motion/flame.svg">Искры кузни</h1>
+ <div class="tools">
+  <select id="deal" aria-label="Пример наград"></select>
+  <a class="try" href="Banners/Top/Motion/index.html?variant=1">Выбрать карту ↗</a>
+ </div>
+</header>
+<div id="workspace">
+ <div class="preview">
+  <section id="stage" inert aria-label="Предпросмотр наград"><div id="game"></div></section>
+  <div class="timeline">
+   <div class="transport">
+    <button id="play" type="button" aria-label="Пауза"></button>
+    <output id="time" for="seek"></output>
+    <input id="seek" type="range" min="0" max="7" step="0.001" value="0" aria-label="Время в секундах">
+    <select id="rate" aria-label="Скорость"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+   </div>
+   <div id="markers" aria-label="Опорные кадры">
+    <button data-go=".63">Появление</button><button data-go="1.81">Ожидание</button><button data-go="2.29">Наведение</button><button data-go="4.81">Нажатие</button><button data-go="4.93">Выбор</button><button data-go="5.01" title="Последний момент до передачи награды в игре">+ 0,16 с</button>
+   </div>
+  </div>
+  <section class="info" aria-live="polite">
+   <div><h2 id="caption"></h2><p id="description"></p></div>
+   <div id="files"></div>
+  </section>
+ </div>
+ <aside>
+  <div class="fixed"><h2>Слои <span>38</span></h2><button id="solo" title="Скрыть карты и показать только свет">Только свет</button></div>
+  <button id="whole" aria-pressed="true">Все эффекты <span>7 с</span></button>
+  <div id="layers"></div>
+ </aside>
+</div>
+<!-- The shared comparison handles sample deals and renders the cards. -->
+<div id="shared-controls" hidden>
+ <button id="before"></button><button id="pause"></button><button id="demo"></button><nav id="styles"></nav>
+ <span id="hint"></span><button id="reset"></button><a id="large"></a>
+</div>
+<div id="filters" hidden><select id="swap"></select><div id="parts"></div><button id="restore"></button></div>
+<section id="grid" hidden></section><section id="old" hidden></section>
+</main>
+<script src="../../Talents24/talents.js"></script>
+<script src="cards.js"></script>
+<script src="Banners/labels.js"></script>
+<script src="Banners/Top/parts.js"></script>
+<script src="Banners/Top/kit.js"></script>
+<script src="Banners/Top/Motion/effects.js"></script>
+<script src="Banners/Top/Motion/motion.js"></script>
+<script src="screen.js"></script>
+<script src="Banners/Top/Motion/Forge/Source/library.js"></script>
+<script src="Banners/Top/Motion/Forge/view.js"></script>
+</body>
+</html>

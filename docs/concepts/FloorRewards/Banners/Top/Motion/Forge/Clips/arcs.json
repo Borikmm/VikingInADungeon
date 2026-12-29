@@ -1,0 +1,21 @@
+{
+  "id": "arcs",
+  "name": "Огненные дуги",
+  "group": "Ожидание",
+  "anchor": "card.medal",
+  "preview": {
+    "start": 1.25,
+    "at": 1.78,
+    "end": 4.52
+  },
+  "description": "Три дуги движутся на разном расстоянии от центра. У каждой своя скорость и звезда на конце.",
+  "textures": [
+    "arc",
+    "star"
+  ],
+  "radius": [73,80,87],
+  "angularSpeedRad": [1.5,1.85,2.2],
+  "phaseDeg": [0,120,240],
+  "samples": 24,
+  "sheets": []
+}
