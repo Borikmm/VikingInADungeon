@@ -12,9 +12,18 @@ public static class YandexBuild
 {
     private const long MaxArchiveContentBytes = 100_000_000;
 
-    public static void Build()
+    public static void Build() => BuildPlayer(false);
+
+    // Separate local build. Its temporary text picker never belongs in the platform archive.
+    public static void BuildPreview() => BuildPlayer(true);
+
+    private static void BuildPlayer(bool preview)
     {
         string output = OutputDirectory();
+        if (preview && !string.Equals(Path.GetFileName(output), "Preview", StringComparison.Ordinal))
+        {
+            throw new BuildFailedException("Use Builds/Preview for the local text editor.");
+        }
         string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled)
             .Select(scene => scene.path).ToArray();
         if (scenes.Length == 0 || scenes[0] != "Assets/Scenes/Menu.unity")
@@ -35,6 +44,7 @@ public static class YandexBuild
                 scenes = scenes,
                 locationPathName = output,
                 target = BuildTarget.WebGL,
+                extraScriptingDefines = preview ? new[] { "VIKING_COPY_EDITOR" } : Array.Empty<string>(),
                 options = BuildOptions.None
             });
             if (report.summary.result != BuildResult.Succeeded)
@@ -42,7 +52,7 @@ public static class YandexBuild
                 throw new BuildFailedException($"WebGL build failed with {report.summary.totalErrors} errors.");
             }
 
-            Package(output);
+            if (!preview) Package(output);
         }
         finally
         {

@@ -37,6 +37,9 @@ public sealed class DataBook : ScriptableObject
             }
         }
         _data = next;
+#if VIKING_COPY_EDITOR && UNITY_WEBGL && !UNITY_EDITOR
+        LocalCopyEditor.Load(_data);
+#endif
     }
 
     private static bool TryRead(string key, out string value)
