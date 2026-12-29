@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<base href="../../../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Знамёна · Три анимации наград</title>
+<link rel="stylesheet" href="screen.css">
+<link rel="stylesheet" href="looks.css">
+<link rel="stylesheet" href="Banners/labels.css">
+<link rel="stylesheet" href="Banners/Top/kit.css">
+<link rel="stylesheet" href="Banners/Top/Motion/motion.css">
+</head>
+<body>
+<main>
+<header>
+ <h1>Знамёна <span>· Эффекты наград</span></h1>
+ <div class="tools">
+  <select id="deal" aria-label="Пример наград"></select>
+  <button id="before" title="Повторить появление окна (0)"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg>Повторить</button>
+  <button id="pause" aria-pressed="false">Пауза</button>
+  <button id="demo" aria-pressed="false">Автопоказ</button>
+ </div>
+</header>
+<nav id="styles" aria-label="Варианты анимации"></nav>
+<section id="stage" aria-label="Интерактивное окно выбора награды"><div id="game"></div></section>
+<footer><span id="hint"></span><div class="links"><button id="reset">Сбросить</button><a id="large" target="_blank">Видео</a><a href="Banners/Top/index.html">Сборка по слоям</a></div></footer>
+<!-- Continue to use the original card renderer and keyboard controls. -->
+<div id="filters" hidden><select id="swap"></select><div id="parts"></div><button id="restore"></button></div>
+<section id="grid" hidden></section><section id="old" hidden></section>
+</main>
+<script src="../../Talents24/talents.js"></script>
+<script src="cards.js"></script>
+<script src="Banners/labels.js"></script>
+<script src="Banners/Top/parts.js"></script>
+<script src="Banners/Top/kit.js"></script>
+<script src="Banners/Top/Motion/effects.js"></script>
+<script src="Banners/Top/Motion/motion.js"></script>
+<script src="screen.js"></script>
+</body>
+</html>

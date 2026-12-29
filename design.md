@@ -400,6 +400,8 @@ y = 62 + (r + 0.5) × dy
 
 **Утверждены оформление № 3 «Знамёна» и размещение № 1 «Тип сверху».** Верхняя метка показывает тип награды. Под медальоном всегда видны путь, принадлежность к общим талантам или категория. Внедрено в Unity в [YG-27](docs/history/YG-27.md).
 
+**Анимация на выбор.** [Сравнить три варианта](docs/concepts/FloorRewards/Banners/Top/Motion/index.html) · [Крупный план](docs/concepts/FloorRewards/Banners/Top/Motion/Comparison.gif) · [Видео и состояния](docs/concepts/FloorRewards/Banners/Top/Motion/README.md). «Искры кузни» дают удар при появлении, «Северные руны» плавно подсвечивают медальон, «Гром Тора» связывает секиры с выбранным знаменем. Это отдельные макеты. Движение в Unity не менялось.
+
 [Сборка из PNG](docs/concepts/FloorRewards/Banners/Top/index.html) · [Порядок слоёв](docs/concepts/FloorRewards/Banners/Top/Layers.png) · [Состояния](docs/concepts/FloorRewards/Banners/Top/States.png) · [Комплект и проверки](docs/concepts/FloorRewards/Banners/Top/README.md)
 
 [Два пути](docs/concepts/FloorRewards/Banners/Top/Paths.png) · [Три таланта](docs/concepts/FloorRewards/Banners/Top/Trio.png) · [Четыре награды](docs/concepts/FloorRewards/Banners/Top/Assembly.png) · [Шесть наград](docs/concepts/FloorRewards/Banners/Top/Compact.png)
