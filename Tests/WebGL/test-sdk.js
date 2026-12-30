@@ -71,17 +71,22 @@
         score: 140 - i, extraData: i % 3 ? "archer" : "viking",
         player: { publicName: i === 6 ? "" : names[i % names.length] + (i >= 10 ? " " + (i + 1) : "") }
     }));
-    let mine;
+    const mineByName = new Map();
     const leaderboards = {
-        async getPlayerEntry() {
+        async getPlayerEntry(name) {
+            const mine = mineByName.get(name);
             if (!mine) throw { code: "LEADERBOARD_PLAYER_NOT_PRESENT" };
             return mine;
         },
         async setScore(name, score, extraData) {
-            mine = { score, extraData, player: { publicName: "Легенда" } };
+            mineByName.set(name, { score, extraData, player: { publicName: "Легенда" } });
         },
         async getEntries(name, options) {
-            const rows = mine ? [...heroes, mine] : [...heroes];
+            const mine = mineByName.get(name);
+            const rows = name === "legendsGold"
+                ? heroes.map((row, i) => ({...row, score: 455 + (i * 13 % 41) * 497}))
+                : [...heroes];
+            if (mine) rows.push(mine);
             rows.sort((a, b) => b.score - a.score);
             const userRank = rows.indexOf(mine) + 1;
             return { userRank, entries: rows.map((row, i) => ({ ...row, rank: i + 1 }))

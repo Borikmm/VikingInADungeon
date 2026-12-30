@@ -10,6 +10,8 @@ internal sealed class LegendTemple : MonoBehaviour
     private RectTransform _board;
     private LegendPage _data;
     private int _tab;
+    private bool _gold;
+    private RectTransform _metrics;
     private float _deadline;
 
     private static Sprite Illustration => SagaArt.Slice("LegendTemple", 0, new Rect(0, 0, 1536, 1024), 1536, 1024);
@@ -49,16 +51,19 @@ internal sealed class LegendTemple : MonoBehaviour
             return;
         }
 
-        Artwork(panel, 361, 376, 576);
-        var best = Frame(panel, "PersonalBest", 361, 672, 574, 140, "frame/enamel");
-        HubUi.Art(best, "Cup", HubArt.Trophy, 87, 71, 108, 108);
-        Text(best, "Title", DataBook.Text("Legends.Record", "Твой рекорд"), 33, 352, 41, 370, HubBanners.Cream);
-        int score = Math.Max(Campaign.Last, BootStrap.GameInfoManager.Pack.Journey.BestFloor);
+        Artwork(panel, 361, 334, 466);
+        var best = Frame(panel, "PersonalBest", 361, 618, 602, 186, "frame/enamel");
+        HubUi.Art(best, "Cup", HubArt.Trophy, 80, 90, 92, 92);
+        Text(best, "Title", DataBook.Text("Legends.Record", "Твой рекорд"), 30, 345, 43, 402, HubBanners.Cream);
+        var pack = BootStrap.GameInfoManager.Pack;
+        int score = Math.Max(Campaign.Last, pack.Journey.BestFloor);
         Text(best, "BestFloor", DataBook.Format("Voyage16.Floor", $"Этаж {score}"),
-            44, 352, 94, 376, HubBanners.Gold);
+            40, 345, 91, 402, HubBanners.Gold);
+        Text(best, "Earned", DataBook.Format("Legends.Total", $"Заработано золота — {pack.Stats.Gold}"),
+            29, 345, 137, 426, HubUi.Mint);
         HubUi.Text(panel, "Meaning", DataBook.Text("Legends.About",
-            "Рядом с именем — любимый класс героя. В зачёт идёт последний пройденный этаж."),
-            29, 361, 834, 540, 149, HubUi.Frost, wrap: true);
+            "Выбери рейтинг. Считаем зачищенные этажи или всё заработанное золото. Расходы не вычитаем."),
+            26, 361, 858, 575, 102, HubUi.Frost, wrap: true);
         panel.gameObject.AddComponent<LegendTemple>().Load(false);
     }
 
@@ -82,7 +87,7 @@ internal sealed class LegendTemple : MonoBehaviour
             _deadline = 0;
             _data = data;
             Draw();
-        }, login);
+        }, login, _gold);
     }
 
     private void Update()
@@ -100,6 +105,27 @@ internal sealed class LegendTemple : MonoBehaviour
         {
             _board.gameObject.SetActive(false);
             Destroy(_board.gameObject);
+        }
+        if (_metrics)
+        {
+            _metrics.gameObject.SetActive(false);
+            Destroy(_metrics.gameObject);
+        }
+        _metrics = HubUi.Box(transform, "Metrics", 361, 760, 580, 95);
+        string floors = DataBook.Text("Legends.Floors", "Этажи");
+        string gold = DataBook.Text("Legends.Gold", "Золото");
+        foreach (bool byGold in new[] { false, true })
+        {
+            bool active = _gold == byGold;
+            var button = HubBanners.Panel(_metrics, byGold ? "ByGold" : "ByFloor",
+                active ? BannerArt.Selected : BannerArt.Tab, byGold ? 435 : 145, 47);
+            Text(button, "Name", byGold ? gold : floors, 34, 138, 44, 226, active ? HubBanners.Ink : HubBanners.Cream);
+            HubUi.Bind(button, () =>
+            {
+                if (_gold == byGold) return;
+                _gold = byGold;
+                Load(false);
+            });
         }
         _board = HubUi.Box(transform, "Ranks", 1132, 535, 878, 750);
         var tabs = new[] { DataBook.Text("Legends.Top10", "Топ-10"), DataBook.Text("Legends.Top20", "Топ-20"),
@@ -154,7 +180,7 @@ internal sealed class LegendTemple : MonoBehaviour
         Text(_board, "Rank", DataBook.Text("Legends.Rank", "Место"), 25, 82, 133, 129, HubUi.Frost);
         Text(_board, "Name", DataBook.Text("Legends.Name", "Игрок"), 25, 357, 133, 220,
             HubUi.Frost, TextAlignmentOptions.MidlineLeft);
-        Text(_board, "Floor", DataBook.Text("SagaHud.08", "Этаж"), 25, 746, 133, 164, HubUi.Frost);
+        Text(_board, "Metric", _gold ? gold : DataBook.Text("SagaHud.08", "Этаж"), 25, 746, 133, 164, HubUi.Frost);
         DrawRows(entries, current);
     }
 
@@ -197,7 +223,7 @@ internal sealed class LegendTemple : MonoBehaviour
             label.richText = false;
             label.parseCtrlCharacters = false;
             label.overflowMode = TextOverflowModes.Ellipsis;
-            Text(row, "Score", entry.floor.ToString(), 35, 730, 42, 162, HubBanners.Gold);
+            Text(row, "Score", entry.score.ToString(), 35, 712, 42, 193, HubBanners.Gold);
         }
         if (_tab == 2)
         {

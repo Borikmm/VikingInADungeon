@@ -22,12 +22,12 @@ mergeInto(LibraryManager.library, {
         return platform && platform["canOfferHeal"]() ? 1 : 0;
     },
 
-    VikingPublish: function (score, hero, developer) {
-        window["VikingPlatform"]["publish"](score, hero, developer);
+    VikingPublish: function (score, hero, developer, gold) {
+        window["VikingPlatform"]["publish"](score, hero, developer, gold);
     },
 
-    VikingLegends: function (request, login, developer) {
-        window["VikingPlatform"]["legends"](request, login, developer);
+    VikingLegends: function (request, login, developer, gold) {
+        window["VikingPlatform"]["legends"](request, login, developer, gold);
     },
 
     VikingCatalog: function () {

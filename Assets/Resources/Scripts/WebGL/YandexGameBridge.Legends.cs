@@ -11,7 +11,8 @@ internal sealed class LegendPage
     [Serializable]
     internal struct Entry
     {
-        public int rank, floor, hero;
+        public int rank, hero;
+        public long score;
         public string name;
     }
 
@@ -23,12 +24,13 @@ internal sealed class LegendPage
 public sealed partial class YandexGameBridge
 {
 #if UNITY_WEBGL && !UNITY_EDITOR
-    [DllImport("__Internal")] private static extern void VikingPublish(int floor, int hero, int developer);
-    [DllImport("__Internal")] private static extern void VikingLegends(int request, int login, int developer);
+    [DllImport("__Internal")] private static extern void VikingPublish(int floor, int hero, int developer, double gold);
+    [DllImport("__Internal")] private static extern void VikingLegends(int request, int login, int developer, int gold);
 
     private static int _request;
     private static Action<LegendPage> _onRanking;
     private static int _lastScore;
+    private static long _lastGold;
     private static int _lastHero = -1;
     private static bool _lastDeveloper;
 
@@ -51,20 +53,22 @@ public sealed partial class YandexGameBridge
         int score = Math.Max(Campaign.Last, pack.Journey.BestFloor);
         int favorite = pack.Stats.FavoriteArcher ? 1 : 0;
         bool developer = DeveloperMode.Enabled;
-        if (!refresh && score == _lastScore && favorite == _lastHero && _lastDeveloper == developer) return;
+        if (!refresh && score == _lastScore && pack.Stats.Gold == _lastGold &&
+            favorite == _lastHero && _lastDeveloper == developer) return;
         _lastScore = score;
+        _lastGold = pack.Stats.Gold;
         _lastHero = favorite;
         _lastDeveloper = developer;
-        VikingPublish(score, favorite, developer ? 1 : 0);
+        VikingPublish(score, favorite, developer ? 1 : 0, _lastGold);
 #endif
     }
 
-    internal static void ReadLegends(Action<LegendPage> loaded, bool login)
+    internal static void ReadLegends(Action<LegendPage> loaded, bool login, bool gold)
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         _onRanking = loaded;
         PublishRecord(true);
-        VikingLegends(++_request, login ? 1 : 0, DeveloperMode.Enabled ? 1 : 0);
+        VikingLegends(++_request, login ? 1 : 0, DeveloperMode.Enabled ? 1 : 0, gold ? 1 : 0);
 #else
         loaded(new LegendPage { status = "offline" });
 #endif

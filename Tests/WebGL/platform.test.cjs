@@ -343,7 +343,8 @@ async function withLegends(existing) {
             run.submissions.push([name, score, hero]);
         },
         async getEntries(name, options) {
-            assert.equal(name, "legends");
+            assert.ok(["legends", "legendsGold"].includes(name));
+            run.board = name;
             assert.equal(options.quantityTop, 20);
             assert.equal(options.quantityAround, 10);
             run.included = options.includeUser;
@@ -351,13 +352,13 @@ async function withLegends(existing) {
                 userRank: 49,
                 entries: [49, 1, 50, 20, 47, 48].map(rank => ({
                     player: { uniqueID: "private", publicName: rank === 1 ? undefined : "Игрок " + rank },
-                    score: 200 - rank, rank, extraData: rank === 49 ? "archer" : "viking"
+                    score: name === "legendsGold" ? 61 - rank : 200 - rank, rank, extraData: rank === 49 ? "archer" : "viking"
                 }))
             };
         }
     };
-    run.read = async (id, login = 0, dev = 0) => {
-        run.library.VikingLegends(id, login, dev);
+    run.read = async (id, login = 0, dev = 0, gold = 0) => {
+        run.library.VikingLegends(id, login, dev, gold);
         await new Promise(resolve => setImmediate(resolve));
         const [method, content] = run.calls.at(-1);
         assert.equal(method, "OnWebLegends");
@@ -381,7 +382,7 @@ test("legends posts only completed records and limits the response to public ran
     assert.equal(run.included, true);
     assert.deepEqual(result.entries.map(row => row.rank), [1, 20, 47, 48, 49, 50]);
     assert.equal(result.entries[0].name, "");
-    assert.deepEqual(result.entries[4], { rank: 49, name: "Игрок 49", floor: 151, hero: 1 });
+    assert.deepEqual(result.entries[4], { rank: 49, name: "Игрок 49", score: 151, hero: 1 });
     assert.ok(!JSON.stringify(result).includes("private"));
     run.library.VikingPublish(100, 1, 0);
     await run.read(18);
@@ -419,4 +420,15 @@ test("legends never lowers a remote best or overwrites it after an uncertain loo
     offline.sdk.leaderboards.getEntries = async () => { throw new Error("missing board"); };
     offline.sdk.isAvailableMethod = async () => false;
     assert.equal((await offline.read(3)).status, "error");
+});
+
+test("gold uses a separate global ranking and cache, even when the floor score did not improve", async () => {
+    const run = await withLegends();
+    run.sdk.leaderboards.getPlayerEntry = async name => ({score:name === "legends" ? 400 : 12});
+    run.library.VikingPublish(110, 0, 0, 53);
+    assert.equal((await run.read(1)).entries[0].score, 199);
+    assert.equal((await run.read(2, 0, 0, 1)).entries[0].score, 60);
+    assert.equal(run.board, "legendsGold");
+    assert.equal((await run.read(3)).entries[0].score, 199);
+    assert.deepEqual(run.submissions, [["legendsGold", 53, "viking"]]);
 });
