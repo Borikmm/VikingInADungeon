@@ -1,0 +1,52 @@
+{
+  "id": "UI-08",
+  "canvas": [1920,1080],
+  "durationMs": 1350,
+  "swapMs": 250,
+  "onEnd": "temple",
+  "reduceMotion": "skipToEnd",
+  "drawOrder": ["hub","shade","glow","ground","temple","sparks"],
+  "hub": "../Reference/Hub.webp",
+  "shade": "#00091189",
+  "items": [
+    {"art":"../../Art/sun0.png","window":"../Reference/Level0.webp","size":0.70,"wallet":["11 000","32"]},
+    {"art":"../../Art/sun1.png","window":"../Reference/Level1.webp","size":0.78,"wallet":["10 500","32"]},
+    {"art":"../../Art/sun2.png","window":"../Reference/Level2.webp","size":0.85,"wallet":["9 600","30"]},
+    {"art":"../../Art/sun3.png","window":"../Reference/Level3.webp","size":0.90,"wallet":["8 100","26"]},
+    {"art":"../../Art/sun4.png","window":"../Reference/Level4.webp","size":0.95,"wallet":["5 700","19"]},
+    {"art":"../../Art/sun5.png","window":"../Reference/Level5.webp","size":1.00,"wallet":["1 700","7"]}
+  ],
+  "building": {
+    "base": [960,775],
+    "height": 239,
+    "widthFactor": 1.18,
+    "fit": "xMidYMax meet",
+    "shadow": {"dx":0,"dy":6,"blur":3,"color":"#170808","opacity":0.82},
+    "ground": {"asset":"../PNG/fx/ground.png","offsetY":-12,"widthFactor":1.18,"heightFactor":0.206}
+  },
+  "effects": {
+    "glow": {"asset":"../PNG/fx/glow.png","center":[960,688],"size":[640,640]},
+    "sparks": {"asset":"../PNG/fx/sparks.png","center":[960,705],"size":[576,520]},
+    "spark": {
+      "asset":"../PNG/fx/spark.png","pivot":[20,22],"count":12,"radius":[263,232],
+      "angleStartDeg":0,"angleStepDeg":30,"scaleEven":0.65,"scaleOdd":1
+    }
+  },
+  "tracks": [
+    {
+      "id": "raise", "targets":["ground","temple"], "pivot":[960,774],
+      "startMs":250, "durationMs":1000, "bezier":[0.22,0.62,0.46,1],
+      "keys":[{"at":0,"scale":0.89,"brightness":2},{"at":0.4,"scale":1.56},{"at":1,"scale":1,"brightness":1}]
+    },
+    {
+      "id":"light", "targets":["glow"], "pivot":[960,688],
+      "startMs":380, "durationMs":1000, "bezier":[0,0,0.58,1],
+      "keys":[{"at":0,"opacity":0},{"at":0.2,"opacity":1},{"at":1,"opacity":0}]
+    },
+    {
+      "id":"scatter", "targets":["sparks"], "pivot":[960,705],
+      "startMs":450, "durationMs":1010, "bezier":[0,0,0.58,1],
+      "keys":[{"at":0,"scale":0.24,"opacity":0},{"at":0.25,"opacity":1},{"at":1,"scale":1.28,"opacity":0}]
+    }
+  ]
+}

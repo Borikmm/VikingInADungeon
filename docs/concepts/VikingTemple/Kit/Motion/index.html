@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Храм викингов · Анимация покупки</title>
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<main>
+<header>
+ <div><small>Солнечный чертог</small><h1>Улучшение храма</h1></div>
+ <label>Переход
+ <select id="target">
+  <option value="1">0 → I</option><option value="2">I → II</option><option value="3">II → III</option>
+  <option value="4" selected>III → IV</option><option value="5">IV → V</option>
+ </select></label>
+ <label>Слой
+ <select id="mode">
+  <option value="all">Вся сцена</option><option value="raise">Храм и тень</option>
+  <option value="light">Сияние</option><option value="scatter">Искры</option>
+ </select></label>
+</header>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-label="Смена облика храма при покупке">
+ <defs>
+  <filter id="shadow" x="-35%" y="-35%" width="170%" height="180%"><feDropShadow id="drop"/></filter>
+  <linearGradient id="till" x2="0" y2="1"><stop stop-color="#71401d"/><stop offset="1" stop-color="#35251d"/></linearGradient>
+  <linearGradient id="gems" x2="0" y2="1"><stop stop-color="#165e9b"/><stop offset="1" stop-color="#122753"/></linearGradient>
+ </defs>
+ <g id="square">
+  <image id="hub" width="1920" height="1080"/>
+  <rect x="96" y="39" width="114" height="52" rx="8" fill="url(#till)"/>
+  <text id="money" x="153" y="75" font-size="32" fill="#ffdb68" text-anchor="middle"></text>
+  <rect x="373" y="41" width="95" height="50" rx="9" fill="url(#gems)"/>
+  <text id="gemsCount" x="421" y="79" font-size="40" fill="#8de6ff" text-anchor="middle"></text>
+  <rect id="shade" width="1920" height="1080"/>
+ </g>
+ <g id="actors">
+ <image id="light"/>
+ <g id="old"><image/><image filter="url(#shadow)"/></g>
+ <g id="raise"><image/><image filter="url(#shadow)"/></g>
+ <image id="scatter"/>
+ </g>
+ <image id="result" width="1920" height="1080"/>
+</svg>
+<div class="timeline">
+ <span id="phase"></span>
+ <output id="time" for="seek"></output>
+ <input id="seek" type="range" min="0" max="1350" step="0.5" value="650" aria-label="Время с момента покупки в миллисекундах">
+</div>
+<nav aria-label="Воспроизведение">
+ <button id="restart">С начала</button>
+ <button id="play">Пуск</button>
+ <label><input id="loop" type="checkbox">По кругу</label>
+ <label>Скорость
+ <select id="speed"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select></label>
+</nav>
+<footer>
+ <a href="../../index.html">Окно храма</a>
+ <button id="load">Загрузить Motion.json</button>
+ <input id="file" type="file" accept=".json" hidden>
+ <span role="status" id="status"></span>
+</footer>
+</main>
+<!-- File URLs cannot reliably fetch adjacent JSON. Keep this default identical to Motion.json. -->
+<script id="preset" type="application/json">
+{
+  "id": "UI-08",
+  "canvas": [1920,1080],
+  "durationMs": 1350,
+  "swapMs": 250,
+  "onEnd": "temple",
+  "reduceMotion": "skipToEnd",
+  "drawOrder": ["hub","shade","glow","ground","temple","sparks"],
+  "hub": "../Reference/Hub.webp",
+  "shade": "#00091189",
+  "items": [
+    {"art":"../../Art/sun0.png","window":"../Reference/Level0.webp","size":0.70,"wallet":["11 000","32"]},
+    {"art":"../../Art/sun1.png","window":"../Reference/Level1.webp","size":0.78,"wallet":["10 500","32"]},
+    {"art":"../../Art/sun2.png","window":"../Reference/Level2.webp","size":0.85,"wallet":["9 600","30"]},
+    {"art":"../../Art/sun3.png","window":"../Reference/Level3.webp","size":0.90,"wallet":["8 100","26"]},
+    {"art":"../../Art/sun4.png","window":"../Reference/Level4.webp","size":0.95,"wallet":["5 700","19"]},
+    {"art":"../../Art/sun5.png","window":"../Reference/Level5.webp","size":1.00,"wallet":["1 700","7"]}
+  ],
+  "building": {
+    "base": [960,775],
+    "height": 239,
+    "widthFactor": 1.18,
+    "fit": "xMidYMax meet",
+    "shadow": {"dx":0,"dy":6,"blur":3,"color":"#170808","opacity":0.82},
+    "ground": {"asset":"../PNG/fx/ground.png","offsetY":-12,"widthFactor":1.18,"heightFactor":0.206}
+  },
+  "effects": {
+    "glow": {"asset":"../PNG/fx/glow.png","center":[960,688],"size":[640,640]},
+    "sparks": {"asset":"../PNG/fx/sparks.png","center":[960,705],"size":[576,520]},
+    "spark": {
+      "asset":"../PNG/fx/spark.png","pivot":[20,22],"count":12,"radius":[263,232],
+      "angleStartDeg":0,"angleStepDeg":30,"scaleEven":0.65,"scaleOdd":1
+    }
+  },
+  "tracks": [
+    {
+      "id": "raise", "targets":["ground","temple"], "pivot":[960,774],
+      "startMs":250, "durationMs":1000, "bezier":[0.22,0.62,0.46,1],
+      "keys":[{"at":0,"scale":0.89,"brightness":2},{"at":0.4,"scale":1.56},{"at":1,"scale":1,"brightness":1}]
+    },
+    {
+      "id":"light", "targets":["glow"], "pivot":[960,688],
+      "startMs":380, "durationMs":1000, "bezier":[0,0,0.58,1],
+      "keys":[{"at":0,"opacity":0},{"at":0.2,"opacity":1},{"at":1,"opacity":0}]
+    },
+    {
+      "id":"scatter", "targets":["sparks"], "pivot":[960,705],
+      "startMs":450, "durationMs":1010, "bezier":[0,0,0.58,1],
+      "keys":[{"at":0,"scale":0.24,"opacity":0},{"at":0.25,"opacity":1},{"at":1,"scale":1.28,"opacity":0}]
+    }
+  ]
+}
+</script>
+<script src="motion.js"></script>
+</body>
+</html>
