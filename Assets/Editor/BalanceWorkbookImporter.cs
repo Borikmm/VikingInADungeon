@@ -12,7 +12,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-[ScriptedImporter(5, "xlsx")]
+[ScriptedImporter(6, "xlsx")]
 public sealed class BalanceWorkbookImporter : ScriptedImporter
 {
     private const string Folder = "Assets/Resources/Баланс/";
@@ -226,12 +226,28 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                             throw new InvalidDataException(location + " — неизвестный талант.");
                         }
                         int level = Value(2, 1, Feats.Max(talent));
-                        Put(id + ".power" + level, Value(3, talent == Feat.Push ? -1 : talent == Feat.Gather ? 1 : 0, 999).ToString());
-                        Put(id + ".uses" + level, Value(4, 0, 100).ToString());
-                        Put(id + ".rarity" + level, Value(5, 1, 5).ToString());
+                        bool gift = talent is Feat.CheatDeath or Feat.Thor;
+                        int minimum = talent == Feat.Push ? -1 : gift || talent == Feat.Gather ? 1 : 0;
+                        int uses = talent == Feat.Thor ? 1 : 0;
+                        Put(id + ".power" + level, Value(3, minimum, talent == Feat.CheatDeath ? 100 : 999).ToString());
+                        Put(id + ".uses" + level, Value(4, uses, gift ? uses : 100).ToString());
+                        Put(id + ".rarity" + level, Value(5, gift ? 5 : 1, 5).ToString());
                         if (!legacyTalents)
                         {
                             Description(id + ".info" + level, fields[12], 4);
+                        }
+                        break;
+                    case "Кегль":
+                        int size = Value(2, 0, 144);
+                        if (size is > 0 and < 8)
+                            throw new InvalidDataException(location + " — нужен размер 8–144 или 0 для сброса.");
+                        if (size > 0) Put("size." + id, size.ToString(CultureInfo.InvariantCulture));
+                        string color = fields[3]?.Trim();
+                        if (color != "авто")
+                        {
+                            if (!System.Text.RegularExpressions.Regex.IsMatch(color ?? "", @"^#[0-9A-Fa-f]{6}$"))
+                                throw new InvalidDataException(location + " — нужен цвет #RRGGBB или «авто».");
+                            Put("color." + id, color.ToUpperInvariant());
                         }
                         break;
                     case "Текст":

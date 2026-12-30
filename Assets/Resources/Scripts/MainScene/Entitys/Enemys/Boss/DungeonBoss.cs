@@ -31,6 +31,7 @@ public class DungeonBoss : Enemy
     private Slider _xpSlider;
     private TMPro.TMP_Text _amount;
     private StagesManager _manager;
+    private bool _shortCry;
 
     internal void CaptureStage(EnemySnapshot saved)
     {
@@ -60,6 +61,7 @@ public class DungeonBoss : Enemy
 
     protected override void Dead()
     {
+        BootStrap.MusicManager.EndTheme(MusicManager.Theme.Siege);
         _manager.Dead();
         Destroy(_healthPanel);
         base.Dead();
@@ -112,6 +114,10 @@ public class DungeonBoss : Enemy
             return true;
         }
 
+        // Alternation must not advance the random sequence used for combat and loot.
+        BootStrap.MusicManager.PlaySound("BossArmor");
+        BootStrap.MusicManager.PlaySound(_shortCry ? "BossPain" : "BossCry");
+        _shortCry = !_shortCry;
         await GetDamageAnimation(0.15f);
         if (!this || !_isAlife)
         {
@@ -137,6 +143,7 @@ public class DungeonBoss : Enemy
 
     protected override void InitEntity()
     {
+        BootStrap.MusicManager.PlayTheme(MusicManager.Theme.Siege);
         _enemyType = EnemyType.Boss;
         _xp = SavedState?.Health ?? MaxHealth;
         var axe = _axe.GetComponentInChildren<SpriteRenderer>(true);

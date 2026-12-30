@@ -2,6 +2,8 @@
 
 [О проекте](README.md) · [План выпуска](docs/Roadmap.md) · [Макеты интерфейса](docs/concepts/) · [Механики и баланс](game%20design/README.md)
 
+**[UI-08 · Храм викингов](#ui-08)** — «Солнечный чертог» перенесён в Unity вместе с новыми дарами GD-10. В разделе собраны материалы, порядок сборки и проверки.
+
 В [YG-20](docs/history/YG-20.md) внедрены два утверждённых варианта. «Кузница» используется в бою, «Знамёна» — в хабе и справочнике. Главное меню сохраняет прежний вид. В [YG-22](docs/history/YG-22.md) внедрены [панель талантов UI-04](#ui-04) и [боевые панели UI-05](#ui-05).
 
 **[UI-03 · Подсказки в бою](#ui-03) внедрены в [YG-21](docs/history/YG-21.md).** Разбор атаки и взятые таланты оформлены по варианту № 1 «Кузница». На нижней панели наведите на монеты, чтобы увидеть количество самоцветов в малой рамке. Наведение на само оружие показывает его название.
@@ -17,6 +19,7 @@
 | [UI-05 · Двойной ход, путь, справочник и квесты](#ui-05) | **№ 1 «Кузница» с расположением из № 3** · внедрено в YG-22 | [Примерка](docs/concepts/BattleHud/index.html) · [В бою](docs/concepts/BattleHud/Forge/Battle.png) | [Исходный лист деталей](docs/concepts/BattleHud/Forge/Sprites.png) · [Комплект](docs/concepts/BattleHud/Forge/README.md) · [Разметка](docs/concepts/BattleHud/Forge/Layout.json) |
 | [UI-06 · Древо умений](#ui-06) | **№ 2 «Иггдрасиль»** · внедрено в YG-27 | [Сборка](docs/concepts/TalentTree/Ash/index.html) · [Состояния](docs/concepts/TalentTree/Ash/States.png) | [219 деталей](docs/concepts/TalentTree/Ash/Sprites.png) · [Комплект](docs/concepts/TalentTree/Ash/README.md) · [Разметка](docs/concepts/TalentTree/Ash/Layout.json) |
 | [UI-07 · Награда за этаж](#ui-07) | **№ 3 «Знамёна» · № 1 «Тип сверху»** · внедрено в YG-27. [Эффекты № 1](#ui-07-forge) внедрены в YG-29 | [Сборка](docs/concepts/FloorRewards/Banners/Top/index.html) · [По слоям](docs/concepts/FloorRewards/Banners/Top/Layers.png) · [Состояния](docs/concepts/FloorRewards/Banners/Top/States.png) | [276 деталей](docs/concepts/FloorRewards/Banners/Top/Sprites.png) · [Комплект](docs/concepts/FloorRewards/Banners/Top/README.md) · [Разметка](docs/concepts/FloorRewards/Banners/Top/Layout.json) |
+| [UI-08 · Храм викингов](#ui-08) | **№ 1 «Солнечный чертог»** · реализован в Unity вместе с GD-10 | [Интерактивное окно](docs/concepts/VikingTemple/index.html) · [Сборка по слоям](docs/concepts/VikingTemple/Kit/index.html) · [Анимация](docs/concepts/VikingTemple/Kit/Motion/index.html) | [159 спрайтов](docs/concepts/VikingTemple/Kit/README.md) · [Разметка](docs/concepts/VikingTemple/Kit/Layout.json) · [Кривые](docs/concepts/VikingTemple/Kit/Motion/Motion.json) |
 
 В Photoshop открыть «Окно → Композиции слоёв». В файле панели можно переключать снаряжение и значения атаки. В файлах со снимками боя и хаба сохранены варианты оформления для сравнения.
 
@@ -510,3 +513,63 @@ y = 62 + (r + 0.5) × dy
 В вариантах 1–3 пять и шесть карт занимают два ряда. Вариант 4 сохраняет строки, в варианте 5 описание сохраняет крупный размер. Исходная игровая раздача остаётся однорядной. В макетах «Осмотр» сохраняет набор карт. На фоне используются кадры YG-24. Переход на следующий этаж, реклама и запись в профиль не выполняются.
 
 При изменении «Знамён» сверять сборку с [правилами наград](docs/technical/rewards.md), [RewardCard](Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/RewardCard.cs) и [BaseRewardsManager](Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/Managers/BaseRewardsManager.cs).
+
+<a id="ui-08"></a>
+## UI-08 · Храм викингов № 1 «Солнечный чертог»
+
+**«Солнечный чертог» внедрён в Unity.** Это здание внизу площади, рядом с припасами и спуском. Храм Легенд над картой имеет собственное окно.
+
+[Открыть храм и проверить наведение](docs/concepts/VikingTemple/index.html) · [Включать слои](docs/concepts/VikingTemple/Kit/index.html) · [Просмотреть анимацию](docs/concepts/VikingTemple/Kit/Motion/index.html) · [Как устроен комплект](docs/concepts/VikingTemple/Kit/README.md)
+
+![Окно на III уровне](docs/concepts/VikingTemple/Sun.webp)
+
+### Материалы и данные
+
+1. Открыть [состав окна](docs/concepts/VikingTemple/README.md), [плашки и графику](docs/concepts/VikingTemple/Kit/Reference/Sprites.webp), [кадры 0–V](docs/concepts/VikingTemple/Kit/Reference/) и сверить [текущую реализацию храма](docs/technical/hub.md#храм-викингов).
+2. Сверить дары с разделом GD-10 в [game design/README.md](game%20design/README.md). Для изменения эффектов синхронизировать игру, Excel, реестр, карту талантов и симулятор согласно [правилу проекта](README.md#обязательное-правило-для-всех-чатов-проекта).
+3. Использовать уже подготовленные детали. [Sprites.json](docs/concepts/VikingTemple/Kit/Sprites.json) содержит пути к 159 PNG, в том числе к 18 собранным рамкам и двум ромбам без текста. Есть [141 SVG](docs/concepts/VikingTemple/Kit/SVG/). [Layout.json](docs/concepts/VikingTemple/Kit/Layout.json) задаёт порядок слоёв, координаты, размеры, шрифт, зоны нажатия и примеры состояний. [Сборщик](docs/concepts/VikingTemple/Kit/Source/assemble.js) рассчитывает эти списки для каждого уровня. Для UI брать готовую пустую рамку или её слои по отдельности. Текст, цифры и стоимость выводить динамически.
+4. Для импорта доступны [здания](docs/concepts/VikingTemple/Kit/Atlas/Stages.png), [значки и эффекты](docs/concepts/VikingTemple/Kit/Atlas/Icons.png) и [прямоугольники](docs/concepts/VikingTemple/Kit/Atlas/Atlas.json) в двух системах координат. Оба листа 2048 × 2048. Отдельные [PNG интерфейса](docs/concepts/VikingTemple/Kit/PNG/) и [оригинальные иллюстрации](docs/concepts/VikingTemple/Art/) сохранять раздельно. Снимки площади и окна, ролик, цифры кошелька и цены из демонстрации нужны только для сравнения.
+
+### Раскладка и управление
+
+Холст 1920 × 1080. Координаты отсчитываются вправо и вниз от верхнего левого угла. В `rect` указаны левый верхний угол, ширина и высота. Для [HubUi.Box](Assets/Resources/Scripts/Hub/HubUi.cs) пересчитать координаты в центр относительно родителя. Декор не перехватывает ввод.
+
+| Область | Размещение и сборка |
+| --- | --- |
+| [Корпус](docs/concepts/VikingTemple/Kit/PNG/window/) и [шапка](docs/concepts/VikingTemple/Kit/PNG/header/) | Внешняя панель (57, 160), 1806 × 870. Слева счётчики, по центру знамя, справа крестик. Не продублировать шапку, кошелёк, помощь и магазин, которые уже создаёт `HubView.Page`. Сохранить их игровые действия |
+| [Вид в арке](docs/concepts/VikingTemple/Kit/PNG/view/) | Внутри рамки (117, 217), 659 × 753. Маска, пейзаж, затемнение и звёзды находятся за зданием. Тень под зданием. Дымка закрывает основание, поверх идут окантовка, плашка уровня, ромбы и подпись |
+| [Здание](docs/concepts/VikingTemple/Kit/Atlas/Stages.png) | Брать `stages/0…5` по `Journey.TempleLevel`. Одна нижняя точка на всех уровнях. В окне (446,5 по X и 796 по Y), в хабе (960, 775). Высота равна соответственно 466 или 239, умноженным на 0,70 / 0,78 / 0,85 / 0,90 / 0,95 / 1 по уровню. Ширина контейнера равна высоте × 1,18. Вписывать с сохранением пропорций снизу по центру. Участок до постройки по-прежнему показывает леса |
+| [Ромбы](docs/concepts/VikingTemple/Kit/PNG/stone/) | Центры по X равны 270, 358, 446, 534, 622. Общая Y равна 851. Активная область 86 × 86. Купленные метки золотые с цифрами I–V. Остальные тёмные с [замком](docs/concepts/VikingTemple/Kit/PNG/mark/lock.png). Для уровня 0 закрыты все пять |
+| [Строки](docs/concepts/VikingTemple/Kit/PNG/row/) | X равен 821, ширина 956. Верх строк по Y равен 208, 359, 510, 684 и 835. Высота 139, у III — 162. Полученный дар отмечен зелёной галочкой. Только следующий дар выделен красным и имеет кнопку улучшения. Остальные показывают замок и цену |
+| [Значки и подписи](docs/concepts/VikingTemple/Kit/PNG/mark/) | Центр гнезда по X равен 893, заголовок и текст начинаются на 969, цена и действие центрированы на 1638. В образце заголовки Nunito 900, пояснения Segoe UI и римские цифры Georgia. Для TMP сверить кириллицу, переносы, обводку и высоту на реальном игровом шрифте |
+| [Кнопки](docs/concepts/VikingTemple/Kit/PNG/button/) и [подтверждение](docs/concepts/VikingTemple/Kit/PNG/dialog/) | Покупка открывает затемнение, отдельную рамку, рисунок дара, описание, цену и действия. Фон блокирует ввод. Отмена и перетаскивание наружу не покупают улучшение. Предупреждения о нехватке средств сохранить |
+
+![Открытые уровни и возврат после наведения](docs/concepts/VikingTemple/Preview.webp)
+
+Хранить купленный уровень отдельно от временного просмотра. Наведение, фокус клавиатуры или удержание пальцем на открытой метке подсвечивает её и сразу подменяет **только фасад в арке и нижнюю подпись**. Верхняя надпись, площадь, кошелёк, цены и доступные дары остаются прежними. Уход курсора, отпускание пальца, отмена касания, потеря фокуса и Escape возвращают купленный облик. Нажатие на ромб ничего не покупает. При III открыты I–III, на IV и V стоят замки без просмотра. После каждой подтверждённой оплаты открывается один новый ромб.
+
+### Дары и подсказка
+
+| Уровень | Рисунок | Что выводить |
+| --- | --- | --- |
+| I | [Карты](docs/concepts/VikingTemple/Art/i-cards.png) | Дополнительное место при каждом выборе награды |
+| II | [Переброс](docs/concepts/VikingTemple/Art/i-reroll.png) | Один переброс всего случайного набора за вылазку |
+| III | [Обман смерти](docs/concepts/VikingTemple/Art/i-cheat-death.png) | «Открывает талант „Обман смерти“. Он спасает тебя от гибели. Ищи его среди наград». На III и IV покупка открывает карту для выбора |
+| IV | [Гнев Тора](docs/concepts/VikingTemple/Art/i-thunder.png) | Три применения удара молнией за вылазку |
+| V | [Корона](docs/concepts/VikingTemple/Art/i-blessings.png) | «Мощь храма» — заголовок макета. В строке и подтверждении только «Усиливает все предыдущие дары храма». Скрытые параметры усилений остаются в GD-10 |
+
+Иконка III и кружок со знаком вопроса образуют одну область (833, 533), 121 × 117, поверх строки. Она показывает [подсказку I ранга](docs/concepts/VikingTemple/Talent.webp) справа, не открывая покупку даже на уровне II. В ней указаны одно красное сердце при спасении, защита до начала следующего хода и перезарядка в пять этажей. Сверить [общие подсказки](docs/technical/hints.md) и [слои подсказки](docs/concepts/VikingTemple/Kit/PNG/hint/). При уходе указателя скрыть её.
+
+### Покупка и анимация
+
+[Плеер пяти переходов](docs/concepts/VikingTemple/Kit/Motion/index.html) · [Пример III → IV](docs/concepts/VikingTemple/Kit/Motion/Upgrade.webp) · [Ключи и кривые](docs/concepts/VikingTemple/Kit/Motion/Motion.json) · [Инструкция](docs/concepts/VikingTemple/Kit/Motion/README.md) · [Вспышка, тень, искра и кольцо](docs/concepts/VikingTemple/Kit/PNG/fx/)
+
+Порядок после успешной оплаты в макете занимает **1,35 с**. Ввести блокировку управления на площади. Вначале над затемнением виден старый храм. Через 250 мс заменить его новым. С 380 мс за зданием загорается свет, с 450 мс перед ним расходятся 12 искр. На 650 мс масштаб достигает 1,56. На 1250 мс размер обычный, на 1350 мс убрать эффекты и снова открыть окно с текущими ценами. При сокращённом движении сразу показать результат. Просмотр ромбов, недостаток валюты, отказ и повторное открытие анимацию не запускают.
+
+### Точки интеграции и проверка
+
+- [HubView](Assets/Resources/Scripts/Hub/HubView.cs) собирает площадь в `PlaceBuilding` и открывает храм в `OpenTemple`. [TempleView](Assets/Resources/Scripts/Hub/TempleView.cs) рисует окно и кошелёк. [TemplePreview](Assets/Resources/Scripts/Hub/TemplePreview.cs) меняет изображение внутри арки и открывает подсказку I ранга. [TempleMotion](Assets/Resources/Scripts/Hub/TempleMotion.cs) использует одну нижнюю точку. В контейнере площади 217 × 194 это 108,5 по X и 160 по Y.
+- В [Temple](Assets/Resources/Scripts/Hub/Temple.cs) проверяются доступ к зданию, порядок покупки и обе валюты. `Expedition.Save(Temple.TryRaise(...))` запускает обновление только при успехе. Цены читаются через `Gold/Gems`, локализованные строки через `DataBook`, числа для II и IV — из «Храм и экономика».
+- [Сборщик Unity](docs/concepts/VikingTemple/Kit/Source/unity.cjs) упаковывает подготовленные слои в три листа и сохраняет их области в [TempleArt](Assets/Resources/Scripts/Hub/TempleArt.cs). В [фильтрации графики](docs/technical/menu.md#фильтрация-графики) учтены размеры TempleStages 2048 × 1024.
+- Запустить [TempleFlowTests](Assets/Tests/PlayMode/TempleFlowTests.cs) и сценарии старых сохранений. Проверить 0–V, заблокированную покупку, нехватку одной и обеих валют, наведение и касание, перетаскивание, отмену, повторный вход и возврат из анимации. Сохранить или осознанно обновить проверяемые имена `VikingTemple/Stall`, `Counter/Temple`, `Gift-N/FocusFrame`, `ConfirmGift`, `RaiseTemple`, `CancelGift`, `TempleUpgrade`, `Wall/ShopBack/Cross`. Сравнить Unity и WebGL на 1920 × 1080 и 1280 × 720 с [эталонами](docs/concepts/VikingTemple/Kit/Reference/).
+- Проверка исходного комплекта запускается через [verify.cjs](docs/concepts/VikingTemple/Kit/Source/verify.cjs), пакета игры — `node docs/concepts/VikingTemple/Kit/Source/unity.cjs --check`. Сводка проверок Unity и WebGL находится в [проверках проекта](docs/technical/checks.md).

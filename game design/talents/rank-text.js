@@ -92,9 +92,18 @@ const RankText = (() => {
     if (!cards[id]) {
       const uses = clamp(row.uses ?? 0, 0, 100);
       description = description.replace(/\{[0-3]\}/g, token => part('template', token).text);
-      const duration = uses === 0 ? texts['feat.permanent'] || 'Без ограничений'
+      let duration = uses === 0 ? texts['feat.permanent'] || 'Без ограничений'
         : few(uses) ? fill(texts['feat.limitFew'], '{0} раза за этаж', uses)
         : fill(texts['feat.limit'], '{0} раз за этаж', uses);
+      if (id === 'CheatDeath') {
+        const n = values['feat.CheatDeath.cooldown'+rank];
+        duration = n%10===1 && n%100!==11 ? fill(texts['Temple.CooldownOne'], 'Перезарядка — {0} этаж', n)
+          : few(n) ? fill(texts['Temple.CooldownFew'], 'Перезарядка — {0} этажа', n)
+          : fill(texts['Temple.Cooldown'], 'Перезарядка — {0} этажей', n);
+      }
+      if (id === 'Thor') {
+        duration = fill(texts['Temple.ThorLimit'], 'За вылазку — {0}, за этаж — {1}', values['temple.thor4'], uses);
+      }
       return {effect:row.effect || texts['feat.' + id + '.effect'] || original.effect, description, duration};
     }
 

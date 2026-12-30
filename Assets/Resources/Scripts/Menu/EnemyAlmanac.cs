@@ -5,8 +5,9 @@ using UnityEngine.UI;
 
 internal static class EnemyAlmanac
 {
-    private static readonly (EnemyType type, int floor, string name, string title,
-        string behavior, string tip)[] Entries =
+    // Re-read the current catalogue when opening a page or replaying an encounter.
+    private static (EnemyType type, int floor, string name, string title,
+        string behavior, string tip)[] Entries => new[]
     {
         (EnemyType.warrior, 1, DataBook.Text("EnemyAlmanac.01", "Воин"), DataBook.Text("EnemyAlmanac.02", "Скелет-воин"),
             DataBook.Text("EnemyAlmanac.03", "Идёт к тебе по одной клетке.\nБьёт мечом, если ты рядом."),
@@ -51,13 +52,14 @@ internal static class EnemyAlmanac
         });
 
         RectTransform details = null;
-        var tiles = new Image[Entries.Length];
+        var entries = Entries;
+        var tiles = new Image[entries.Length];
         int knownCount = 0;
         int selected = 0;
-        for (int i = 0; i < Entries.Length; i++)
+        for (int i = 0; i < entries.Length; i++)
         {
             int index = i;
-            var entry = Entries[i];
+            var entry = entries[i];
             bool known = BootStrap.GameInfoManager.HasEncountered(entry.type);
             if (known)
             {
@@ -89,7 +91,7 @@ internal static class EnemyAlmanac
             Label(tile, "Name", known ? entry.name : DataBook.Format("EnemyAlmanac.31", $"Этаж {entry.floor}"), 39,
                 known ? SagaMenu.Cream : new Color32(193, 205, 215, 255), .095f, .06f, .905f, .321f);
         }
-        var count = Label(page, "Count", DataBook.Format("EnemyAlmanac.32", $"Встречено {knownCount}/{Entries.Length}"), 48, SagaMenu.Cream,
+        var count = Label(page, "Count", DataBook.Format("EnemyAlmanac.32", $"Встречено {knownCount}/{entries.Length}"), 48, SagaMenu.Cream,
             .739f, .846f, .954f, .966f);
 
         Select(selected);
@@ -128,7 +130,7 @@ internal static class EnemyAlmanac
                     return;
                 }
                 tiles[selected].sprite = SagaArt.Card(false);
-                tiles[selected].color = BootStrap.GameInfoManager.HasEncountered(Entries[selected].type)
+                tiles[selected].color = BootStrap.GameInfoManager.HasEncountered(entries[selected].type)
                     ? Color.white : Locked;
                 details.gameObject.SetActive(false);
                 Object.Destroy(details.gameObject);
@@ -179,8 +181,12 @@ internal static class EnemyAlmanac
             Label(card, "Legend", DataBook.Text("EnemyAlmanac.36", "Сердце — здоровье, меч — урон"), 35, SagaMenu.Gold,
                 .062f, .32f, .938f, .394f);
         }
-        Label(card, "Behavior", entry.behavior, 46, SagaMenu.Cream, .062f, .202f, .938f, .333f);
-        Label(card, "Tip", entry.tip, 43, Mint, .06f, .075f, .94f, .195f);
+        bool divider = entry.tip.Trim() is "—" or "–" or "-";
+        var description = Label(card, "Behavior", entry.behavior, 46, SagaMenu.Cream, .062f,
+            divider ? .133f : .202f, .938f, .327f);
+        description.textWrappingMode = TextWrappingModes.Normal;
+        Label(card, "Tip", entry.tip, divider ? 26 : 43, Mint, .06f, divider ? .061f : .075f,
+            .94f, divider ? .132f : .195f);
     }
 
     internal static (string title, string behavior, string tip) ReadEntry(EnemyType type)

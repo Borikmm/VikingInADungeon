@@ -77,6 +77,28 @@ def _cell_value(cell, strings):
     return int(value) if value.is_integer() else value
 
 
+def _shared_quality(addr, formula, groups):
+    """Excel объединяет соседние формулы редкости, сохраняя текст только у первой строки."""
+    expression = formula.text or ""
+    index = formula.get("si")
+    if formula.get("t") != "shared" or not index:
+        return expression
+    if expression:
+        target = re.fullmatch(r"([DG])(\d+):\1(\d+)", formula.get("ref", ""))
+        groups[index] = None
+        if target and addr == target[1]+target[2]:
+            prefix = "CHOOSE(" + {"D": "C", "G": "F"}[target[1]]
+            if expression.startswith(prefix+target[2]+","):
+                groups[index] = (target[1], int(target[2]), int(target[3]), prefix,
+                                 expression[len(prefix+target[2]):])
+        return expression
+    if groups.get(index):
+        column, start, end, prefix, suffix = groups[index]
+        if addr.startswith(column) and addr[1:].isdigit() and start < int(addr[1:]) <= end:
+            return prefix+addr[1:]+suffix
+    return ""
+
+
 def _read(data):
     """Привязка по r:id сохраняется при перестановке вкладок в Excel."""
     with ZipFile(BytesIO(data)) as book:
@@ -107,6 +129,7 @@ def _read(data):
                 raise WorkbookError("В книге повторяется лист.")
             paths[name] = path
             values = sheets[name] = {}
+            formulas = {}
             for cell in xml(path).iterfind("./{*}sheetData/{*}row/{*}c"):
                 addr = cell.attrib["r"]
                 if addr in values:
@@ -114,7 +137,7 @@ def _read(data):
                 value = _cell_value(cell, strings)
                 formula = cell.find("{*}f")
                 if formula is not None:
-                    value = Formula(formula.text or "", value)
+                    value = Formula(_shared_quality(addr, formula, formulas), value)
                 if value is not None:
                     values[addr] = value
         return paths, sheets

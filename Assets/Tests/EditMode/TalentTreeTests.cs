@@ -44,8 +44,8 @@ namespace Viking.Tests
             Campaign.GetMethod("Restore", Internal).Invoke(_history, null);
         }
 
-        [TestCase(false, "viking", 63)]
-        [TestCase(true, "archer", 33)]
+        [TestCase(false, "viking", 65)]
+        [TestCase(true, "archer", 35)]
         public void PreviewShowsOnlyTheHeroAndDoesNotSaveAnything(bool archer, string hero, int total)
         {
             var nodes = Nodes(Blank(archer));
@@ -77,7 +77,8 @@ namespace Viking.Tests
                     string key = Id(node).TrimEnd('1', '2', '3', '4');
                     var icon = Read<Sprite>(node, "Icon");
                     Assert.IsNotNull(icon, Id(node));
-                    Assert.AreEqual("Talents", icon.texture.name, Id(node));
+                    Assert.AreEqual(key is "feat.CheatDeath" or "feat.Thor" ? "TempleParts" : "Talents",
+                        icon.texture.name, Id(node));
                     if (icons.TryGetValue(key, out var previous))
                     {
                         Assert.AreEqual(previous, icon.rect, Id(node));
@@ -89,7 +90,7 @@ namespace Viking.Tests
                     }
                 }
             }
-            Assert.AreEqual(45, icons.Count);
+            Assert.AreEqual(47, icons.Count);
         }
 
         [Test]
@@ -158,7 +159,7 @@ namespace Viking.Tests
                 Assert.IsTrue(nodes.Values.All(Known));
                 Assert.AreEqual(1, nodes.Values.Count(Active));
             }
-            Assert.AreEqual(72, Field<List<string>>("Talents").Count);
+            Assert.AreEqual(74, Field<List<string>>("Talents").Count);
             SetUp();
             Assert.AreEqual(1, Nodes(Blank()).Values.Count(Known));
         }

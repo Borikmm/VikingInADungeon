@@ -70,6 +70,8 @@ namespace Viking.Tests
         [UnityTest]
         public IEnumerator DoubleTurnAllowsHeroToWaitAndEvadeAChargedStrike()
         {
+            using var audio = new AudibleSession();
+            const string announcement = "Canvas/DoubleTurnAnnouncement";
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
             object At(int x, int y) => Call(Map, "GetCellWithXY", x, y);
             var warrior = (Component)Enemies[0];
@@ -83,6 +85,9 @@ namespace Viking.Tests
             Assert.AreSame(At(4, 0), Cell(Hero));
             Assert.AreSame(At(10, 7), Cell(warrior));
             CheckCountdown(4); // Free steps do not charge a double turn.
+            int step = LastSoundFrame("ExtraAction");
+            Assert.GreaterOrEqual(step, 0);
+            Assert.IsFalse(GameObject.Find(announcement));
             yield return Snapshot("double-turn-countdown");
             Tap(At(3, 0));
             yield return Ready();
@@ -104,7 +109,20 @@ namespace Viking.Tests
             Assert.AreEqual(true, Read(brute, "IsCharging"));
             int before = (int)Read(Hero, "XP");
             var previousCell = Cell(warrior);
+            float speed = Time.timeScale;
+            Time.timeScale = 1;
             Click("SkipCycle");
+            yield return Until(() => GameObject.Find(announcement), "double turn announcement");
+            int extra = LastSoundFrame("ExtraAction");
+            Assert.Greater(extra, step);
+            var banner = GameObject.Find(announcement);
+            Assert.IsFalse(banner.GetComponent<CanvasGroup>().blocksRaycasts);
+            Assert.AreEqual("Двойной ход", TreeText(announcement + "/Label"));
+            yield return Until(() => banner.transform.localScale.x >= 1, "full-size announcement");
+            yield return Snapshot("extra-action");
+            yield return Until(() => !banner.activeInHierarchy, "announcement hidden");
+            Assert.AreEqual(extra, LastSoundFrame("ExtraAction"));
+            Time.timeScale = speed;
             yield return Ready();
             Assert.AreEqual(false, Read(Map, "Skip"));
             Assert.AreEqual(true, Read(brute, "IsCharging"));

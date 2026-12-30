@@ -43,7 +43,7 @@ namespace Viking.Tests
             Assert.AreEqual(amount > 0 ? amount.ToString() : "—", Caption("DamageValue"));
         }
 
-        private IEnumerator LoadDamageHero(string achievements, bool archer)
+        private IEnumerator LoadDamageHero(string achievements, bool archer, int temple = 0)
         {
             Directory.CreateDirectory(_profile);
             File.WriteAllText(Path.Combine(_profile, "gameInfo.json"), @"{""newGame"":false,""guide.SkipBasics"":true}");
@@ -53,6 +53,11 @@ namespace Viking.Tests
             if (archer)
             {
                 Rescue(1);
+            }
+            if (temple > 0)
+            {
+                var journey = ExpeditionState();
+                journey.GetType().GetField("TempleLevel").SetValue(journey, temple);
             }
             Click("Canvas/Buttons/Start");
             if (archer)
@@ -162,7 +167,8 @@ namespace Viking.Tests
             Assert.AreEqual("slot_rim_hover", badge.transform.Find("Rim").GetComponent<Image>().sprite.name);
             StringAssert.Contains("Боевой клич", TalentLabel(preview, "Name"));
             StringAssert.Contains("Раз за этаж", TalentLabel(preview, "Effect"));
-            StringAssert.Contains("притяни", TalentLabel(preview, "Details"));
+            StringAssert.Contains("Клич притянет", TalentLabel(preview, "Details"));
+            StringAssert.Contains("Вы сохраните ход", TalentLabel(preview, "Details"));
             Assert.IsNotNull(preview.Find("status_count"));
             Assert.IsTrue((bool)Read(build, "CanCry"));
             yield return Snapshot("forge-cry");

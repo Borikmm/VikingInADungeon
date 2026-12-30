@@ -35,13 +35,17 @@ internal sealed class LegendTemple : MonoBehaviour
         var panel = Open(page, "LegendsHall", Title, YandexGameBridge.CloseLegends);
         if (!Campaign.LegendsOpen)
         {
+            var sky = SagaArt.Slice("LegendSky", 0, new Rect(0, 0, 1672, 941), 1672, 941);
+            HubUi.Art(panel, "Aurora", sky, 815, 478, 1604, 928, false).transform.SetSiblingIndex(3);
             Artwork(panel, 815, 431, 792);
             var seal = Frame(panel, "Locked", 815, 711, 340, 82, "frame/enamel");
             SagaMenu.Padlock(HubUi.Box(seal, "Lock", 65, 40, 46, 52));
-            Text(seal, "Status", DataBook.Text("Legends.Locked", "Закрыто"), 38, 200, 39, 199, HubBanners.Gold);
-            HubUi.Text(panel, "HowToUnlock", DataBook.Text("Legends.Unlock",
-                "Храм откроется после победы над Владыкой пламени на 100-м этаже."),
-                40, 815, 830, 1490, 74, HubBanners.Cream, wrap: true);
+            Text(seal, "Status", DataBook.Text("Legends.Locked", "Закрыто"), 38, 200, 39, 199,
+                new Color32(255, 108, 100, 255));
+            var message = HubUi.Text(panel, "HowToUnlock", DataBook.Text("Legends.Unlock",
+                "Храм откроется после победы над Владыкой подземелья на 100-м этаже."),
+                31, 815, 835, 1520, 142, HubBanners.Cream, wrap: true);
+            message.lineSpacing = -6;
             return;
         }
 

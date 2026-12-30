@@ -9,12 +9,12 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
     private MapCell _cell;
     private SpriteRenderer _actor;
     private Sprite _disc;
-    private static readonly Dictionary<int, (Sprite disc, Sprite bare, Sprite arm)> Layers = new();
+    private static readonly Dictionary<int, (Sprite disc, Sprite bare)> Layers = new();
 
     // The class guide always demonstrates the original blue armor.
     public static Sprite Icon => Parts(-1).disc;
     internal static bool IsIcon(Sprite sprite) => Layers.TryGetValue(-1, out var parts) && parts.disc == sprite;
-    internal static (Sprite bare, Sprite arm) Illustration => (Parts(-1).bare, Parts(-1).arm);
+    internal static Sprite Illustration => Parts(-1).bare;
 
     internal bool IsBarrier => Feats.Lure(_owner.Build.Skills.Rank(Feat.Lure), "barrier");
 
@@ -120,19 +120,6 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
         var set = Parts(Expedition.Skin?.Tier ?? 0);
         _disc = set.disc;
         _actor.sprite = set.bare;
-        var hand = _actor.transform.Find("Bracer");
-        if (!hand)
-        {
-            var arm = new GameObject("Bracer").AddComponent<SpriteRenderer>();
-            arm.transform.SetParent(_actor.transform, false);
-            arm.sprite = set.arm;
-            arm.sortingOrder = _actor.sortingOrder + 1;
-            hand = arm.transform;
-            // Both layers share the entire body rectangle, pivot and parent animation.
-            hand.localScale = new Vector3(set.bare.bounds.size.x / set.arm.bounds.size.x,
-                set.bare.bounds.size.y / set.arm.bounds.size.y, 1);
-        }
-        hand.gameObject.SetActive(true);
         if (_owner.Build.ArmorPoints > 0)
         {
             Equip(_actor);
@@ -206,14 +193,9 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
     internal static void Equip(SpriteRenderer actor)
     {
         actor.sprite = HubArt.Hero(HeroPath.Guardian, false, Expedition.Skin?.Tier ?? 0);
-        var arm = actor.transform.Find("Bracer");
-        if (arm)
-        {
-            arm.gameObject.SetActive(false);
-        }
     }
 
-    private static (Sprite disc, Sprite bare, Sprite arm) Parts(int tier)
+    private static (Sprite disc, Sprite bare) Parts(int tier)
     {
         if (Layers.TryGetValue(tier, out var cached) && cached.disc)
         {
@@ -240,26 +222,7 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
             float radius = Mathf.Sqrt(Mathf.Max(0, t * (1 - t))) * .99f;
             return (.5f - radius, .5f + radius);
         });
-        var bare = Strip(original.texture, region, 64, t =>
-        {
-            // The replacement sleeve also covers the leg hidden behind the disc.
-            // Exclude the old boot and the loose edge of the cloak below it.
-            if (t < .14f)
-            {
-                float edge = tier >= 2 ? Mathf.Lerp(.61f, .43f, t / .14f) : .45f;
-                return (edge, 1);
-            }
-            float y = (t * size.y - shield.center.y) / (shield.height * .5f + 3);
-            float left = Mathf.Abs(y) > 1 ? 0
-                : (shield.center.x + (shield.width * .5f + 3) * Mathf.Sqrt(1 - y * y)) / size.x;
-            return (t < .23f ? Mathf.Max(.42f, left) : left, 1);
-        });
-        bare.name = original.name;
-
-        int index = tier + 1;
-        var arm = SagaArt.Slice("Gauntlets", index,
-            new Rect(index % 4 * 256, (1 - index / 4) * 256, 256, 256), 1024, 512);
-        Layers[tier] = (disc, bare, arm);
+        Layers[tier] = (disc, GuardianPose.WithoutShield(original, size, tier));
         return Layers[tier];
     }
 

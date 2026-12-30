@@ -152,7 +152,9 @@ public abstract partial class Player
             cell.SetObjectInside(axe.gameObject);
             Map.Model.WisdomCells.Remove((cell.X, cell.Y));
             MSManager.PlayerAxe = axe;
-            axe.GetComponent<SpriteRenderer>().enabled = true;
+            var renderer = axe.GetComponent<SpriteRenderer>();
+            renderer.sortingOrder = AxeThrow.FreeOrder;
+            renderer.enabled = true;
             axe.transform.rotation = Quaternion.Euler(0, 0, -21);
             if (cell.Pickup) axe.transform.position += new Vector3(.26f, -.06f);
         }

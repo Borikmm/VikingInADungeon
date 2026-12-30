@@ -21,7 +21,8 @@ const Tuning=(()=>{
           for(const key of Object.keys(parameters))parameters[key]=row[key];
         }
         const text=RankText.format(talent,i,row,values);
-        Object.assign(talent.ranks[i],text,{rarity:classes[row.rarity-1],weight:values['draw.'+weights[row.rarity-1]]});
+        const weight=id==='Thor' ? 0 : values['draw.'+weights[row.rarity-1]];
+        Object.assign(talent.ranks[i],text,{rarity:classes[row.rarity-1],weight});
       });
     }
   }

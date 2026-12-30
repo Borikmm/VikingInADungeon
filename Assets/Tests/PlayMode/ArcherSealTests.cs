@@ -42,7 +42,9 @@ namespace Viking.Tests
             yield return null;
             CheckForgeDescription(GameObject.Find("ArcherHint").transform);
             Assert.AreEqual("Лучник", TreeText("ArcherHint/Label"));
-            StringAssert.Contains("пленника", TreeText("ArcherHint/Details"));
+            string hint = StripMarkup(TreeText("ArcherHint/Details"));
+            StringAssert.Contains("-го этажа", hint);
+            StringAssert.DoesNotContain("{0}", hint);
             yield return Snapshot("archer-hint");
             PressVisibleButton("ArcherLock");
             Assert.IsNull(GameObject.Find("ArcherHint"));

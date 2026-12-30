@@ -13,7 +13,7 @@ internal sealed class LocalCopyEditor : MonoBehaviour
 {
     [DllImport("__Internal")] private static extern string VikingCopyValues();
     [DllImport("__Internal")] private static extern bool VikingCopyBegin(string receiver);
-    [DllImport("__Internal")] private static extern void VikingCopyPicked(string key, string text);
+    [DllImport("__Internal")] private static extern void VikingCopyPicked(string key, string text, float size, string color);
 
     private static Dictionary<string, string> _data;
     private Graphic _target;
@@ -27,11 +27,21 @@ internal sealed class LocalCopyEditor : MonoBehaviour
         var source = VikingCopyValues();
         if (string.IsNullOrEmpty(source)) return;
         _data = data;
-        foreach (var row in JsonConvert.DeserializeObject<Dictionary<string, string>>(source))
+        foreach (var row in JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(source))
         {
-            if (data.ContainsKey(row.Key)) data[row.Key] = row.Value;
+            if (data.ContainsKey(row.Key)) UpdateRow(row.Key, row.Value);
         }
         DontDestroyOnLoad(new GameObject("LocalCopyEditor", typeof(LocalCopyEditor)));
+    }
+
+    private static void UpdateRow(string key, Dictionary<string, string> row)
+    {
+        if (_data[key] != row["text"]) _data[key] = row["text"];
+        if (row["size"] == "0") _data.Remove("size." + key);
+        else _data["size." + key] = row["size"];
+        if (row["color"] == "авто") _data.Remove("color." + key);
+        else _data["color." + key] = row["color"];
+        GameTextStyle.Register(_data, key);
     }
 
     private void Update()
@@ -72,14 +82,10 @@ internal sealed class LocalCopyEditor : MonoBehaviour
             onGlyph = glyph;
             _target = graphic;
         }
-        string key = "";
-        foreach (var pair in _data)
-        {
-            if (!ReferenceEquals(pair.Value, _original)) continue;
-            key = pair.Key;
-            break;
-        }
-        VikingCopyPicked(key, _original ?? "");
+        var key = GameTextStyle.Key(_original);
+        var size = _target is TMP_Text picked ? picked.fontSize : _target is Text older ? older.fontSize : 0;
+        var color = _target ? _target.color : Color.white;
+        VikingCopyPicked(key ?? "", _original ?? "", size, "#" + ColorUtility.ToHtmlStringRGB(color));
     }
 
     [Preserve]
@@ -94,9 +100,20 @@ internal sealed class LocalCopyEditor : MonoBehaviour
             var key = change["key"];
             if (_data.ContainsKey(key))
             {
-                _data[key] = change["text"];
-                if (_target is TMP_Text label && label && label.text == _original) label.text = change["display"];
-                if (_target is Text legacy && legacy && legacy.text == _original) legacy.text = change["display"];
+                UpdateRow(key, change);
+                var display = change["display"];
+                if (_original.Contains("<nobr>") && !display.Contains("<nobr>") && !display.Contains("<"))
+                    display = TalentText.Emphasize(display);
+                if (_target is TMP_Text label && label && label.text == _original)
+                {
+                    GameTextStyle.Attach(label);
+                    // Assign a fresh reference even for a style-only edit. TMP otherwise
+                    // skips parsing when the visible text compares equal.
+                    label.text = "";
+                    label.text = GameTextStyle.Derive(_data[key], display);
+                    label.ForceMeshUpdate(false, true);
+                }
+                if (_target is Text legacy && legacy && legacy.text == _original) legacy.text = display;
             }
         }
         _target = null;

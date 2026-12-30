@@ -274,7 +274,7 @@ namespace Viking.Tests
             var type = GameType("TalentLesson");
             var all = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(type));
             type.GetMethod("Collect", statics).Invoke(null, new object[] { all, null, true });
-            Assert.AreEqual(45, all.Count);
+            Assert.AreEqual(47, all.Count);
             foreach (var lesson in all)
             {
                 var line = (string)Call(lesson, "Example");

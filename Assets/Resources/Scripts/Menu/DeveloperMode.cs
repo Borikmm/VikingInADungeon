@@ -207,6 +207,8 @@ internal static class DeveloperMode
                 run.Armor = RunBuild.WardUpgrades;
             }
             DeveloperRanks.Apply(run, strong, ranks);
+            Temple.Bless(run.Skills, Journey);
+            if (run.Skills.Rank(Feat.Thor) > 0) run.Skills.ThorLeft = Temple.Thunder(Journey.TempleLevel);
             profile.Pack.Stats.Begin(archer);
             if (run.Path != HeroPath.None) profile.Pack.Stats.Choose(run.Path);
             Journey.Passage = run;

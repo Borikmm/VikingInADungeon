@@ -47,6 +47,10 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         _resume = _checkpoint.Open(map);
         if (_resume == null)
         {
+            if (_stage == 1)
+            {
+                BootStrap.MusicManager.PlaySound("Depart");
+            }
             _player = SpawnPlayer();
             PopulateFloor();
         }
@@ -161,6 +165,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
     protected void SpawnEnemys(int floor)
     {
+        DungeonDecor.SetArena(map, floor);
         MapHollow = false;
         _checkedLastHeart = false;
         Allies.Enter(map, floor, Campaign.IsBoss(floor));
@@ -182,7 +187,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         map.SpawnEnemys(assassins, EnemyType.killer, floor);
         map.SpawnEnemys(tanks, EnemyType.tank, floor);
         map.SpawnEnemys(brutes, EnemyType.brute, floor);
-        Allies.CrownKeeper(map);
         map.SpawnLandscape(floor);
         FieldEvents.Enter(map, floor, false, Allies.Forge);
     }
@@ -234,7 +238,6 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
             HeroFall.Play(_player).OnComplete(() =>
             {
                 if (!this || !music || music != BootStrap.MusicManager) return;
-                music.PlaySound("DefeatSong", oneSound: true);
                 ShowResult(won, income, outcome);
             });
             return;

@@ -20,6 +20,7 @@ public sealed class GearItem
     private readonly int _price;
 
     public int Price => Kind == GearKind.Slot ? Expedition.SlotPrice : _price;
+    public int Gems { get; }
     public bool IsGear => Kind is GearKind.Axe or GearKind.Skin;
 
     internal GearItem(string id, string name, string description, GearKind kind, int price, int bonus = 0,
@@ -31,6 +32,7 @@ public sealed class GearItem
         Kind = kind;
         Tier = tier;
         _price = DataBook.Int("shop." + id + ".price", price);
+        Gems = IsGear ? Math.Max(0, DataBook.Int("shop." + id + ".gems", 0)) : 0;
         Bonus = DataBook.Int("shop." + id + ".bonus", bonus);
         Life = DataBook.Int("shop." + id + ".life", life);
     }
@@ -163,12 +165,13 @@ public sealed class ExpeditionPack
 
     public bool TryBuy(GearItem item, int cost)
     {
-        if (cost < 0 || Gold < cost || (item.IsGear && Stock.Contains(item.Id)) ||
+        if (cost < 0 || Gold < cost || Journey.Gems < item.Gems || (item.IsGear && Stock.Contains(item.Id)) ||
             (item.Kind == GearKind.Slot && Slots >= 3))
         {
             return false;
         }
         Gold -= cost;
+        Journey.Gems -= item.Gems;
         Stats.Purchases++;
         if (item.Kind == GearKind.Slot)
         {

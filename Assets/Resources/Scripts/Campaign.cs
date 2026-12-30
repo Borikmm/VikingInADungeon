@@ -16,9 +16,10 @@ public sealed class CampaignRecord
     public int StartingGold = -1; // A legacy balance can be zero. -1 means there is no snapshot.
     public RunIncome Income;
     public bool Revived;
-    public bool ValhallaUsed;
     public bool QuestsCollapsed;
-    public bool RerollUsed;
+    public int RerollsSpent;
+    // JsonUtility reads the original key from saves written before the second reroll.
+    [SerializeField] private bool RerollUsed;
     public bool Bone;
     public int Gems;
     public int Selected = -1;
@@ -73,6 +74,8 @@ public sealed class CampaignRecord
             LastBoss = 0;
         }
         TempleLevel = Mathf.Clamp(TempleLevel, 0, Temple.MaxLevel);
+        RerollsSpent = Mathf.Max(RerollUsed ? 1 : 0, RerollsSpent);
+        RerollUsed = false;
         RunesGathered = Mathf.Max(0, RunesGathered);
         // Before the gold threshold was introduced an open tavern proved a boss victory.
         // Never infer that victory again after migrating a profile.
@@ -136,8 +139,8 @@ public sealed class CampaignRecord
         Income = default;
         Revived = false;
         QuestsCollapsed = false;
+        RerollsSpent = 0;
         RerollUsed = false;
-        ValhallaUsed = false;
         RunesGathered = 0;
         Roger = RogerPower = RogerUpgrades = 0;
         Array.Clear(Ready, 0, Ready.Length);
@@ -273,6 +276,10 @@ public static class Campaign
         if (CurrentFloor > 1)
         {
             Record.Passage?.Apply(hero);
+        }
+        else if (!hero.IsTutor)
+        {
+            Temple.Bless(hero.Build.Skills, Record);
         }
         var pack = BootStrap.GameInfoManager.Pack;
         if (pack.Beer)

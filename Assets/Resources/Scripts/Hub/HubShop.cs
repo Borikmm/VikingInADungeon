@@ -87,7 +87,12 @@ internal static class HubShop
         HubUi.Text(card, "State", info, 28, 302, half + 22, 267, 42, HubUi.Mint);
         if (!owned && (item.Kind != GearKind.Slot || Expedition.Slots < 3))
         {
-            HubUi.Price(card, 512, half, item.Price, width: 137);
+            if (item.Gems > 0)
+            {
+                HubUi.Price(card, 512, half - 23, item.Price, width: 116);
+                HubUi.Price(card, 512, half + 23, item.Gems, true, 116);
+            }
+            else HubUi.Price(card, 512, half, item.Price, width: 137);
         }
         else if (owned)
         {
@@ -148,13 +153,18 @@ internal static class HubShop
             _ => IsArcher ? DataBook.Text("HubShop.14", "Лучник") : DataBook.Text("HubShop.15", "Викинг")
         };
         TMPro.TMP_Text caption = null;
-        var label = HubUi.Action(parent, "PreviewPath", 6, NameOf(paths[index]) + "  >", 208, 413, 260, 74, Next);
+        string Caption()
+        {
+            string path = NameOf(paths[index]);
+            return GameTextStyle.Derive(path, path + "  >");
+        }
+        var label = HubUi.Action(parent, "PreviewPath", 6, Caption(), 208, 413, 260, 74, Next);
         caption = label.GetComponentInChildren<TMPro.TMP_Text>();
         void Next()
         {
             index = (index + 1) % paths.Length;
             icon.sprite = HubArt.Hero(paths[index], IsArcher, item.Tier);
-            caption.text = NameOf(paths[index]) + "  >";
+            caption.text = Caption();
             icon.rectTransform.DOKill();
             icon.rectTransform.localScale = Vector3.one * .86f;
             icon.rectTransform.DOScale(1, .2f).SetEase(Ease.OutBack).SetLink(icon.gameObject);
@@ -216,16 +226,25 @@ internal static class HubShop
         bool full = Expedition.Bag.Count == Expedition.Slots;
         bool canBuy = (!slot || Expedition.Slots < 3) && (!gear || count == 0);
         bool canEquip = gear ? count > 0 : count > packed && !full;
-        bool enough = Expedition.Gold >= item.Price;
+        bool needGems = Fellowship.Stones < item.Gems;
+        bool enough = Expedition.Gold >= item.Price && !needGems;
         string note = "";
         if (canBuy)
         {
-            var buy = HubUi.Plate(card, "Buy-" + item.Id, enough ? 0 : 7, canEquip ? 281 : 461, 516, 371, 105);
+            var buy = HubUi.Plate(card, "Buy-" + item.Id, enough ? 0 : 7, canEquip ? 281 : 461,
+                516, item.Gems > 0 ? 537 : 371, 105);
             HubUi.Bind(buy, () => Update(Expedition.Buy(item))).interactable =
                 enough && HubConstruction.CanTrade(BootStrap.GameInfoManager.Pack, item);
             HubUi.Text(buy, "Buy", DataBook.Text("HubShop.27", "Купить"), 35, 109, 54, 146, 54, HubUi.Pale);
             HubUi.Price(buy, 263, 54, item.Price);
-            if (!enough)
+            if (item.Gems > 0) HubUi.Price(buy, 418, 54, item.Gems, true);
+            if (needGems)
+            {
+                note = Expedition.Gold < item.Price
+                    ? DataBook.Text("Temple.Need", "Не хватает золота и самоцветов.")
+                    : DataBook.Text("Temple.Stones", "Не хватает самоцветов.");
+            }
+            else if (!enough)
             {
                 note = DataBook.Format("HubShop.28", $"Не хватает золота — {item.Price - Expedition.Gold}");
             }

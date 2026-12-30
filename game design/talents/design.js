@@ -6,7 +6,8 @@ const layouts = {
   Guardian: [['riposte','bastion'], ['Thorns','Dent'], ['Skin','Chime'], ['Lure','Call']],
   Thrower: [['swing','agility'], ['Pin','Rest'], ['Chips','Bounce'], ['ReturnHit','Hook']],
   None: [['Intercept','Split','Stock','Charge'], ['Roll','Wall','Chase','Disarm'],
-         ['Push','Barrel','speed'], ['Pierce','Breath','Gather'], ['Finish','Cover','Retreat']]
+         ['Push','Barrel','speed'], ['Pierce','Breath','Gather'], ['Finish','Cover','Retreat'],
+         ['CheatDeath','Thor']]
 };
 
 const classes = ['Обычный','Необычный','Редкий','Эпический','Легендарный'];

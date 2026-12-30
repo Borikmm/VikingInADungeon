@@ -4,7 +4,12 @@ using UnityEngine;
 internal static class TalentArt
 {
     // Первые 30 клеток идут в порядке Feat, закреплённом в сохранениях.
-    internal static Sprite Get(Feat feat) => Slice(Index(feat));
+    internal static Sprite Get(Feat feat) => feat switch
+    {
+        Feat.CheatDeath => TempleArt.Gift3,
+        Feat.Thor => TempleArt.Gift4,
+        _ => Slice(Index(feat))
+    };
 
     internal static int Index(Feat feat) => feat switch
     {
@@ -12,6 +17,8 @@ internal static class TalentArt
         Feat.Hunger => 45,
         Feat.Lure => 46,
         Feat.Call => 47,
+        Feat.CheatDeath => 48,
+        Feat.Thor => 49,
         _ => (int)feat
     };
 

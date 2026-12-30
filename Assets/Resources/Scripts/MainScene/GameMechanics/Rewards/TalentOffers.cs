@@ -6,10 +6,11 @@ using Random = UnityEngine.Random;
 // Roll only the displayed choices. No ScriptableObjects or sprites are created for the rejected cards.
 internal sealed class TalentOffers
 {
-    private readonly List<(string id, int weight, Action offer)> _talents = new();
-    private readonly List<(string id, int weight, Action offer)> _regular = new();
+    private readonly List<(string id, int weight, bool talent, bool epic, Action offer)> _pool = new();
+    internal bool GuaranteeEpic { get; set; }
+    internal string[] Rejected { get; set; }
 
-    internal bool HasRemaining => _talents.Count + _regular.Count > 0;
+    internal bool HasRemaining => _pool.Count > 0;
 
     internal static int Count(bool boss, int temple) => 3 + (boss ? 1 : 0) + (temple > 0 ? 1 : 0);
 
@@ -36,7 +37,8 @@ internal sealed class TalentOffers
     {
         foreach (var feat in Feats.All)
         {
-            if (Feats.Path(feat) != pool || Feats.ExcludedFor(feat, path) || !skills.CanLearn(feat))
+            if (feat == Feat.Thor || feat == Feat.CheatDeath && Temple.Level < 3 ||
+                Feats.Path(feat) != pool || Feats.ExcludedFor(feat, path) || !skills.CanLearn(feat))
             {
                 continue;
             }
@@ -54,47 +56,43 @@ internal sealed class TalentOffers
 
     internal void Add(string id, Rarity rarity, bool talent, Action offer)
     {
-        var pool = talent ? _talents : _regular;
-        pool.Add((id, Weight(rarity, id), offer));
-    }
-
-    // Prefer entirely new options. Near the level caps keep only enough old cards to fill the row.
-    internal void Replace(string[] rejected, int count)
-    {
-        if (rejected == null) return;
-        foreach (string id in rejected)
-        {
-            if (_talents.Count + _regular.Count <= count) break;
-            _talents.RemoveAll(card => card.id == id);
-            _regular.RemoveAll(card => card.id == id);
-        }
+        _pool.Add((id, Weight(rarity, id), talent, rarity == Rarity.Epic, offer));
     }
 
     internal void Deal(int floor, int count)
     {
         int chance = DataBook.Int("draw.talent", 40);
-        for (int i = 0; i < count; i++)
+        int talentsDue = floor % 5 == 0 ? 3 : 0;
+        // Mandatory endless cards are outside the pool. Repeats are allowed only after
+        // exhausting fresh cards within each guarantee, including a sole eligible epic.
+        for (int i = 0; i < count && _pool.Count > 0; i++)
         {
-            bool guaranteed = floor % 5 == 0 && i < 3;
-            bool talent = _talents.Count > 0 && (_regular.Count == 0 || guaranteed || Random.Range(0, 100) < chance);
-            var pool = talent ? _talents : _regular;
-            if (pool.Count == 0)
+            bool epic = GuaranteeEpic && i == 0 && _pool.Exists(card => card.epic);
+            bool guaranteed = !epic && talentsDue > 0 && _pool.Exists(card => card.talent);
+            var choices = _pool.FindAll(card => epic ? card.epic : !guaranteed || card.talent);
+            if (Rejected != null && choices.Exists(card => Array.IndexOf(Rejected, card.id) < 0))
             {
-                break;
+                choices.RemoveAll(card => Array.IndexOf(Rejected, card.id) >= 0);
+            }
+            if (!guaranteed && !epic && choices.Exists(card => card.talent) && choices.Exists(card => !card.talent))
+            {
+                bool talent = Random.Range(0, 100) < chance;
+                choices.RemoveAll(card => card.talent != talent);
             }
             int total = 0;
-            foreach (var card in pool)
+            foreach (var card in choices)
             {
                 total += card.weight;
             }
             int roll = Random.Range(0, total);
-            for (int k = 0; k < pool.Count; k++)
+            foreach (var card in choices)
             {
-                roll -= pool[k].weight;
+                roll -= card.weight;
                 if (roll < 0)
                 {
-                    pool[k].offer();
-                    pool.RemoveAt(k);
+                    if (card.talent) talentsDue--;
+                    card.offer();
+                    _pool.Remove(card);
                     break;
                 }
             }

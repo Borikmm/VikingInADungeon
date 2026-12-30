@@ -122,16 +122,16 @@ test('Бонусы храма и прошлого босса, шестая ка�
   }));
   let rerolls = 0;
   for (const run of runs) {
-    const redraws = run.history.filter(row=>row.rejected);
+    const redraws = run.history.filter(row=>row.redraws?.length);
     assert.ok(redraws.length<=1);
-    assert.equal(run.rerollFloor,redraws[0]?.floor ?? null);
+    assert.deepEqual(run.rerolls,redraws.map(row=>row.floor));
     rerolls += redraws.length;
     for (const row of run.history) {
       if (row.kind==='path') continue;
       assert.equal(row.offers.length,6);
       assert.equal(row.offers.at(-1).id,'roger');
-      if (row.rejected && row.floor<20) {
-        const removed = new Set(row.rejected.slice(0,-1).map(c=>c.id));
+      if (row.redraws.length && row.floor<20) {
+        const removed = new Set(row.redraws[0].slice(0,-1).map(c=>c.id));
         assert.ok(row.offers.every(c=>!removed.has(c.id)));
       }
     }
@@ -139,6 +139,71 @@ test('Бонусы храма и прошлого босса, шестая ка�
   }
   assert.ok(rerolls>0);
   assert.ok(runs.some(r=>r.history.some(row=>row.floor<7 && row.offers.some(c=>c.id==='Barrel'))));
+});
+
+test('Стартовые дары не заменяют награды и сохраняются после применения сборки и перехода за сотый этаж',()=>{
+  for (const temple of [0,1,2,3,4,5]) {
+    const gear={temple};
+    const gifts=temple===5 ? {Thor:1,CheatDeath:1} : temple===4 ? {Thor:1} : {};
+    for (const f of [1,60,101,105]) {
+      const run=Rewards.generate(f,23,{gear});
+      assert.deepEqual({...run.starting},gifts);
+      assert.equal(run.count,Rewards.count(f));
+      assert.equal(run.history.length,run.count+Number(f>4));
+      assert.equal(run.rerollLimit,temple===5?2:temple>=2?1:0);
+      const applied=Rewards.apply(run,buildState());
+      assert.deepEqual(Object.fromEntries(applied.ranks),{...run.ranks});
+      for (const rows of run.history) for (const c of rows.offers) {
+        assert.notEqual(c.id,'Thor');
+        if (c.id==='CheatDeath') {
+          assert.ok(temple>=3 && c.rank>(gifts.CheatDeath||0));
+          assert.equal(c.rarity,classes[4]);
+        }
+      }
+    }
+  }
+});
+
+test('На 105-м этаже единственный эпик повторяется, Роджер не занимает место, при исчерпании эпиков остаются таланты',()=>{
+  const build=buildState(), gear={temple:5,ally:'roger'};
+  build.choose('Berserker');
+  for (const talent of Object.values(byId)) {
+    if (talent.ranks[0].rarity===classes[3]) build.set(talent.id,talent.ranks.length);
+  }
+  build.set('CheatDeath',1);
+  const state={gear,build,options:{gear},bonuses:{edge:6,heart:6,armor:0,roger:0},maxHp:18,missing:0};
+  const deal=prior=>Rewards.deal(105,state,()=>0,prior).offers;
+  const initial=deal();
+  for (const cards of [initial,deal(initial)]) {
+    assert.deepEqual(Array.from(cards,c=>c.id).slice(0,3),['edge','heart','armor']);
+    assert.equal(cards.filter(c=>c.kind==='talent').length,2);
+    assert.equal(cards.length,6);
+    assert.equal(cards.at(-1).id,'roger');
+    assert.equal(new Set(cards.map(c=>c.id)).size,cards.length);
+  }
+  state.bonuses.armor=values['reward.armorCap'];
+  assert.equal(deal(initial).filter(c=>c.kind==='talent').length,3);
+});
+
+test('Храм V сохраняет гарантию на обеих заменах и предлагает следующий ранг спасения',()=>{
+  let twice=false, upgrade=false;
+  for(let seed=1;seed<=50;seed++){
+    const run=Rewards.generate(108,seed,{gear:{temple:5,ally:'roger'}});
+    assert.ok(run.rerolls.length<=2);
+    twice ||= run.rerolls.length===2;
+    let armor=0;
+    for(const row of run.history){
+      if(row.kind==='path')continue;
+      for(const draw of [...row.redraws,row.offers]){
+        const main=draw.slice(0,-1);
+        if(armor<Math.min(row.maxHp,values['reward.armorCap']))assert.ok(main.some(c=>c.rarity===classes[3]));
+        upgrade ||= main.some(c=>c.id==='CheatDeath'&&c.rank===2);
+        if(row.floor>100)assert.deepEqual(Array.from(main.slice(0,2),c=>c.id),['edge','heart']);
+      }
+      if(row.id==='armor')armor++;
+    }
+  }
+  assert.ok(twice && upgrade);
 });
 
 test('Счёт каждого таланта идёт с этажа после первого ранга и не сбрасывается боссом',()=>{

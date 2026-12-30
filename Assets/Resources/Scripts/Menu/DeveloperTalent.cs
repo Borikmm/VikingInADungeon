@@ -53,6 +53,8 @@ internal sealed class DeveloperTalent
         get
         {
             if (Skill == Feat.Barrel) return "После открытия бочек";
+            if (Skill == Feat.CheatDeath) return "С III уровня храма в наградах, с V начинаете с I рангом";
+            if (Skill == Feat.Thor) return "С IV уровня храма в начале вылазки, в наградах нет";
             if (Group == 1) return "С награды за 9-й этаж · один из трёх";
             if (Group == 2) return "С награды за 17-й этаж · один из трёх";
             if (Group == 3 || Group == 4) return "После выбора пути · один из двух";
@@ -65,7 +67,7 @@ internal sealed class DeveloperTalent
     internal Rarity Tier(int rank) => Skill.HasValue
         ? Feats.RarityOf(Skill.Value, rank) : VikingRewardsManager.Tier(Card(rank).Id).Value;
 
-    internal int Weight(int rank) => TalentOffers.Weight(Tier(rank), Card(rank).Id);
+    internal int Weight(int rank) => Skill == Feat.Thor ? 0 : TalentOffers.Weight(Tier(rank), Card(rank).Id);
 
     internal string RarityName(int rank) => Tier(rank) switch
     {

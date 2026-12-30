@@ -11,14 +11,17 @@ function copyMatches(rows, key, shown) {
         if (!sample) continue;
         const tokens = sample.match(/\{\d+[^}]*\}/g) || [];
         const args = new Map();
+        let prefix = "", suffix = "";
         let score = sample === text ? 4 : 0;
         if (!score && tokens.length) {
             // Search literal fragments in order. Never execute a workbook string as a pattern.
             const parts = sample.split(/\{\d+[^}]*\}/);
-            if (!text.startsWith(parts[0]) || !text.endsWith(parts.at(-1)) || !parts.join("").trim()) continue;
-            let position = parts[0].length;
-            const valid = tokens.every((token, i) => {
-                const end = i === tokens.length - 1 ? text.length - parts.at(-1).length :
+            const first = text.indexOf(parts[0]);
+            const last = text.lastIndexOf(parts.at(-1));
+            if (id !== key && (first !== 0 || last + parts.at(-1).length !== text.length || !parts.join("").trim())) continue;
+            let position = first + parts[0].length;
+            const valid = first >= 0 && last >= position && tokens.every((token, i) => {
+                const end = i === tokens.length - 1 ? last :
                     parts[i + 1] ? text.indexOf(parts[i + 1], position) : -1;
                 if (end < position) return false;
                 const arg = text.slice(position, end);
@@ -27,13 +30,20 @@ function copyMatches(rows, key, shown) {
                 position = end + parts[i + 1].length;
                 return true;
             });
-            if (valid) score = 3;
+            if (valid) {
+                score = 3;
+                prefix = text.slice(0, first);
+                suffix = text.slice(position);
+            }
+            else args.clear();
         }
         if (!score && sample.length >= 5 && text.includes(sample)) score = 1;
         if (id === key) score = 5;
         if (score) result.push({ id, row, score, display: value => {
+            if (value === row.text) return shown;
             if (shown.includes(row.text)) return shown.replace(row.text, () => value);
-            if (args.size && score >= 3) return value.replace(/\{\d+[^}]*\}/g, token => args.get(token));
+            if (args.size && score >= 3) return prefix + value.replace(/\{\d+[^}]*\}/g, token => args.get(token) ?? token) + suffix;
+            if (tokens.length) return shown;
             return score >= 4 ? value : shown;
         } });
     }
@@ -95,7 +105,7 @@ if (typeof window !== "undefined") window.VikingCopy = (() => {
         };
         return true;
     }
-    function picked(key, shown) {
+    function picked(key, shown, actualSize, actualColor) {
         if (!layer || saving) return;
         const matches = copyMatches(rows, key, shown);
         if (!matches.length) {
@@ -106,7 +116,7 @@ if (typeof window !== "undefined") window.VikingCopy = (() => {
         layer.onclick = null;
         layer.style.background = "#001316bb";
         layer.style.cursor = "default";
-        const box = element("section", layer, "", "box-sizing:border-box;width:min(610px,94vw);max-height:96vh;overflow:auto;background:#0b292b;border:2px solid #cd9945;border-radius:16px;box-shadow:0 12px 50px #000b;padding:clamp(12px,3vw,26px);display:grid;gap:12px");
+        const box = element("section", layer, "", "box-sizing:border-box;width:min(660px,94vw);max-height:96vh;overflow:auto;background:#0b292b;border:2px solid #cd9945;border-radius:16px;box-shadow:0 12px 50px #000b;padding:clamp(12px,3vw,26px);display:grid;gap:12px");
         box.setAttribute("role", "dialog");
         box.setAttribute("aria-label", "Текст игры");
         element("strong", box, "Текст игры", "font-size:23px;color:#ffda8b");
@@ -120,6 +130,41 @@ if (typeof window !== "undefined") window.VikingCopy = (() => {
         input.setAttribute("aria-label", "Текст в Excel");
         input.maxLength = 4000;
         input.rows = 5;
+        const settings = element("div", box, "", "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:16px");
+        const resetStyle = "padding:6px 12px;background:#153b3e;font:inherit;color:#ffe0a2;cursor:pointer;border:1px solid #7a9c92;border-radius:7px";
+        const field = (caption, name) => {
+            const group = element("div", settings, "", "display:grid;gap:6px;min-width:0");
+            const label = element("label", group, caption, "font-size:15px;font-weight:600");
+            label.htmlFor = name;
+            return element("div", group, "", "display:flex;gap:7px;min-width:0");
+        };
+        const sizes = field("Размер шрифта", "copy-size");
+        const size = element("input", sizes, "", style);
+        size.type = "number";
+        size.id = "copy-size";
+        size.min = 8;
+        size.max = 144;
+        size.step = 1;
+        size.placeholder = actualSize ? "Авто · " + Math.round(actualSize) : "Авто";
+        const autoSize = element("button", sizes, "Авто", resetStyle);
+        autoSize.setAttribute("aria-label", "Автоматический размер");
+        autoSize.onclick = () => { size.value = ""; };
+        const colors = field("Цвет текста", "copy-hex");
+        const picker = element("input", colors, "", style + ";width:46px;height:44px;flex-shrink:0;padding:3px;cursor:pointer");
+        picker.type = "color";
+        picker.setAttribute("aria-label", "Палитра");
+        const hex = element("input", colors, "", style + ";font-variant-numeric:tabular-nums");
+        hex.id = "copy-hex";
+        hex.maxLength = 7;
+        const baseColor = /^#[a-f0-9]{6}$/i.test(actualColor) ? actualColor : "#FFFFFF";
+        hex.placeholder = "Авто";
+        const validHex = () => /^#[a-f0-9]{6}$/i.test(hex.value);
+        const syncPicker = () => { picker.value = validHex() ? hex.value : baseColor; };
+        hex.oninput = syncPicker;
+        picker.oninput = () => { hex.value = picker.value.toUpperCase(); };
+        const autoColor = element("button", colors, "Авто", resetStyle);
+        autoColor.setAttribute("aria-label", "Автоматический цвет");
+        autoColor.onclick = () => { hex.value = ""; syncPicker(); };
         const message = element("div", box, "", "color:#ffe0a2;font-size:14px;min-height:1.4em");
         message.setAttribute("role", "status");
         const actions = element("div", box, "", "display:flex;justify-content:flex-end;gap:10px");
@@ -127,10 +172,16 @@ if (typeof window !== "undefined") window.VikingCopy = (() => {
         const cancel = element("button", actions, "Отмена", button);
         const save = element("button", actions, "Сохранить", button + ";background:#107662;border-color:#76dfac");
         let selected;
+        function disable(value) {
+            for (const control of [input, size, hex, picker, autoSize, autoColor, save]) control.disabled = value;
+        }
         function select() {
             selected = matches[choice.selectedIndex - (matches.length > 1 ? 1 : 0)];
-            input.disabled = save.disabled = !selected;
+            disable(!selected);
             input.value = selected ? selected.row.text : "";
+            size.value = selected?.row.size || "";
+            hex.value = selected && selected.row.color !== "авто" ? selected.row.color : "";
+            syncPicker();
             message.textContent = !selected ? "Уточните, какую строку изменить." :
                 input.value.includes("{") ? "Сохраните подстановки в фигурных скобках." : "Перед записью закройте книгу в Excel.";
             if (selected) { input.focus(); input.select(); }
@@ -141,20 +192,33 @@ if (typeof window !== "undefined") window.VikingCopy = (() => {
         save.onclick = async () => {
             if (saving || !selected) return;
             const { id, row, display } = selected;
-            saving = choice.disabled = save.disabled = cancel.disabled = input.disabled = true;
+            if (!size.validity.valid) {
+                message.textContent = "Размер шрифта — целое число от 8 до 144. Для сброса выберите «Авто».";
+                size.focus();
+                return;
+            }
+            if (hex.value && !validHex()) {
+                message.textContent = "Введите код цвета в виде #RRGGBB или выберите его в палитре.";
+                hex.focus();
+                return;
+            }
+            saving = choice.disabled = cancel.disabled = true;
+            disable(true);
             message.textContent = "Сохраняю…";
             try {
-                const { text } = await request({ key: id, before: row.text, text: input.value });
-                const change = { key: id, text, display: display(text) };
-                row.text = text;
+                const result = await request({ key: id, before: row.text, text: input.value,
+                    beforeSize: row.size, beforeColor: row.color, size: Number(size.value), color: hex.value || "авто" });
+                const change = { key: id, ...result, display: display(result.text) };
+                Object.assign(row, result);
                 saving = false;
                 finish(change);
             } catch (error) {
-                saving = choice.disabled = save.disabled = cancel.disabled = input.disabled = false;
+                saving = choice.disabled = cancel.disabled = false;
+                disable(false);
                 message.textContent = error.message;
             }
         };
     }
     return { ready, begin, picked, values: () => rows && JSON.stringify(Object.fromEntries(
-        Object.entries(rows).map(([k, row]) => [k, row.text]))) };
+        Object.entries(rows).map(([key, { text, size, color }]) => [key, { text, size, color }]))) };
 })();

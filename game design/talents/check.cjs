@@ -16,17 +16,23 @@ const ids=Object.keys(byId);
 test('Каждый талант встречается один раз, с описаниями рангов и иконкой',()=>{
   assert.equal(ids.length,allTalents.length);
   assert.equal(Object.keys(paths).length,3);
-  assert.equal(ids.length,41);
+  assert.equal(ids.length,43);
+  assert.deepEqual(['CheatDeath','Thor'].map(id=>byId[id].icon),[48,49]);
+  assert.equal(byId.Thor.ranks[0].weight,0);
+  assert.equal(byId.CheatDeath.ranks.length,3);
+  for(const name of ['i-cheat-death','i-thunder']){
+    assert.ok(fs.statSync(path.join(__dirname,'../../docs/concepts/VikingTemple/Art',name+'.png')).size>0);
+  }
   assert.deepEqual(['Giant','Hunger','Lure','Call'].map(id=>byId[id].icon),[44,45,46,47]);
   for(const id of ['guard','fury','Press'])assert.equal(byId[id].ranks.length,4);
   for(const id of ['bastion','Roll','Overflow'])assert.equal(byId[id].ranks.length,3);
   assert.deepEqual([...Object.values(layouts).flat(2)].sort(),[...ids].sort());
   for(const [key,rows] of Object.entries(layouts)){
-    assert.equal(rows.flat().length,key==='None'?17:8);
+    assert.equal(rows.flat().length,key==='None'?19:8);
     for(const id of rows.flat()){
       const t=byId[id];
       assert.equal(t.path,key);
-      assert.ok(Number.isInteger(t.icon) && t.icon>=0 && t.icon<48);
+      assert.ok(Number.isInteger(t.icon) && t.icon>=0 && t.icon<50);
       assert.ok(t.ranks.length);
       t.ranks.forEach(r=>assert.ok(r.effect && r.description && r.duration,id));
     }

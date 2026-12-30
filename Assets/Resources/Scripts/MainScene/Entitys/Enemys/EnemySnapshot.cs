@@ -12,7 +12,6 @@ internal sealed class EnemySnapshot
     public int FullHealth;
     public int Damage;
     public bool Rare;
-    public bool Keeper;
     public bool Spent;
     public bool Rooted;
     public bool Silenced, Stunned;
@@ -50,7 +49,6 @@ internal sealed class EnemySnapshot
             FullHealth = enemy.FullHealth,
             Damage = enemy.Damage,
             Rare = enemy.IsRare,
-            Keeper = enemy.IsKeeper,
             Spent = enemy.SpecialSpent,
             Rooted = enemy.Rooted,
             Silenced = enemy.Silenced,

@@ -46,6 +46,9 @@ internal static class DeveloperRules
         string Flag(string property) => Feats.Lure(rank, property) ? "да" : "нет";
         return feat switch
         {
+            Feat.CheatDeath => (rank == 1 ? $"Остаётся {power} красное сердце." : $"Остаётся {power}% красных сердец с округлением вверх.") +
+                $" До начала следующего хода урона нет. Этаж готовности = текущий + {Temple.Cooldown(rank)}. Новый ранг его не меняет.",
+            Feat.Thor => $"Без траты хода. Урон {power} на любом расстоянии, без бонусов. Босса выбрать нельзя. За этаж — {Feats.Uses(feat, rank)}, за вылазку — {Temple.Thunder(4)} с IV уровнем храма или {Temple.Thunder(5)} с V.",
             Feat.Pierce => $"Первая цель с полным здоровьем получает урон оружия + {power}. При втором попадании по раненой цели уже проверяется «Добивание».",
             Feat.Breath => Ward(power) + " Срабатывает после потери здоровья. Поглощённый бронёй урон не даёт заряда.",
             Feat.Gather => $"После шага доступна одна руна в радиусе {power} кл." +

@@ -157,7 +157,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator RareBrutePitUsesTempleThenRevivalOnOriginalCell()
+        public IEnumerator RareBrutePitUsesCheatDeathThenRevivalOnOriginalCell()
         {
             yield return OpenRouteBoard();
             PutWarrior((Component)Enemies[0], 7);
@@ -166,8 +166,7 @@ namespace Viking.Tests
             var pit = RouteCell(3, 3);
             Call(pit, "MakeAbyss");
             var brute = RareAt("brute", 1);
-            var state = ExpeditionState();
-            state.GetType().GetField("TempleLevel").SetValue(state, 5);
+            var skills = Train("CheatDeath");
             var build = Read(Hero, "Build");
             // На первом этаже предел синих сердец равен трём. Для удара ×2 нужно хотя бы четыре.
             Call(Hero, "PlusMaxXP", 7);
@@ -184,10 +183,11 @@ namespace Viking.Tests
             {
                 yield return AwaitBoss(Call(brute, "Action"));
                 Assert.AreEqual(1, Read(Hero, "XP"));
-                Assert.AreEqual(true, Read(state, "ValhallaUsed"));
+                Assert.AreEqual(true, Read(skills, "Rescued"));
                 Assert.AreEqual(ward, Read(build, "Ward"), "Falling bypasses the blue hearts");
                 Assert.AreSame(safe, Cell(Hero));
                 Assert.AreEqual(true, Read(brute, "IsCharging"));
+                Call(build, "EndTurn");
                 yield return AwaitBoss(Call(brute, "Action"));
                 Assert.AreEqual(1, Read(Hero, "XP"), "The saved hero still has armour for a normal hit");
                 Assert.AreEqual(ward - 2 * (int)Read(brute, "Damage"), Read(build, "Ward"));
@@ -203,7 +203,7 @@ namespace Viking.Tests
                 Assert.IsNull(Read(pit, "EntityInside"));
                 Assert.AreEqual(true, Read(pit, "IsAbyss"));
                 Assert.AreEqual(Read(Hero, "MaxHealth"), Read(Hero, "XP"));
-                Assert.AreEqual(true, Read(state, "Revived"));
+                Assert.AreEqual(true, Read(ExpeditionState(), "Revived"));
                 Assert.AreEqual(true, Read(brute, "IsCharging"));
             }
             finally

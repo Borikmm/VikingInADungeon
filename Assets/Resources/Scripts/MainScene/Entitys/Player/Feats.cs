@@ -166,6 +166,12 @@ public static class Feats
         new("Зов щита", "Возврат щита",
             "Когда ты убиваешь врага, упавший щит возвращается в руку.",
             RewardCategory.Protection, Rarity.Rare, new[] { 0, 0, 1 }, new[] { 1, 2, 2 }),
+        new("Обман смерти", "Спасение от гибели",
+            "Вместо гибели у вас останется {0} красное сердце. До начала вашего хода вы неуязвимы.",
+            RewardCategory.Protection, Rarity.Legendary, new[] { 1, 33, 50 }, new[] { 0, 0, 0 }),
+        new("Гнев Тора", "Удар молнии",
+            "Выберите врага на любом расстоянии, и молния нанесёт ему {0} урона. Не тратит ход. На боссов этот приём не действует.",
+            RewardCategory.Damage, Rarity.Legendary, new[] { 25 }, new[] { 1 }),
     };
 
     internal static int Group(Feat feat) => feat switch
@@ -201,10 +207,10 @@ public static class Feats
         int min = feat switch
         {
             Feat.Push => -1,
-            Feat.Giant or Feat.Hunger or Feat.Roll or Feat.Gather => 1,
+            Feat.Giant or Feat.Hunger or Feat.Roll or Feat.Gather or Feat.CheatDeath or Feat.Thor => 1,
             _ => 0
         };
-        int max = feat switch { Feat.Call => 4, Feat.Roll => 2, _ => 999 };
+        int max = feat switch { Feat.Call => 4, Feat.Roll => 2, Feat.CheatDeath => 100, _ => 999 };
         return Math.Clamp(DataBook.Int(Id(feat) + ".power" + rank, Rules[(int)feat].Power[rank - 1]), min, max);
     }
 
@@ -232,6 +238,7 @@ public static class Feats
         int uses = Uses(feat, rank);
         string pattern = (feat, rank) switch
         {
+            (Feat.CheatDeath, > 1) => "Вместо гибели у вас останется {0}% от максимума красных сердец. До начала вашего хода вы неуязвимы.",
             (Feat.Wall, >= 3) => "Если рядом с врагом есть скала или ящик, твоё оружие нанесёт ему на {0} урона больше.",
             (Feat.Gather, 3) => rule.Description + " Разбей все ящики в этом радиусе и сразу забери их руны.",
             (Feat.Press, 3) => "Если взмах топора убьёт одного из двух врагов, второй получит ещё {0} урона и пропустит ход.",
@@ -281,8 +288,19 @@ public static class Feats
         string duration = uses == 0 ? DataBook.Text("feat.permanent", "Без ограничений")
             : IsFew(uses) ? DataBook.Format("feat.limitFew", $"{uses} раза за этаж")
             : DataBook.Format("feat.limit", $"{uses} раз за этаж");
+        if (feat == Feat.CheatDeath)
+        {
+            int cd = Temple.Cooldown(rank);
+            duration = cd % 10 == 1 && cd % 100 != 11 ? DataBook.Format("Temple.CooldownOne", $"Перезарядка — {cd} этаж")
+                : IsFew(cd) ? DataBook.Format("Temple.CooldownFew", $"Перезарядка — {cd} этажа")
+                : DataBook.Format("Temple.Cooldown", $"Перезарядка — {cd} этажей");
+        }
+        if (feat == Feat.Thor)
+        {
+            duration = DataBook.Format("Temple.ThorLimit", $"За вылазку — {Temple.Thunder(Temple.Level)}, за этаж — {uses}");
+        }
         return new UpgradeInfo(Id(feat), Name(feat), rule.Category, () => Icon(feat),
-            DataBook.Text(Id(feat) + ".effect", rule.Effect), TalentText.Emphasize(text), duration);
+            DataBook.Text(Id(feat) + ".effect", rule.Effect), GameTextStyle.Derive(pattern, TalentText.Emphasize(text)), duration);
     }
 
     private static bool IsFew(int number) => number % 10 is >= 2 and <= 4 && number % 100 is not (>= 12 and <= 14);
@@ -306,5 +324,5 @@ internal static class TalentText
         @"красных сердец|сердцем|урона|ход|шага?|стрел|клетк[уи]|кл\.|к урону|к броне|к первой атаке))?");
 
     internal static string Emphasize(string text) =>
-        Amount.Replace(text, "<color=#FFDF65><b><size=106%><nobr>$&</nobr></size></b></color>");
+        GameTextStyle.Derive(text, Amount.Replace(text, "<color=#FFDF65><b><size=106%><nobr>$&</nobr></size></b></color>"));
 }

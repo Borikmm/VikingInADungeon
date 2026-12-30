@@ -93,7 +93,7 @@ internal sealed class FloorSnapshot
         {
             if (item.Partner > 0) Cell(item.Cell).Pickup.Link(Cell(item.Partner).Pickup, true);
         }
-        DungeonDecor.Resume(map, Decor);
+        if (!DungeonDecor.SetArena(map, Floor)) DungeonDecor.Resume(map, Decor);
         FieldEvents.RestoreFloor(map, Field);
         if (Cleared) ((SimpleMapPresenter)map.Presenter).CheckEnemys();
         return player;

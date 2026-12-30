@@ -26,6 +26,10 @@ function icon(id) {
 }
 
 function glyph(t) {
+  if (t.icon === 48 || t.icon === 49) {
+    const file = t.icon === 48 ? 'i-cheat-death' : 'i-thunder';
+    return '<i aria-hidden="true" class="glyph" style="background:url(\'../../docs/concepts/VikingTemple/Art/'+file+'.png\') center/contain no-repeat"></i>';
+  }
   return '<i aria-hidden="true" class="glyph" style="background-position:'+((t.icon%8)*100/7)+'% '+(Math.floor(t.icon/8)*20)+'%"></i>';
 }
 function face(path) {

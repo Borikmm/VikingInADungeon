@@ -61,7 +61,7 @@ def export():
     values = {r["A"]: int(r["C"]) for sheet in params for r in balance[sheet]
               if r["A"].startswith(("viking.", "throw.", "path.", "berserker.", "guardian.",
                                     "thrower.", "feat.Grit.cap", "shop.", "potion.", "bomb.", "rune.", "draw.",
-                                    "field.", "ach.FieldBarrel.", "temple."))}
+                                    "field.", "ach.FieldBarrel.", "temple.", "feat.CheatDeath.cooldown"))}
     cards = {}
     for r in balance["Карточки"]:
         for code, stat in [("I", "E"), ("J", "F")]:
@@ -90,7 +90,7 @@ def export():
             info = info.format(values["bomb.radius" if code == "bomb" else "potion.power"])
         return dict(id=code if tier is None else tier, name=name, description=info,
                     bonus=values.get(prefix + ".bonus", 0), life=values.get(prefix + ".life", 0),
-                    price=values.get(prefix + ".price", 0))
+                    price=values.get(prefix + ".price", 0), gems=values.get(prefix + ".gems", 0))
 
     allies = []
     levels = {r["A"]: r for r in balance["Помощники"]}

@@ -10,6 +10,28 @@ namespace Viking.Tests
 {
     public sealed partial class DungeonFlowTests
     {
+        private static void CheckArena(int floor)
+        {
+            string background = floor switch { 20 => "GateHall", 50 => "IceShip", _ => "Dungeon" };
+            var image = GameObject.Find("CanvasBG").GetComponentInChildren<UnityEngine.UI.Image>();
+            Assert.AreEqual(background, image.sprite.texture.name);
+            var details = Object.FindObjectsByType<SpriteRenderer>()
+                .Where(view => view.sprite && view.sprite.texture.name == "BossDecor").ToArray();
+            Assert.AreEqual(floor switch { 20 => 22, 50 => 20, _ => 0 }, details.Length);
+            Assert.IsTrue(details.All(view => !view.GetComponent<Collider2D>()));
+            if (floor != 50) return;
+            Assert.AreEqual(88, Read(Map, "Size"));
+            int id = 12;
+            foreach (var (x, y) in new[] { (2, 1), (3, 3), (7, 5), (8, 2) })
+            {
+                var cell = (Component)Call(Map, "GetCellWithXY", x, y);
+                Assert.AreEqual(true, Read(cell, "Hollow"));
+                Assert.AreEqual(true, Read(cell, "IsEnemyTerrain"));
+                Assert.AreSame(cell.transform, details.Single(view => view.sprite.name == "BossDecor" + id).transform.parent);
+                id++;
+            }
+        }
+
         private static void CheckDecorCaption()
         {
             Canvas.ForceUpdateCanvases();

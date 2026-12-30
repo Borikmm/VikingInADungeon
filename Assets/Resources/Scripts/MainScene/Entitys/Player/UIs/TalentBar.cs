@@ -148,6 +148,7 @@ internal sealed class TalentBadge : MonoBehaviour, IPointerEnterHandler, IPointe
     private Image _plus;
     private ForgeHint _note;
     private TMP_Text _count;
+    private TMP_Text _kills;
     private TalentLesson _lesson;
     private Sprite _idleRim;
 
@@ -197,7 +198,8 @@ internal sealed class TalentBadge : MonoBehaviour, IPointerEnterHandler, IPointe
     internal void Display(TalentLesson lesson)
     {
         bool replaced = _lesson.Card.Id != lesson.Card.Id;
-        if (!replaced && lesson.Left == _lesson.Left && lesson.Armed == _lesson.Armed && lesson.Rank == _lesson.Rank)
+        if (!replaced && lesson.Left == _lesson.Left && lesson.Armed == _lesson.Armed &&
+            lesson.Rank == _lesson.Rank && lesson.KillsLeft == _lesson.KillsLeft && lesson.RunUses == _lesson.RunUses)
         {
             return;
         }
@@ -214,8 +216,22 @@ internal sealed class TalentBadge : MonoBehaviour, IPointerEnterHandler, IPointe
         _icon.sprite = lesson.Card.Icon();
         _icon.color = new Color(1, 1, 1, spent ? .54f : 1);
         bool showCount = lesson.Left != int.MaxValue || lesson.Armed;
-        float side = (showCount ? 54 : 58) / .91f;
-        SagaHud.Place(_icon.transform, .5f, .5f, side, side, showCount ? -3 : 0, showCount ? 3 : 0);
+        bool growth = lesson.KillsLeft > 0;
+        float side = (growth ? 48 : showCount ? 54 : 58) / .91f;
+        SagaHud.Place(_icon.transform, .5f, .5f, side, side, showCount ? -3 : 0, growth ? 10 : showCount ? 3 : 0);
+        if (growth && !_kills)
+        {
+            var plaque = Layer(transform, "Growth", "frame_head", 78, 29);
+            SagaHud.Place(plaque.transform, .5f, .5f, 78, 29, 0, -27);
+            _kills = HubBanners.Text(plaque.transform, "Kills", "", 27, 39, 14, 70, 32, SagaMenu.Gold);
+            _kills.outlineColor = new Color32(31, 12, 4, 255);
+            _kills.outlineWidth = .23f;
+        }
+        if (_kills)
+        {
+            _kills.transform.parent.gameObject.SetActive(growth);
+            if (growth) _kills.text = lesson.KillsLeft.ToString();
+        }
         _counter.gameObject.SetActive(showCount);
         if (showCount)
         {
@@ -223,9 +239,10 @@ internal sealed class TalentBadge : MonoBehaviour, IPointerEnterHandler, IPointe
             _face.sprite = TalentBar.Art("counter_face_" + state);
             _plus.gameObject.SetActive(lesson.Armed);
             _count.gameObject.SetActive(!lesson.Armed);
-            _count.fontSizeMax = lesson.Left >= 10 ? 19.5f : 26.5f;
+            int count = lesson.RunUses >= 0 ? lesson.RunUses : lesson.Left;
+            _count.fontSizeMax = count >= 10 ? 19.5f : 26.5f;
             _count.color = spent ? new Color32(8, 19, 35, 255) : new Color32(62, 22, 9, 255);
-            _count.text = lesson.Armed ? "" : Mathf.Max(0, lesson.Left).ToString();
+            _count.text = lesson.Armed ? "" : Mathf.Max(0, count).ToString();
         }
         Hide();
         _icon.transform.DOKill();

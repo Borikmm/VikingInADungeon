@@ -51,14 +51,15 @@ namespace VikingInADungeon.Tests
             }
         }
 
-        [TestCase(1, "1 синее сердце", "1 раз за этаж")]
-        [TestCase(2, "2 синих сердца", "1 раз за этаж")]
-        [TestCase(3, "2 синих сердца", "2 раза за этаж")]
-        [TestCase(4, "3 синих сердца", "2 раза за этаж")]
+        [TestCase(1, "1", "1 раз за этаж")]
+        [TestCase(2, "2", "1 раз за этаж")]
+        [TestCase(3, "2", "2 раза за этаж")]
+        [TestCase(4, "3", "2 раза за этаж")]
         public void SteelSkinSeparatesArmorPerPickupFromUsesOnEachFloor(int rank, string armor, string frequency)
         {
             var card = Description("Skin", rank);
             CheckEmphasis(Label(card, "Description"), armor);
+            StringAssert.Contains(armor + " ед. брони", Plain(Label(card, "Description")));
             Assert.AreEqual(frequency, Label(card, "Duration"));
         }
 
@@ -69,10 +70,11 @@ namespace VikingInADungeon.Tests
         public void GuardDescriptionIncludesTriggerAndReductionWithoutItsHeading(int rank, int amount, int hits)
         {
             string text = Label(Guard(rank), "Description");
-            StringAssert.Contains("В начале этажа", text);
-            StringAssert.Contains($"на {amount}.", Plain(text));
-            StringAssert.Contains($"ударов — {hits}.", Plain(text));
-            CheckEmphasis(text, amount.ToString());
+            StringAssert.Contains("этаж", text);
+            string reduction = amount + (rank <= 2 ? " ед. урона" : " урона");
+            StringAssert.Contains($"на {reduction} меньше", Plain(text));
+            StringAssert.Contains($"{hits} удар", Plain(text));
+            CheckEmphasis(text, reduction);
         }
 
         [TestCase(1)]
@@ -82,9 +84,9 @@ namespace VikingInADungeon.Tests
             var feat = Enum.Parse(Game("Feat"), "Split");
             int cap = (int)Game("Feats").GetMethod("Power").Invoke(null, new object[] { feat, rank });
             string text = Label(Description("Split", rank), "Description");
-            StringAssert.Contains("убивает врага", text);
+            StringAssert.Contains("Убейте врага оружием", text);
             StringAssert.Contains("прямо за ним", text);
-            StringAssert.Contains($"\nМаксимум — {cap} урона", Plain(text));
+            StringAssert.Contains($"до {cap} урона", Plain(text).ToLowerInvariant());
             CheckEmphasis(text, $"{cap} урона");
         }
 

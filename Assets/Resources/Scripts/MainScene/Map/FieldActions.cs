@@ -20,7 +20,7 @@ internal sealed partial class FieldEvents
     internal void Aim(Feat feat)
     {
         if (!_player.CanUseItem || _acting || _player.Build.Skills.BonusStep ||
-            feat != Feat.Push)
+            feat is not (Feat.Push or Feat.Thor))
         {
             return;
         }
@@ -34,12 +34,24 @@ internal sealed partial class FieldEvents
 
         _map.Presenter.ClearPlayerMove();
         Selected = feat;
-        for (var direction = HexDirection.Up; direction <= HexDirection.RightDown; direction++)
+        if (feat == Feat.Thor)
         {
-            MapCell cell = Target(direction);
-            if (cell)
+            foreach (var cell in _map.Model.NumberDictMapCells.Values)
             {
-                _map.Presenter.RecolorToGreenCell(cell);
+                if (ThunderTarget(cell)) _map.Presenter.RecolorToGreenCell(cell);
+            }
+            if (_map.Presenter.GreenCells.Count > 0)
+            {
+                PickupEffect.Label(_map.GetPlayerCell(), Feats.Icon(feat),
+                    DataBook.Text("Temple.ThorAim", "Выберите врага для удара молнией"), _map);
+            }
+        }
+        else
+        {
+            for (var direction = HexDirection.Up; direction <= HexDirection.RightDown; direction++)
+            {
+                MapCell cell = Target(direction);
+                if (cell) _map.Presenter.RecolorToGreenCell(cell);
             }
         }
         if (_map.Presenter.GreenCells.Count == 0)
@@ -56,6 +68,9 @@ internal sealed partial class FieldEvents
         var next = FlatHexGrid.Step((cell.X, cell.Y), direction);
         return _map.Model.Grid.Contains(next) ? _map.GetCellWithXY(next.x, next.y) : null;
     }
+
+    private static bool ThunderTarget(MapCell cell) =>
+        cell && cell.EntityInside is Enemy enemy && enemy.IsAlife && enemy is not DungeonBoss;
 
     private MapCell Target(HexDirection direction)
     {
@@ -89,7 +104,13 @@ internal sealed partial class FieldEvents
             if (_player.CanUseItem && !_player.Build.Skills.BonusStep &&
                 _map.Presenter.GreenCells.Contains(cell))
             {
-                for (var direction = HexDirection.Up; direction <= HexDirection.RightDown; direction++)
+                if (feat == Feat.Thor && ThunderTarget(cell) && _player.Build.Skills.Spend(feat))
+                {
+                    Selected = null;
+                    _player.ThunderAsync((Enemy)cell.EntityInside).Forget();
+                    return true;
+                }
+                for (var direction = HexDirection.Up; feat == Feat.Push && direction <= HexDirection.RightDown; direction++)
                 {
                     if (cell == Target(direction) && _player.Build.Skills.Spend(feat))
                     {

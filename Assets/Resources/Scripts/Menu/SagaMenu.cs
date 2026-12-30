@@ -189,6 +189,7 @@ public static class SagaMenu
         {
             text = rect.gameObject.AddComponent<TextMeshProUGUI>();
         }
+        GameTextStyle.Attach(text);
         text.font = SagaHud.Font;
         text.fontStyle = FontStyles.Normal;
         text.alignment = TextAlignmentOptions.Center;

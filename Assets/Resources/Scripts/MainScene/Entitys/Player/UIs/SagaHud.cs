@@ -32,6 +32,7 @@ public static class SagaHud
     public static TMP_Text Text(Transform parent, string title, float size)
     {
         var label = new GameObject("Label", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        GameTextStyle.Attach(label);
         label.transform.SetParent(parent, false);
         label.text = title;
         label.font = Font;

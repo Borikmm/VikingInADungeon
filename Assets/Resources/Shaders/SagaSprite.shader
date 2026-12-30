@@ -19,6 +19,7 @@ Shader "Saga/Detail Sprite"
             #pragma vertex DrawSprite
             #pragma fragment SampleSprite
             #pragma multi_compile_instancing
+            #pragma multi_compile_local _ FROZEN_DECK
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
 
             struct Attributes
@@ -49,7 +50,11 @@ Shader "Saga/Detail Sprite"
 
             half4 SampleSprite(Varyings input) : SV_Target
             {
-                return input.tint * SAMPLE_TEXTURE2D_BIAS(_MainTex, sampler_MainTex, input.uv, _DetailBias);
+                half4 surface = SAMPLE_TEXTURE2D_BIAS(_MainTex, sampler_MainTex, input.uv, _DetailBias);
+                #if FROZEN_DECK
+                    surface.rgb = lerp(surface.bgr, surface.rrr, half3(.28, .36, 0));
+                #endif
+                return input.tint * surface;
             }
             ENDHLSL
         }

@@ -47,11 +47,22 @@ const Stats = (() => {
     return {...g, bag};
   }
 
-  function learned(input, path, warnings) {
-    const ranks = {}, groups = new Set();
+  function gifts(temple) {
+    const ranks = {};
+    if (temple >= 4) ranks.Thor = 1;
+    if (temple >= 5) ranks.CheatDeath = 1;
+    return ranks;
+  }
+
+  function learned(input, path, temple, warnings) {
+    const ranks = gifts(temple), groups = new Set();
     for (const t of allTalents) {
       const rank = count(read(input, t.id), t.ranks.length);
       if (!rank) continue;
+      if (t.id === 'Thor' && temple < 4 || t.id === 'CheatDeath' && temple < 3) {
+        warnings.push('Для «' + t.name + '» нужен храм ' + (t.id === 'Thor' ? 'IV' : 'III') + ' уровня.');
+        continue;
+      }
       // «Раскол», выбранный до пути Метателя, остаётся в сборке.
       if (t.path !== 'None' && t.path !== path || t.group && groups.has(t.group)) {
         warnings.push('Сборка исключает «' + t.name + '». Его эффект пропущен.');
@@ -93,9 +104,9 @@ const Stats = (() => {
     const boss = [20, 50, 100].includes(floor), endless = floor > 100;
     const path = Object.hasOwn(paths, input.path) ? input.path : null;
     const berserker = path === 'Berserker', guardian = path === 'Guardian', thrower = path === 'Thrower';
-    const rank = learned(input.ranks, path, warnings);
-    const power = id => feats[id]?.[rank[id]-1]?.power ?? 0;
     const g = loadout(input.gear, warnings), b = input.bonuses || {};
+    const rank = learned(input.ranks, path, g.temple, warnings);
+    const power = id => feats[id]?.[rank[id]-1]?.power ?? 0;
     const skin = gear.skins[g.skin], axe = gear.axes[g.axe];
     const ally = companion(g, count(b.roger));
     const cap = limits(floor);
@@ -123,8 +134,11 @@ const Stats = (() => {
     const push = power('Push') < 0 ? Math.max(1, Math.floor(currentHp/2)) : power('Push');
 
     // HitPower. Урон по цели, пока она ещё не применила свою защиту.
-    const rune = flag('runePower', 'Руна удара') ? v['rune.power'] : 0;
-    const shieldRune = flag('runeShield', 'Руна щита') ? v['rune.shield'] : 0;
+    const runes = {capacity:v['rune.capacity']};
+    runes.runePower = counter('runePower','Руны удара',runes.capacity);
+    runes.runeShield = counter('runeShield','Руны щита',runes.capacity);
+    const rune = runes.runePower ? v['rune.power'] : 0;
+    const shieldRune = runes.runeShield ? v['rune.shield'] : 0;
     // У каждой копии своя галочка. Повторный приём силы увеличивает срок, а не урон.
     function doses(id, title) {
       const copies = g.bag.filter(item => item === id).length;
@@ -217,7 +231,36 @@ const Stats = (() => {
     const guard = guardLeft ? v['berserker.guard' + rank.guard] : 0;
     const crowd = flag('crowd', 'Рядом два врага или больше', !!rank.Crowd) ? power('Crowd') : 0;
     const cover = flag('cover', 'После потери брони готов «Заслон»', !!rank.Cover) ? power('Cover') : 0;
-    const temple = g.temple >= 5 && !flag('templeSpent', 'Храм уже спас от гибели');
+    let cheat, thor;
+    if (rank.CheatDeath) {
+      const cooldown = v['feat.CheatDeath.cooldown'+rank.CheatDeath];
+      // Текущий ранг определяет только следующую перезарядку. Начатый отсчёт сохраняется.
+      const readyFloor = counter('cheatReadyFloor','Обман смерти · этаж готовности',1000000+Math.max(
+        ...feats.CheatDeath.map((_,i)=>v['feat.CheatDeath.cooldown'+(i+1)])));
+      const protectedNow = flag('cheatProtected','После спасения · ход героя ещё не начался');
+      const hearts = Math.min(hp,rank.CheatDeath === 1 ? power('CheatDeath') : Math.ceil(hp*power('CheatDeath')/100));
+      cheat = {readyFloor,protectedNow,hearts,cooldown,ready:floor >= readyFloor && !protectedNow};
+      info(byId.CheatDeath.name, (protectedNow ? 'Защита до своего хода' :
+        cheat.ready ? 'Готов' : 'Снова на этаже '+readyFloor)+' · вернёт '+hearts+' ОЗ · перезарядка '+cooldown+' эт.');
+    }
+    if (rank.Thor) {
+      const limit = v[g.temple >= 5 ? 'temple.thor5' : 'temple.thor4'];
+      const spent = counter('thorSpent','Гнев Тора · потрачено за вылазку',limit);
+      const last = spent ? counter('thorFloor','Гнев Тора · этаж последнего удара',1000000) : 0;
+      const left = limit-spent, perFloor = feats.Thor[0].uses;
+      const usedHere = last !== floor ? 0 : perFloor === 1 ? 1 :
+        Math.max(1,counter('thorHere','Гнев Тора · применений на этом этаже',Math.min(spent,perFloor)));
+      const ready = !!left && usedHere < perFloor && !boss;
+      thor = {left,limit,ready,usedHere,damage:power('Thor')};
+      info(byId.Thor.name, 'Осталось '+left+'/'+limit+' · '+
+        (boss ? 'Босс недоступен' : !left ? 'Заряды исчерпаны' : !ready ? 'Уже применён на этаже' :
+          thor.damage+' урона без расхода хода'));
+    }
+    function thunder(target) {
+      const used = !!(thor?.ready && target && target.type !== 'boss');
+      return {used,damage:used ? thor.damage : 0,left:(thor?.left || 0)-Number(used),
+        conditions:used ? {thorSpent:thor.limit-thor.left+1,thorFloor:floor,thorHere:thor.usedHere+1} : {}};
+    }
 
     // RunBuild.ApplyDefense и Player.ReceiveAsync. «Второе дыхание»
     // выдаёт броню только после раны, «Звон стали» заменяет обычный ответ.
@@ -226,20 +269,21 @@ const Stats = (() => {
       const skipsTurn = stunned && ranged && distance === 1;
       const usedDisarm = ranged && silence && !skipsTurn;
       const stopped = skipsTurn || usedDisarm || (ranged && lure && !!(kind === 'ranged' ? lureRule.arrows : lureRule.magic));
-      const incoming = immuneTurns || stopped ? 0 : count(damage) * (berserker ? v['berserker.penalty'] : 1);
+      const incoming = immuneTurns || stopped || cheat?.protectedNow ? 0 : count(damage) * (berserker ? v['berserker.penalty'] : 1);
       let left = Math.max(0, incoming - guard - crowd);
       const blocked = blocks ? Math.min(left, blockPower) : 0;
       left = Math.max(0, left - blocked - shieldRune - cover);
       const blue = Math.min(ward, left);
-      const saved = temple && left-blue >= currentHp;
-      const red = Math.min(currentHp - Number(saved), left-blue);
-      const afterHp = currentHp-red;
+      const saved = !!cheat?.ready && left-blue >= currentHp;
+      const afterHp = saved ? cheat.hearts : Math.max(0,currentHp-(left-blue));
+      const red = Math.max(0,currentHp-afterHp);
       const broke = blue > 0 && blue === ward;
       const chime = broke && rank.Chime;
       const counter = afterHp && chime ? reflection + power('Chime') : afterHp && red ? reflection : 0;
       const thorns = afterHp && blocked && !ranged ? power('Thorns') : 0;
       const afterWard = red && afterHp ? Math.min(hp, power('Breath')) : ward-blue;
       return {incoming, red, blue, afterGuard:guardLeft - Number(guardLeft > 0 && incoming > 0),
+        conditions:saved ? {cheatReadyFloor:floor+cheat.cooldown,cheatProtected:true} : {},
         afterGrit:Math.min(gritCap, grit + red * power('Grit')), blocked, counter, thorns, saved, afterHp, afterWard, skipsTurn, usedDisarm,
         afterBlocks:blocks - Number(blocked > 0), dent:!!(blocked && rank.Dent),
         cover:!!(broke && rank.Cover), charge:!!(blue && rank.Charge)};
@@ -340,8 +384,8 @@ const Stats = (() => {
       guardLeft, grit, cry, pressDamage, pressRank:rank.Press, wall, wallPower:power('Wall'), wallRank:rank.Wall,
       gatherRange:power('Gather'), gatherCrates:rank.Gather === 3, groundShields, splitDamage, powerTurns, immuneTurns,
       killHeal, firstKillHeal, entryHeal, agility, speed, ally, extras, growthBonus,
-      details, effects, situation, warnings, receive, take};
+      ranks:rank,cheat,thor,thunder,runes,details, effects, situation, warnings, receive, take};
   }
 
-  return {compute, defaults, limits, maxHealth, gear, hit:(input, damage, kind) => compute(input).take(damage, kind)};
+  return {compute, defaults, limits, maxHealth, gifts, gear, hit:(input, damage, kind) => compute(input).take(damage, kind)};
 })();

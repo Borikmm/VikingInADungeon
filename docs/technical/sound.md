@@ -4,15 +4,25 @@
 
 ## Загрузка и громкость
 
-[BootStrap.Awake](../../Assets/Resources/Scripts/BootStrap.cs) в сцене [Menu](../../Assets/Scenes/Menu.unity) вызывает [MusicManager.Init](../../Assets/Resources/Scripts/Music/MusicManager.cs). На сохраняемом между сценами BootStrap появляются 23 двумерных AudioSource с клипами. Один играет музыку, остальные 22 обслуживают эффекты. Ручная привязка новых файлов в сцене не требуется.
+[BootStrap.Awake](../../Assets/Resources/Scripts/BootStrap.cs) в сцене [Menu](../../Assets/Scenes/Menu.unity) вызывает [MusicManager.Init](../../Assets/Resources/Scripts/Music/MusicManager.cs). На сохраняемом между сценами BootStrap появляются 35 двумерных AudioSource. Из них 33 отвечают за эффекты, два за музыку. В меню назначены 34 клипа. Второй источник музыки получает нужную петлю при входе в соответствующий режим. Ручная привязка новых файлов в сцене не требуется.
 
 [Runelight.ogg](../../Assets/Resources/Music/Runelight.ogg) — оригинальная тема для игры. В ней 32 такта в размере 6/8, общая длительность 72 секунды. Мелодия с мягким импульсным тембром звучит над перебором, басом и тихой перкуссией. Отзвуки конца фразы переходят в начало петли. Init загружает `Music/Runelight` отдельно, включает `loop` и один раз вызывает `Play`. При переходе в обучение, забег и обратно в меню тот же источник продолжает играть. В WebGL при блокировке автовоспроизведения встроенный обработчик Unity возобновляет AudioContext по нажатию или касанию.
 
-В списке сцены остаются два [SerialSound](../../Assets/Resources/Assets/Music) для Punch и прежнего DropAxe. Для броска теперь вызывается AxeCast. Ещё 20 клипов загружаются через `Resources.LoadAll<AudioClip>("Music/Saga")`. Ключ совпадает с именем файла без расширения и должен быть уникален среди всех эффектов. К 18 исходным [WAV](../../Assets/Resources/Music/Saga) добавлены находка топора и строительство.
+В списке сцены остаются два [SerialSound](../../Assets/Resources/Assets/Music) для Punch и прежнего DropAxe. Для броска теперь вызывается AxeCast. Ещё 31 клип загружаются через `Resources.LoadAll<AudioClip>("Music/Saga")`. Ключ совпадает с именем файла без расширения и должен быть уникален среди всех эффектов. Набор [эффектов](../../Assets/Resources/Music/Saga) включает 12 записей из [списка владельца](../../game%20design/sounds/README.md). Файл DefeatSong заменён с сохранением GUID.
 
 `PlaySound` вызывает PlayOneShot. Одинаковые вызовы в одном кадре объединяются, например при двойном ударе Берсерка. Разные эффекты могут играть одновременно. Флаг `oneSound` останавливает предыдущее воспроизведение этого клипа. Аргумент `isDestroyed` сохранён для совместимости. При уничтожении врага звук продолжает играть на BootStrap.
 
-[SoundSettings](../../Assets/Resources/Scripts/Menu/SoundSettings.cs) управляет громкостью из главного меню и из паузы. Уровень от 0 до 100% меняется кнопками по 10 пунктов. Центральная кнопка запоминает ненулевой PreviousSoundPercent и отключает или возвращает звук. Изменения проходят через MusicManager.SetVolume и сохраняются в PlayerPrefs.SoundVolume. Громкость музыки равна `SoundVolume × MusicGain`, где MusicGain равен 0,12. При отключении звука тема продолжает идти беззвучно, а MusicManager останавливает активные эффекты и пропускает новые запросы. Щелчок включения играет уже с новой громкостью. Для исходных MP3 действуют коэффициенты 0,32 для Punch и 0,26 для DropAxe. [YandexGameBridge](../../Assets/Resources/Scripts/WebGL/YandexGameBridge.cs) во время платформенной паузы управляет AudioListener. При `AudioListener.pause` воспроизведение приостановлено, новые эффекты пропускаются.
+[SoundSettings](../../Assets/Resources/Scripts/Menu/SoundSettings.cs) управляет громкостью из главного меню и из паузы. Уровень от 0 до 100% меняется кнопками по 10 пунктов. Центральная кнопка запоминает ненулевой PreviousSoundPercent и отключает или возвращает звук. Изменения проходят через MusicManager.SetVolume и сохраняются в PlayerPrefs.SoundVolume. Громкость Runelight равна `SoundVolume × MusicGain`, где MusicGain равен 0,12. При отключении звука тема продолжает идти беззвучно, а MusicManager останавливает активные эффекты и пропускает новые запросы. Щелчок включения играет уже с новой громкостью. Для исходных MP3 действуют коэффициенты 0,32 для Punch и 0,26 для DropAxe. [YandexGameBridge](../../Assets/Resources/Scripts/WebGL/YandexGameBridge.cs) во время платформенной паузы управляет AudioListener. При `AudioListener.pause` воспроизведение приостановлено, новые эффекты пропускаются.
+
+## Переключение музыки
+
+[Утверждённые записи](../../game%20design/sounds/README.md) скопированы в проект из WAV без правки исходников. Unity импортирует новые петли в моно при 32 кГц, короткие эффекты при 48 кГц. У петли коэффициент громкости умножается на SoundVolume. Переход на другую тему ставит Runelight на паузу. После завершения темы обычная музыка продолжается с того же места. Повторный вызов той же темы сохраняет позицию.
+
+| Тема | Коэффициент | Когда звучит |
+| --- | ---: | --- |
+| [Forge](../../Assets/Resources/Music/Forge.wav) № 05 | 0,32 | С открытия [наград](rewards.md) до закрытия панели. Осмотр поля и переброс сохраняют петлю |
+| [Siege](../../Assets/Resources/Music/Siege.wav) № 12 | 0,18 | С появления босса, в том числе при загрузке арены, до его гибели или поражения героя |
+| [Hearth](../../Assets/Resources/Music/Hearth.wav) № 29 | 0,42 | Всё время в [хабе](hub.md), включая окна зданий |
 
 ## Строительство YG-20
 
@@ -30,9 +40,16 @@
 
 | Ключ | Вызов |
 | --- | --- |
-| Button | [Кнопки меню](../../Assets/Resources/Scripts/Menu/SagaMenu.cs), переключатели героев, продолжение рассказа в обучении, [подтверждение награды](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/Managers/VikingRewardsManager.cs) и продолжение после открытия |
+| Button | [Кнопки меню](../../Assets/Resources/Scripts/Menu/SagaMenu.cs), переключатели героев, продолжение рассказа в обучении и продолжение после открытия |
 | LockAppear, LockClick, Unlock | [Окно открытия](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/Notification.cs) вызывает нарастание при появлении, щелчок защёлки при нажатии и восходящий перезвон при раскрытии. Наведение остаётся бесшумным |
-| Step | [MovePlayerAsync](../../Assets/Resources/Scripts/MainScene/Entitys/BaseEntity.cs) при начале перемещения героя. Шаги врагов не озвучены |
+| Step | [MovePlayerAsync](../../Assets/Resources/Scripts/MainScene/Entitys/BaseEntity.cs) при начале перемещения героя. У босса отдельный шаг |
+| Depart № 33 | Начало вылазки с первого этажа без загрузки сохранённого боя |
+| RewardFocus № 06, RewardChosen № 07 | [Карта](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/RewardCard.cs) при получении фокуса и [подтверждение выбора](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/Managers/VikingRewardsManager.cs) вместо Button |
+| BossStep № 28 | Начало движения босса |
+| BossArmor № 41, BossCry № 25, BossPain № 44 | [Босс](../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/DungeonBoss.cs) после потери здоровья остаётся жив. С каждым звоном брони чередуются крик и вскрик. Удары в щиты пропускаются |
+| BossFall № 27 | Гибель босса. Без звона брони, второго голоса и Crumble |
+| ShieldBlock № 36, WardBreak № 42 | Потрачен блок щита Стража и потеряно одно или несколько синих сердец соответственно. При одном сильном ударе возможны оба события |
+| ExtraAction № 39 | Один сигнал при выдаче [дополнительного хода или шага](combat.md), включая шаг после убийства. Только полный ход сопровождают центральные часы |
 | Arrow | Начало полёта стрелы [героя](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Archer/Mods/PlayerArcherRangeAttackMode.cs) или [скелета-лучника](../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Archer.cs) |
 | Magic | [Огненный шар](../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Mag.cs) при выстреле мага |
 | BuildHammer | Завершение строительства одного из четырёх зданий [хаба](hub.md) |
@@ -42,18 +59,20 @@
 | Punch | Обычная атака и [попадание топора](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Viking/Mods/PlayerVikingRangeAttackMode.cs) |
 | Break, Pickup | [FloorPickup](../../Assets/Resources/Scripts/MainScene/Map/FloorPickup.cs) воспроизводит хруст дерева при разрушении ящика, перезвон при успешном подборе руны. Если запас полон, перезвона нет. При подборе сердца звучит Heal |
 | Hurt, Heal | [Player](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Player.cs) при фактической потере здоровья в GetDamage и при восстановлении в Heal. При гибели игрока вместо Hurt слышен HeroFall. Полностью поглощённый удар и лечение при полном запасе не запускают эффект |
-| Bones, Crumble | [Гибель врага](../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/EnemyDeath.cs). Кости рассыпаются за 0,48 секунды, тяжёлый звук мага и босса затухает за 0,60 секунды |
+| Bones, Crumble | [Гибель врага](../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/EnemyDeath.cs). Кости рассыпаются за 0,48 секунды, тяжёлый звук мага затухает за 0,60 секунды |
 | ShieldDrop | [Щит Стража](../../Assets/Resources/Scripts/MainScene/Entitys/Player/GuardianShield.cs) звенит при отлёте. При подборе играет Pickup |
-| HeroFall | При гибели героя MusicManager.BeginDefeat приостанавливает Runelight и запускает короткий голосовой выдох. Синтез с нисходящим тоном, шумом дыхания и формантами гласного, длительность 0,828 с. Множитель 0,46 даёт среднеквадратичный уровень −22,9 дБFS при полной громкости |
-| DefeatSong | После [падения героя](../../Assets/Resources/Scripts/MainScene/Entitys/Player/HeroFall.cs) одновременно с экраном поражения звучит нисходящая фраза длиной 4,05 с. Переход в меню или новый забег останавливает её и возобновляет тему. Победа не меняет музыку |
+| HeroFall | При гибели героя MusicManager.BeginDefeat останавливает текущую музыку и запускает короткий голосовой выдох. Синтез с нисходящим тоном, шумом дыхания и формантами гласного, длительность 0,828 с. Множитель 0,46 даёт среднеквадратичный уровень −22,9 дБFS при полной громкости |
+| DefeatSong | [Итоги поражения](../../Assets/Resources/Scripts/MainScene/ExpeditionBar.cs) запускают № 23 длиной 3,42 с после [падения героя](../../Assets/Resources/Scripts/MainScene/Entitys/Player/HeroFall.cs) или сразу при добровольном перезапуске. Переход в меню или новый забег останавливает её и возобновляет тему |
 
 ## Проверки
+
+Для YG-30 [MusicFlowTests](../../Assets/Tests/PlayMode/MusicFlowTests.cs) проверяет смену тем, выбор карты и расход защиты. [Бой с боссом](../../Assets/Tests/PlayMode/DungeonBossFlowTests.cs) проверяет шаг, две реакции на урон, поглощение щитами и гибель. [Двойной ход](../../Assets/Tests/PlayMode/DoubleTurnTests.cs) сравнивает сигнал при шаге с полной анимацией при выдаче действия. [Сценарий вступления](../../Assets/Tests/PlayMode/DungeonFlowTests.cs) проверяет состав 34 источников с клипами при запуске и сигнал начала вылазки.
 
 Для YG-20 прослушаны фрагменты двух записей молотка. У выбранного BuildHammer формат PCM 16 бит, моно, 44 100 Гц. Длительность 0,86 с, размер 75 896 байт. Первый и последний отсчёты нулевые. Пик −3,66 дБFS в одиночку и в смеси с Button при одновременном запуске. Среднеквадратичный уровень −22,03 дБFS. В Unity `yg20-play2` проверены регистрация BuildHammer среди 23 источников и [вызов эффекта](../../Assets/Tests/PlayMode/HubFlowTests.cs) при постройке кузницы. При нехватке золота на храм вызов не повторился.
 
 Для YG-19 прослушаны выстрелы по отдельности, вместе с Hurt и Bones и при одновременной атаке лучника и мага. Оба файла в моно PCM 16 бит, 48 000 Гц. Крайние отсчёты нулевые. Arrow занимает 35 084 байта, пик −8,09 дБFS, среднеквадратичный уровень −27,40 дБFS. Magic занимает 75 868 байт, пик −9,50 дБFS, среднеквадратичный уровень −24,68 дБFS. При одновременном запуске обоих выстрелов с Hurt через 0,28 с пик равен −5,63 дБFS до импорта Unity. Объём WAV сократился на 75 454 байта по сравнению с YG-17.
 
-Для YG-12 эффект AxeFound получен через Sound. Из стерео сделано моно, убрана тишина, хвост плавно затухает. Исходная и итоговая записи прослушаны. Итоговый PCM 16 бит при 48 000 Гц длится 0,74 с. Пик −5,64 дБFS, среднеквадратичный уровень −26,06 дБFS. [Проверка вступления](../../Assets/Tests/PlayMode/DungeonFlowTests.cs) учитывает 23 источника и сверяет порядок вызовов AxeFound и Rattle при включённом звуке.
+Для YG-12 эффект AxeFound получен через Sound. Из стерео сделано моно, убрана тишина, хвост плавно затухает. Исходная и итоговая записи прослушаны. Итоговый PCM 16 бит при 48 000 Гц длится 0,74 с. Пик −5,64 дБFS, среднеквадратичный уровень −26,06 дБFS. [Проверка вступления](../../Assets/Tests/PlayMode/DungeonFlowTests.cs) сверяет порядок вызовов AxeFound и Rattle при включённом звуке.
 
 До YG-12 сверены 20 ключей с вызовами и ресурсами. Из них 19 используются в игре, DropAxe сохранён в сцене для совместимости. В исходных 18 WAV суммарно 1 048 872 байта. Формат моно PCM 16 бит, 44 100 Гц. Длительности от 0,112 до 4,05 секунды. Первый и последний отсчёт каждого WAV близки к нулю. Пик AxeCast равен −7,9 дБFS, среднеквадратичный уровень −21,7 дБFS.
 

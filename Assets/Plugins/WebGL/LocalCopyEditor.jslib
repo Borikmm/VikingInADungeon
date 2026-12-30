@@ -15,7 +15,7 @@ mergeInto(LibraryManager.library, {
             SendMessage(receiver, method, argument);
         });
     },
-    VikingCopyPicked: function (key, text) {
-        window["VikingCopy"]["picked"](UTF8ToString(key), UTF8ToString(text));
+    VikingCopyPicked: function (key, text, size, color) {
+        window["VikingCopy"]["picked"](UTF8ToString(key), UTF8ToString(text), size, UTF8ToString(color));
     }
 });

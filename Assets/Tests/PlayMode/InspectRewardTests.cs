@@ -96,7 +96,8 @@ namespace Viking.Tests
             yield return OpenRewardChoice();
             var split = DrawContaining(1, "feat.Split").Single(b => (string)Read(RewardOf(b), "Id") == "feat.Split");
             yield return null;
-            StringAssert.Contains("\nМаксимум", RenderedRewardText(split));
+            StringAssert.Contains("лишний урон", RenderedRewardText(split));
+            StringAssert.Contains("урона</nobr>", RenderedRewardText(split));
             yield return Snapshot("rewards-split");
 
             var cards = DrawContaining(1, "ward", "dash", "strike");

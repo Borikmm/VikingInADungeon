@@ -3,12 +3,17 @@ using UnityEngine;
 
 public class MusicManager : MonoBehaviour
 {
+    internal enum Theme { Forge, Siege, Hearth }
+
     private const float MusicGain = .12f;
 
     [SerializeField] private List<SerialSound> _soundsList;
     private readonly Dictionary<string, AudioSource> _sources = new();
     private readonly Dictionary<string, int> _lastFrames = new();
     private AudioSource _soundtrack;
+    private AudioSource _featured;
+    private Theme? _theme;
+    private float _themeGain;
     private float _volume;
     private bool _defeated;
 
@@ -27,6 +32,41 @@ public class MusicManager : MonoBehaviour
         _soundtrack = CreateSource(Resources.Load<AudioClip>("Music/Runelight"), MusicGain);
         _soundtrack.loop = true;
         _soundtrack.Play();
+        _featured = CreateSource(null, 0);
+        _featured.loop = true;
+    }
+
+    internal void PlayTheme(Theme theme)
+    {
+        if (_defeated || _theme == theme)
+        {
+            return;
+        }
+
+        // Keep the exact position of Runelight, including through a reroll or an inspection.
+        if (_theme == null)
+        {
+            _soundtrack.Pause();
+        }
+        _theme = theme;
+        _themeGain = theme switch
+        {
+            Theme.Forge => .32f,
+            Theme.Siege => .18f,
+            _ => .42f
+        };
+        _featured.Stop();
+        _featured.clip = Resources.Load<AudioClip>("Music/" + theme);
+        _featured.volume = _volume * _themeGain;
+        _featured.Play();
+    }
+
+    internal void EndTheme(Theme theme)
+    {
+        if (_theme == theme && !_defeated)
+        {
+            ResumeAdventure();
+        }
     }
 
     public void BeginDefeat()
@@ -35,17 +75,33 @@ public class MusicManager : MonoBehaviour
         {
             return;
         }
+        PauseMusic();
+        PlaySound("HeroFall", .46f, oneSound: true);
+    }
+
+    internal void PlayDefeat()
+    {
+        // A voluntary restart goes directly to the result, without the death animation.
+        PauseMusic();
+        PlaySound("DefeatSong", oneSound: true);
+    }
+
+    private void PauseMusic()
+    {
         _defeated = true;
         _soundtrack.Pause();
-        PlaySound("HeroFall", .46f, oneSound: true);
+        _featured.Stop();
     }
 
     public void ResumeAdventure()
     {
-        if (!_defeated)
+        if (!_defeated && _theme == null)
         {
             return;
         }
+        _featured.Stop();
+        _featured.clip = null;
+        _theme = null;
         _defeated = false;
         _sources["HeroFall"].Stop();
         _sources["DefeatSong"].Stop();
@@ -60,6 +116,7 @@ public class MusicManager : MonoBehaviour
 
         // Keep the loop in time while muted. AudioListener handles platform pauses.
         _soundtrack.volume = _volume * MusicGain;
+        _featured.volume = _volume * _themeGain;
         foreach (var source in _sources.Values)
         {
             source.volume = _volume;
@@ -97,6 +154,17 @@ public class MusicManager : MonoBehaviour
         {
             "Punch" => .32f,
             "DropAxe" => .26f,
+            "RewardChosen" => .84f,
+            "Depart" => .56f,
+            "DefeatSong" => .55f,
+            "BossStep" => .23f,
+            "BossArmor" => .34f,
+            "BossCry" => .42f,
+            "BossPain" => .48f,
+            "BossFall" => .58f,
+            "ShieldBlock" => .50f,
+            "WardBreak" => .55f,
+            "ExtraAction" => .80f,
             _ => 1f
         };
         source.PlayOneShot(source.clip, Mathf.Clamp01(volumeMultiplier * gain));

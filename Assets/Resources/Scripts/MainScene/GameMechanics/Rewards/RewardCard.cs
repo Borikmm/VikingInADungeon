@@ -304,6 +304,10 @@ public partial class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerE
         }
         if (_focused != active)
         {
+            if (active)
+            {
+                BootStrap.MusicManager.PlaySound("RewardFocus", oneSound: true);
+            }
             _focused = active;
             _from = _lift;
             _changed = Time.time;

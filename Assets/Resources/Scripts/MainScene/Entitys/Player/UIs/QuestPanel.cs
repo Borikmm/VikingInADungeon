@@ -25,8 +25,9 @@ public sealed class QuestPanel : MonoBehaviour
     private TMP_Text _protected;
     private TMP_Text _empowered;
     private TMP_Text _push;
+    private TMP_Text _thor;
     private TMP_Text _cry;
-    private readonly TMP_Text[] _visible = new TMP_Text[12];
+    private readonly TMP_Text[] _visible = new TMP_Text[13];
     private int _floor;
     private HeroPath _path;
     private bool _refresh = true;
@@ -106,6 +107,7 @@ public sealed class QuestPanel : MonoBehaviour
         dash.onClick.AddListener(_player.ToggleDash);
         SagaFocus.Create(back.transform);
         _push = ActiveBadge("Push", FieldArt.Push, () => _player.Map.Events?.Aim(Feat.Push));
+        _thor = ActiveBadge("Thor", Feats.Icon(Feat.Thor), () => _player.Map.Events?.Aim(Feat.Thor));
         _cry = ActiveBadge("BattleCry", TalentArt.Get("fury"), () => _player.BattleCryAsync().Forget());
         BattleHint.Status(_cry, (tip, icon) =>
         {
@@ -155,6 +157,7 @@ public sealed class QuestPanel : MonoBehaviour
             _player.Build.DashReady ? DataBook.Text("Talents.Ready", "Усиление готово") : null,
             DataBook.Text("VikingRewardsManager.79", "Два шага подряд"), mark: "status_ready"));
         BattleHint.Status(_push, (tip, icon) => tip.Talent(TalentLesson.ForFeat(_player.Build.Skills, Feat.Push)));
+        BattleHint.Status(_thor, (tip, icon) => tip.Talent(TalentLesson.ForFeat(_player.Build.Skills, Feat.Thor)));
 
         static string Turns(int count) => DataBook.Format("BattleHint.Turns", $"Осталось ходов — {count}");
     }
@@ -178,7 +181,7 @@ public sealed class QuestPanel : MonoBehaviour
         {
             "Armor" or "Shield" => 6,
             "Power" or "OpeningStrike" or "Empowered" => 5,
-            "Quiver" or "Dash" or "Push" or "BattleCry" => 7,
+            "Quiver" or "Dash" or "Push" or "Thor" or "BattleCry" => 7,
             "Invulnerable" => 6,
             _ => 4
         };
@@ -294,6 +297,7 @@ public sealed class QuestPanel : MonoBehaviour
             bool selected = _player.Map && _player.Map.Events?.Selected == feat;
             int left = build.Skills.Remaining(feat);
             bool ready = left > 0;
+            if (feat == Feat.Thor) left = build.Skills.ThorLeft;
             label.color = selected ? new Color32(255, 215, 72, 255) : ready ? Color.white : Color.gray;
             label.fontSizeMin = 22;
             var badge = label.transform.parent;
@@ -304,6 +308,7 @@ public sealed class QuestPanel : MonoBehaviour
         }
         Set(_cry, build.CanCry ? DataBook.Text("VikingRewardsManager.24", "Боевой клич") : null);
         Skill(_push, Feat.Push, DataBook.Text("Field.Push", "Толкнуть"));
+        Skill(_thor, Feat.Thor, Feats.Name(Feat.Thor));
         Set(_dash, build.Bonus == FloorBonus.FreeStep ? (build.DashReady ? DataBook.Text("QuestPanel.02", "Иди ×2") : DataBook.Text("QuestPanel.03", "Рывок")) : null);
         _dash.color = build.DashReady ? new Color32(94, 255, 195, 255) : SagaMenu.Cream;
         bool guardian = build.Path == HeroPath.Guardian;
@@ -344,7 +349,7 @@ public sealed class QuestPanel : MonoBehaviour
             SagaHud.Place(badge, 0, 1, 309, stride - 4, 171, -top - reserved - (i + .5f) * stride);
             badge.GetComponent<Image>().pixelsPerUnitMultiplier = Mathf.Max(1, 86 / stride);
             SagaHud.Place(badge.GetChild(0), .5f, .5f, size, size, -innerHalfWidth + size / 2);
-            _visible[i].fontSizeMin = Mathf.Min(_visible[i] == _push || _visible[i] == _cry ? 22 : 27, stride * .52f);
+            _visible[i].fontSizeMin = Mathf.Min(_visible[i] == _push || _visible[i] == _thor || _visible[i] == _cry ? 22 : 27, stride * .52f);
             SagaHud.Place(_visible[i].transform, .5f, .5f, labelWidth, stride - 6, (size + gap) / 2);
         }
     }

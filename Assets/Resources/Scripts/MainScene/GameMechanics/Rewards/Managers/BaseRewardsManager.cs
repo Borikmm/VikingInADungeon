@@ -217,6 +217,10 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     {
         _confirming = false;
         _motion?.Hide();
+        if (_motion != null && BootStrap.MusicManager)
+        {
+            BootStrap.MusicManager.EndTheme(MusicManager.Theme.Forge);
+        }
         if (Inspecting && EventSystem.current)
         {
             EventSystem.current.sendNavigationEvents = _canNavigate;
@@ -230,7 +234,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
     internal string[] Rejected { get; private set; }
     private static CampaignRecord Journey => BootStrap.GameInfoManager.Pack.Journey;
     protected bool HasAlternatives { get; set; }
-    private bool CanReroll => HasAlternatives && Temple.Level >= 2 && !Journey.RerollUsed;
+    private bool CanReroll => HasAlternatives && Journey.RerollsSpent < Temple.Rerolls(Temple.Level);
 
     private void Reroll()
     {
@@ -239,7 +243,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         {
             return;
         }
-        Journey.RerollUsed = true;
+        Journey.RerollsSpent++;
         BootStrap.GameInfoManager.Pack.Stats.Rerolls++;
         RollRewards(Campaign.CurrentFloor, NeedsHealing(Campaign.CurrentFloor), _shownIds);
         RunCheckpoint.DeferSave();
@@ -372,6 +376,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
         }
         _spawnedCardsList.Clear();
         SetNavigation();
+        BootStrap.MusicManager.PlayTheme(MusicManager.Theme.Forge);
         _motion.Deal(_cards);
     }
 

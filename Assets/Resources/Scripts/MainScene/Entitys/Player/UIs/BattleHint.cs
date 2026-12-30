@@ -81,9 +81,7 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
         }
         else if (pickup && pickup.Linked)
         {
-            status = Temple.KeepsTwinRune
-                ? DataBook.Text("Temple.Twin", "Вторая огненная руна останется на поле.")
-                : DataBook.Text("BattleHint.Twin", "Вторая руна погаснет");
+            status = DataBook.Text("BattleHint.Twin", "Вторая руна погаснет");
         }
         tip.Describe(title, HubArt.Rune(power ? 1 : 2), TalentText.Emphasize(details), status, disabled: full);
     }

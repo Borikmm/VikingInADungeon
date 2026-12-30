@@ -30,6 +30,9 @@ for font in ("Nunito-900.ttf", "Ponomr/Ponomar-Regular.ttf"):
     FILES["/Assets/Resources/Fonts/" + font] = ROOT / "Assets/Resources/Fonts" / font
 for image in (ROOT / "Assets/Resources/Saga").glob("*.png"):
     FILES["/Assets/Resources/Saga/" + image.name] = image
+for icon in ("i-cheat-death.png", "i-thunder.png"):
+    path = "docs/concepts/VikingTemple/Art/" + icon
+    FILES["/" + path] = ROOT / path
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".ttf": "font/ttf"}
 

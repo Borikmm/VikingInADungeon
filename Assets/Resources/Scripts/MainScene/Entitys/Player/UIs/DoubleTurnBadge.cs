@@ -1,3 +1,4 @@
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,6 +16,8 @@ internal sealed class DoubleTurnBadge
     private readonly TMP_Text _count;
     private readonly TMP_Text _action;
     private int _shown = -1;
+    private RectTransform _announcement;
+    private Sequence _pulse;
 
     public DoubleTurnBadge(Transform canvas)
     {
@@ -52,6 +55,39 @@ internal sealed class DoubleTurnBadge
         ForgeHud.Part(_active, "turn/diamond", 231, 81);
         ForgeHud.Part(_active, "frame/spark", 28, 22);
         ForgeHud.Part(_active, "frame/spark", 359, 16, 15.4f, 18.2f);
+    }
+
+    // Called only on granting a full bonus action. Refresh also runs on load and on damage.
+    internal void Announce()
+    {
+        if (!_announcement)
+        {
+            _announcement = SagaMenu.Create(_plate.parent, "DoubleTurnAnnouncement");
+            SagaHud.Place(_announcement, .5f, .5f, 478, 114);
+            _announcement.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+            ForgeHud.Plate(_announcement, "frame/enamel", false);
+            ForgeHud.Part(_announcement, "turn/shadow", 61, 57);
+            ForgeHud.Part(_announcement, "turn/rim-gold", 61, 57);
+            ForgeHud.Part(_announcement, "turn/face-waiting", 61, 57);
+            ForgeHud.Part(_announcement, "turn/hourglass", 61, 57);
+            ForgeHud.Part(_announcement, "frame/spark", 29, 21);
+            ForgeHud.Part(_announcement, "frame/spark", 454, 84);
+            ForgeHud.Label(_announcement, DataBook.Text("VikingRewardsManager.68", "Двойной ход"),
+                276, 56, 326, 77, 48).color = new Color32(255, 227, 147, 255);
+        }
+        _pulse?.Kill();
+        _announcement.gameObject.SetActive(true);
+        _announcement.SetAsLastSibling();
+        _announcement.localScale = Vector3.zero;
+        _pulse = DOTween.Sequence().SetLink(_announcement.gameObject)
+            .Append(_announcement.DOScale(1, .2f).SetEase(Ease.OutBack))
+            .AppendInterval(.32f)
+            .Append(_announcement.DOScale(0, .18f).SetEase(Ease.InQuad))
+            .OnKill(() =>
+            {
+                if (_announcement) _announcement.gameObject.SetActive(false);
+                _pulse = null;
+            });
     }
 
     public void Refresh(SpeedManager speed)

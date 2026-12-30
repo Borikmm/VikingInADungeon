@@ -13,6 +13,8 @@ namespace Viking.Tests
         private const BindingFlags Internal = BindingFlags.Instance | BindingFlags.NonPublic;
         private const BindingFlags Static = BindingFlags.Static | BindingFlags.NonPublic;
         private static Type Game(string name) => Type.GetType(name + ", Assembly-CSharp", true);
+        private static int Cost(int id) => (int)Game("HubConstruction").GetMethod("Cost", Static)
+            .Invoke(null, new object[] { id });
         private static object Read(object target, string name) => target.GetType().GetField(name).GetValue(target);
         private static void Call(object target, string name, params object[] args) =>
             target.GetType().GetMethod(name, Internal).Invoke(target, args);
@@ -53,7 +55,8 @@ namespace Viking.Tests
             Assert.AreEqual(2, Read(Read(pack, "Journey"), "TempleLevel"));
             Assert.AreEqual(true, Read(Read(pack, "Journey"), "Hub"));
             Assert.AreEqual("axe1", Read(pack, "Axe"));
-            Call(pack, "Credit", 1);
+            int shops = Cost(0) + Cost(1) + Cost(2);
+            Call(pack, "Credit", shops + 50 - 499);
             Assert.IsFalse(Build(3));
             Assert.IsFalse(Build(-1));
             foreach (int id in new[] { 0, 1, 2 })
@@ -63,7 +66,7 @@ namespace Viking.Tests
             }
             Assert.AreEqual(50, Read(pack, "Gold"));
             Assert.IsFalse(Build(4));
-            Call(pack, "Credit", 250);
+            Call(pack, "Credit", Cost(4) - 50);
             Assert.IsTrue(Build(4));
             pack = JsonUtility.FromJson(JsonUtility.ToJson(pack), Game("ExpeditionPack"));
             Call(pack, "Restore");
@@ -79,7 +82,7 @@ namespace Viking.Tests
             object state = Read(pack, "Journey");
             bool Raise(int level) => (bool)Game("Temple").GetMethod("TryRaise", Static)
                 .Invoke(null, new object[] { pack, level });
-            Call(pack, "Credit", 800);
+            Call(pack, "Credit", Cost(4) + 500);
             Assert.IsFalse((bool)Game("HubConstruction").GetMethod("TryBuild", Static)
                 .Invoke(null, new object[] { pack, 4 }), "A full wallet alone does not grant access");
             state.GetType().GetField("Hub").SetValue(state, true);
@@ -110,20 +113,94 @@ namespace Viking.Tests
         }
 
         [Test]
-        public void ValhallaSavesOncePerExpeditionIncludingAfterReload()
+        public void ExistingRerollIsCountedOnceAndTheOldRescueDoesNotGrantAnotherLife()
         {
-            object state = Activator.CreateInstance(Game("CampaignRecord"));
-            var rank = state.GetType().GetField("TempleLevel");
-            bool SaveHero() => (bool)Game("Temple").GetMethod("TrySaveHero", Static).Invoke(null, new[] { state });
-            rank.SetValue(state, 4);
-            Assert.IsFalse(SaveHero());
-            rank.SetValue(state, 5);
-            Assert.IsTrue(SaveHero());
-            Assert.AreEqual(false, Read(state, "Revived"), "The temple never spends a video");
+            var state = JsonUtility.FromJson(@"{""TempleLevel"":5,""RerollUsed"":true,""ValhallaUsed"":true,
+                ""HighestBoss"":20,""Passage"":{""Floor"":21}}", Game("CampaignRecord"));
+            Call(state, "Restore");
+            Assert.AreEqual(1, Read(state, "RerollsSpent"));
+            Assert.AreEqual(false, Read(state, "Revived"));
+            var oldSkills = Read(Read(state, "Passage"), "Skills");
+            Assert.AreEqual(0, Rescue(oldSkills, 21));
             state = JsonUtility.FromJson(JsonUtility.ToJson(state), Game("CampaignRecord"));
-            Assert.IsFalse(SaveHero());
+            Call(state, "Restore");
+            Assert.AreEqual(1, Read(state, "RerollsSpent"));
             Call(state, "ClearRun");
-            Assert.IsTrue(SaveHero());
+            Assert.AreEqual(0, Read(state, "RerollsSpent"));
+        }
+
+        private static int Rescue(object skills, int floor) => (int)Game("RunSkills").GetMethod("Rescue", Internal)
+            .Invoke(skills, new object[] { floor, 9 });
+
+        [TestCase(2, 0, 0, 1)]
+        [TestCase(3, 0, 0, 1)]
+        [TestCase(4, 3, 0, 1)]
+        [TestCase(5, 5, 1, 2)]
+        public void GiftsAreAppliedOnceAndThorCannotSpendMoreThanOneChargePerFloor(int level, int charges,
+            int rescue, int rerolls)
+        {
+            var state = Activator.CreateInstance(Game("CampaignRecord"));
+            state.GetType().GetField("TempleLevel").SetValue(state, level);
+            var skills = Activator.CreateInstance(Game("RunSkills"));
+            var thor = Enum.Parse(Game("Feat"), "Thor");
+            var cheat = Enum.Parse(Game("Feat"), "CheatDeath");
+            bool Strike() => (bool)Game("RunSkills").GetMethod("Spend").Invoke(skills, new[] { thor });
+            Game("Temple").GetMethod("Bless", Static).Invoke(null, new[] { skills, state });
+            Assert.AreEqual(rerolls, Game("Temple").GetMethod("Rerolls", Static).Invoke(null, new object[] { level }));
+            Assert.AreEqual(rescue, Game("RunSkills").GetMethod("Rank").Invoke(skills, new[] { cheat }));
+            Assert.AreEqual(charges, Read(skills, "ThorLeft"));
+            for (int i = 0; i < charges; i++)
+            {
+                Assert.IsTrue(Strike());
+                Assert.IsFalse(Strike());
+                skills = Game("RunSkills").GetMethod("Copy").Invoke(skills, null);
+                Call(skills, "OnFloor");
+                Assert.AreEqual(charges - 1 - i, Read(skills, "ThorLeft"));
+            }
+            Assert.IsFalse(Strike(), "A descent cannot replenish spent charges");
+        }
+
+        [Test]
+        public void RescueUsesRedMaximumAndPreservesTheOriginalDeadlineOnUpgrade()
+        {
+            var skills = Activator.CreateInstance(Game("RunSkills"));
+            var feat = Enum.Parse(Game("Feat"), "CheatDeath");
+            void Learn() => Game("RunSkills").GetMethod("Learn").Invoke(skills, new[] { feat });
+            Learn();
+            Assert.AreEqual(1, Rescue(skills, 60));
+            Assert.AreEqual(65, Read(skills, "RescueFloor"));
+            Call(skills, "OnFloor");
+            Learn();
+            Assert.AreEqual(0, Rescue(skills, 61));
+            skills = JsonUtility.FromJson(JsonUtility.ToJson(skills), Game("RunSkills"));
+            Assert.AreEqual(0, Rescue(skills, 64));
+            Assert.AreEqual(3, Rescue(skills, 65));
+            Assert.AreEqual(68, Read(skills, "RescueFloor"));
+            Call(skills, "OnFloor");
+            Learn();
+            Assert.AreEqual(5, Rescue(skills, 68));
+            Assert.AreEqual(71, Read(skills, "RescueFloor"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EpicSurvivesARepeatAndCountsAsATalentOnlyIfItIsOne(bool epicTalent)
+        {
+            var deck = Game("TalentOffers");
+            var pool = Activator.CreateInstance(deck, true);
+            deck.GetProperty("GuaranteeEpic", Internal).SetValue(pool, true);
+            deck.GetProperty("Rejected", Internal).SetValue(pool, new[] { "edge", "heart", "epic", "old" });
+            var picked = new List<string>();
+            void Add(string id, string rarity, bool talent) =>
+                Call(pool, "Add", id, Enum.Parse(Game("Rarity"), rarity), talent, (Action)(() => picked.Add(id)));
+            Add("epic", "Epic", epicTalent);
+            Add("old", "Rare", true);
+            Add("first", "Legendary", true);
+            Add("second", "Rare", true);
+            Add("ordinary", "Common", false);
+            // Two slots are already taken by edge and heart on floor 105.
+            Call(pool, "Deal", 105, 3);
+            CollectionAssert.AreEquivalent(new[] { "epic", "first", "second" }, picked);
         }
 
         [Test]

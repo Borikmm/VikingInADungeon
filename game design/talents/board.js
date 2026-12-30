@@ -75,7 +75,8 @@ const BattleBoard=(()=>{
   }
   function description(c){
     const parts=c.parts.map(p=>(p.rare?'Редкий · ':'')+(p.name||typeNames[p.type]||p.type)+
-      (p.rank?' '+roman[p.rank-1]:'')+(p.keeper?' · Хранитель':'')+(p.paired?' · пара':''));
+      (p.rank?' '+roman[p.rank-1]:'')+(p.paired?' · пара':''));
+    if(!c.piece && c.decor?.snow)parts.push('Снежная глыба · декор');
     if(c.exit)parts.push(typeNames.exit);
     return parts.join(' · ')||'Свободная клетка';
   }
@@ -97,12 +98,28 @@ const BattleBoard=(()=>{
     return model.field.enemies.filter(e=>!['boss','hound','roger'].includes(e.type)&&distance(e)>1&&distance(e)<=cry.range)
       .sort((a,b)=>distance(a)-distance(b)||a.y-b.y||a.x-b.x).slice(0,Math.min(free,cry.targets));
   }
+  // Все три способа подбора проверяют место до удаления пары. Предпросмотр не меняет поле.
+  function collect(model,stats,rune,accepted=true){
+    if(!accepted || !rune || !(stats.runes[rune.type]<stats.runes.capacity))return null;
+    const removed=rune.paired?model.field.objects.filter(o=>o.paired):[rune];
+    return {rune,removed};
+  }
+  function hookAt(model,stats,axe){
+    if(!stats.ranks.Hook)return null;
+    const nearby=model.field.objects.filter(o=>Floors.distance(o,axe)<=1)
+      .sort((a,b)=>Floors.distance(a,axe)-Floors.distance(b,axe));
+    for(const obj of nearby){
+      const picked=collect(model,stats,obj);
+      if(picked)return picked;
+    }
+    return null;
+  }
   function gatherAt(model,stats,cell){
     const nearby=model.field.objects.filter(o=>!at(o,cell)&&Floors.distance(o,cell)<=stats.gatherRange);
-    const rune=!['crate','runePower','runeShield'].includes(cell.piece?.type)&&
-      nearby.some(o=>o.type==='runePower'||o.type==='runeShield');
+    const choices=['crate','runePower','runeShield'].includes(cell.piece?.type)?[]:
+      nearby.map(o=>collect(model,stats,o)).filter(Boolean);
     const crates=stats.gatherCrates?nearby.filter(o=>o.type==='crate').length:0;
-    return {rune,crates};
+    return {rune:!!choices.length,paired:choices.some(r=>r.removed.length>1),crates};
   }
   function summary(model,stats,id){
     const c=model.cells.find(t=>key(t)===id);
@@ -132,7 +149,10 @@ const BattleBoard=(()=>{
       if(hit.skipsTurn)text+=' · оглушён, пропускает ход';
       if(hit.blocked)text+=' · блок '+hit.blocked;
       if(hit.counter||hit.thorns)text+=' · в ответ '+(hit.counter+hit.thorns);
-      if(hit.saved)text+=' · спасение храмом';
+      if(hit.saved)text+=' · «Обман смерти» вернёт '+hit.afterHp+' ОЗ и защитит до хода героя · снова на этаже '+hit.conditions.cheatReadyFloor;
+      const thunder=stats.thunder(p);
+      if(thunder.used)text+=' · «Гнев Тора» −'+thunder.damage+' ОЗ без расхода хода, останется зарядов '+thunder.left;
+      if(stats.thor&&p.type==='boss')text+=' · «Гнев Тора» не действует на босса';
       if(p.phase)text+=' · пороги фаз '+p.phase.shield+' / '+p.phase.fury;
       if(p.chargedDamage)text+=' · после замаха '+p.chargedDamage;
       if(p.firstShots)text+=' · первых выстрелов '+p.firstShots;
@@ -148,13 +168,18 @@ const BattleBoard=(()=>{
     else if(p?.type==='chain')text='Красным отмечена область падения. Клеток в зоне · '+p.area.length+' · урон '+p.damage+'.';
     else if(p?.type==='barrel')text='После удара катится до '+p.range+' кл. Перекрывает проход.';
     else if(p?.type==='ice')text='После ухода героя лёд расколется в конце хода. Урон · '+p.damage+'.';
+    else if(p?.paired)text=collect(model,stats,p)?'При подборе вторая руна погаснет. При отказе останутся обе.':'Запас полон. Обе руны останутся на поле.';
     else if(c.blocked)text='Клетка перекрыта.';
     else text=(c.free?'Можно шагнуть. ':'')+(c.threats.length?'В зоне атаки — '+c.threats.map(e=>e.name).join(', '):'С текущих позиций под прямым ударом не находится.');
     if(c.free&&stats.gatherRange){
-      const {rune,crates}=gatherAt(model,stats,c);
+      const {rune,paired,crates}=gatherAt(model,stats,c);
       if(rune||crates)text+=' Дальний сбор при свободном запасе — '+
         [rune?'одна руна на выбор':'',crates?'ящиков с подбором рун: '+crates:''].filter(Boolean).join(' и ')+'.';
+      if(paired)text+=' При выборе огненной руны вторая погаснет.';
     }
+    const hook=hookAt(model,stats,c);
+    if(hook)text+=' «Крюк» с этой клетки подберёт '+(hook.rune.type==='runePower'?'руну удара':'руну щита')+
+      (hook.removed.length>1?', вторая погаснет.':'.');
     return `<strong>${esc(description(c))} <small>${c.x}, ${c.y}</small></strong><span>${text}</span>`;
   }
 
@@ -171,15 +196,16 @@ const BattleBoard=(()=>{
       const hp=hero?stats.currentHp:p?.hp, damage=hero?stats.melee:p?.damage;
       const name=description(c)+(hp?' · здоровье '+hp+' · урон '+damage:'');
       const left=(51+75*c.x)/8.52,top=(72+86.6*(7.5-c.y-(c.x%2)*.5))/7.73;
-      const ground=abyss?'':c.decor?sprite('DungeonDecor',c.decor.variant,3,2,'deco'):'';
+      const ground=!abyss&&c.decor&&!c.decor.snow?sprite('DungeonDecor',c.decor.variant,3,2,'deco'):'';
       const entity=p&&!abyss?piece(p,skin,field.floor):c.exit&&opt.exit?piece({type:'exit'}):'';
       return `<button type="button" class="${classes}" data-cell="${n}" style="left:${left}%;top:${top}%;z-index:${20-c.y}"
         title="${esc(name)} (${n})" aria-label="${esc(name)} (${n})"><i class="tile"></i>${ground}<i class="tint"></i>
         ${entity?'<i class="figure">'+entity+'</i>':''}
-        ${p?.keeper||p?.rare||p?.paired?'<i class="mark">'+(p.keeper?'♛':p.rare?'◆':'∞')+'</i>':''}
+        ${!p&&c.decor?.snow?'<i class="snow-boulder" aria-hidden="true">❄</i>':''}
+        ${p?.rare||p?.paired?'<i class="mark">'+(p.rare?'◆':'∞')+'</i>':''}
         ${meter?'<i class="meter"><b>♥ '+hp+'</b><b>⚔ '+damage+'</b></i>':''}
         ${opt.coords?'<i class="coords">'+n+'</i>':''}</button>`;
     }).join('');
   }
-  return {draw,analyze,summary,against,cryTargets,gatherAt,targets,key,portrait,axe,companion,item,sprite,outfits};
+  return {draw,analyze,summary,against,cryTargets,collect,hookAt,gatherAt,targets,key,portrait,axe,companion,item,sprite,outfits};
 })();

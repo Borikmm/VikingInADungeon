@@ -10,18 +10,24 @@ internal readonly struct TalentLesson
     internal readonly int Rank;
     internal readonly int Left;
     internal readonly bool Armed;
+    internal readonly int KillsLeft;
+    internal readonly int RunUses;
+    private readonly int _readyFloor;
     private readonly HeroPath _path;
     private readonly Feat? _feat;
     private readonly PathTalent? _talent;
     private readonly bool _active;
 
     private TalentLesson(UpgradeInfo card, int rank, HeroPath path, bool active, int left, bool armed,
-        Feat? feat = null, PathTalent? talent = null)
+        Feat? feat = null, PathTalent? talent = null, int killsLeft = 0, int runUses = -1, int readyFloor = 0)
     {
         Card = card;
         Rank = rank;
         Left = left;
         Armed = armed;
+        KillsLeft = killsLeft;
+        RunUses = runUses;
+        _readyFloor = readyFloor;
         _path = path;
         _feat = feat;
         _talent = talent;
@@ -53,9 +59,24 @@ internal readonly struct TalentLesson
         }
     }
 
+    private string GrowthStatus()
+    {
+        if (KillsLeft == 0) return DataBook.Text("Growth.Limit", "Достигнут предел ранга");
+        string count = KillsLeft % 10 == 1 && KillsLeft % 100 != 11 ? DataBook.Format("Giant.One", $"{KillsLeft} враг") :
+            KillsLeft % 10 is >= 2 and <= 4 && KillsLeft % 100 is not (>= 12 and <= 14) ? DataBook.Format("Giant.Few", $"{KillsLeft} врага") :
+            DataBook.Format("Giant.Many", $"{KillsLeft} врагов");
+        return _feat == Feat.Giant ? DataBook.Format("Growth.Heart", $"До прибавки здоровья — {count}")
+            : DataBook.Format("Growth.Damage", $"До прибавки урона — {count}");
+    }
+
     internal string Status => Usage switch
     {
         State.Stored => DataBook.Text("Talents.Stored", "Изучено в прошлой вылазке"),
+        State.Spent when _feat == Feat.CheatDeath => DataBook.Format("Temple.Ready", $"Снова готов на этаже {_readyFloor}"),
+        _ when _feat == Feat.CheatDeath => Card.Duration,
+        State.Spent when _feat == Feat.Thor && RunUses > 0 => DataBook.Text("Temple.ThorSpent", "Молния уже использована на этом этаже"),
+        _ when _feat == Feat.Thor => DataBook.Format("Temple.ThorLeft", $"Осталось за вылазку — {RunUses}"),
+        _ when _feat is Feat.Giant or Feat.Hunger => GrowthStatus(),
         State.Ready => DataBook.Text("Talents.Ready", "Усиление готово"),
         State.Spent => DataBook.Text("Talents.Spent", "До следующего этажа зарядов нет"),
         State.Limited => DataBook.Format("Talents.Left", $"Осталось на этаже — {Left}"),
@@ -64,7 +85,8 @@ internal readonly struct TalentLesson
     };
 
     internal string Effect => _feat.HasValue ? null : Card.Effect;
-    internal string Details => string.IsNullOrEmpty(Effect) ? Card.Description : Effect.TrimEnd('.') + ". " + Card.Description;
+    internal string Details => string.IsNullOrEmpty(Effect) ? Card.Description
+        : GameTextStyle.Derive(Card.Description, Effect.TrimEnd('.') + ". " + Card.Description);
 
     internal static TalentLesson ForFeat(RunSkills skills, Feat feat)
     {
@@ -77,7 +99,8 @@ internal readonly struct TalentLesson
             _ => false
         };
         return new TalentLesson(Feats.Info(feat, rank), Math.Max(rank, 1), Feats.Path(feat), rank > 0,
-            skills?.Remaining(feat) ?? 0, pending, feat);
+            skills?.Remaining(feat) ?? 0, pending, feat, killsLeft: skills?.UntilGrowth(feat) ?? 0,
+            runUses: feat == Feat.Thor ? skills?.ThorLeft ?? 0 : -1, readyFloor: skills?.RescueFloor ?? 0);
     }
 
     internal static void Collect(List<TalentLesson> entries, Player hero, bool includeHistory)
@@ -244,6 +267,8 @@ internal readonly struct TalentLesson
                 Feat.Hunger => DataBook.Format("Trial.Hunger", $"Убийств после изучения — {Feats.Step(Feat.Hunger, Rank)}\nУрон оружием +{Math.Min(power, Feats.Cap(Feat.Hunger, Rank))}"),
                 Feat.Lure => DataBook.Text("Trial.Lure", "Щит упал\nСтрела не долетит до Стража"),
                 Feat.Call => DataBook.Text("Trial.Call", "Враг убит\nЩит возвращается в руку"),
+                Feat.CheatDeath => DataBook.Text("Trial.CheatDeath", "Смертельный удар\nВы спасены"),
+                Feat.Thor => DataBook.Format("Trial.Thor", $"Удар молнии\nВраг получает {power} урона"),
                 Feat.Hook => DataBook.Text("Trial.Hook", "Руна рядом с топором\nТопор принесёт руну"),
                 _ => throw new ArgumentOutOfRangeException()
             };

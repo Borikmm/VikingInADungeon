@@ -12,10 +12,22 @@ import talent_book
 DIRECTORY = ROOT / "Assets" / "Resources" / "Баланс"
 TOKEN = re.compile(r"\{\d+(?:,-?\d+)?(?::[^{}]+)?\}")
 TAG = re.compile(r"<[^>]*>")
+STYLE = "Оформление"
+
+
+def style(size, color):
+    if type(size) is not int or (size != 0 and not 8 <= size <= 144):
+        raise xlsx.WorkbookError("Укажите целое число от 8 до 144 или выберите автоматический размер.")
+    if color == "авто":
+        return size, color
+    if not isinstance(color, str) or not re.fullmatch(r"#[a-fA-F0-9]{6}", color):
+        raise xlsx.WorkbookError("Укажите цвет в виде #RRGGBB или выберите автоматический цвет.")
+    return size, color.upper()
 
 
 def catalogue(folder):
     result = {}
+    styles = {}
     for book in ("Тексты", "Баланс"):
         version, sheets = xlsx.load(folder / (book + ".xlsx"))
         for sheet, cells in sheets.items():
@@ -25,6 +37,12 @@ def catalogue(folder):
                 if address == "A1" or not re.fullmatch(r"A\d+", address) or not isinstance(code, str):
                     continue
                 row = address[1:]
+                if book == "Тексты" and sheet == STYLE:
+                    if code in styles or cells.get("C1") != "Кегль" or cells.get("D1") != "Цвет":
+                        raise xlsx.WorkbookError(f"Проверьте код {code} и заголовки листа «{STYLE}».")
+                    size, color = style(cells.get("C" + row), cells.get("D" + row))
+                    styles[code] = (version, row, size, color)
+                    continue
                 if book == "Тексты" and cells.get("C1") == "Текст":
                     key, cell = code, "C" + row
                 elif book == "Баланс" and sheet == "Таланты":
@@ -37,6 +55,11 @@ def catalogue(folder):
                 if not isinstance(value, str) or not value.strip() or key in result:
                     raise xlsx.WorkbookError(f"Проверьте код и текст {key} на листе «{sheet}».")
                 result[key] = dict(book=book, sheet=sheet, cell=cell, text=value, version=version)
+    for key, entry in result.items():
+        if key not in styles:
+            raise xlsx.WorkbookError(f"В книге «Тексты» на листе «{STYLE}» нет строки {key}.")
+        version, row, size, color = styles[key]
+        entry.update(styleVersion=version, styleRow=row, size=size, color=color)
     return result
 
 
@@ -55,27 +78,41 @@ def handle(request, folder=DIRECTORY, backups=ROOT / "Logs" / "TextBackups"):
         raise xlsx.WorkbookError("Неверный запрос.")
     rows = catalogue(folder)
     if not request:
-        return {key: {k: v for k, v in entry.items() if k != "version"} for key, entry in rows.items()}
+        return {key: {k: v for k, v in entry.items() if k in {"book", "sheet", "cell", "text", "size", "color"}}
+                for key, entry in rows.items()}
     key = request.get("key")
-    if set(request) != {"key", "before", "text"} or not isinstance(key, str) or key not in rows:
+    fields = {"key", "before", "text"}
+    if set(request) not in (fields, fields | {"size", "color", "beforeSize", "beforeColor"}) or not isinstance(key, str) or key not in rows:
         raise xlsx.WorkbookError("Выберите игровой текст из книги.")
     entry = rows[key]
-    if request["before"] != entry["text"]:
+    current = (entry["size"], entry["color"])
+    previous = style(request["beforeSize"], request["beforeColor"]) if "size" in request else current
+    if request["before"] != entry["text"] or previous != current:
         raise xlsx.WorkbookConflict("Эта строка изменилась в Excel. Скопируйте правку и обновите страницу.")
     value = request["text"]
-    validate(entry["text"], value)
+    size, color = style(request["size"], request["color"]) if "size" in request else current
     path = folder / (entry["book"] + ".xlsx")
     sheet, cell = entry["sheet"], entry["cell"]
-    if value == entry["text"]:
-        return {"text": value}
-    for field in talent_book.read(folder / "Баланс.xlsx")["fields"].values():
-        if (field["file"], field["sheet"], field["cell"]) == (path.name, sheet, cell):
-            talent_book.validate_text(field, value)
-            break
-    xlsx.commit(path, entry["version"], {sheet: {cell: value}}, backups)
-    if xlsx.load(path)[1][sheet][cell] != value:
-        raise xlsx.WorkbookError("При повторном чтении текст отличается. Проверьте книгу.")
-    return {"text": value}
+    changes = {path: {}}
+    versions = {path: entry["version"]}
+    if value != entry["text"]:
+        validate(entry["text"], value)
+        for field in talent_book.read(folder / "Баланс.xlsx")["fields"].values():
+            if (field["file"], field["sheet"], field["cell"]) == (path.name, sheet, cell):
+                talent_book.validate_text(field, value)
+                break
+        changes[path][sheet] = {cell: value}
+    if (size, color) != current:
+        target = folder / "Тексты.xlsx"
+        row = entry["styleRow"]
+        changes.setdefault(target, {})[STYLE] = {"C" + row: size, "D" + row: color}
+        versions[target] = entry["styleVersion"]
+    if any(changes.values()):
+        xlsx.commit_many([(book, versions[book], updates, {}) for book, updates in changes.items()], backups)
+        saved = catalogue(folder)[key]
+        if (saved["text"], saved["size"], saved["color"]) != (value, size, color):
+            raise xlsx.WorkbookError("Проверка после записи не прошла. Проверьте обе книги.")
+    return {"text": value, "size": size, "color": color}
 
 
 if __name__ == "__main__":

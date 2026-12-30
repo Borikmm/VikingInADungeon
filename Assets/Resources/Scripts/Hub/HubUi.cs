@@ -134,7 +134,8 @@ internal static class HubUi
         ForgeHint.Decorate(frame, 970, 500, icon, !cross);
         var heading = HubBanners.Text(dialog, "Title", title, 43, 464, 53, 700, 65, ForgeHint.Ink);
         heading.alignment = TextAlignmentOptions.MidlineLeft;
-        heading.richText = false;
+        // A custom hub name is player input. Only a trusted workbook title can carry markup.
+        heading.richText = GameTextStyle.Key(title) != null;
         heading.parseCtrlCharacters = false;
         var description = HubBanners.Text(dialog, bodyId, text, cross ? 34 : 41, 485, 219, 840, 220, ForgeHint.Ink);
         description.textWrappingMode = TextWrappingModes.Normal;

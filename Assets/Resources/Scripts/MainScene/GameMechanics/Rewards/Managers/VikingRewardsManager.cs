@@ -169,11 +169,10 @@ public partial class VikingRewardsManager : BaseRewardsManager
         }
 
         int count = TalentOffers.Count(Campaign.BossReward, Temple.Level);
-        var deck = new TalentOffers();
+        var deck = new TalentOffers { GuaranteeEpic = Temple.Level == Temple.MaxLevel, Rejected = Rejected };
         AddUpgrades(deck, _player.Build);
         AddTalents(deck, _player.Build);
         int randomSlots = count - _options.Count;
-        deck.Replace(Rejected, randomSlots);
         deck.Deal(Floor, randomSlots);
         HasAlternatives = deck.HasRemaining;
         if (_options.Count < count)
@@ -326,7 +325,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
         {
             return;
         }
-        BootStrap.MusicManager.PlaySound("Button");
+        BootStrap.MusicManager.PlaySound("RewardChosen");
         choice.Reward.Action();
         ClearOptions();
         gameObject.SetActive(false);

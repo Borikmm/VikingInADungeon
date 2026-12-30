@@ -133,7 +133,7 @@ namespace VikingInADungeon.Tests
         public void GrowthCountsFromAcquisitionCarriesPastCapAndRecalculatesAfterSave()
         {
             int Amount(string field) => (int)_skills.GetType().GetField(field, Instance).GetValue(_skills);
-            int Left() => (int)_skills.GetType().GetProperty("UntilHeart", Instance).GetValue(_skills);
+            int Left(string feat = "Giant") => (int)Call(_skills, "UntilGrowth", Feat(feat));
             void Kill(int count)
             {
                 for (int i = 0; i < count; i++) Call(_skills, "RecordKill");
@@ -144,7 +144,11 @@ namespace VikingInADungeon.Tests
             Call(_skills, "Learn", Feat("Giant"));
             Kill(3);
             Call(_skills, "Learn", Feat("Hunger"));
-            Kill(24);
+            Assert.AreEqual(24, Left("Hunger"));
+            Kill(1);
+            Assert.AreEqual(23, Left("Hunger"));
+            Kill(23);
+            Assert.AreEqual(24, Left("Hunger"));
             Assert.AreEqual(2, Amount("GiantHealth"));
             Assert.AreEqual(0, Left());
             Assert.AreEqual(1, Amount("HungerDamage"));
@@ -173,6 +177,8 @@ namespace VikingInADungeon.Tests
             Kill(66);
             Assert.AreEqual(6, Amount("GiantHealth"));
             Assert.AreEqual(3, Amount("HungerDamage"));
+            Assert.AreEqual(0, Left("Hunger"));
+            Assert.AreEqual(0, Left());
             Assert.AreEqual(6, Call(_hero, "PreviewThrow", 2));
         }
 

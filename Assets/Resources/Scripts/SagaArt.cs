@@ -121,7 +121,7 @@ public static class SagaArt
     }
 
     public static Sprite Background(bool menu) =>
-        Slice(menu ? "Menu" : "Dungeon", 0, new Rect(0, 0, 1672, 941));
+        Slice(menu ? "Menu" : "Dungeon", 0, new Rect(0, 0, 1672, 941), 1672, 941);
 
     internal static Sprite Slice(string sheet, int index, Rect area, int sourceWidth = 0, int sourceHeight = 0,
         Vector4 border = default, float pixelsPerUnit = 100)
@@ -205,12 +205,14 @@ public static class SagaArt
         return view;
     }
 
+    internal const int VikingOrder = 60;
+
     public static void FitViking(SpriteRenderer view, HeroPath path, bool tutor = false)
     {
         int tier = Expedition.Skin?.Tier ?? 0;
         float footX = tutor ? .55f : HubArt.FootX(path, false, tier);
         var actor = tutor ? Viking(path) : HubArt.Hero(path, false, tier);
-        FitActor(view, actor, 1.2f, footX, 60);
+        FitActor(view, actor, 1.2f, footX, VikingOrder);
     }
 
     public static void FitArcher(SpriteRenderer view, HeroPath path)
@@ -221,13 +223,21 @@ public static class SagaArt
         BowSkin.Attach(view, bow, offset, 1.13f);
     }
 
-    public static Vector3 AxeOffset(HeroPath path) => path switch
+    // The prologue uses Cast/Paths instead of an equipped outfit.
+    internal static Vector2 TutorialPalm(HeroPath path) => path switch
     {
-        HeroPath.Berserker => new Vector3(.54f, .31f, 0),
-        HeroPath.Guardian => new Vector3(.55f, .32f, 0),
-        HeroPath.Thrower => new Vector3(.53f, .32f, 0),
-        _ => new Vector3(.49f, .21f, 0)
+        HeroPath.Berserker => new Vector2(419 - 266.5f, 252.5f - 270) / 495,
+        HeroPath.Guardian => new Vector2(936 - 744.5f, 256.5f - 269) / 489,
+        HeroPath.Thrower => new Vector2(1448 - 1262.5f, 262.5f - 270) / 477,
+        _ => new Vector2(438 - 251, 246 - 285) / 450
     };
+
+    public static Vector3 AxeOffset(HeroPath path)
+    {
+        var frame = Viking(path).rect;
+        var palm = TutorialPalm(path) - Vector2.right * (.05f * frame.width / frame.height);
+        return HubArt.HeldCenter(palm * 1.2f + Vector2.up * .22f, .69f);
+    }
 
     internal static void FitActor(SpriteRenderer view, Sprite sprite, float height, float footX, int order)
     {

@@ -45,18 +45,17 @@ internal sealed class PartyHud
         }
 
         _event = ForgeFloor.Report(_canvas, "FieldReport");
-        bool keeper = rare.Any(enemy => enemy.IsKeeper);
-        var icon = id < 0 ? keeper ? RareDrop.Crown : ForgeHud.Get("buttons/crystal") : Allies.Portrait(id);
-        float size = id < 0 && !keeper ? 44.4f : 52;
+        var icon = id < 0 ? ForgeHud.Get("buttons/crystal") : Allies.Portrait(id);
+        float size = id < 0 ? 44.4f : 52;
         HubUi.Art(_event, "Who", icon, 36, 47.5f, size, size * 1.1f);
         if (id >= 0 && rare.Count > 0)
         {
-            HubUi.Art(_event, "Stone", keeper ? RareDrop.Crown : Allies.Gem, 52, 65, 26, 26);
+            HubUi.Art(_event, "Stone", Allies.Gem, 52, 65, 26, 26);
         }
-        _title = ForgeHud.Label(_event, id < 0 ? RareName(keeper) : Fellowship.Name(id), 114, 47.5f, 98, 68, 24);
+        _title = ForgeHud.Label(_event, id < 0 ? RareName : Fellowship.Name(id), 114, 47.5f, 98, 68, 24);
         _title.name = "Situation";
         _title.color = new Color32(255, 207, 81, 255);
-        _title.textWrappingMode = id < 0 && !keeper ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+        _title.textWrappingMode = id < 0 ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
         _title.lineSpacing = -20;
         _title.fontSizeMin = 14;
         ForgeHud.Part(_event, "buttons/question", 179, 47, 31.36f, 43.12f);
@@ -136,9 +135,9 @@ internal sealed class PartyHud
         {
             slides.Add(Report(_id));
         }
-        foreach (var enemy in _rare.Select(e => (e.Type, e.IsKeeper)).Distinct().OrderByDescending(e => e.IsKeeper))
+        foreach (var type in _rare.Select(e => e.Type).Distinct())
         {
-            slides.Add(Special(enemy.Type, enemy.IsKeeper));
+            slides.Add(Special(type));
         }
         LessonCard.Show(_page, slides.ToArray(), () =>
         {
@@ -187,11 +186,9 @@ internal sealed class PartyHud
         };
     }
 
-    private static string RareName(bool keeper) => keeper
-        ? DataBook.Text("Temple.Hunter", "Хранитель")
-        : DataBook.Text("PartyHud.02", "Редкий враг");
+    private static string RareName => DataBook.Text("PartyHud.02", "Редкий враг");
 
-    internal static LessonSlide Special(EnemyType type, bool keeper = false)
+    internal static LessonSlide Special(EnemyType type)
     {
         string action = type switch
         {
@@ -203,14 +200,7 @@ internal sealed class PartyHud
             EnemyType.archer => DataBook.Text("PartyHud.24", "Первый выстрел лучника — двойной."),
             _ => DataBook.Format("PartyHud.25", $"Впервые ранив тебя, маг получит {DataBook.Int("rare.leech", 2)} ОЗ.")
         };
-        if (keeper)
-        {
-            return new LessonSlide(RareName(true), action,
-                DataBook.Text("Temple.Crown", "Хранитель носит золотую корону со знаком самоцвета."),
-                DataBook.Text("Temple.Stone", "За победу над ним ты всегда получаешь самоцвет."),
-                art => Draw(art, RareDrop.Crown));
-        }
-        return new LessonSlide(RareName(false), action,
+        return new LessonSlide(RareName, action,
             DataBook.Text("PartyHud.26", "Ищи синего врага со знаком камня."),
             DataBook.Text("PartyHud.27", "За победу можно получить камень для помощника."),
             art => Draw(art, Allies.Gem));

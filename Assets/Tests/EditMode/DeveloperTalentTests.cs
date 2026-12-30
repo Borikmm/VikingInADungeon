@@ -46,10 +46,12 @@ namespace Viking.Tests
             var catalog = JsonUtility.FromJson<Catalog>(json);
             var talents = catalog.talents;
             Assert.AreEqual(5, catalog.paths.Length);
-            Assert.AreEqual(45, talents.Length);
-            Assert.AreEqual(45, talents.Select(t => t.id).Distinct().Count());
-            CollectionAssert.AreEquivalent(Enumerable.Range(0, 41).Concat(Enumerable.Range(44, 4)), talents.Select(t => t.icon));
-            Assert.AreEqual(17, talents.Count(t => t.path == "None"));
+            Assert.AreEqual(47, talents.Length);
+            Assert.AreEqual(47, talents.Select(t => t.id).Distinct().Count());
+            CollectionAssert.AreEquivalent(Enumerable.Range(0, 41).Concat(Enumerable.Range(44, 6)), talents.Select(t => t.icon));
+            Assert.AreEqual(19, talents.Count(t => t.path == "None"));
+            Assert.AreEqual(3, talents.Single(t => t.id == "CheatDeath").ranks.Length);
+            Assert.AreEqual(1, talents.Single(t => t.id == "Thor").ranks.Length);
             Assert.AreEqual("Thrower", talents.Single(t => t.id == "Bounce").path);
             CollectionAssert.AreEqual(new[] { "Thrower" }, talents.Single(t => t.id == "Split").excluded);
             foreach (var path in catalog.paths) Assert.IsTrue(talents.Any(t => t.path == path.id), path.id);
@@ -63,7 +65,8 @@ namespace Viking.Tests
                     Assert.IsNotEmpty(rank.description, rank.id);
                     Assert.IsNotEmpty(rank.technical, rank.id);
                     StringAssert.DoesNotContain("{", rank.description + rank.technical, rank.id);
-                    Assert.Greater(rank.weight, 0, rank.id);
+                    if (talent.id == "Thor") Assert.AreEqual(0, rank.weight);
+                    else Assert.Greater(rank.weight, 0, rank.id);
                 }
             }
             if (Environment.GetEnvironmentVariable("VIKING_TALENT_EXPORT") == "1")

@@ -19,6 +19,18 @@ test("pick a template and preserve live values in the preview", () => {
     assert.deepEqual(match(data, "", "Здоровье 3"), []);
 });
 
+test("style-only edit keeps highlighted text and the selected rank's original tokens", () => {
+    const data = { "feat.Hunger.info1": { text: "Ещё {1} победы до +{0}." },
+        "feat.Hunger.info2": { text: "Ещё {1} победы до +{0}." } };
+    const shown = "Ещё <color=#FFDF65><b>24</b></color> победы до +2.";
+    const [row] = match(data, "feat.Hunger.info2", shown);
+    assert.equal(row.id, "feat.Hunger.info2");
+    assert.equal(row.display(row.row.text), shown);
+    assert.equal(row.display("До +{0} ещё {1} победы."), "До +2 ещё 24 победы.");
+    const [compound] = match(data, "feat.Hunger.info2", "Бонус. " + shown + " Важно!");
+    assert.equal(compound.display("До +{0} ещё {1} победы."), "Бонус. До +2 ещё 24 победы. Важно!");
+});
+
 test("only the local editor page can call the workbook service", async t => {
     const server = http.createServer((req, res) => {
         if (!route(req.url, req, res)) res.writeHead(404).end();

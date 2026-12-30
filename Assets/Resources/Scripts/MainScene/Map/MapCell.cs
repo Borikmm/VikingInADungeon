@@ -63,6 +63,7 @@ public class MapCell : MonoBehaviour
         float halfWidth = radius * WidthFactor;
         float halfHeight = Mathf.Sqrt(3) * radius * 0.5f;
         SagaArt.Fit(_renderer, SagaArt.Item(0), halfWidth * 2.035f, halfHeight * 2.04f, 0);
+        if (Campaign.CurrentFloor == 50) SagaSampling.Frost(_renderer);
         if (TryGetComponent<PolygonCollider2D>(out var polygon))
         {
             var half = new Vector2(halfWidth / transform.lossyScale.x, halfHeight / transform.lossyScale.y);

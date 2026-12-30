@@ -5,7 +5,7 @@ public sealed class TankSkeleton : Warrior
 {
     private int Mitigate(int damage)
     {
-        return damage > 0 && UseSpecial()
+        return damage > 0 && DamageSources?.Contains(Feat.Thor) != true && UseSpecial()
             ? Mathf.Max(0, damage - DataBook.Int("rare.armour", 2))
             : damage;
     }

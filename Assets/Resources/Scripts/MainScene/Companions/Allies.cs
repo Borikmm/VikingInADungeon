@@ -162,29 +162,6 @@ public sealed class Allies : MonoBehaviour
         }
     }
 
-    internal static void CrownKeeper(Map map)
-    {
-        var party = _current;
-        if (!party || party._map != map || !Temple.HasKeeper(party._floor) || party._rare.Any(e => e.IsKeeper))
-        {
-            return;
-        }
-        // Crown an existing rare first. Otherwise promote one regular fighter without adding a spawn.
-        var candidates = party._rare.Count > 0 ? party._rare : map.entitiesOnMap.OfType<Enemy>()
-            .Where(enemy => enemy is not (ChainHound or HostileRoger or DungeonBoss)).ToList();
-        if (candidates.Count == 0)
-        {
-            return;
-        }
-        var keeper = candidates[Random.Range(0, candidates.Count)];
-        if (!keeper.IsRare)
-        {
-            party._rare.Add(keeper);
-            BootStrap.GameInfoManager.RecordSpecial("rare." + keeper.Type);
-        }
-        keeper.Crown();
-    }
-
     private void Start()
     {
         _hud = new PartyHud(_map.Model.Player, _eventId, _rare, Call);

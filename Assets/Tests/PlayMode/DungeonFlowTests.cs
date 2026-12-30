@@ -379,10 +379,10 @@ namespace Viking.Tests
             Assert.IsNotNull(GameObject.Find("Guide-Guardian"));
             Assert.IsNotNull(GameObject.Find("Armor"));
             yield return Snapshot("first-guardian");
-            yield return Until(() => GameObject.Find("Fighter/Arm"), "left arm after the block");
-            var arm = GameObject.Find("Fighter/Arm").GetComponent<Image>();
-            Assert.AreEqual("Gauntlets", arm.sprite.texture.name);
-            Assert.AreEqual(Vector2.zero, arm.rectTransform.anchoredPosition);
+            var fighter = GameObject.Find("Fighter").GetComponent<Image>();
+            yield return Until(() => fighter.sprite.vertices.Length > 4, "left arm after the block");
+            Assert.AreEqual("Paths", fighter.sprite.texture.name);
+            Assert.IsTrue(fighter.useSpriteMesh);
             yield return Snapshot("guide-guardian-after-block");
             Tap(Cell(Hero));
             Assert.AreEqual(false, Read(Hero, "CanAction"));
@@ -419,17 +419,19 @@ namespace Viking.Tests
         [UnityTest]
         public IEnumerator SoundtrackPersistsWhenTheTutorialIsSkipped()
         {
+            using var audio = new AudibleSession();
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             var sources = Find("MusicManager").GetComponents<AudioSource>().Where(s => s.clip).ToArray();
-            Assert.AreEqual(23, sources.Length);
-            var music = sources.Single(s => s.loop);
-            Assert.AreEqual("Runelight", music.clip.name);
+            Assert.AreEqual(34, sources.Length);
+            var music = PlayingTheme("Runelight");
             Assert.Greater(music.clip.length, 59f);
             Assert.IsTrue(music.isPlaying);
             CollectionAssert.IsSubsetOf(new[] { "Step", "Bones", "Crumble", "Arrow", "LockClick", "LockAppear",
                 "Unlock", "Button", "Hurt", "Heal", "Magic", "Rattle", "Break", "Pickup", "AxeCast",
-                "HeroFall", "DefeatSong", "ShieldDrop", "AxeFound", "BuildHammer" },
+                "HeroFall", "DefeatSong", "ShieldDrop", "AxeFound", "BuildHammer",
+                "RewardFocus", "RewardChosen", "BossCry", "BossFall", "BossStep", "Depart",
+                "ShieldBlock", "ExtraAction", "BossArmor", "WardBreak", "BossPain" },
                 sources.Select(s => s.clip.name).ToArray());
             Click("Canvas/Buttons/Start");
             yield return Loaded("TutorScene");
@@ -437,8 +439,8 @@ namespace Viking.Tests
             Call(Find("TutorManager"), "SkipTutor");
             yield return Loaded("SampleScene");
             yield return Ready();
-            Assert.AreSame(music, Find("MusicManager").GetComponents<AudioSource>().Single(s => s.loop));
-            Assert.IsTrue(music.isPlaying);
+            Assert.AreSame(music, PlayingTheme("Runelight"));
+            Assert.GreaterOrEqual(LastSoundFrame("Depart"), 0);
             Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
             Assert.AreEqual("Trainees2", Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sprite.name);
             Assert.AreEqual("TraineesPortraits2", GameObject.Find("Canvas/Health/Hero").GetComponent<Image>().sprite.name);

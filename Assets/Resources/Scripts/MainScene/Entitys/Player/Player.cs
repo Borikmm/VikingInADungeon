@@ -58,7 +58,6 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
     public FloorBonus NextBonus { get; set; }
     private bool _healOnKill;
     private int _shieldsPending;
-    private GiantProgress _giantProgress;
     public bool IsBusy { get; private set; }
     internal bool ReadyForSave => _modsManager != null && _portrait;
     public bool CanUseItem => CanAction && !IsBusy && !Build.Skills.BonusStep && !IsTutor && _xp > 0 && !MSManager.MapHollow &&
@@ -128,11 +127,6 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         {
             _shieldsPending--;
         }
-        if (!IsTutor && Build.Skills.Rank(Feat.Giant) > 0)
-        {
-            _giantProgress ??= new GiantProgress(_canvas);
-        }
-        _giantProgress?.Display(Build.Skills);
         _playerXPBar.DisplayWard(Build.Ward, Build.WardCapacity);
         _UIManager.Refresh(this);
         _doubleTurnBadge?.Refresh(_speedManager);
@@ -299,10 +293,7 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         }
 
         Build.CrySpent = true;
-        IsBusy = true;
-        BootStrap.EventBus.Raise(new CanNotAction());
-        Map.Presenter.ClearPlayerMove();
-        RefreshStatus();
+        BeginFreeSkill();
         try
         {
             BootStrap.MusicManager.PlaySound("Punch");
@@ -320,15 +311,40 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         }
         finally
         {
-            if (this && Map)
-            {
-                IsBusy = false;
-                BootStrap.EventBus.Raise(new CanAction());
-                RedrawMayBeMove();
-                RefreshStatus();
-                RunCheckpoint.DeferSave();
-            }
+            FinishFreeSkill();
         }
+    }
+
+    internal async UniTask ThunderAsync(Enemy enemy)
+    {
+        BeginFreeSkill();
+        try
+        {
+            BootStrap.MusicManager.PlaySound("Break");
+            await BattleSkills.Damage(enemy, Build.Skills.Power(Feat.Thor), Feat.Thor);
+        }
+        finally
+        {
+            FinishFreeSkill();
+        }
+    }
+
+    private void BeginFreeSkill()
+    {
+        IsBusy = true;
+        BootStrap.EventBus.Raise(new CanNotAction());
+        Map.Presenter.ClearPlayerMove();
+        RefreshStatus();
+    }
+
+    private void FinishFreeSkill()
+    {
+        if (!this || !Map) return;
+        IsBusy = false;
+        BootStrap.EventBus.Raise(new CanAction());
+        RedrawMayBeMove();
+        RefreshStatus();
+        RunCheckpoint.DeferSave();
     }
 
     internal void BeginFieldAction()
@@ -379,6 +395,11 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         {
             NextIter();
             return false;
+        }
+        BootStrap.MusicManager.PlaySound("ExtraAction");
+        if (!freeStep)
+        {
+            _doubleTurnBadge?.Announce();
         }
         _modsManager.RedrawModeAction();
         BootStrap.EventBus.Raise(new CanAction());
@@ -596,9 +617,17 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         int grit = skills.GritPower;
         bool surrounded = skills.Ready(Feat.Crowd) && Map &&
             BattleSkills.Neighbors(this, ThisMapSell).Skip(1).Any();
-        // Бездна обходит щиты, но смертельный исход обрабатывается вместе с храмом и возрождением.
-        int loss = fall ? _xp : Build.ApplyDefense(damage, surrounded, enemyHit);
+        // Бездна обходит щиты, но не защиту до начала следующего хода.
+        int loss = fall ? skills.Rescued ? 0 : _xp : Build.ApplyDefense(damage, surrounded, enemyHit);
         int absorbed = ward - Build.Ward;
+        if (block > Build.ArmorPoints)
+        {
+            BootStrap.MusicManager.PlaySound("ShieldBlock");
+        }
+        if (absorbed > 0)
+        {
+            BootStrap.MusicManager.PlaySound("WardBreak");
+        }
         int taken = 0;
         if (loss > 0)
         {
@@ -610,14 +639,14 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
             {
                 _playerXPBar.GetDamage(loss);
             }
-            // Resolve all armour and rune effects first. Only the first truly lethal hit spends the gift.
-            if (_playerXPBar.XP == 0 && !IsTutor && Temple.TrySaveHero(BootStrap.GameInfoManager.Pack.Journey))
+            int restored = _playerXPBar.XP == 0 && !IsTutor ? skills.Rescue(Campaign.CurrentFloor, MaxHealth) : 0;
+            if (restored > 0)
             {
-                _playerXPBar.Heal(1);
-                PickupEffect.Label(ThisMapSell, TempleView.Icon, DataBook.Text("Temple.Saved", "Вальхалла ждёт!"), Map);
+                _playerXPBar.Heal(restored);
+                SkillFX.Signal(this, Feat.CheatDeath);
                 RunCheckpoint.DeferSave();
             }
-            taken = _xp - _playerXPBar.XP;
+            taken = Mathf.Max(0, _xp - _playerXPBar.XP);
             _xp = _playerXPBar.XP;
         }
         if (fall)

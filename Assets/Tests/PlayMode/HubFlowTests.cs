@@ -68,7 +68,10 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             UnlockHub();
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 500 });
+            int forge = ShopSetting("build.forge");
+            int supplies = ShopSetting("build.supplies");
+            int temple = ShopSetting("build.temple");
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { forge + supplies + 200 });
             OpenMarketAfterDeath();
             yield return null;
             Assert.AreEqual(0, Read(HubPack, "Buildings"));
@@ -78,7 +81,7 @@ namespace Viking.Tests
             Assert.AreEqual("1/3", TreeText("Shop-Slot/Count"));
             PressVisibleButton("Wallet/Gem");
             yield return null;
-            Assert.IsTrue(TreeText("Alert/Panel/Message").Contains("редких врагов"));
+            Assert.AreEqual(HubCopy("HubView.Gems"), TreeText("Alert/Panel/Message"));
             yield return new WaitForSeconds(.3f);
             CheckForgeDescription(GameObject.Find("Alert/Panel").transform);
             yield return Snapshot("hub-gems-info");
@@ -108,13 +111,13 @@ namespace Viking.Tests
             PressVisibleButton("Inventory-Axe");
             yield return Until(() => CanPress("Construct"), "construction through the inventory");
             Assert.IsNull(GameObject.Find("Buy-axe1"));
-            Assert.AreEqual("150", TreeText("Construct/Price"));
+            Assert.AreEqual(forge.ToString(), TreeText("Construct/Price"));
             Assert.AreEqual("Construction4", GameObject.Find("Construct/PriceFrame").GetComponent<Image>().sprite.name);
             Assert.IsTrue(GameObject.Find("Construction/ShopBack/Cross"));
             yield return Snapshot("hub-build");
             PressVisibleButton("Construct");
             yield return CloseBuildingLesson("Кузница");
-            Assert.AreEqual(350, ExpeditionValue("Gold"));
+            Assert.AreEqual(supplies + 200, ExpeditionValue("Gold"));
             Assert.AreEqual(2, Read(HubPack, "Buildings"));
             Assert.IsTrue(CanPress("Buy-axe1"));
             Assert.IsTrue(GameObject.Find("Details/ShopBack/Cross"));
@@ -129,7 +132,7 @@ namespace Viking.Tests
             Assert.AreEqual(200, ExpeditionValue("Gold"));
             Click("VikingTemple");
             yield return Until(() => CanPress("Construct"), "reach the temple plot");
-            Assert.AreEqual("300", TreeText("Construct/Price"));
+            Assert.AreEqual(temple.ToString(), TreeText("Construct/Price"));
             Assert.AreEqual("Construction5", GameObject.Find("Construct/PriceFrame").GetComponent<Image>().sprite.name);
             var previousHammer = sounds["BuildHammer"];
             Click("Construct");
@@ -283,7 +286,8 @@ namespace Viking.Tests
                 Assert.AreEqual("Прочность", TreeText("WearRules/Panel/Title"));
                 CheckForgeDescription(GameObject.Find("WearRules/Panel").transform);
                 var rules = TreeText("WearRules/Panel/Rules");
-                foreach (string word in new[] { "100-м этаже", "101-й этаж", "перезапуска", "поражения", "припасы", "ломается" })
+                Assert.AreEqual(HubCopy("HubShop.WearRules"), rules);
+                foreach (string word in new[] { "100-м этаже", "101-й этаж", "перезапуск", "поражени", "припасы", "ломается" })
                 {
                     StringAssert.Contains(word, rules);
                 }
@@ -340,22 +344,47 @@ namespace Viking.Tests
             yield return null;
             Assert.AreEqual(0, GameType("Fellowship").GetProperty("Selected").GetValue(null));
             yield return ApproachShop("Skin");
+            Click("Item-skin3");
+            int initialGold = (int)ExpeditionValue("Gold");
+            var buy = GameObject.Find("Buy-skin3").GetComponent<Button>();
+            Assert.IsFalse(buy.interactable);
+            Assert.AreEqual("Construction4", buy.transform.Find("PriceFrame").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("Construction5", buy.transform.Find("GemFrame").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("5", TreeText("Item-skin3/Stones"));
+            Assert.AreEqual("5", TreeText("Buy-skin3/Stones"));
+            buy.onClick.Invoke();
+            Assert.IsNull(ExpeditionValue("Skin"));
+            Assert.AreEqual(initialGold, ExpeditionValue("Gold"));
+            yield return Snapshot("hub-gold-alone");
+            GameType("Fellowship").GetMethod("AddStones").Invoke(null, new object[] { 70 });
             var sets = new[] { "Frost", "Dragon", "Asgard" };
+            int gold = initialGold;
+            int gems = 70;
             for (int tier = 3; tier <= 5; tier++)
             {
                 Click("Item-skin" + tier);
                 Click("PreviewPath");
                 var icon = GameObject.Find("Details/Icon").GetComponent<Image>();
                 Assert.AreEqual(sets[tier - 3] + "2", icon.sprite.name);
+                int cost = 5 << (tier - 3);
+                Assert.AreEqual(cost.ToString(), TreeText("Buy-skin" + tier + "/Stones"));
+                Assert.AreEqual("Construction4", GameObject.Find("Buy-skin" + tier + "/GemFrame").GetComponent<Image>().sprite.name);
                 yield return Snapshot("hub-guard-" + tier);
                 Click("Buy-skin" + tier);
+                Assert.AreEqual(gold -= ShopSetting("shop.skin" + tier + ".price"), ExpeditionValue("Gold"));
+                Assert.AreEqual(gems -= cost, Read(ExpeditionState(), "Gems"));
             }
             Click("ShopBack");
             yield return ApproachShop("Axe");
             for (int tier = 3; tier <= 5; tier++)
             {
                 Click("Item-axe" + tier);
+                int cost = 5 << (tier - 3);
+                Assert.AreEqual(cost.ToString(), TreeText("Buy-axe" + tier + "/Stones"));
+                if (tier == 5) yield return Snapshot("hub-masterwork-axe");
                 Click("Buy-axe" + tier);
+                Assert.AreEqual(gold -= ShopSetting("shop.axe" + tier + ".price"), ExpeditionValue("Gold"));
+                Assert.AreEqual(gems -= cost, Read(ExpeditionState(), "Gems"));
                 var icon = GameObject.Find("Inventory-Axe/Item").GetComponent<Image>();
                 Assert.AreEqual("Arsenal" + tier, icon.sprite.name);
             }
@@ -417,6 +446,9 @@ namespace Viking.Tests
         private static int ShopSetting(string key) =>
             (int)GameType("DataBook").GetMethod("Int").Invoke(null, new object[] { key, -1 });
 
+        private static string HubCopy(string key) =>
+            (string)GameType("DataBook").GetMethod("Text").Invoke(null, new object[] { key, null });
+
         [UnityTest]
         public IEnumerator HubKeepsWornGearThroughCombatAndProfileReload()
         {
@@ -427,7 +459,8 @@ namespace Viking.Tests
                 @"{""FirstBlood"":1,""Stage4"":1,""Stage5"":1,""Stage10"":1}");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 650 });
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] {
+                ShopSetting("shop.skin2.price") + ShopSetting("shop.axe2.price") + ShopSetting("shop.bomb.price") + 50 });
             PrepareBuiltHub();
             UnlockHub();
             yield return null;
@@ -449,7 +482,7 @@ namespace Viking.Tests
             var hover = new PointerEventData(EventSystem.current);
             ExecuteEvents.Execute(supply, hover, ExecuteEvents.pointerEnterHandler);
             CheckForgeDescription(GameObject.Find("UnpackHint").transform);
-            StringAssert.Contains("убрать", TreeText("UnpackHint/Status"));
+            Assert.AreEqual(HubCopy("HubShop.36"), TreeText("UnpackHint/Status"));
             StringAssert.Contains("урона", TreeText("UnpackHint/Details"));
             yield return Snapshot("hub-backpack-hint");
             ExecuteEvents.Execute(supply, hover, ExecuteEvents.pointerExitHandler);
@@ -521,7 +554,8 @@ namespace Viking.Tests
             var field = profile.GetType().GetField("PlayerClassNow");
             field.SetValue(profile, System.Enum.Parse(field.FieldType, "archer"));
             PrepareBuiltHub();
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1000 });
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] {
+                ShopSetting("shop.axe1.price") + ShopSetting("shop.skin2.price") + ShopSetting("shop.axe2.price") });
             UnlockHub();
             yield return null;
             OpenMarketAfterDeath();
@@ -564,13 +598,17 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             PrepareBuiltHub();
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 1000 });
+            int total = ShopSetting("shop.skin2.price") + ShopSetting("shop.axe2.price") +
+                ShopSetting("shop.bag2") + ShopSetting("shop.bomb.price");
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { total + 50 });
             UnlockHub();
             yield return null;
             OpenMarketAfterDeath();
             yield return CloseHubIntro();
             Assert.IsNull(GameObject.Find("Tour"));
             Assert.IsNull(GameObject.Find("Canvas/Buttons/Start"), "Menu must not overlap the map");
+            Assert.IsNull(GameObject.Find("Square/Notice"), "No building at the starting position");
+            yield return Snapshot("hub-no-building-nearby");
             yield return WalkInHub(5, 3);
             yield return Snapshot("hub-market");
             PressVisibleButton("Shop-Skin");
@@ -578,6 +616,7 @@ namespace Viking.Tests
             var hub = Find("HubView");
             var walk = Read(hub, "_steps");
             Assert.IsNotNull(walk);
+            Assert.IsNull(GameObject.Find("Square/Notice"), "The hint is hidden while walking");
             Click("Shop-Skin");
             Click("Inventory-Skin");
             Assert.IsNull(GameObject.Find("Counter"), "Equipment shortcuts respect the walking rule");
@@ -586,6 +625,9 @@ namespace Viking.Tests
             yield return Until(() => CanPress("Item-skin2"), "open the first selected shop on arrival");
             Assert.IsNull(Read(hub, "_steps"));
             Click("ShopBack");
+            Assert.IsTrue(GameObject.Find("Square/Notice"));
+            StringAssert.Contains("Доспехи", TreeText("Notice/Risk"));
+            yield return Snapshot("hub-near-armor");
             Click("Shop-Skin");
             Assert.IsTrue(CanPress("Item-skin2"), "The near shop opens without waiting");
             Click("Item-skin2");
@@ -620,7 +662,7 @@ namespace Viking.Tests
             Assert.IsNotNull(GameObject.Find("Unpack-0"));
             yield return Snapshot("hub-bomb");
             int remaining = (int)ExpeditionValue("Gold");
-            Assert.Less(remaining, 1000);
+            Assert.AreEqual(50, remaining);
             Click("ShopBack");
             yield return null;
             PressVisibleButton("HubDepart");

@@ -28,10 +28,12 @@ internal static class EncounterGuide
         var (title, behavior, tip) = EnemyAlmanac.ReadEntry(type);
         Label(card, "EnemyTitle", title, 69, 323, SagaMenu.Gold, 759);
         Draw(card, type, hero);
-        var description = Label(card, "Behavior", behavior, 48, -102, SagaMenu.Cream, 1040);
-        description.rectTransform.sizeDelta = new Vector2(1040, 136);
+        bool hasTip = !string.IsNullOrWhiteSpace(tip) && tip.Trim() is not ("—" or "–" or "-");
+        var description = Label(card, "Behavior", behavior, 48, hasTip ? -103 : -124, SagaMenu.Cream, 1060);
+        description.textWrappingMode = TextWrappingModes.Normal;
+        description.rectTransform.sizeDelta = new Vector2(1060, hasTip ? 148 : 192);
         description.lineSpacing = -14;
-        Label(card, "Tip", tip, 47, -214, new Color32(123, 255, 202, 255), 1020);
+        Label(card, "Tip", tip, hasTip ? 47 : 28, hasTip ? -217 : -236, new Color32(123, 255, 202, 255), 1020);
         Button button = null;
         button = SagaHud.Button(card, "EncounterOK", DataBook.Text("EncounterGuide.02", "Понятно"), 0, () =>
         {

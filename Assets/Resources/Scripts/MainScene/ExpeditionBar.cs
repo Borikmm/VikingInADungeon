@@ -216,6 +216,10 @@ public sealed class ExpeditionBar : MonoBehaviour
     internal static void Finish(Transform panel, int floor, RunIncome income, string status, MSManager winner = null)
     {
         bool won = winner != null;
+        if (!won)
+        {
+            BootStrap.MusicManager.PlayDefeat();
+        }
         panel.Find("DefeatSkull").gameObject.SetActive(!won);
         var stage = panel.GetComponentsInChildren<TMP_Text>(true).First(t => t.name == "Score");
         int best = BootStrap.GameInfoManager.Pack.Journey.BestFloor;

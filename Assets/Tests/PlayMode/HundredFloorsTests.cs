@@ -233,6 +233,7 @@ namespace Viking.Tests
                 var lord = Find("DungeonBoss");
                 Assert.IsTrue(lord);
                 Assert.AreEqual(floor == 50 ? 86 : 155, Read(lord, "XP"));
+                CheckArena(floor);
                 Assert.AreEqual(true, Read(Read(Hero, "Build"), "IsBossFloor"));
                 yield return Snapshot("boss-" + floor);
                 Damage(lord, 999);
@@ -342,6 +343,9 @@ namespace Viking.Tests
             PressVisibleButton("Legends");
             yield return new WaitForSeconds(.3f);
             Assert.IsTrue(GameObject.Find("HowToUnlock"));
+            Assert.IsTrue(GameObject.Find("LegendsHall/Panel/Aurora"));
+            StringAssert.Contains("Владыку подземелья", TreeText("HowToUnlock"));
+            Assert.AreEqual(false, Read(GameObject.Find("HowToUnlock").GetComponent("TextMeshProUGUI"), "isTextOverflowing"));
             Assert.IsFalse(CanPress("Tab0"));
             yield return Snapshot("locked-temple");
             PressVisibleButton("CloseLegendsHall");

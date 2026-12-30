@@ -20,6 +20,7 @@ TEXT_FIELDS = {
     "name": ("Название", 80), "effect": ("Короткий эффект", 160), "template": ("Описание", 1000),
 }
 COMMON_TEXTS = {
+    "Храм и вылазка": ("Temple.CooldownOne", "Temple.CooldownFew", "Temple.Cooldown", "Temple.ThorLimit"),
     "Таланты": ("feat.half", "feat.pushOne", "feat.pushTwo", "feat.limit", "feat.permanent"),
     "Уроки талантов": ("feat.wardOne", "feat.wardFew", "feat.wardMany", "feat.limitFew"),
     "Награды": ("VikingRewardsManager.02", "VikingRewardsManager.40",
@@ -182,7 +183,17 @@ def read(book=BOOK):
             else:
                 n = talent(("feat."+code, i))
                 prefix = f"feat.{code}.{i}."
-                if code in NO_POWER or (code == "Press" and i == 4):
+                if code == "CheatDeath":
+                    label = "Красных сердец" if i == 1 else "Доля максимума красных сердец, %"
+                    add(prefix+"power", "power", label, "Таланты", "D"+n, 1, 100)
+                    key = f"feat.CheatDeath.cooldown{i}"
+                    parameter("Храм и экономика", economy(key), key, "value", "Перезарядка в этажах")
+                elif code == "Thor":
+                    add(prefix+"power", "power", "Урон молнии", "Таланты", "D"+n, 1, 999)
+                    for level, title in ((4, "IV"), (5, "V")):
+                        key = "temple.thor"+str(level)
+                        parameter("Храм и экономика", economy(key), key, "value", "За вылазку при храме "+title)
+                elif code in NO_POWER or (code == "Press" and i == 4):
                     rank["power"] = number("Таланты", "D"+n, 0, 999)
                 else:
                     bounds = (1, 2) if code == "Roll" else (-1 if code == "Push" else 1 if code == "Gather" else 0, 999)
@@ -190,7 +201,10 @@ def read(book=BOOK):
                 if code == "Grit":
                     key = f"feat.Grit.cap{i}"
                     parameter("Классы", path(key), key, "value", "Предел прибавки за взмах")
-                add(prefix+"uses", "uses", "Срабатываний за этаж", "Таланты", "E"+n, 0, 100)
+                if code == "CheatDeath":
+                    rank["uses"] = number("Таланты", "E"+n, 0, 0)
+                else:
+                    add(prefix+"uses", "uses", "Срабатываний за этаж", "Таланты", "E"+n, int(code == "Thor"), 100)
                 quality("Таланты", n, prefix+"rarity")
                 text(f"feat.{code}.info{i}", "template", "Таланты", "M"+n)
             if code in CARD_LABELS:

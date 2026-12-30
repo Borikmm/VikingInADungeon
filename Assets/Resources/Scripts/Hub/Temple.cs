@@ -3,19 +3,27 @@ internal static class Temple
     internal const int MaxLevel = 5;
     internal static int Level => BootStrap.GameInfoManager?.Pack?.Journey?.TempleLevel ?? 0;
 
-    internal static bool KeepsTwinRune => Level >= 3;
+    internal static int Rerolls(int level) => level < 2 ? 0 : level == MaxLevel
+        ? DataBook.Int("temple.rerolls5", 2) : DataBook.Int("temple.rerolls2", 1);
 
-    internal static bool HasKeeper(int floor) =>
-        Level >= 4 && floor >= 5 && floor % 5 == 0 && !Campaign.IsBoss(floor);
+    internal static int Thunder(int level) => level == MaxLevel
+        ? DataBook.Int("temple.thor5", 5) : DataBook.Int("temple.thor4", 3);
 
-    internal static bool TrySaveHero(CampaignRecord journey)
+    internal static int Cooldown(int rank) => DataBook.Int("feat.CheatDeath.cooldown" + rank, rank == 1 ? 5 : 3);
+
+    internal static void Bless(RunSkills skills, CampaignRecord journey)
     {
-        if (journey.TempleLevel < 5 || journey.ValhallaUsed)
+        if (journey.TempleLevel >= 4)
         {
-            return false;
+            skills.Learn(Feat.Thor);
+            skills.ThorLeft = Thunder(journey.TempleLevel);
+            journey.Remember(Feats.Id(Feat.Thor));
         }
-        journey.ValhallaUsed = true;
-        return true;
+        if (journey.TempleLevel == MaxLevel && skills.Rank(Feat.CheatDeath) == 0)
+        {
+            skills.Learn(Feat.CheatDeath);
+            journey.Remember(Feats.Id(Feat.CheatDeath));
+        }
     }
 
     internal static int Gold(int level) => DataBook.Int("temple.gold" + level, level switch

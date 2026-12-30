@@ -223,10 +223,17 @@ namespace Viking.Tests
             Train("Giant");
             for (int i = 0; i < 9; i++) Call(skills, "RecordKill");
             Call(Hero, "RefreshStatus");
-            Assert.IsNotNull(GameObject.Find("GiantProgress"));
+            var health = GameObject.Find("Learned-feat.Giant").transform;
+            var damage = GameObject.Find("Learned-feat.Hunger").transform;
+            Assert.AreEqual("1", TalentLabel(health, "Growth/Kills"));
+            Assert.AreEqual("1", TalentLabel(damage, "Growth/Kills"));
+            Assert.IsFalse(damage.Find("Remaining").gameObject.activeSelf);
             int max = (int)Read(Hero, "MaxHealth");
-            Assert.AreEqual(1, Read(skills, "UntilHeart"));
-            yield return Snapshot("giant-progress");
+            ExecuteEvents.Execute(damage.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
+            yield return Snapshot("growth-progress");
+            var hint = GameObject.Find("TalentPreview").transform;
+            StringAssert.Contains("1 враг", TalentLabel(hint, "Status"));
+            ExecuteEvents.Execute(damage.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
             Click("Meele attack");
             Tap(Cell(first));
             yield return Ready();
@@ -235,7 +242,9 @@ namespace Viking.Tests
             Assert.AreEqual(1, Read(skills, "HungerDamage"));
             Assert.AreEqual(max + 1, Read(Hero, "MaxHealth"));
             Assert.AreEqual(max + 1, Read(Hero, "XP"));
-            Assert.AreEqual(9, Read(skills, "UntilHeart"));
+            Assert.AreEqual("9", TalentLabel(health, "Growth/Kills"));
+            Assert.AreEqual("23", TalentLabel(damage, "Growth/Kills"));
+            yield return Snapshot("growth-after-swing");
         }
 
         private static void DropTwoShields(object near, object far)

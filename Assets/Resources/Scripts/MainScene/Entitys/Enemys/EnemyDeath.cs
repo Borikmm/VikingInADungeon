@@ -45,7 +45,7 @@ internal sealed class EnemyDeath
         var burst = new EnemyDeath(enemy);
         bool boss = enemy is DungeonBoss;
         bool magic = enemy is Mag;
-        BootStrap.MusicManager.PlaySound(boss || magic ? "Crumble" : "Bones");
+        BootStrap.MusicManager.PlaySound(boss ? "BossFall" : magic ? "Crumble" : "Bones");
         float duration = boss ? 0.74f : magic ? 0.60f : 0.48f;
         if (boss)
         {

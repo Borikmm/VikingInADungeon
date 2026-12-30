@@ -46,10 +46,11 @@ const Rewards = (() => {
       rarity:classes[tier-1],weight};
   }
 
-  function available(f, build, options) {
+  function available(f, build, gear, options) {
     const pool = [];
     for (const t of allTalents) {
       const {id,path,group} = t;
+      if (id === 'Thor' || id === 'CheatDeath' && !(gear.temple >= 3)) continue;
       if (path !== 'None' && path !== build.path) continue;
       const current = build.ranks.get(id) || 0;
       if (current >= t.ranks.length || build.blocker(t)) continue;
@@ -66,7 +67,7 @@ const Rewards = (() => {
     const {build, bonuses:b, gear, options, maxHp, missing} = state;
     const limits = Stats.limits(f);
     const count = 3 + Number(f>20 || !!options.bossReward) + Number(gear.temple>0);
-    const offers = [], ordinary = [], talents = available(f,build,options);
+    const offers = [], ordinary = [], talents = available(f,build,gear,options);
     const card = id => regular(id,b);
     if (f > 100) {
       offers.push(card('edge'),card('heart'));
@@ -81,21 +82,35 @@ const Rewards = (() => {
     if (b.armor < maxHp) ordinary.push(card('ward'));
     ordinary.push(card('dash'),card('strike'));
 
-    const slots = count - offers.length;
-    for (const old of rejected) {
-      if (talents.length + ordinary.length <= slots) break;
-      const pool = old.kind === 'talent' ? talents : ordinary;
-      const index = pool.findIndex(c => c.id === old.id);
-      if (index >= 0) pool.splice(index,1);
-    }
-    for (let i=0; i<slots; i++) {
-      const guaranteed = f%5 === 0 && i < 3;
-      const talent = talents.length && (!ordinary.length || guaranteed || rng()*100 < values['draw.talent']);
-      const pool = talent ? talents : ordinary;
-      if (!pool.length) break;
+    // У каждого обязательного места свой круг замен. Единственный эпик может вернуться.
+    const previous = rejected.length ? new Set(rejected.map(c=>c.id)) : null;
+    const fresh = pool => previous ? pool.filter(c=>!previous.has(c.id)) : pool;
+    function draw(pool) {
       const drawn = pick(pool,c=>c.weight,rng);
       offers.push(drawn);
-      pool.splice(pool.indexOf(drawn),1);
+      const source = drawn.kind === 'talent' ? talents : ordinary;
+      source.splice(source.indexOf(drawn),1);
+    }
+    if (gear.temple >= 5 && offers.length < count) {
+      const epic = [...talents,...ordinary].filter(c=>c.rarity === classes[3]);
+      const choices = fresh(epic);
+      if (epic.length) draw(choices.length ? choices : epic);
+    }
+    if (f%5 === 0) {
+      let needed = 3 - offers.filter(c=>c.kind === 'talent').length;
+      while (needed-- > 0 && offers.length < count && talents.length) {
+        const choices = fresh(talents);
+        draw(choices.length ? choices : talents);
+      }
+    }
+    while (offers.length < count && (talents.length || ordinary.length)) {
+      let skills = fresh(talents), other = fresh(ordinary);
+      if (!skills.length && !other.length) {
+        skills = talents;
+        other = ordinary;
+      }
+      const talent = skills.length && (!other.length || rng()*100 < values['draw.talent']);
+      draw(talent ? skills : other);
     }
     if (offers.length < count) offers.push(card('gold'));
     if (offers.length < count) offers.push(card('power'));
@@ -140,6 +155,8 @@ const Rewards = (() => {
     const gear = options.gear || {};
     const draw = random('draw:'+seed), decide = random('pick:'+seed), wounds = random('hurt:'+seed);
     const build = buildState(), history = [], firstTaken = {};
+    const starting = Stats.gifts(gear.temple);
+    for (const [id,n] of Object.entries(starting)) build.set(id,n);
     const bonuses = {edge:0,heart:0,armor:0,roger:0,ward:0,strike:0,dash:0,power:0};
     const kills = {Giant:0,Hunger:0};
     const state = {build,gear,options,bonuses,kills,missing:0};
@@ -152,7 +169,9 @@ const Rewards = (() => {
       if (rows>=page.start && rows<page.start+page.size) history.push(row);
       rows++;
     }
-    let rerollFloor = null;
+    const rerollLimit = gear.temple >= 5 ? values['temple.rerolls5'] :
+      gear.temple >= 2 ? values['temple.rerolls2'] : 0;
+    const rerolls = [];
     for (let f=1; f<floor; f++) {
       if (page && f%4096===0) yield f;
       const enemies = Floors.enemyCount(f);
@@ -177,18 +196,17 @@ const Rewards = (() => {
         continue;
       }
       let {offers,alternatives} = deal(f,state,draw);
-      let rejected;
+      const redraws = [];
       const score = c => preference(c,state,f);
-      // При храме II один раз ищем усиление пути, если после выбора класса
-      // нет ни его таланта, ни постоянного усиления героя, ни срочного лечения.
-      if (gear.temple >= 2 && f>4 && !rerollFloor && alternatives && offers.every(c=>score(c)<=5)) {
-        rejected = offers;
-        offers = deal(f,state,draw,rejected).offers;
-        rerollFloor = f;
+      // Тратим переброс, когда нет таланта пути, постоянного усиления или срочного лечения.
+      while (f>4 && rerolls.length < rerollLimit && alternatives && offers.every(c=>score(c)<=5)) {
+        redraws.push(offers);
+        rerolls.push(f);
+        ({offers,alternatives} = deal(f,state,draw,offers));
       }
       const chosen = pick(offers,score,decide);
       const {id,rank} = chosen;
-      record({floor:f,...chosen,offers,rejected,missing:state.missing,maxHp:state.maxHp});
+      record({floor:f,...chosen,offers,redraws,missing:state.missing,maxHp:state.maxHp});
       if (chosen.kind === 'talent') {
         if (!build.set(id,rank)) throw new Error('Нельзя взять талант '+id+' на этаже '+f);
         firstTaken[id] ??= f;
@@ -198,7 +216,7 @@ const Rewards = (() => {
       state.missing = Math.max(0,state.missing - recovery(f,health(state)));
     }
     return {floor,seed,path:build.path,ranks:Object.fromEntries(build.ranks),kills,bonuses,...(page?{progress,rows}:{}),
-      history,firstTaken,rerollFloor,count:normalCount,normalCount};
+      history,firstTaken,starting,rerolls,rerollLimit,count:normalCount,normalCount};
   }
 
   function generate(floor,seed,options){
@@ -211,6 +229,7 @@ const Rewards = (() => {
   // Порядок важен. «Раскол», взятый до выбора Метателя, остаётся в сборке.
   function apply(result, build) {
     build.reset();
+    for (const [id,n] of Object.entries(result.starting)) build.set(id,n);
     for (const row of result.progress||result.history) {
       if (row.kind === 'path') build.choose(row.id);
       if (row.kind === 'talent' && !build.set(row.id,row.rank)) {
@@ -220,5 +239,5 @@ const Rewards = (() => {
     return build;
   }
 
-  return {count,generate,iterate,apply};
+  return {count,generate,iterate,apply,deal};
 })();

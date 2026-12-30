@@ -28,8 +28,9 @@ internal static class TacticsLesson
         var skull = GuideIllustration.Picture(board, "Skull", DeathArt.Skull, enemy, 54);
         skull.GetComponent<Image>().useSpriteMesh = true;
         var bone = GuideIllustration.Picture(board, "Bone", DeathArt.Bone, enemy, 49);
-        var hand = hero + new Vector2(67, 8);
-        var axe = GuideIllustration.Picture(board, "ThrownAxe", SagaArt.Item(3), hand, 92);
+        var grip = GuideIllustration.Palm(HeroPath.None, 154) + GuideIllustration.Handle(92);
+        var launch = hero + grip + Vector2.right * (17 * (2.56f - 2.42f) / .21f);
+        var axe = GuideIllustration.Picture(board, "ThrownAxe", SagaArt.Item(3), hero + grip, 92);
         var hit = GuideIllustration.Picture(board, "Impact", DeathArt.Spark, enemy, 172);
         var select = new Vector2(-302, 0);
         var button = SagaHud.Image(board, "ThrowButton", SagaArt.Plate(2)).rectTransform;
@@ -60,7 +61,7 @@ internal static class TacticsLesson
             fighter.anchoredPosition = hero + Vector2.right * (17 * lean);
             float flight = Phase(2.56f, .57f);
             float fall = Phase(3.13f, .36f);
-            axe.anchoredPosition = Vector2.Lerp(hand, enemy, flight) +
+            axe.anchoredPosition = Vector2.Lerp(flight == 0 ? fighter.anchoredPosition + grip : launch, enemy, flight) +
                 Vector2.up * (239 * flight * (1 - flight) - 53 * fall);
             axe.localRotation = Quaternion.Euler(0, 0, -720 * flight - 31 * fall);
             float flash = Phase(3.05f, .4f);

@@ -10,7 +10,7 @@ public enum Feat
     Chase, Disarm, Thorns, Dent, Skin, Chime,
     Crowd, Grit, Press, Overflow, Pin, Rest,
     Chips, Bounce, Push, Barrel, ReturnHit, Hook,
-    Giant, Hunger, Lure, Call
+    Giant, Hunger, Lure, Call, CheatDeath, Thor
 }
 
 [Serializable]
@@ -19,6 +19,8 @@ public sealed class RunSkills
     public int[] Ranks = new int[Feats.All.Length];
     public int GiantKills, HungerKills;
     public int GiantHealth, HungerDamage;
+    public int ThorLeft, RescueFloor;
+    public bool Rescued;
     [NonSerialized] private int[] _spent;
     [NonSerialized] internal bool Charged;
     [NonSerialized] internal int GritPower;
@@ -57,6 +59,9 @@ public sealed class RunSkills
         var copy = new RunSkills
         {
             GiantKills = GiantKills,
+            ThorLeft = ThorLeft,
+            RescueFloor = RescueFloor,
+            Rescued = Rescued,
             HungerKills = HungerKills,
             GiantHealth = GiantHealth,
             HungerDamage = HungerDamage
@@ -117,6 +122,17 @@ public sealed class RunSkills
         RefreshGrowth();
     }
 
+    // The rank at the time of rescue sets the deadline. Learning a new rank never moves it.
+    internal int Rescue(int floor, int maximum)
+    {
+        int rank = Rank(Feat.CheatDeath);
+        if (rank == 0 || floor < RescueFloor || Rescued) return 0;
+        RescueFloor = floor + Temple.Cooldown(rank);
+        Rescued = true;
+        int power = Power(Feat.CheatDeath);
+        return Math.Min(maximum, rank == 1 ? power : (int)((maximum * (long)power + 99) / 100));
+    }
+
     private void RefreshGrowth()
     {
         // A rank change uses the entire count since acquisition, even if a lower rank was capped.
@@ -132,15 +148,14 @@ public sealed class RunSkills
         return (int)Math.Min(earned, Feats.Cap(feat, rank));
     }
 
-    internal int UntilHeart
+    internal int UntilGrowth(Feat feat)
     {
-        get
-        {
-            int rank = Rank(Feat.Giant);
-            if (rank == 0 || GiantHealth >= Feats.Cap(Feat.Giant, rank)) return 0;
-            int next = GiantHealth / Power(Feat.Giant) + 1;
-            return Math.Max(1, next * Feats.Step(Feat.Giant, rank) - GiantKills);
-        }
+        int rank = Rank(feat);
+        if (rank == 0 || feat is not (Feat.Giant or Feat.Hunger)) return 0;
+        int earned = feat == Feat.Giant ? GiantHealth : HungerDamage;
+        if (earned >= Feats.Cap(feat, rank)) return 0;
+        int kills = feat == Feat.Giant ? GiantKills : HungerKills;
+        return Math.Max(1, (earned / Power(feat) + 1) * Feats.Step(feat, rank) - kills);
     }
 
     public int Power(Feat feat) => Rank(feat) == 0 ? 0 : Feats.Power(feat, Rank(feat));
@@ -151,6 +166,8 @@ public sealed class RunSkills
         {
             return 0;
         }
+        if (feat == Feat.Thor && ThorLeft <= 0) return 0;
+        if (feat == Feat.CheatDeath && RescueFloor > Campaign.CurrentFloor) return 0;
         int uses = Feats.Uses(feat, rank);
         return uses == 0 ? int.MaxValue : Math.Max(0, uses - (_spent?[(int)feat] ?? 0));
     }
@@ -167,12 +184,14 @@ public sealed class RunSkills
         {
             _spent ??= new int[Feats.All.Length];
             _spent[(int)feat]++;
+            if (feat == Feat.Thor) ThorLeft--;
         }
         return true;
     }
 
     internal void OnFloor()
     {
+        Rescued = false;
         _spent = null;
         GritPower = 0;
         Killed = Charged = Covered = HasRune = BonusStep = false;

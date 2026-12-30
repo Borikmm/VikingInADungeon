@@ -127,6 +127,10 @@ body.in-lab .field,body.in-lab aside,body.in-lab #reset,[hidden]{display:none!im
 .scene-head>div{display:flex;align-items:baseline;gap:14px}
 .scene-head{position:relative;z-index:2}
 .window{min-height:0;flex:1;display:grid;place-items:center;container-type:size;margin:6px 0}
+.scene:has(.arena-gate){--hall:url("../../Assets/Resources/Saga/GateHall.png")}
+.scene:has(.arena-ship){--hall:url("../../Assets/Resources/Saga/IceShip.png")}
+.scene:has(.arena-gate,.arena-ship){background:linear-gradient(180deg,#061522e6,#051b311f 28%,#051b3140 73%,#091424ed),var(--hall) center/cover}
+#board .snow-boulder{position:absolute;inset:0;display:grid;place-items:center;color:#e6fcff;font:normal 6cqw/1 "Segoe UI Symbol",sans-serif;text-shadow:0 2px 3px #183e64,0 0 8px #15cdff;-webkit-text-stroke:.12cqw #226391;pointer-events:none}
 #board{position:relative;width:min(100cqw,110.22cqh);aspect-ratio:852/773;container-type:inline-size;isolation:isolate;filter:drop-shadow(0 6px 5px #020906a3)}
 .hex{position:absolute;width:11.85%;aspect-ratio:1.15;display:block;transform:translate(-50%,-50%);pointer-events:none;--hex:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
 .tile,.tint,.hex .figure,#board .deco{position:absolute;inset:0;pointer-events:none}

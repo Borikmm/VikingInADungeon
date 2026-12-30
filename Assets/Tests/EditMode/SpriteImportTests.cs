@@ -27,6 +27,17 @@ namespace VikingInADungeon.Tests
             Assert.GreaterOrEqual(shader.FindPropertyIndex("_DetailBias"), 0);
         }
 
+        [Test]
+        public void BothBossArenasHaveAnimatedBackgrounds()
+        {
+            var shader = Resources.Load<Shader>("Shaders/Arena");
+            Assert.IsNotNull(shader);
+            Assert.IsFalse(ShaderUtil.ShaderHasError(shader));
+            Assert.GreaterOrEqual(shader.FindPropertyIndex("_Phase"), 0);
+            foreach (string sheet in new[] { "GateHall", "IceShip", "BossDecor" })
+                Assert.IsNotNull(Resources.Load<Texture2D>("Saga/" + sheet), sheet);
+        }
+
         [TestCase("Saga/BattleHud.png", FilterMode.Bilinear)]
         [TestCase("Saga/Talents.png", FilterMode.Bilinear)]
         [TestCase("Saga/Menu.png", FilterMode.Bilinear)]

@@ -164,16 +164,16 @@ public class PlayerViking : Player
         // A path may be chosen while the axe is still on the last enemy's tile.
         if (Model.IsHaveWeapon && _vikingUIManager.WeaponNow)
         {
-            PlaceAxeInHand(_vikingUIManager.WeaponNow.transform);
+            PlaceAxeInHand(_vikingUIManager.WeaponNow);
         }
     }
 
-    private void PlaceAxeInHand(Transform axe)
+    private void PlaceAxeInHand(SpriteRenderer axe)
     {
         var offset = IsTutor ? SagaArt.AxeOffset(Build.Path)
             : HubArt.AxeOffset(Build.Path, Expedition.Skin?.Tier ?? 0);
-        axe.position = transform.position + offset;
-        axe.rotation = Quaternion.identity;
+        axe.sortingOrder = SagaArt.VikingOrder - 1;
+        axe.transform.SetPositionAndRotation(transform.position + offset, HubArt.HeldAngle);
     }
 
     public void SetAxe(AxeThrow axe)
@@ -189,7 +189,7 @@ public class PlayerViking : Player
         var renderer = axe.GetComponent<SpriteRenderer>();
         renderer.enabled = true;
         axe.transform.SetParent(transform);
-        PlaceAxeInHand(axe.transform);
+        PlaceAxeInHand(renderer);
         _vikingUIManager.SetImageWeapon(renderer);
     }
 

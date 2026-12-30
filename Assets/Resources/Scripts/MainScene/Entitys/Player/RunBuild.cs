@@ -164,6 +164,7 @@ public sealed partial class RunBuild
     // Only completed rounds count. This happens after the last enemy has resolved its hit.
     public void EndTurn()
     {
+        Skills.Rescued = false;
         if (ProtectedTurns > 0)
         {
             ProtectedTurns--;
@@ -440,7 +441,7 @@ public sealed partial class RunBuild
         Prevented = 0;
         BrokeWard = false;
         Incoming = Math.Max(0, damage);
-        if (damage <= 0 || ProtectedTurns > 0)
+        if (damage <= 0 || ProtectedTurns > 0 || Skills.Rescued)
         {
             return 0;
         }

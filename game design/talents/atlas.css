@@ -93,6 +93,7 @@ aside{position:relative;flex:none;width:clamp(314px,25.3vw,407px);background:rad
 #inside{min-height:100%;display:flex;flex-direction:column;align-items:stretch;padding:clamp(18px,3.8vh,44px) clamp(22px,2.1vw,38px) clamp(19px,3.7vh,46px);text-align:center}
 .category{display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;text-transform:uppercase;letter-spacing:1.55px;color:var(--gold)}
 .category:before,.category:after{flex:1;max-width:85px}
+.to-growth{position:absolute;left:15%;bottom:0;width:70%;border:1px solid #e8ba6e;border-radius:6px;background:#28171b;color:#ffdd85;font:900 15px/18px system-ui;text-align:center;z-index:2}
 .halo{display:grid;place-items:center;position:relative;height:clamp(116px,20vh,204px);margin:7px 0;isolation:isolate}
 .halo:before{content:"";position:absolute;inset:-12% 0;z-index:-1;background:repeating-conic-gradient(rgb(var(--accent)/.27) 0deg,transparent 3deg,transparent 10deg),radial-gradient(closest-side,rgb(var(--accent)/.48),transparent);mask:radial-gradient(ellipse closest-side,#fff 10%,transparent)}
 .halo .coin{width:clamp(82px,13.4vh,128px);height:auto;aspect-ratio:1}

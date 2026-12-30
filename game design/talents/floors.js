@@ -21,7 +21,6 @@ const Floors = (() => {
     ['chain','Люстра','С '+t['ach.FieldChandelier.floor']+'-го этажа. Цепь и область падения.'],
     ['forge','Кузница','После квеста «Искры летят» с '+events.forge[0]+'-го этажа.'],
     ['rare','Редкие враги','С '+t['rare.first']+'-го этажа. До '+t['rare.max']+' за волну.'],
-    ['keeper','Хранитель','Дар храма IV. Каждый 5-й этаж без босса. Может сделать врага редким даже при отключённой случайной редкости.',false],
     ['bjorn','Бьёрн','Встреча с викингом в окружении четырёх врагов.'],
     ['prisoner','Пленный лучник','Встреча с пленником и цепным псом.'],
     ['roger','Роджер','При встрече без кости Роджер сражается против героя.'],
@@ -124,7 +123,7 @@ const Floors = (() => {
       hp += floor>100 ? Math.max(0,row[10]-2)+Math.floor((floor-101)/3) : row[10];
       damage += floor>100 ? Math.max(0,row[11]-2)+Math.floor((floor-101)/20) : row[11];
     }
-    const unit = {name:names[key],type,rank,hp,damage,rare:false,keeper:false};
+    const unit = {name:names[key],type,rank,hp,damage,rare:false};
     if (type === 'boss') {
       unit.phase = Object.fromEntries(['shield','fury','armor','tankDamage','killerDamage','throw']
         .map(field => [field,t[key+'.'+field]]));
@@ -138,7 +137,6 @@ const Floors = (() => {
   }
 
   function promote(unit) {
-    if (unit.rare) return;
     unit.rare = true;
     unit.hp += t['rare.health'];
     if (unit.type === 'killer') unit.steps += t['rare.extraStep'];
@@ -250,7 +248,7 @@ const Floors = (() => {
   }
 
   function spawnWave({floor,options:o,enemies,free,spawn,grid,rng}) {
-    const rare = [];
+    let rare = 0;
     for (const {type,rank} of roster(floor)) {
       const ranged = type==='archer' || type==='mage';
       const candidates = [...free].filter(i => fromStart[i]>=(ranged ? 4 : 3));
@@ -260,17 +258,11 @@ const Floors = (() => {
         ? candidates.filter(i => fromStart[i]===nearest) : distant;
       if (!pool.length) throw new Error('Волна не помещается на поле.');
       const unit = enemy(floor,type,rank);
-      if (o.rare && floor>=t['rare.first'] && rare.length<t['rare.max'] && rng(100)<t['rare.chance']) {
+      if (o.rare && floor>=t['rare.first'] && rare<t['rare.max'] && rng(100)<t['rare.chance']) {
         promote(unit);
-        rare.push(unit);
+        rare++;
       }
       spawn(pick(pool,grid),unit);
-    }
-    if (o.keeper && !o.fresh && floor%5===0) {
-      const pool = rare.length ? rare : enemies.filter(e => !['hound','roger'].includes(e.type));
-      const keeper = pick(pool,rng);
-      promote(keeper);
-      keeper.keeper = true;
     }
   }
 
@@ -427,7 +419,13 @@ const Floors = (() => {
     const board = {floor,options,gear,grid,loot,rng,exit,free,blocked,danger,enemies,objects,decor,place,spawn};
     const boss = !!bosses[floor];
     let meeting = null;
-    if (boss) spawn(4*width+5,enemy(floor,'boss',0));
+    if (boss) {
+      spawn(4*width+5,enemy(floor,'boss',0));
+      // Пока это декор. Будущая механика Снежного ярла будет создавать глыбы во время боя.
+      if (floor===50 && options.decor) {
+        for (const [x,y] of [[2,1],[3,3],[7,5],[8,2]]) decor.push({x,y,snow:true});
+      }
+    }
     else {
       chasm(board);
       meeting = encounter(board);

@@ -70,6 +70,16 @@ def extra_sheet(data, drop=None):
 
 
 class BookTest(unittest.TestCase):
+    def test_shared_rarity_cache_is_scoped_to_its_column_and_rows(self):
+        groups = {}
+        first = ET.fromstring('<f t="shared" si="0" ref="G2:G33">CHOOSE(F2,"A","B")</f>')
+        rest = ET.fromstring('<f t="shared" si="0"/>')
+        self.assertEqual(xlsx._shared_quality("G2", first, groups), first.text)
+        self.assertEqual(xlsx._shared_quality("G33", rest, groups), 'CHOOSE(F33,"A","B")')
+        for addr in ("G34", "G1", "D3"):
+            self.assertEqual(xlsx._shared_quality(addr, rest, groups), "")
+        self.assertEqual(xlsx._shared_quality("G3", rest, {}), "")
+
     def test_exact_filename_for_different_path_lengths(self):
         for size in range(1, 17):
             path = self.root / ("Проверка " + "я"*size + ".xlsx")

@@ -13,18 +13,93 @@ namespace Viking.Tests
         [UnityTest]
         public IEnumerator StarterAxesFollowTheHandWhenChoosingAPath()
         {
-            foreach (string path in new[] { "Berserker", "Thrower" })
+            foreach (string path in new[] { "Berserker", "Guardian", "Thrower" })
             {
                 yield return LoadDamageHero("{}", false);
-                var axe = Hero.GetComponentsInChildren<SpriteRenderer>()
-                    .Single(view => view.enabled && view.sprite && view.sprite.name == "Arsenal0");
-                Assert.Less(Vector2.Distance(axe.transform.position - Hero.transform.position,
-                    new Vector2(.435f, .35f)), .015f);
+                CheckStarterGrip("None");
                 Call(Hero, "ChoosePath", System.Enum.Parse(GameType("HeroPath"), path));
                 yield return null;
-                var hand = path == "Berserker" ? new Vector2(.39f, .32f) : new Vector2(.46f, .37f);
-                Assert.Less(Vector2.Distance(axe.transform.position - Hero.transform.position, hand), .015f, path);
+                CheckStarterGrip(path);
                 yield return Snapshot("grip-" + path);
+            }
+        }
+
+        private static void CheckStarterGrip(string path)
+        {
+            var body = Hero.transform.Find("Saga").GetComponent<SpriteRenderer>();
+            var axe = Hero.GetComponentsInChildren<SpriteRenderer>()
+                .Single(view => view.enabled && view.sprite && view.sprite.name == "Arsenal0");
+            Assert.Less(axe.sortingOrder, body.sortingOrder, "Fingers in front of handle");
+            var grip = axe.transform.TransformPoint(Vector3.down * (.21f * axe.sprite.bounds.size.y));
+            // Fist centres in original top-left pixels relative to the body frame.
+            Vector2 point = path switch
+            {
+                "Berserker" => new Vector2(339, 272) / new Vector2(387, 503),
+                "Guardian" => new Vector2(393, 253) / new Vector2(440, 478),
+                "Thrower" => new Vector2(379, 222) / new Vector2(424, 457),
+                _ => new Vector2(348, 238) / new Vector2(397, 468)
+            };
+            var fist = body.transform.TransformPoint((point - Vector2.one * .5f) * new Vector2(1, -1)
+                * (Vector2)body.sprite.bounds.size);
+            Assert.Less(Vector2.Distance(grip, fist), .012f, path);
+        }
+
+        private static RectTransform OutfitSheet()
+        {
+            var sheet = new GameObject("Outfits", typeof(RectTransform), typeof(Image));
+            var area = (RectTransform)sheet.transform;
+            area.SetParent(GameObject.Find("Canvas").transform, false);
+            area.sizeDelta = new Vector2(1920, 1080);
+            sheet.GetComponent<Image>().color = new Color32(179, 194, 191, 255);
+            return area;
+        }
+
+        private static RectTransform SheetImage(RectTransform parent, Sprite sprite, Vector2 at, Vector2 size)
+        {
+            var image = new GameObject(sprite.name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            image.transform.SetParent(parent, false);
+            image.sprite = sprite;
+            image.useSpriteMesh = true;
+            image.rectTransform.sizeDelta = size;
+            image.rectTransform.anchoredPosition = at;
+            return image.rectTransform;
+        }
+
+        private static void ShowAxe(RectTransform area, object path, int tier, Sprite body, Vector2 at, float height)
+        {
+            var art = GameType("HubArt");
+            var axe = (Sprite)art.GetMethod("Weapon").Invoke(null, new object[] { tier, false });
+            float foot = (float)art.GetMethod("FootX").Invoke(null, new[] { path, false, tier });
+            var offset = (Vector3)art.GetMethod("AxeOffset").Invoke(null, new[] { path, tier });
+            var shift = new Vector2((.5f - foot) * body.rect.width / body.rect.height, .22f / 1.2f);
+            Vector2 delta = ((Vector2)offset / 1.2f - shift) * height;
+            var view = SheetImage(area, axe, at + delta, new Vector2(.53f, .69f) * (height / 1.2f));
+            view.localRotation = (Quaternion)art.GetField("HeldAngle",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null);
+            var grip = delta + (Vector2)(view.localRotation * Vector3.down) * (.21f * view.sizeDelta.y);
+            Assert.That(grip.x / height, Is.InRange(.26f, .46f), body.name);
+            Assert.That(grip.y / height, Is.InRange(-.08f, .08f), body.name);
+        }
+
+        [UnityTest]
+        public IEnumerator EveryVikingOutfitHoldsTheAxeInsideThePalm()
+        {
+            yield return LoadDamageHero("{}", false);
+            string[] paths = { "None", "Berserker", "Guardian", "Thrower" };
+            for (int page = 0; page < 3; page++)
+            {
+                var area = OutfitSheet();
+                for (int i = 0; i < 8; i++)
+                {
+                    int tier = page * 2 + i / 4;
+                    var path = System.Enum.Parse(GameType("HeroPath"), paths[i % 4]);
+                    var body = (Sprite)GameType("HubArt").GetMethod("Hero").Invoke(null, new[] { path, false, tier });
+                    var at = new Vector2(i % 4 * 466 - 725, 252 - i / 4 * 508);
+                    ShowAxe(area, path, tier, body, at, 375);
+                    SheetImage(area, body, at, new Vector2(375 * body.rect.width / body.rect.height, 375));
+                }
+                yield return Snapshot("grip-outfits-" + page);
+                Object.Destroy(area.gameObject);
             }
         }
 

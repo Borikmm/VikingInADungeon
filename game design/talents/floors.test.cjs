@@ -72,10 +72,13 @@ test('Основные волны, накопленные победы, приб
   assert.equal(killsBefore(9000101),825+94000000);
 });
 
-test('Боссы занимают центр пустой арены, без обычной волны, Хранителя и встреч',()=>{
+test('Боссы занимают центр арены без обычной волны и встреч',()=>{
   for (const [f,hp,damage,shield,fury,armor] of [[20,40,1,26,13,2],[50,86,2,59,30,4],[100,155,3,104,52,3]]) {
-    const m = generate(f,77,{keeper:true});
-    assert.ok(m.boss && !m.objects.length && !m.decor.length && !m.meeting);
+    const m = generate(f,77);
+    assert.ok(m.boss && !m.objects.length && !m.meeting);
+    assert.deepEqual(Array.from(m.decor,o=>[o.x,o.y,o.snow]), f===50 ?
+      [[2,1,true],[3,3,true],[7,5,true],[8,2,true]] : []);
+    assert.equal(generate(f,77,{decor:false}).decor.length,0);
     assert.equal(m.enemies.length,1);
     const [b] = m.enemies;
     assert.deepEqual([b.type,b.x,b.y,b.hp,b.damage,b.rare],['boss',5,4,hp,damage,false]);
@@ -112,7 +115,7 @@ test('На 960 полях нет пересечений и изолирован�
   const observed = new Set();
   for (const seed of range(8)) for (let f=1;f<=120;f++) {
     const gear = {ally:['','archer','bjorn','roger'][seed%4],allyLevel:seed%5+1};
-    const m = generate(f,seed,{bone:seed>=4,keeper:seed%2===1},gear);
+    const m = generate(f,seed,{bone:seed>=4},gear);
     assert.deepEqual([m.width,m.height,m.player.x,m.player.y,m.exit.x%2,m.exit.y],[11,8,3,0,1,7]);
     const all = [m.player,m.exit,...m.enemies,...m.objects,...m.decor];
     if (m.ally) all.push(m.ally);
@@ -129,8 +132,7 @@ test('На 960 полях нет пересечений и изолирован�
     assert.ok(objects(m,'abyss').every(p=>distance(p,m.player)>1));
     assert.equal(m.enemies.filter(e=>!e.extra).length,enemyCount(f));
     const rare = m.enemies.filter(e=>e.rare);
-    assert.ok(rare.length<=2 && rare.every(e=>e.keeper || f>=21));
-    assert.equal(rare.filter(e=>e.keeper).length,Number(f%5===0 && seed%2===1));
+    assert.ok(rare.length<=2 && (!rare.length || f>=21));
     for (const [i,e] of m.enemies.entries()) {
       const near = i===0 && !['archer','mage'].includes(e.type);
       if (!e.extra) assert.ok(distance(e,m.player)>=(near?3:4));
@@ -156,9 +158,9 @@ test('На 960 полях нет пересечений и изолирован�
 
 test('Первая вылазка, обязательные находки, парные руны и отключение объектов',()=>{
   for (let f=1;f<=111;f++) {
-    const m = generate(f,41,{fresh:true,keeper:true},{ally:'roger'});
+    const m = generate(f,41,{fresh:true},{ally:'roger'});
     assert.equal(m.meeting,null);
-    assert.ok(!m.ally && !m.enemies.some(e=>e.keeper));
+    assert.ok(!m.ally);
     if (m.boss) continue;
     const count = type=>objects(m,type).length;
     assert.equal(count('horn'),0);
@@ -221,8 +223,9 @@ test('Призванный помощник берёт характеристи�
   }
   const roger = generate(44,13,{}, {ally:'roger',allyLevel:2,rogerUpgrades:3}).ally;
   assert.deepEqual([roger.hp,roger.damage],[5,5]);
-  const keeper = generate(5,1,{...off,keeper:true}).enemies.filter(e=>e.keeper);
-  assert.ok(keeper.length===1 && keeper[0].rare);
+  for (const f of [5,10,15,25,105]) {
+    assert.deepEqual(generate(f,1,{}, {temple:5}).enemies,generate(f,1).enemies);
+  }
 });
 
 test('Шесть типов редких противников сохраняют урон, получают два ОЗ и особое свойство',()=>{
@@ -231,7 +234,7 @@ test('Шесть типов редких противников сохраняю
   const types = new Set();
   for (let seed=1;seed<=150 && types.size<6;seed++) {
     const regular = generate(95,seed,off);
-    const promoted = generate(95,seed,{...off,rare:true,keeper:true});
+    const promoted = generate(95,seed,{...off,rare:true});
     for (const [i,e] of promoted.enemies.entries()) {
       const base = regular.enemies[i];
       assert.deepEqual([e.x,e.y,e.type,e.rank,e.damage],[base.x,base.y,base.type,base.rank,base.damage]);

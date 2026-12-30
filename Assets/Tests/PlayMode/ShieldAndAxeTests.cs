@@ -30,7 +30,8 @@ namespace Viking.Tests
             Assert.AreEqual(false, Read(box, "HasCrate"));
             Assert.IsNotNull(Read(box, "Pickup"));
             Assert.AreEqual(1, Read(build, "StrikeRunes"));
-            Assert.IsNotNull(box.GetComponentInChildren(GameType("AxeThrow")));
+            var thrown = box.GetComponentInChildren(GameType("AxeThrow")).GetComponent<SpriteRenderer>();
+            Assert.Greater(thrown.sortingOrder, Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sortingOrder);
             CheckDamage("Кулак", 1);
             yield return Snapshot("axe-and-rune");
             int drop = (int)Read(box, "Number");
@@ -38,7 +39,8 @@ namespace Viking.Tests
             build = Read(Hero, "Build");
             box = (Component)Call(Map, "GetCellWithNumber", drop);
             Assert.IsNotNull(Read(box, "Pickup"));
-            Assert.IsNotNull(box.GetComponentInChildren(GameType("AxeThrow")));
+            var restored = box.GetComponentInChildren(GameType("AxeThrow")).GetComponent<SpriteRenderer>();
+            Assert.Greater(restored.sortingOrder, Hero.transform.Find("Saga").GetComponent<SpriteRenderer>().sortingOrder);
             Assert.AreEqual(false, Read(Read(Hero, "Model"), "IsHaveWeapon"));
             CheckDamage("Кулак", 1);
             Tap(Cell(Hero));
@@ -48,6 +50,7 @@ namespace Viking.Tests
             Assert.IsNull(Read(box, "Pickup"));
             Assert.AreEqual(2, (int)Read(build, "StrikeRunes") + (int)Read(build, "ShieldRunes"));
             Assert.AreEqual(true, Read(Read(Hero, "Model"), "IsHaveWeapon"));
+            CheckStarterGrip("Thrower");
             CheckDamage("Удар", 3);
         }
 

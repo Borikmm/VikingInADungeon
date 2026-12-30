@@ -32,7 +32,7 @@ public static class HubArt
         },
         {
             new(7, 522, 456, 502), new(503, 522, 464, 502), new(1028, 522, 481, 502),
-            new(20, 14, 481, 498), new(501, 14, 468, 498), new(1004, 14, 480, 498)
+            new(20, 14, 459, 498), new(501, 14, 468, 498), new(1004, 14, 480, 498)
         }
     };
     private static readonly Rect[] Axes =
@@ -111,26 +111,39 @@ public static class HubArt
         };
     }
 
+    // Palm centres measured from the top left of each 1536 × 1024 sheet.
+    // Columns follow Figure: Viking, Berserker, Guardian, Thrower.
+    private static readonly Vector2[,] Palms =
+    {
+        { new(419, 283), new(911, 282), new(1430, 288), new(434, 775) },
+        { new(419, 283), new(911, 282), new(1430, 288), new(434, 775) },
+        { new(445, 244), new(926, 244), new(1469, 244), new(445, 745) },
+        { new(445, 244), new(926, 244), new(1469, 244), new(445, 745) },
+        { new(430, 243), new(924, 243), new(1440, 243), new(434, 745) },
+        { new(423, 242), new(924, 242), new(1469, 242), new(429, 746) }
+    };
+
+    internal static readonly Quaternion HeldAngle = Quaternion.Euler(0, 0, -12);
+
+    // Keep the handle (71% down the axe), rather than its pivot, inside the fist.
+    internal static Vector2 HeldCenter(Vector2 palm, float height) =>
+        palm + (Vector2)(HeldAngle * Vector3.up) * (.21f * height);
+
+    internal static Vector2 Palm(HeroPath path, int tier)
+    {
+        int i = Figure(path, false);
+        Rect frame = tier == 0 ? Trainee[i] : Outfits[tier - 1, i];
+        Vector2 point = Palms[tier, i];
+        point.y = 1024 - point.y;
+        return (point - frame.center) / frame.height;
+    }
+
     public static Vector3 AxeOffset(HeroPath path, int tier)
     {
-        // Calibrated to the empty hand at the right edge, with the grip below the axe head.
-        return (tier, path) switch
-        {
-            // Trainees.png: centre of the grip at x = 418, 909 and 433 respectively.
-            (0, HeroPath.Berserker) => new Vector3(.39f, .32f),
-            (0, HeroPath.Guardian) => new Vector3(.55f, .285f),
-            (0, HeroPath.Thrower) => new Vector3(.46f, .37f),
-            (0, _) => new Vector3(.435f, .35f),
-            (1, HeroPath.Berserker or HeroPath.Guardian) => new Vector3(.43f, .27f),
-            (1, HeroPath.Thrower) => new Vector3(.48f, .32f),
-            (1, _) => new Vector3(.47f, .30f),
-            (2, HeroPath.Guardian) => new Vector3(.47f, .34f),
-            (2 or 3, HeroPath.Thrower) => new Vector3(.40f, .38f),
-            (2 or 3, _) => new Vector3(.41f, .34f),
-            (4, _) => new Vector3(.38f, .34f),
-            (5, HeroPath.Berserker) => new Vector3(.47f, .34f),
-            _ => new Vector3(.48f, .34f)
-        };
+        int i = Figure(path, false);
+        Rect frame = tier == 0 ? Trainee[i] : Outfits[tier - 1, i];
+        float shift = (.5f - FootX(path, false, tier)) * frame.width / frame.height;
+        return HeldCenter((Palm(path, tier) + Vector2.right * shift) * 1.2f + Vector2.up * .22f, .69f);
     }
 
     public static Sprite Weapon(int tier, bool archer = false)

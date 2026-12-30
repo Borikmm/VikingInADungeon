@@ -29,9 +29,9 @@ class TalentBookTests(unittest.TestCase):
         ranks = self.data["ranks"]
         sheets = xlsx.load(self.book)[1]
         numbers = {k: f for k, f in self.fields.items() if isinstance(f["value"], int)}
-        self.assertEqual(len(numbers), 366)
-        self.assertEqual(len(ranks), 41)
-        self.assertEqual(sum(map(len, ranks.values())), 128)
+        self.assertEqual(len(numbers), 380)
+        self.assertEqual(len(ranks), 43)
+        self.assertEqual(sum(map(len, ranks.values())), 132)
         self.assertEqual(sum(f["sheet"] == "Новые таланты" for f in self.fields.values()), 37)
         self.assertEqual(len({(f["file"], f["sheet"], f["cell"]) for f in self.fields.values()}), len(self.fields))
         self.assertEqual({k for rows in ranks.values() for row in rows for k in row["fields"]}, set(self.fields))
@@ -52,6 +52,12 @@ class TalentBookTests(unittest.TestCase):
                 self.assertIn(f"berserker.{first}{i}", row["fields"])
                 self.assertIn(f"berserker.{second}{i}", row["fields"])
         self.assertNotIn("feat.Press.4.power", numbers)
+        for i, row in enumerate(ranks["CheatDeath"], 1):
+            self.assertIn(f"feat.CheatDeath.cooldown{i}", row["fields"])
+            self.assertNotIn(f"feat.CheatDeath.{i}.uses", numbers)
+            self.assertEqual(numbers[f"feat.CheatDeath.{i}.power"]["max"], 100)
+        for key in ("temple.thor4", "temple.thor5", "feat.Thor.1.uses"):
+            self.assertIn(key, ranks["Thor"][0]["fields"])
         self.assertEqual(len(ranks["Overflow"]), 3)
         for i in range(1, 4):
             self.assertIn(f"feat.Grit.cap{i}", ranks["Grit"][i-1]["fields"])
@@ -84,7 +90,7 @@ class TalentBookTests(unittest.TestCase):
         labels = xlsx.load(self.texts)[1]
         sheets = xlsx.load(self.book)[1]
         strings = {k: f for k, f in self.fields.items() if isinstance(f["value"], str)}
-        self.assertEqual(Counter(f["kind"] for f in strings.values()), {"name": 41, "effect": 40, "template": 128})
+        self.assertEqual(Counter(f["kind"] for f in strings.values()), {"name": 43, "effect": 42, "template": 132})
         for key, field in strings.items():
             self.assertRegex(key, r"^[A-Za-z0-9._-]+$")
             sheet, addr = field["sheet"], field["cell"]

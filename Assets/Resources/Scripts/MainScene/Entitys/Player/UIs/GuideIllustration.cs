@@ -81,8 +81,8 @@ internal static class GuideIllustration
             return;
         }
 
-        Vector2 hand = (Vector2)SagaArt.AxeOffset(path) * 134;
-        var weapon = Picture(fighter, "Weapon", SagaArt.Item(3), hand - Vector2.up * 29, 87);
+        Vector2 hand = Palm(path, 169);
+        var weapon = Picture(fighter, "Weapon", SagaArt.Item(3), hand + Handle(87), 87);
         if (path == HeroPath.Guardian)
         {
             Guard(board, fighter, foe, drop, second);
@@ -117,7 +117,7 @@ internal static class GuideIllustration
                 float swing = Phase(t, .32f, .27f) - 2 * stroke + Phase(t, 1.1f, .38f);
                 fighter.anchoredPosition = stance + Vector2.right * (44 * lean);
                 weapon.localRotation = Quaternion.Euler(0, 0, 59 * swing);
-                weapon.anchoredPosition = hand + Vector2.up * (53 * swing - 29);
+                weapon.anchoredPosition = hand + (Vector2)(weapon.localRotation * Handle(87));
                 flash.localScale = Vector3.one * (Phase(t, .86f, .12f) - Phase(t, 1.02f, .28f));
                 foe.localScale = Vector3.one * (1 - Phase(t, .93f, .21f) + Phase(t, 2.6f, .35f));
                 if (victim)
@@ -139,10 +139,7 @@ internal static class GuideIllustration
         var target = foe.GetComponent<Image>();
         body.useSpriteMesh = true;
         var armed = body.sprite;
-        var (bare, arm) = GuardianShield.Illustration;
-        var hand = Picture(fighter, "Arm", arm, Vector2.zero, fighter.rect.height);
-        hand.GetComponent<Image>().preserveAspect = false;
-        hand.sizeDelta = new Vector2(fighter.rect.height * bare.rect.width / bare.rect.height, fighter.rect.height);
+        var bare = GuardianShield.Illustration;
         var disc = Picture(board, "Block", GuardianShield.Icon, drop, 88);
         disc.GetComponent<Image>().useSpriteMesh = true;
 
@@ -172,7 +169,6 @@ internal static class GuideIllustration
                 : Vector2.Lerp(stance, drop + Vector2.up * 29, travel);
             bool unarmed = counter || time >= .78f && time < 2.78f;
             body.sprite = unarmed ? bare : armed;
-            hand.gameObject.SetActive(unarmed);
             flash.anchoredPosition = counter && reply > 0 ? start : stance;
             flash.localScale = Vector3.one * (counter ? Mathf.Max(reply, hit) : hit);
             disc.gameObject.SetActive(!counter && unarmed);
@@ -291,9 +287,10 @@ internal static class GuideIllustration
         const float impactAngle = -70;
         const float groundAngle = -26;
         var stance = fighter.anchoredPosition;
-        var hand = hero + (Vector2)SagaArt.AxeOffset(HeroPath.Thrower) * 134 + Vector2.right * 9;
+        var palm = Palm(HeroPath.Thrower, 169);
+        var hand = stance + palm + Handle(87);
         var lunge = new Vector2(20, 7);
-        var launch = hand + lunge;
+        var launch = stance + lunge + (Vector2)(Quaternion.Euler(0, 0, -12) * palm) + Handle(87);
         var target = enemy.anchoredPosition;
         var impact = target - new Vector2(29, 0);
         var ground = target - new Vector2(3, 32);
@@ -331,8 +328,9 @@ internal static class GuideIllustration
             float turn;
             if (time < release)
             {
-                axe.anchoredPosition = hand + fighter.anchoredPosition - stance + Vector2.up * (17 * back);
                 turn = 32 * back;
+                axe.anchoredPosition = fighter.anchoredPosition + (Vector2)(fighter.localRotation * palm)
+                    + (Vector2)(Quaternion.Euler(0, 0, turn) * Handle(87));
             }
             else if (time < hit)
             {
@@ -382,6 +380,15 @@ internal static class GuideIllustration
 
     private static Vector2 Arc(Vector2 from, Vector2 to, float t, float height) =>
         Vector2.Lerp(from, to, t) + Vector2.up * (4 * height * t * (1 - t));
+
+    internal static Vector2 Palm(HeroPath path, float size)
+    {
+        var frame = SagaArt.Viking(path).rect;
+        return SagaArt.TutorialPalm(path) * (size * Mathf.Min(1, frame.height / frame.width));
+    }
+
+    // The single-bladed lesson axe in Objects has a diagonal handle.
+    internal static Vector2 Handle(float size) => new Vector2(.155f, .20f) * size;
 
     internal static RectTransform Picture(Transform parent, string name, Sprite art, Vector2 centre, float size)
     {

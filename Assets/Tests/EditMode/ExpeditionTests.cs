@@ -37,6 +37,37 @@ namespace Viking.Tests
             Pack.GetField("Gold").SetValue(_state, 5000);
         }
 
+        [TestCase("skin3", 5)]
+        [TestCase("skin4", 10)]
+        [TestCase("skin5", 20)]
+        [TestCase("axe3", 5)]
+        [TestCase("axe4", 10)]
+        [TestCase("axe5", 20)]
+        public void HighTierGearRequiresBothCurrenciesAndChargesOnlyOnce(string id, int gems)
+        {
+            var item = Item(id);
+            int price = (int)item.GetType().GetProperty("Price").GetValue(item);
+            Assert.AreEqual(gems, item.GetType().GetProperty("Gems").GetValue(item));
+            var journey = Value<object>("Journey");
+            var stones = journey.GetType().GetField("Gems");
+            var gold = Pack.GetField("Gold");
+            stones.SetValue(journey, gems - 1);
+            gold.SetValue(_state, price);
+            Assert.False(Apply<bool>("TryBuy", item, price));
+            Assert.AreEqual(price, Value<int>("Gold"));
+            stones.SetValue(journey, gems);
+            gold.SetValue(_state, price - 1);
+            Assert.False(Apply<bool>("TryBuy", item, price));
+            Assert.AreEqual(gems, stones.GetValue(journey));
+            Assert.IsEmpty(Value<List<string>>("Stock"));
+            gold.SetValue(_state, 2 * price);
+            stones.SetValue(journey, 2 * gems);
+            Assert.True(Apply<bool>("TryBuy", item, price));
+            Assert.False(Apply<bool>("TryBuy", item, price));
+            Assert.AreEqual(gems, stones.GetValue(journey));
+            Assert.AreEqual(price, Value<int>("Gold"));
+        }
+
         [Test]
         public void DefeatChargesWornGearAndLosesOnlyPackedSupplies()
         {
@@ -184,7 +215,7 @@ namespace Viking.Tests
             foreach (string key in new[] { "warrior.1.gold", "wave.19.count", "shop.bomb.price",
                 "HubTour.Plots", "HubTour.Depart", "Restart.Supplies", "Loot.WearAndBag",
                 "Voyage16.First", "Voyage16.Frost", "Voyage16.New", "Voyage16.Resume",
-                "Temple.Reroll", "Temple.Twin", "Temple.Saved", "Temple.Crown", "Temple.Stone",
+                "Temple.Reroll",
                 "Damage.Unarmed", "Loading.Caption",
                 "event.bjorn.weight", "event.forge.chance", "event.archer.limit", "event.roger.first",
                 "field.lampChance", "field.iceDamage", "ach.FieldForge.floor", "ach.FieldForge.0.tip",

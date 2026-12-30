@@ -37,6 +37,7 @@ public sealed class DataBook : ScriptableObject
             }
         }
         _data = next;
+        GameTextStyle.Load(_data);
 #if VIKING_COPY_EDITOR && UNITY_WEBGL && !UNITY_EDITOR
         LocalCopyEditor.Load(_data);
 #endif
@@ -69,7 +70,7 @@ public sealed class DataBook : ScriptableObject
         string format = Text(key, original.Format);
         try
         {
-            return string.Format(CultureInfo.CurrentCulture, format, original.GetArguments());
+            return GameTextStyle.Derive(format, string.Format(CultureInfo.CurrentCulture, format, original.GetArguments()));
         }
         catch (FormatException)
         {

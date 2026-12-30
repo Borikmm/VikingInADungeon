@@ -38,6 +38,9 @@
         if(typeof state[field]==='object')Object.assign(state[field],prev.state[field]);
         else if(typeof state[field]===typeof prev.state[field])state[field]=prev.state[field];
       }
+      state.objects=Object.fromEntries(Object.keys(state.objects).filter(k=>k==='fresh'||k in controlDefaults)
+        .map(k=>[k,state.objects[k]]));
+      if(!(state.find in controlDefaults))state.find='';
       restore(prev);
     }
   }catch{build.reset()}
@@ -126,8 +129,9 @@
   function identity(s,full=false){
     const g=state.gear;
     return `<div class="identity">${B.portrait(g.skin)}<div><h2>${pathLabel(build.path)}</h2>
-      <span>${talentCount(build.ranks.size)} · ${rankCount([...build.ranks.values()].reduce((a,b)=>a+b,0))}</span></div></div>
+      <span>${talentCount(Object.keys(s.ranks).length)} · ${rankCount(Object.values(s.ranks).reduce((a,b)=>a+b,0))}</span></div></div>
       ${indicators(s)}
+      ${statLines(s.details.filter(d=>d.name===byId.Thor?.name||d.name===byId.CheatDeath?.name).map(d=>[d.name,d.value]))}
       <div class="gearline">${B.axe(g.axe)} ${catalog.axes[g.axe].name} · ${catalog.skins[g.skin].name}</div>
       ${state.objects.fresh&&g.ally?'<p class="caution">На первом заходе спутник не призывается.</p>':''}
       ${s.maxBlocks?statLines([['Щит',s.blocks+' × '+s.blockPower],['Ответный удар',s.reflection]]):''}
@@ -143,7 +147,8 @@
     const shelf=(key,label,rows,visual,unit)=>`<section class="shelf"><h3>${label}</h3>
       <div class="shelfgrid">${rows.map(a=>`<button data-do="${key}:${a.id}" aria-pressed="${g[key]===a.id}"
       title="${esc(a.description||a.name)}${a.life?' · Прочность '+a.life:''}">${visual(a.id)}
-      <span>${a.name}</span><b>${a.bonus?'+'+a.bonus+' '+unit:'Базовый'}</b></button>`).join('')}</div></section>`;
+      <span>${a.name}</span><b>${a.bonus?'+'+a.bonus+' '+unit:'Базовый'}</b>
+      ${a.price?'<small>'+a.price+' зол.'+(a.gems?' + '+a.gems+' сам.':'')+'</small>':''}</button>`).join('')}</div></section>`;
     const slots=Array.from({length:g.slots},(_,i)=>`<div class="bagrow">${B.item(g.bag[i]||'slot')}
       ${select('bag.'+i,'Ячейка '+(i+1),[['','Пусто'],...catalog.items.map(x=>[x.id,x.name])],g.bag[i])}</div>`).join('');
     const levels=n=>Array.from({length:n},(_,i)=>[i+1,(i+1)+' ур.']);
@@ -236,7 +241,7 @@
       const code=1+(state.layout+i-1)%2147483647;
       const field=makeField(code);
       let found;
-      if(kind==='rare'||kind==='keeper')found=field.enemies.find(e=>e[kind]);
+      if(kind==='rare')found=field.enemies.find(e=>e.rare);
       else if(kind==='roger')found=[...field.objects,...field.enemies].find(o=>o.type===kind);
       else if(kind==='runes')found=field.objects.find(o=>o.type.startsWith('rune'));
       else if(kind==='pair')found=field.objects.find(o=>o.paired);
@@ -284,6 +289,8 @@
     return `<section class="history">
       <div class="section-top"><h2>Выбор игрока</h2>${button('history','К полю','soft','hex')}</div>
       <p>На входе на ${state.floor}-й этаж · ${amount(r.count,'награда','награды','наград')}${r.path?' и выбор пути':''}. Раскройте строку, чтобы увидеть всю раздачу.</p>
+      ${Object.keys(r.starting).length?'<p>Дары в начале вылазки · '+Object.keys(r.starting).map(id=>esc(byId[id].name)+' I').join(', ')+'</p>':''}
+      ${r.rerollLimit?'<p>Перебросы · '+r.rerolls.length+' из '+r.rerollLimit+'</p>':''}
       <div class="filters">${Object.entries({all:'Всё',talent:'Таланты',regular:'Обычные награды'}).map(([k,n])=>button('filter:'+k,n,k===historyFilter?'on':'')).join('')}</div>
       <div class="rows" data-scroll="history">
       ${(r.progress?rows:rows.slice(historyPage*perPage,(historyPage+1)*perPage)).map(row=>{
@@ -291,7 +298,7 @@
         return `<details class="record" data-folder="log${row.floor}" ${panelState['log'+row.floor]?'open':''}>
           <summary><span>Этаж ${row.floor}</span>${art}<b>${caption(row)}</b>
           <span class="reward" data-tier="${tier(row)}">${row.rarity||'Путь'}</span></summary>
-          <div>${row.rejected?.length?'<p>До переброса</p>'+row.rejected.map(offer).join(''):''}
+          <div>${(row.redraws||[]).map((cards,i)=>'<p>До переброса № '+(i+1)+'</p>'+cards.map(offer).join('')).join('')}
           <p>Варианты выбора</p>${row.offers.map(offer).join('')}</div></details>`;
       }).join('')||'<p>Нет выборов на этом этапе.</p>'}
       </div>
@@ -310,7 +317,7 @@
       ${sectionView==='history'&&previewRun?historyView():`<section class="scene ${zoomed?'big':''}">
         <div class="scene-head"><div><h2>Этаж ${f}</h2><span>${status} · врагов ${field.enemies.length}</span></div>
           ${button('expand',zoomed?'Свернуть':'Поле','soft','fit')}</div>
-        <div class="window"><div id="board">${B.draw(model,state.gear.skin,s,{...state.display,selected})}</div></div>
+        <div class="window ${f===20?'arena-gate':f===50?'arena-ship':''}"><div id="board">${B.draw(model,state.gear.skin,s,{...state.display,selected})}</div></div>
         <div id="inspect">${B.summary(model,s,selected)}</div>
       </section>`}
       <section class="rail right" data-scroll="report">
@@ -351,7 +358,8 @@
       state[root][prop]=numeric?Number(v):v;
     }else state[root]=v;
     if(prop==='slots')state.gear.bag.length=state.gear.slots;
-    if(prop==='temple')state.objects.keeper=state.gear.temple>=4;
+    if(root==='floor')state.conditions.cheatProtected=false;
+    if(prop==='thorSpent'&&!v)state.conditions.thorFloor=0;
     if(root==='conditions'&&v&&['full','injured'].includes(prop))state.conditions[prop==='full'?'injured':'full']=false;
     if(root==='bonuses'&&v&&['ward','dash','power','strike'].includes(prop)){
       for(const other of ['ward','dash','power','strike'])if(other!==prop)state.bonuses[other]=0;
@@ -395,10 +403,10 @@
         const {quests,temple}=state.gear;
         state.gear={...Stats.defaults(),quests,temple};break;
       }
-      case 'floor':state.floor=Number(k);selected='';break;
+      case 'floor':state.floor=Number(k);state.conditions.cheatProtected=false;selected='';break;
       case 'roll-field':state.layout=seed();selected='';sectionView='map';break;
       case 'roll-talents':state.roll=seed();break;
-      case 'vanilla':state.objects={...controlDefaults,fresh:state.objects.fresh,keeper:state.gear.temple>=4};selected='';break;
+      case 'vanilla':state.objects={...controlDefaults,fresh:state.objects.fresh};selected='';break;
       case 'clear-field':for(const id of Object.keys(controlDefaults))state.objects[id]=false;
         selected='';break;
       case 'expand':zoomed=!zoomed;break;

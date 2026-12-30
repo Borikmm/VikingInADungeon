@@ -25,7 +25,7 @@ internal sealed class TalentScene
         {
             Feat.Roll or Feat.Gather => power > 1 ? 4 : 3,
             Feat.Push => rank >= 3 ? 4 : 3,
-            Feat.Barrel or Feat.Chips or Feat.Bounce or Feat.Pin or Feat.ReturnHit or Feat.Hook => 4,
+            Feat.Barrel or Feat.Chips or Feat.Bounce or Feat.Pin or Feat.ReturnHit or Feat.Hook or Feat.Thor => 4,
             _ => path == HeroPath.Scout || feat == Feat.Chase ? 4 : 3
         };
         var scene = new TalentScene(board, length, path, rank, power, feat == Feat.Bounce);
@@ -75,7 +75,7 @@ internal sealed class TalentScene
         _animate = _ => _hero.anchoredPosition = At(0);
         if (!archer)
         {
-            var hand = (Vector2)SagaArt.AxeOffset(path) * 100 - Vector2.up * 20;
+            var hand = GuideIllustration.Palm(path, 129) + GuideIllustration.Handle(69);
             _axe = Picture(_hero, "Weapon", SagaArt.Item(3), hand, 69);
         }
     }
@@ -120,13 +120,14 @@ internal sealed class TalentScene
         };
     }
 
-    private void Command(int index, Vector2? target = null, bool push = false)
+    private void Command(int index, Vector2? target = null, Feat? skill = null)
     {
         var point = new Vector2(-325, 36);
         var button = SagaHud.Image(_board, "Command", SagaArt.Plate(index)).rectTransform;
         SagaHud.Place(button, .5f, .5f, 253, 112, point.x, point.y);
-        Picture(button, "Icon", push ? FieldArt.Push : SagaArt.Symbol(index), new Vector2(-66, 0), 78);
-        var title = push ? Feats.Name(Feat.Push) : index switch
+        var icon = skill == Feat.Push ? FieldArt.Push : skill.HasValue ? Feats.Icon(skill.Value) : SagaArt.Symbol(index);
+        Picture(button, "Icon", icon, new Vector2(-66, 0), 78);
+        var title = skill.HasValue ? Feats.Name(skill.Value) : index switch
         {
             0 => DataBook.Text("PlayerUIManager.01", "ШАГ"),
             1 => DataBook.Text("PlayerUIManager.03", "УДАР"),
@@ -348,7 +349,18 @@ internal sealed class TalentScene
                 {
                     Mark(finish, "−" + (_power < 0 ? 3 : _power), 2.5f, SagaArt.Item(8));
                 }
-                Command(1, At(1), true);
+                Command(1, At(1), Feat.Push);
+                break;
+            case Feat.Thor:
+                Command(1, At(3), Feat.Thor);
+                Hit(Enemy(3), 1.9f, true);
+                Mark(3, "−" + _power, 1.9f, Feats.Icon(Feat.Thor));
+                break;
+            case Feat.CheatDeath:
+                Incoming(Enemy(1), 1.2f);
+                Hit(_hero, 1.23f);
+                Mark(0, "1", 0, SagaArt.Item(8), 1.2f);
+                Mark(0, _rank == 1 ? _power.ToString() : _power + "%", 1.3f, Feats.Icon(Feat.CheatDeath));
                 break;
             case Feat.Barrel:
                 var barrel = Picture(_board, "Barrel", FieldArt.Barrel, At(1), 91);

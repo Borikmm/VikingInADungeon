@@ -12,6 +12,17 @@ internal static class SagaSampling
     private const float Interface = -.50f;
     private const float Tile = -.34f;
     private static readonly Dictionary<(bool ui, float bias), Material> Materials = new();
+    private static Material _ice;
+
+    internal static void Frost(SpriteRenderer tile)
+    {
+        if (!_ice)
+        {
+            _ice = new Material(tile.sharedMaterial) { name = "Frozen deck" };
+            _ice.EnableKeyword("FROZEN_DECK");
+        }
+        tile.sharedMaterial = _ice;
+    }
 
     internal static void Apply(Image image)
     {
@@ -44,10 +55,10 @@ internal static class SagaSampling
                 or "FrostPortraits" or "DragonPortraits" or "AsgardPortraits" => Actor,
             "Arsenal" or "ForgeAxe" or "ForgeAxes" or "Bows" or "MasterBows" or "Fist"
                 or "FieldRelics" or "HallRelics" or "HubGoods" or "Symbols" or "Talents"
-                or "CommonTalent" or "Gauntlets" => Item,
+                or "CommonTalent" => Item,
             "Frames" or "Plates" or "Banners" or "ForgePanel" or "Insignia" or "Tasks"
                 or "Cards" or "Actions" or "ActionsArcher" or "RewardPlates" or "Trim"
-                or "Shops" or "Temple" or "TempleMarks" or "LegendTemple" => Interface,
+                or "Shops" or "Temple" or "TempleMarks" or "TempleStages" or "LegendTemple" => Interface,
             _ => 0
         };
         if (target == 0)

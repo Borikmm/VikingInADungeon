@@ -118,6 +118,7 @@ namespace Viking.Tests
         [UnityTest]
         public IEnumerator SkipThenDescendThroughAllRewardsAndRecoverThrownAxe()
         {
+            using var audio = new AudibleSession();
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             Click("Canvas/Buttons/Start");
@@ -251,8 +252,7 @@ namespace Viking.Tests
             Assert.AreEqual(1, Enemies.Count);
             Assert.AreEqual("DungeonBoss", Enemies[0].GetType().Name);
             yield return Snapshot("boss");
-            var theme = Find("MusicManager").GetComponents<AudioSource>().Single(s => s.clip && s.loop);
-            Assert.IsTrue(theme.isPlaying);
+            var theme = PlayingTheme("Siege");
             float oldSpeed = Time.timeScale;
             Time.timeScale = 1;
             Damage(hero, 200);
@@ -267,13 +267,16 @@ namespace Viking.Tests
             Assert.AreEqual(tilt, hero.transform.Find("Saga").localEulerAngles.z, .01f);
             Time.timeScale = oldSpeed;
             yield return Until(() => GameObject.Find("GameOverPanel"), "Defeat panel");
-            Assert.IsTrue(Find("MusicManager").GetComponents<AudioSource>()
-                .Single(s => s.clip && s.clip.name == "DefeatSong").isPlaying);
+            var defeat = Find("MusicManager").GetComponents<AudioSource>()
+                .Single(s => s.clip && s.clip.name == "DefeatSong");
+            Assert.IsTrue(defeat.isPlaying);
+            Assert.AreEqual(3.42f, defeat.clip.length, .05f);
             yield return new WaitForSeconds(0.35f);
             yield return Snapshot("defeat");
             Call(manager, "ReloadLevel");
             yield return Until(() => Find("MSManager") != manager && Map && Hero, "Restart after defeat");
-            Assert.IsTrue(theme.isPlaying);
+            Assert.IsFalse(theme.isPlaying);
+            PlayingTheme("Runelight");
             Assert.AreEqual(1, Read(Find("MSManager"), "_stage"));
             Assert.AreEqual("None", Read(Read(Hero, "Build"), "Path").ToString());
             Assert.AreEqual(5, Read(Hero, "XP"));

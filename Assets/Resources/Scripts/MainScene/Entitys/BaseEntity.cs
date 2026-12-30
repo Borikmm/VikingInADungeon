@@ -164,6 +164,10 @@ public abstract class BaseEntity : MonoBehaviour
         {
             BootStrap.MusicManager.PlaySound("Step");
         }
+        else if (this is DungeonBoss)
+        {
+            BootStrap.MusicManager.PlaySound("BossStep", oneSound: true);
+        }
 
         var completionSource = new UniTaskCompletionSource();
 

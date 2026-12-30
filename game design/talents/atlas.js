@@ -26,7 +26,7 @@ function makeMap(){
     position.set(id,{x,y});
     holes+='<circle cx="'+x+'" cy="'+y+'" r="41"/>';
     nodes+=`<button class="node ${t.path}" data-id="${id}" ${coords(x,y)}>
-      <span class="coin">${glyph(t)}<em></em></span>
+      <span class="coin">${glyph(t)}<em></em>${growth[id]?'<b class="to-growth" hidden></b>':''}</span>
       <span class="label">${esc(t.name)}</span></button>`;
   }
   function split(x,y){
@@ -52,8 +52,8 @@ function makeMap(){
   });
   const narrow=phone.matches;
   const commonRows=narrow ? [...layouts.None.slice(0,2).flatMap(row=>[row.slice(0,2),row.slice(2)]),...layouts.None.slice(2)] : layouts.None;
-  sharedHeight=narrow?1000:pageHeight;
   const sharedY=commonRows.map((row,i)=>second+134+116*i+(narrow?Math.max(0,i-4)*43:0));
+  sharedHeight=sharedY.at(-1)-second+86;
   const heading=(y,text)=>{nodes+=`<div class="map-title" ${coords(530,y)}>${text}</div>`};
   heading(second+42,'Общие таланты');
   line('M530 '+(second+68)+'V'+sharedY.at(-1));
@@ -68,6 +68,7 @@ function makeMap(){
       if (group && j) split(x-spacing/2,y);
     });
     if(group) nodes+=`<span class="gate" ${narrow?coords(530,y-68):coords(106,y)}>${group===1?'9':'17'}-й этаж</span>`;
+    if(row.includes('Thor')) nodes+=`<span class="gate" ${narrow?coords(530,y-68):coords(106,y)}>Храм</span>`;
   });
   world.innerHTML=`<svg class="lines" width="1060" height="${second+sharedHeight}" aria-hidden="true">
     <mask id="openings"><rect width="100%" height="100%" fill="white"/>${holes}</mask>
@@ -95,6 +96,13 @@ function drawMap(){
     }else btn.title=label;
     const mark=blocker?icon('lock'):chosen?icon('check'):'';
     btn.querySelector('em').innerHTML=mark+(rank?roman[rank-1]:'');
+    if(growth[id]){
+      const badge=btn.querySelector('.to-growth');
+      const left=rank?forecast(id,rank,samples[id]).left:0;
+      badge.hidden=!left;
+      badge.textContent=left||'';
+      if(left)btn.title+=' · До прибавки '+growth[id]+' осталось победить '+left;
+    }
   });
   world.querySelectorAll('.lines path:not(.joint)').forEach(line=>{
     line.classList.toggle('dim',!!build.path && list.some(id=>line.classList.contains(id) && build.path!==id));
@@ -216,6 +224,7 @@ inside.addEventListener('input',e=>{
   samples[focus]=Number(e.target.value);
   $('#number').value=samples[focus];
   $('#result').innerHTML=growthLine(focus);
+  drawMap();
   window.onAtlasChange?.();
 });
 inside.addEventListener('click',e=>{
@@ -277,7 +286,7 @@ function resetCamera(part=section,fit=false,branch=0){
   const compact=mobile.matches&&w<740;
   const narrow=phone.matches && start>0;
   const contentH=start?sharedHeight:pageHeight;
-  normal=narrow?w/458:Math.min(w/(compact?356:width),h/pageHeight,1.52);
+  normal=narrow?w/458:Math.min(w/(compact?356:width),h/contentH,1.52);
   z=fit?Math.min(w/(narrow?458:width),h/contentH,1.52):normal;
   const cx=compact&&!fit?(start===0?centerX(branch):530):530;
   x=w/2-z*cx; y=Math.max(0,(h-z*contentH)/2)-z*start;

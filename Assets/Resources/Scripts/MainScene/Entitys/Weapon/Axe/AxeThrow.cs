@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
 {
+    internal const int FreeOrder = 80;
     public float flightTime = 1.0f;     // Время полета топора
     public float rotationSpeed = 360f; // Скорость вращения (градусов в секунду)
 
@@ -16,7 +17,7 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
 
     public void Init(float range)
     {
-        SagaArt.Fit(GetComponent<SpriteRenderer>(), HubArt.Weapon(Expedition.Axe?.Tier ?? 0), 0.53f, 0.69f, 80);
+        SagaArt.Fit(GetComponent<SpriteRenderer>(), HubArt.Weapon(Expedition.Axe?.Tier ?? 0), 0.53f, 0.69f, FreeOrder);
         _damage = 5;
         _rangeDamage = 7;
         _rangeDistance = range;
@@ -27,6 +28,8 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
     {
 
         BootStrap.MusicManager.PlaySound("AxeCast");
+        GetComponent<SpriteRenderer>().sortingOrder = FreeOrder;
+        float startAngle = Mathf.DeltaAngle(0, transform.eulerAngles.z);
 
         // Начальная и конечная позиции
         Vector3 startPosition = transform.position;
@@ -48,7 +51,7 @@ public class AxeThrow : MonoBehaviour, IPlayerInteraction, IWeapon
             transform.position = Vector3.Lerp(startPosition, targetPosition, t);
 
             // Вращение топора
-            transform.rotation = Quaternion.Euler(0, 0, rotationSpeed * t);
+            transform.rotation = Quaternion.Euler(0, 0, Mathf.Lerp(startAngle, rotationSpeed, t));
             if (t >= 1f)
             {
                 break;

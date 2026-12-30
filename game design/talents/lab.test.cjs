@@ -20,10 +20,10 @@ test('Порядок загрузки, веса и редкости всех р�
   for(const card of allTalents)for(const r of card.ranks){
     const i=classes.indexOf(r.rarity);
     assert.ok(i>=0);
-    assert.equal(r.weight,ExpeditionData.values['draw.'+keys[i]]);
+    assert.equal(r.weight,card.id==='Thor'?0:ExpeditionData.values['draw.'+keys[i]]);
     ranks++;
   }
-  assert.equal(ranks,128);
+  assert.equal(ranks,132);
 });
 
 test('Отображение волн, расстановка без объектов, цели и характеристики на любом обычном этаже',()=>{
@@ -63,7 +63,33 @@ test('Геометрия поля определяет цели клича, ст
   field.objects=[{x:3,y:2,type:'crate'},{x:3,y:3,type:'crate'},{x:3,y:4,type:'crate'},{x:4,y:3,type:'runePower'}];
   assert.equal(B.against(model,Stats.compute({ranks:{Wall:2}}),adjacent).wall,3);
   assert.deepEqual([1,2,3].map(Gather=>({...B.gatherAt(model,Stats.compute({ranks:{Gather}}),adjacent)})),
-    [{rune:false,crates:0},{rune:true,crates:0},{rune:true,crates:2}]);
+    [{rune:false,paired:false,crates:0},{rune:true,paired:false,crates:0},{rune:true,paired:false,crates:2}]);
+});
+
+test('Снежные глыбы не занимают клетку и не появляются под фигурой',()=>{
+  const field=Floors.generate(50,42);
+  const model=B.analyze(field);
+  assert.ok(field.decor.every(o=>o.snow&&model.cells.some(c=>B.key(c)===B.key(o)&&!c.piece&&!c.blocked)));
+  const withAlly=Array.from({length:50},(_,seed)=>Floors.generate(50,seed,{}, {ally:'bjorn'}));
+  assert.ok(withAlly.every(f=>!f.decor.some(o=>B.key(o)===B.key(f.ally))));
+});
+
+test('Пара снимается целиком только при успешном подборе, включая Крюк и Дальний сбор',()=>{
+  const first={x:3,y:2,type:'runePower',paired:true},second={x:3,y:3,type:'runeShield',paired:true};
+  const model=B.analyze({width:11,height:8,player:{x:3,y:0},objects:[first,second],enemies:[]});
+  for (const temple of [0,1,2,3,4,5]) {
+    const state={gear:{temple},path:'Thrower',ranks:{Hook:1,Gather:2}};
+    const s=Stats.compute(state), step={x:3,y:1};
+    assert.equal(B.collect(model,s,first,false),null);
+    assert.equal(B.collect(model,s,first).removed.length,2);
+    assert.ok(B.gatherAt(model,s,step).paired);
+    assert.equal(B.hookAt(model,s,first).removed.length,2);
+    const full=Stats.compute({...state,conditions:{runePower:s.runes.capacity,runeShield:s.runes.capacity}});
+    assert.equal(B.collect(model,full,first),null);
+    assert.equal(B.gatherAt(model,full,step).rune,false);
+    assert.equal(B.hookAt(model,full,first),null);
+    assert.equal(model.field.objects.length,2);
+  }
 });
 
 test('Постраничный расчёт воспроизводит полную историю и ту же сборку',()=>{

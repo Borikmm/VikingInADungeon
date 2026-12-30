@@ -51,6 +51,7 @@ public sealed class HubView : MonoBehaviour
             960, 540, Width, Height, false);
         view.OnRectTransformDimensionsChange();
         view.OpenMap();
+        BootStrap.MusicManager.PlayTheme(MusicManager.Theme.Hearth);
         HubTour.Welcome(view.transform);
         return view;
     }
@@ -70,6 +71,7 @@ public sealed class HubView : MonoBehaviour
             return;
         }
         _closed = true;
+        BootStrap.MusicManager.EndTheme(MusicManager.Theme.Hearth);
         if (_menu && _canRestoreMenu)
         {
             _menu.gameObject.SetActive(true);
@@ -79,7 +81,7 @@ public sealed class HubView : MonoBehaviour
         next?.Invoke();
     }
 
-    private void Page(string heading, bool shop, Action refresh)
+    private void Page(string heading, bool shop, Action refresh, bool temple = false)
     {
         _steps?.Kill();
         _steps = null;
@@ -92,18 +94,20 @@ public sealed class HubView : MonoBehaviour
         _page = HubUi.Box(transform, shop ? "Counter" : "Square", 960, 540, Width, Height);
         if (shop)
         {
-            HubUi.Art(_page, "Shade", null, 960, 540, Width, Height).color = new Color32(14, 6, 2, 141);
+            HubUi.Art(_page, "Shade", null, 960, 540, Width, Height).color =
+                temple ? new Color32(16, 9, 19, 161) : new Color32(14, 6, 2, 141);
         }
-        HubBanner.Wallet(_page, refresh);
+        if (temple) TempleView.Header(_page, heading, refresh);
+        else HubBanner.Wallet(_page, refresh);
         if (Fellowship.HasBone)
         {
-            var bone = HubUi.Plate(_page, "BossBone", 6, shop ? 1409 : 1490, shop ? 68 : 169, 96, 96);
+            var bone = HubUi.Plate(_page, "BossBone", 6, temple ? 1500 : shop ? 1409 : 1490, shop ? 68 : 169, 96, 96);
             HubUi.Art(bone, "Bone", HubArt.BossBone, 48, 48, 73, 72);
             HubUi.Glint(bone, 68, 23);
         }
 
-        HubBanner.Draw(_page, heading, shop, refresh);
-        HubUi.Bind(HubBanners.Panel(_page, "HubHelp", BannerArt.Help, 1550, 68, .6f),
+        if (!temple) HubBanner.Draw(_page, heading, shop, refresh);
+        HubUi.Bind(HubBanners.Panel(_page, "HubHelp", BannerArt.Help, temple ? 1630 : 1550, temple ? 84 : 68, .6f),
             () => HubLesson.Replay(transform));
         if (!shop)
         {
@@ -138,13 +142,8 @@ public sealed class HubView : MonoBehaviour
         Barrel(HubGround.Width - 1);
         HubShop.Inventory(_page, null, Inspect, OpenMap);
         _notice = HubBanners.Panel(_page, "Notice", BannerArt.Notice, 960, 164);
-        HubBanners.Text(_notice, "Risk", DataBook.Text("HubView.09",
-            "При поражении или перезапуске припасы в рюкзаке пропадут."), 28, 470, 33, 827, 48, HubBanners.Cream);
-        if (BootStrap.GameInfoManager.Pack.Beer)
-        {
-            _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
-                DataBook.Text("HubBeer.Active", "В следующем походе у героя будет два синих сердца.");
-        }
+        HubBanners.Text(_notice, "Risk", "", 28, 470, 33, 827, 48, HubBanners.Cream);
+        Arrived();
         _actor.SetAsLastSibling();
     }
 
@@ -164,13 +163,14 @@ public sealed class HubView : MonoBehaviour
         {
             HubUi.Art(_actor, "Bow", bow, 90 + offset + grip.x * 141, 37 - grip.y * 141, 55, 141, false);
         }
-        HubUi.Art(_actor, "Hero", sprite, 90 + offset, 37, actorWidth, 141).useSpriteMesh = bow;
         if (!IsArcher)
         {
-            Vector3 hand = HubArt.AxeOffset(path, tier);
-            HubUi.Art(_actor, "Axe", HubArt.Weapon(Expedition.Axe?.Tier ?? 0),
-                90 + hand.x * 117, 62 - hand.y * 117, 63, 81, false);
+            var center = HubArt.HeldCenter(HubArt.Palm(path, tier) * 141, 81);
+            var axe = HubUi.Art(_actor, "Axe", HubArt.Weapon(Expedition.Axe?.Tier ?? 0),
+                90 + offset + center.x, 37 - center.y, 63, 81, false);
+            axe.rectTransform.localRotation = HubArt.HeldAngle;
         }
+        HubUi.Art(_actor, "Hero", sprite, 90 + offset, 37, actorWidth, 141).useSpriteMesh = bow;
     }
 
     private void PlaceBuilding(int id)
@@ -185,12 +185,19 @@ public sealed class HubView : MonoBehaviour
         float rise = large ? 22 : seat ? 24 : temple ? 48 : 20;
         var rect = HubUi.Box(_page, HubGround.Names[id], pos.x, pos.y - rise, width, height);
         HubUi.Bind(rect, () => Visit(id));
-        HubUi.Art(rect, "Shadow", HubArt.Shadow, width / 2, height * .9f, width * 1.15f, height * .49f, false);
         bool plot = !seat && !gate && !HubConstruction.Built(BootStrap.GameInfoManager.Pack, id);
-        var sprite = plot ? HubConstruction.Scaffold(id) : temple ? TempleView.Icon : seat ? Fellowship.Portrait(id - HubGround.Seats) :
-            HubArt.Stall(id switch { HubGround.Armor => 1, HubGround.Forge => 0, _ => id });
-        float size = seat ? 111 : large ? plot ? 259 : 304 : temple ? plot ? 219 : 238 : plot ? 157 : 172;
-        HubUi.Art(rect, "Stall", sprite, width / 2, temple ? 65 : height * .43f, size, size);
+        if (temple && !plot)
+        {
+            TempleMotion.Building(rect, true);
+        }
+        else
+        {
+            HubUi.Art(rect, "Shadow", HubArt.Shadow, width / 2, height * .9f, width * 1.15f, height * .49f, false);
+            var sprite = plot ? HubConstruction.Scaffold(id) : seat ? Fellowship.Portrait(id - HubGround.Seats) :
+                HubArt.Stall(id switch { HubGround.Armor => 1, HubGround.Forge => 0, _ => id });
+            float size = seat ? 111 : large ? plot ? 259 : 304 : temple ? 219 : plot ? 157 : 172;
+            HubUi.Art(rect, "Stall", sprite, width / 2, temple ? 65 : height * .43f, size, size);
+        }
 
         var frame = id switch
         {
@@ -295,6 +302,7 @@ public sealed class HubView : MonoBehaviour
             });
         }
         // Dismissing the guide or unpacking a slot would destroy this page mid-route.
+        _notice.gameObject.SetActive(false);
         var blocker = HubUi.Art(_page, "Walking", null, 960, 540, Width, Height);
         blocker.color = Color.clear;
         blocker.raycastTarget = true;
@@ -314,22 +322,25 @@ public sealed class HubView : MonoBehaviour
 
     private void Arrived()
     {
+        _notice.gameObject.SetActive(true);
         var message = _notice.GetComponentInChildren<TMPro.TMP_Text>();
         message.color = SagaMenu.Cream;
         if (_position.y == HubGround.Height - 1 && (_position.x == 0 || _position.x == HubGround.Width - 1))
         {
-            message.text = DataBook.Text("HubBeer.Near", "Пиво из бочки даёт два синих сердца на следующую вылазку.");
+            message.text = BootStrap.GameInfoManager.Pack.Beer
+                ? DataBook.Text("HubBeer.Active", "В следующем походе у героя будет два синих сердца.")
+                : DataBook.Text("HubBeer.Near", "Пиво из бочки даёт два синих сердца на следующую вылазку.");
             return;
         }
-        message.text = DataBook.Text("HubView.10", "Нажми на здание. Герой сам подойдёт к нему.");
         for (int id = 0; id < HubGround.Names.Length; id++)
         {
             if (_ground.Near(_position, id))
             {
                 message.text = DataBook.Format("HubView.11", $"Нажми на вывеску «{HubGround.Title(id)}»");
-                break;
+                return;
             }
         }
+        _notice.gameObject.SetActive(false);
     }
 
     private void Barrel(int x)
@@ -357,6 +368,7 @@ public sealed class HubView : MonoBehaviour
 
     private void Drink()
     {
+        _notice.gameObject.SetActive(true);
         var pack = BootStrap.GameInfoManager.Pack;
         if (pack.Beer)
         {
@@ -387,8 +399,6 @@ public sealed class HubView : MonoBehaviour
             {
                 return;
             }
-            _notice.GetComponentInChildren<TMPro.TMP_Text>().text =
-                DataBook.Text("HubView.12", "Герой идёт к цели…");
             Walk(door.Value, () => Visit(id, preferred));
             return;
         }
@@ -461,11 +471,11 @@ public sealed class HubView : MonoBehaviour
 
     private void OpenTemple()
     {
-        Page(HubGround.Title(HubGround.Shrine), true, OpenTemple);
+        Page(HubGround.Title(HubGround.Shrine), true, OpenTemple, temple: true);
         TempleView.Draw(_page, OpenMap, () =>
         {
             OpenMap();
-            TempleView.Celebrate(_page, OpenTemple);
+            TempleMotion.Celebrate(_page, OpenTemple);
         });
     }
 

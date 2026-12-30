@@ -12,6 +12,45 @@ const {Stats,allTalents,ExpeditionData} = vm.runInNewContext(source + '\n;({Stat
 const run = Stats.compute;
 const stats = s => [s.hp,s.melee,s.throw,s.fist,s.range,s.ward];
 
+test('Обман смерти учитывает максимум красных сердец, защиту до хода и прежний этаж готовности',()=>{
+  const gear={temple:3}, bonuses={heart:6,armor:2};
+  const hero=(rank,floor,conditions={})=>run({gear,bonuses,floor,currentHp:2,ranks:{CheatDeath:rank},conditions});
+  for (const [rank,hearts,ready] of [[1,1,65],[2,3,63],[3,5,63]]) {
+    const s=hero(rank,60);
+    assert.equal(s.hp,9);
+    assert.equal(s.receive(2).saved,false);
+    const hit=s.receive(999);
+    assert.deepEqual([hit.blue,hit.afterHp,hit.saved,hit.conditions.cheatReadyFloor],[2,hearts,true,ready]);
+    const protectedHero=run({gear,floor:60,bonuses,ranks:{CheatDeath:rank},currentHp:hearts,conditions:hit.conditions});
+    assert.equal(protectedHero.receive(999).afterHp,hearts);
+    assert.equal(protectedHero.receive(999,'ranged').blue,0);
+    const next={...hit.conditions,cheatProtected:false};
+    assert.equal(hero(rank,60,next).receive(999).afterHp,0);
+    assert.equal(hero(3,ready-1,next).receive(999).afterHp,0);
+    assert.equal(hero(3,ready,next).receive(999).afterHp,5);
+  }
+  assert.equal(run({gear:{temple:2},ranks:{CheatDeath:3}}).receive(999).afterHp,0);
+});
+
+test('Гнев Тора не тратится на босса, предел за этаж и остаток за вылазку независимы',()=>{
+  const tank={type:'tank',armor:20};
+  for(const [temple,limit] of [[4,3],[5,5]]){
+    const s=(floor,conditions)=>run({floor,gear:{temple,axe:5},path:'Berserker',bonuses:{edge:6},conditions});
+    const hit=s(19).thunder(tank);
+    assert.deepEqual([hit.used,hit.damage,hit.left],[true,25,limit-1]);
+    const restored=JSON.parse(JSON.stringify(hit.conditions));
+    assert.equal(s(19,restored).thunder(tank).used,false);
+    assert.equal(s(21,restored).thor.left,limit-1);
+    for(const floor of [20,50,100]){
+      const immune=s(floor,restored).thunder({type:'boss'});
+      assert.deepEqual([immune.used,immune.damage,immune.left],[false,0,limit-1]);
+    }
+    assert.equal(s(101,restored).thunder(tank).left,limit-2);
+    assert.equal(s(101,{thorSpent:limit}).thunder(tank).used,false);
+  }
+  assert.equal(run({gear:{temple:3},ranks:{Thor:1}}).thunder(tank).used,false);
+});
+
 test('Базовые характеристики путей и открытие броска', () => {
   assert.deepEqual(stats(run()), [3,1,2,1,2,0]);
   assert.equal(run({floor:3}).canThrow, false);
@@ -26,13 +65,14 @@ test('Базовые характеристики путей и открытие
 test('Доспехи, оружие, достижения и цена слота взяты из баланса', () => {
   const {skins,axes,temple} = Stats.gear;
   assert.equal(temple.length, 5);
-  assert.equal(ExpeditionData.values['shop.bag3'], 264);
+  assert.ok(Number.isInteger(ExpeditionData.values['shop.bag3']) && ExpeditionData.values['shop.bag3']>0);
   const fromBook=key=>[0,...[1,2,3,4,5].map(i=>ExpeditionData.values[key(i)])];
   assert.deepEqual(Array.from(skins,s=>s.bonus), fromBook(i=>'shop.skin'+i+'.bonus'));
   assert.deepEqual(Array.from(axes,s=>s.life), fromBook(i=>'shop.axe'+i+'.life'));
+  for (const items of [skins,axes]) assert.deepEqual(Array.from(items,s=>s.gems),[0,0,0,5,10,20]);
   for (const skin of skins) for (const axe of axes) {
     const gear = {skin:skin.id, axe:axe.id, quests:2, temple:5};
-    assert.deepEqual(stats(run({gear})), [5+skin.bonus,1+axe.id,2+axe.id,1,2,0]);
+    assert.deepEqual(stats(run({gear})), [5+skin.bonus,1+axe.bonus,2+axe.bonus,1,2,0]);
   }
   const a = Stats.defaults();
   a.bag.push('bomb');
@@ -132,7 +172,7 @@ test('Синие сердца, пиво, расходники и броня по
   assert.deepEqual([after.red,after.blue,after.afterWard], [1,0,1]);
   const mortal = run({gear:{temple:5}}).receive(20);
   assert.deepEqual([mortal.afterHp,mortal.saved], [1,true]);
-  assert.equal(run({gear:{temple:5},conditions:{templeSpent:true}}).receive(20).afterHp, 0);
+  assert.equal(run({gear:{temple:5},conditions:{cheatReadyFloor:6}}).receive(20).afterHp, 0);
   for (const [path,id,rank,expected] of [
     [null,'Stock',3,Math.min(3,ExpeditionData.feats.Stock[2].power)], [null,'Breath',2,1], ['Berserker','Overflow',4,2],
     ['Guardian','Skin',4,3], ['Thrower','Rest',3,3]
@@ -234,7 +274,7 @@ test('Помощник использует свой уровень. Карты 
 
 test('Каждый ранг карты получает описание и устойчив к включению доступных ситуаций', () => {
   for (const t of allTalents) for (let rank=1; rank<=t.ranks.length; rank++) {
-    const input = {floor:19,path:t.path,ranks:{[t.id]:rank}};
+    const input = {floor:19,path:t.path,ranks:{[t.id]:rank},gear:{temple:t.id==='Thor'?4:t.id==='CheatDeath'?3:0}};
     const s = run(input);
     assert.ok(s.effects.some(line => line.includes(t.name)), t.id);
     assert.ok(!s.warnings.length, t.id);

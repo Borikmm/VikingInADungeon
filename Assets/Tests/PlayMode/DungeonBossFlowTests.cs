@@ -114,6 +114,7 @@ namespace Viking.Tests
         [UnityTest]
         public IEnumerator FloorMilestonesUnlockBossAndVictoryContinuesToNextFloor()
         {
+            using var audio = new AudibleSession();
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             Click("Canvas/Buttons/Start");
@@ -147,6 +148,7 @@ namespace Viking.Tests
                     Assert.IsTrue(Earned("Stage" + floor));
                     var cells = ((IList)Read(Map, "MapCells")).Cast<IList>().SelectMany(row => row.Cast<object>());
                     Assert.AreEqual(floor != 20, cells.Any(cell => (bool)Read(cell, "IsAbyss")));
+                    if (floor == 20) CheckArena(floor);
                     yield return Snapshot("floor" + floor);
                     if (floor == 5 || floor == 10)
                     {
@@ -161,6 +163,7 @@ namespace Viking.Tests
             var boss = Enemies[0];
             Assert.AreEqual("DungeonBoss", boss.GetType().Name);
             Assert.AreEqual(40, Read(boss, "XP"));
+            PlayingTheme("Siege");
             var heading = Read(Read(manager, "scoreManager"), "_stageScoreMain");
             Assert.AreEqual("Победи босса", Read(heading, "text"));
             var bar = (GameObject)Read(boss, "_healthPanel");
@@ -174,8 +177,13 @@ namespace Viking.Tests
             yield return EnterPhase(boss, "StandartStage");
             yield return AwaitBoss(Call(boss, "Action"));
             Assert.AreNotSame(spawn, Cell(boss));
+            Assert.GreaterOrEqual(LastSoundFrame("BossStep"), 0);
 
             yield return Hit(14);
+            var cry = LastSoundFrame("BossCry");
+            Assert.GreaterOrEqual(cry, 0);
+            Assert.AreEqual(cry, LastSoundFrame("BossArmor"));
+            Assert.AreEqual(-1, LastSoundFrame("BossPain"));
             Assert.AreEqual(26, Read(boss, "XP"));
             yield return EnterPhase(boss, "TankStage");
             yield return Snapshot("boss-shields");
@@ -186,9 +194,14 @@ namespace Viking.Tests
                 yield return Hit(7);
                 Assert.AreEqual(remaining, Read(shield, "_armorRemain"));
                 Assert.AreEqual(26, Read(boss, "XP"));
+                Assert.AreEqual(cry, LastSoundFrame("BossArmor"), "The shields took the hit");
             }
 
             yield return Hit(13);
+            var pain = LastSoundFrame("BossPain");
+            Assert.Greater(pain, cry);
+            Assert.AreEqual(pain, LastSoundFrame("BossArmor"));
+            Assert.AreEqual(cry, LastSoundFrame("BossCry"));
             Assert.AreEqual(13, Read(boss, "XP"));
             yield return EnterPhase(boss, "KillerStage");
             var health = (int)Read(Hero, "XP");
@@ -200,6 +213,11 @@ namespace Viking.Tests
             Assert.AreEqual(1, Read(Hero, "XP"));
             int beforeVictory = (int)ExpeditionValue("Gold");
             yield return Hit(13);
+            Assert.Greater(LastSoundFrame("BossFall"), pain);
+            Assert.AreEqual(pain, LastSoundFrame("BossArmor"));
+            Assert.AreEqual(pain, LastSoundFrame("BossPain"));
+            Assert.AreEqual(cry, LastSoundFrame("BossCry"));
+            PlayingTheme("Runelight");
             Assert.IsEmpty(Enemies);
             Assert.IsFalse(bar);
             Assert.IsTrue(Earned("Finall"));
