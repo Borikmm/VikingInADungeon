@@ -1,0 +1,1720 @@
+{
+  "schema": 1,
+  "canvas": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "axes": "right,down",
+  "matrix": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "x",
+    "y",
+    "length?"
+  ],
+  "rigs": {
+    "Warden": {
+      "layers": [
+        {
+          "key": "CapeLining",
+          "file": "Warden/CapeLining.png",
+          "size": [
+            381,
+            241
+          ],
+          "pivot": [
+            194,
+            10
+          ],
+          "pivotUnity": [
+            0.50919,
+            0.95851
+          ]
+        },
+        {
+          "key": "Cape",
+          "file": "Warden/Cape.png",
+          "size": [
+            451,
+            265
+          ],
+          "pivot": [
+            237,
+            24
+          ],
+          "pivotUnity": [
+            0.5255,
+            0.90943
+          ]
+        },
+        {
+          "key": "NearLeg",
+          "file": "Warden/NearLeg.png",
+          "size": [
+            162,
+            165
+          ],
+          "pivot": [
+            118,
+            33
+          ],
+          "pivotUnity": [
+            0.7284,
+            0.8
+          ]
+        },
+        {
+          "key": "FarLeg",
+          "file": "Warden/FarLeg.png",
+          "size": [
+            138,
+            158
+          ],
+          "pivot": [
+            42,
+            36
+          ],
+          "pivotUnity": [
+            0.30435,
+            0.77215
+          ]
+        },
+        {
+          "key": "TorsoBacking",
+          "file": "Warden/TorsoBacking.png",
+          "size": [
+            215,
+            291
+          ],
+          "pivot": [
+            117,
+            194
+          ],
+          "pivotUnity": [
+            0.54419,
+            0.33333
+          ]
+        },
+        {
+          "key": "Tabard",
+          "file": "Warden/Tabard.png",
+          "size": [
+            88,
+            177
+          ],
+          "pivot": [
+            39,
+            62
+          ],
+          "pivotUnity": [
+            0.44318,
+            0.64972
+          ]
+        },
+        {
+          "key": "Torso",
+          "file": "Warden/Torso.png",
+          "size": [
+            178,
+            208
+          ],
+          "pivot": [
+            97,
+            204
+          ],
+          "pivotUnity": [
+            0.54494,
+            0.01923
+          ]
+        },
+        {
+          "key": "Head",
+          "file": "Warden/Head.png",
+          "size": [
+            171,
+            193
+          ],
+          "pivot": [
+            95,
+            165
+          ],
+          "pivotUnity": [
+            0.55556,
+            0.14508
+          ]
+        },
+        {
+          "key": "WeaponArmUpper",
+          "file": "Warden/WeaponArmUpper.png",
+          "size": [
+            154,
+            54
+          ],
+          "pivot": [
+            27,
+            27
+          ],
+          "pivotUnity": [
+            0.17532,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "WeaponArmLower",
+          "file": "Warden/WeaponArmLower.png",
+          "size": [
+            154,
+            54
+          ],
+          "pivot": [
+            27,
+            27
+          ],
+          "pivotUnity": [
+            0.17532,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "WeaponArmCuff",
+          "file": "Warden/WeaponArmCuff.png",
+          "size": [
+            121,
+            119
+          ],
+          "pivot": [
+            22,
+            60
+          ],
+          "pivotUnity": [
+            0.18182,
+            0.4958
+          ]
+        },
+        {
+          "key": "Axe",
+          "file": "Warden/Axe.png",
+          "size": [
+            359,
+            362
+          ],
+          "pivot": [
+            153,
+            204
+          ],
+          "pivotUnity": [
+            0.42618,
+            0.43646
+          ]
+        },
+        {
+          "key": "Grip",
+          "file": "Warden/Grip.png",
+          "size": [
+            76,
+            73
+          ],
+          "pivot": [
+            36,
+            37
+          ],
+          "pivotUnity": [
+            0.47368,
+            0.49315
+          ]
+        },
+        {
+          "key": "ShieldArmUpper",
+          "file": "Warden/ShieldArmUpper.png",
+          "size": [
+            174,
+            74
+          ],
+          "pivot": [
+            37,
+            37
+          ],
+          "pivotUnity": [
+            0.21264,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "ShieldArmLower",
+          "file": "Warden/ShieldArmLower.png",
+          "size": [
+            174,
+            74
+          ],
+          "pivot": [
+            37,
+            37
+          ],
+          "pivotUnity": [
+            0.21264,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "ShieldArmCuff",
+          "file": "Warden/ShieldArmCuff.png",
+          "size": [
+            121,
+            119
+          ],
+          "pivot": [
+            22,
+            60
+          ],
+          "pivotUnity": [
+            0.18182,
+            0.4958
+          ]
+        },
+        {
+          "key": "Pauldron",
+          "file": "Warden/Pauldron.png",
+          "size": [
+            164,
+            121
+          ],
+          "pivot": [
+            75,
+            77
+          ],
+          "pivotUnity": [
+            0.45732,
+            0.36364
+          ]
+        },
+        {
+          "key": "Fist",
+          "file": "Warden/Fist.png",
+          "size": [
+            76,
+            73
+          ],
+          "pivot": [
+            36,
+            37
+          ],
+          "pivotUnity": [
+            0.47368,
+            0.49315
+          ]
+        },
+        {
+          "key": "Shield",
+          "file": "Warden/Shield.png",
+          "size": [
+            360,
+            365
+          ],
+          "pivot": [
+            179,
+            182
+          ],
+          "pivotUnity": [
+            0.49722,
+            0.50137
+          ]
+        },
+        {
+          "key": "GripLight",
+          "file": "Warden/GripLight.png",
+          "size": [
+            26,
+            16
+          ],
+          "pivot": [
+            6,
+            10
+          ],
+          "pivotUnity": [
+            0.23077,
+            0.375
+          ]
+        }
+      ],
+      "neutral": [
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          2.817,
+          -83.884
+        ],
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          2.817,
+          -83.884
+        ],
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          -24.414,
+          -39.125
+        ],
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          30.987,
+          -35.682
+        ],
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          0.626,
+          -39.751
+        ],
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          0.626,
+          -39.751
+        ],
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          0.626,
+          -39.751
+        ],
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          -2.817,
+          -89.518
+        ],
+        [
+          -0.09642,
+          0.29778,
+          -0.29778,
+          -0.09642,
+          -20.345,
+          -76.685,
+          36.77865
+        ],
+        [
+          -0.3125,
+          -0.01774,
+          0.01774,
+          -0.3125,
+          -23.89129,
+          -65.73313,
+          52.7548
+        ],
+        [
+          -0.18536,
+          -0.01052,
+          0.00727,
+          -0.12812,
+          -23.89129,
+          -65.73313
+        ],
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          -40.377,
+          -66.669
+        ],
+        [
+          0.22093,
+          0.16449,
+          -0.16449,
+          0.22093,
+          -40.377,
+          -66.669
+        ],
+        [
+          -0.06584,
+          0.306,
+          -0.306,
+          -0.06584,
+          32.239,
+          -85.762,
+          99.02825
+        ],
+        [
+          -0.26229,
+          0.17079,
+          -0.17079,
+          -0.26229,
+          25.71851,
+          -55.45976,
+          100.48056
+        ],
+        [
+          -0.28832,
+          0.18774,
+          -0.10077,
+          -0.15475,
+          25.71851,
+          -55.45976
+        ],
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          30.987,
+          -92.961
+        ],
+        [
+          0.34662,
+          -0.05239,
+          0.05239,
+          0.34662,
+          -0.63695,
+          -38.29822
+        ],
+        null,
+        [
+          0.313,
+          0,
+          0,
+          0.313,
+          -4.70595,
+          -42.36722
+        ]
+      ]
+    },
+    "Jarl": {
+      "layers": [
+        {
+          "key": "CapeLining",
+          "file": "Jarl/CapeLining.png",
+          "size": [
+            565,
+            474
+          ],
+          "pivot": [
+            347,
+            67
+          ],
+          "pivotUnity": [
+            0.61416,
+            0.85865
+          ]
+        },
+        {
+          "key": "Cape",
+          "file": "Jarl/Cape.png",
+          "size": [
+            693,
+            491
+          ],
+          "pivot": [
+            378,
+            62
+          ],
+          "pivotUnity": [
+            0.54545,
+            0.87373
+          ]
+        },
+        {
+          "key": "NearLeg",
+          "file": "Jarl/NearLeg.png",
+          "size": [
+            174,
+            215
+          ],
+          "pivot": [
+            119,
+            48
+          ],
+          "pivotUnity": [
+            0.68391,
+            0.77674
+          ]
+        },
+        {
+          "key": "FarLeg",
+          "file": "Jarl/FarLeg.png",
+          "size": [
+            170,
+            218
+          ],
+          "pivot": [
+            49,
+            48
+          ],
+          "pivotUnity": [
+            0.28824,
+            0.77982
+          ]
+        },
+        {
+          "key": "TorsoBacking",
+          "file": "Jarl/TorsoBacking.png",
+          "size": [
+            426,
+            430
+          ],
+          "pivot": [
+            208,
+            368
+          ],
+          "pivotUnity": [
+            0.48826,
+            0.14419
+          ]
+        },
+        {
+          "key": "Torso",
+          "file": "Jarl/Torso.png",
+          "size": [
+            533,
+            543
+          ],
+          "pivot": [
+            238,
+            439
+          ],
+          "pivotUnity": [
+            0.44653,
+            0.19153
+          ]
+        },
+        {
+          "key": "Head",
+          "file": "Jarl/Head.png",
+          "size": [
+            351,
+            370
+          ],
+          "pivot": [
+            98,
+            313
+          ],
+          "pivotUnity": [
+            0.2792,
+            0.15405
+          ]
+        },
+        {
+          "key": "WeaponArmUpper",
+          "file": "Jarl/WeaponArmUpper.png",
+          "size": [
+            206,
+            106
+          ],
+          "pivot": [
+            53,
+            53
+          ],
+          "pivotUnity": [
+            0.25728,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "WeaponArmLower",
+          "file": "Jarl/WeaponArmLower.png",
+          "size": [
+            206,
+            106
+          ],
+          "pivot": [
+            53,
+            53
+          ],
+          "pivotUnity": [
+            0.25728,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "WeaponArmCuff",
+          "file": "Jarl/WeaponArmCuff.png",
+          "size": [
+            121,
+            119
+          ],
+          "pivot": [
+            22,
+            60
+          ],
+          "pivotUnity": [
+            0.18182,
+            0.4958
+          ]
+        },
+        {
+          "key": "Axe",
+          "file": "Jarl/Axe.png",
+          "size": [
+            314,
+            669
+          ],
+          "pivot": [
+            220,
+            353
+          ],
+          "pivotUnity": [
+            0.70064,
+            0.47235
+          ]
+        },
+        {
+          "key": "Grip",
+          "file": "Jarl/Grip.png",
+          "size": [
+            131,
+            113
+          ],
+          "pivot": [
+            59,
+            61
+          ],
+          "pivotUnity": [
+            0.45038,
+            0.46018
+          ]
+        },
+        {
+          "key": "CastingArmUpper",
+          "file": "Jarl/CastingArmUpper.png",
+          "size": [
+            232,
+            132
+          ],
+          "pivot": [
+            66,
+            66
+          ],
+          "pivotUnity": [
+            0.28448,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "CastingArmLower",
+          "file": "Jarl/CastingArmLower.png",
+          "size": [
+            232,
+            132
+          ],
+          "pivot": [
+            66,
+            66
+          ],
+          "pivotUnity": [
+            0.28448,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "CastingArmCuff",
+          "file": "Jarl/CastingArmCuff.png",
+          "size": [
+            121,
+            119
+          ],
+          "pivot": [
+            22,
+            60
+          ],
+          "pivotUnity": [
+            0.18182,
+            0.4958
+          ]
+        },
+        {
+          "key": "Fist",
+          "file": "Jarl/Fist.png",
+          "size": [
+            128,
+            107
+          ],
+          "pivot": [
+            64,
+            53
+          ],
+          "pivotUnity": [
+            0.5,
+            0.50467
+          ]
+        },
+        {
+          "key": "Plate1",
+          "file": "Jarl/Plate1.png",
+          "size": [
+            117,
+            212
+          ],
+          "pivot": [
+            58,
+            98
+          ],
+          "pivotUnity": [
+            0.49573,
+            0.53774
+          ]
+        },
+        {
+          "key": "Plate2",
+          "file": "Jarl/Plate2.png",
+          "size": [
+            117,
+            212
+          ],
+          "pivot": [
+            58,
+            98
+          ],
+          "pivotUnity": [
+            0.49573,
+            0.53774
+          ]
+        },
+        {
+          "key": "Plate3",
+          "file": "Jarl/Plate3.png",
+          "size": [
+            117,
+            212
+          ],
+          "pivot": [
+            58,
+            98
+          ],
+          "pivotUnity": [
+            0.49573,
+            0.53774
+          ]
+        },
+        {
+          "key": "Plate4",
+          "file": "Jarl/Plate4.png",
+          "size": [
+            117,
+            212
+          ],
+          "pivot": [
+            58,
+            98
+          ],
+          "pivotUnity": [
+            0.49573,
+            0.53774
+          ]
+        }
+      ],
+      "neutral": [
+        [
+          0.176,
+          0,
+          0,
+          0.176,
+          8.8,
+          -81.312
+        ],
+        [
+          0.176,
+          0,
+          0,
+          0.176,
+          8.8,
+          -81.312
+        ],
+        [
+          0.176,
+          0,
+          0,
+          0.176,
+          -17.952,
+          -28.336
+        ],
+        [
+          0.176,
+          0,
+          0,
+          0.176,
+          17.072,
+          -29.04
+        ],
+        [
+          0.176,
+          0,
+          0,
+          0.176,
+          0.176,
+          -30.272
+        ],
+        [
+          0.176,
+          0,
+          0,
+          0.176,
+          0.176,
+          -30.272
+        ],
+        [
+          0.176,
+          0,
+          0,
+          0.176,
+          -7.392,
+          -92.576
+        ],
+        [
+          -0.03855,
+          0.17173,
+          -0.17173,
+          -0.03855,
+          -22,
+          -78.144,
+          82.90342
+        ],
+        [
+          -0.17596,
+          0.00368,
+          -0.00368,
+          -0.17596,
+          -25.19616,
+          -63.90736,
+          100.86207
+        ],
+        [
+          -0.20197,
+          0.00423,
+          -0.0032,
+          -0.15309,
+          -25.19616,
+          -63.90736
+        ],
+        [
+          0.176,
+          0,
+          0,
+          0.176,
+          -42.944,
+          -63.536
+        ],
+        [
+          0.176,
+          0,
+          0,
+          0.176,
+          -42.944,
+          -63.536
+        ],
+        [
+          0.03841,
+          0.17176,
+          -0.17176,
+          0.03841,
+          29.392,
+          -77.44,
+          141.275
+        ],
+        [
+          -0.08436,
+          0.15447,
+          -0.15447,
+          -0.08436,
+          34.81808,
+          -53.17488,
+          55.97862
+        ],
+        [
+          -0.06193,
+          0.11341,
+          -0.16837,
+          -0.09195,
+          34.81808,
+          -53.17488
+        ],
+        [
+          0.176,
+          0,
+          0,
+          0.176,
+          30.096,
+          -44.528
+        ],
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "Hero": {
+      "layers": [
+        {
+          "key": "RightLeg",
+          "file": "Hero/RightLeg.png",
+          "size": [
+            170,
+            70
+          ],
+          "pivot": [
+            35,
+            35
+          ],
+          "pivotUnity": [
+            0.20588,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "RightBoot",
+          "file": "Hero/RightBoot.png",
+          "size": [
+            129,
+            82
+          ],
+          "pivot": [
+            66,
+            75
+          ],
+          "pivotUnity": [
+            0.51163,
+            0.08537
+          ]
+        },
+        {
+          "key": "LeftLeg",
+          "file": "Hero/LeftLeg.png",
+          "size": [
+            170,
+            70
+          ],
+          "pivot": [
+            35,
+            35
+          ],
+          "pivotUnity": [
+            0.20588,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "LeftBoot",
+          "file": "Hero/LeftBoot.png",
+          "size": [
+            129,
+            82
+          ],
+          "pivot": [
+            66,
+            75
+          ],
+          "pivotUnity": [
+            0.51163,
+            0.08537
+          ]
+        },
+        {
+          "key": "AxeArm",
+          "file": "Hero/AxeArm.png",
+          "size": [
+            162,
+            110
+          ],
+          "pivot": [
+            65,
+            56
+          ],
+          "pivotUnity": [
+            0.40123,
+            0.49091
+          ]
+        },
+        {
+          "key": "Axe",
+          "file": "Hero/Axe.png",
+          "size": [
+            237,
+            366
+          ],
+          "pivot": [
+            65,
+            254
+          ],
+          "pivotUnity": [
+            0.27426,
+            0.30601
+          ]
+        },
+        {
+          "key": "Grip",
+          "file": "Hero/Grip.png",
+          "size": [
+            91,
+            100
+          ],
+          "pivot": [
+            46,
+            57
+          ],
+          "pivotUnity": [
+            0.50549,
+            0.43
+          ]
+        },
+        {
+          "key": "CoatBacking",
+          "file": "Hero/CoatBacking.png",
+          "size": [
+            173,
+            275
+          ],
+          "pivot": [
+            78,
+            154
+          ],
+          "pivotUnity": [
+            0.45087,
+            0.44
+          ]
+        },
+        {
+          "key": "SideArmour",
+          "file": "Hero/SideArmour.png",
+          "size": [
+            95,
+            120
+          ],
+          "pivot": [
+            27,
+            80
+          ],
+          "pivotUnity": [
+            0.28421,
+            0.33333
+          ]
+        },
+        {
+          "key": "Belt",
+          "file": "Hero/Belt.png",
+          "size": [
+            152,
+            50
+          ],
+          "pivot": [
+            74,
+            26
+          ],
+          "pivotUnity": [
+            0.48684,
+            0.48
+          ]
+        },
+        {
+          "key": "Coat",
+          "file": "Hero/Coat.png",
+          "size": [
+            272,
+            326
+          ],
+          "pivot": [
+            125,
+            205
+          ],
+          "pivotUnity": [
+            0.45956,
+            0.37117
+          ]
+        },
+        {
+          "key": "Head",
+          "file": "Hero/Head.png",
+          "size": [
+            248,
+            286
+          ],
+          "pivot": [
+            110,
+            206
+          ],
+          "pivotUnity": [
+            0.44355,
+            0.27972
+          ]
+        },
+        {
+          "key": "Blink",
+          "file": "Hero/Blink.png",
+          "size": [
+            56,
+            39
+          ],
+          "pivot": [
+            24,
+            17
+          ],
+          "pivotUnity": [
+            0.42857,
+            0.5641
+          ]
+        },
+        {
+          "key": "Jaw",
+          "file": "Hero/Jaw.png",
+          "size": [
+            69,
+            28
+          ],
+          "pivot": [
+            40,
+            17
+          ],
+          "pivotUnity": [
+            0.57971,
+            0.39286
+          ]
+        },
+        {
+          "key": "ShieldUpper",
+          "file": "Hero/ShieldUpper.png",
+          "size": [
+            208,
+            108
+          ],
+          "pivot": [
+            54,
+            54
+          ],
+          "pivotUnity": [
+            0.25962,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "ShieldLower",
+          "file": "Hero/ShieldLower.png",
+          "size": [
+            190,
+            90
+          ],
+          "pivot": [
+            45,
+            45
+          ],
+          "pivotUnity": [
+            0.23684,
+            0.5
+          ],
+          "span": 100
+        },
+        {
+          "key": "Bands",
+          "file": "Hero/Bands.png",
+          "size": [
+            71,
+            109
+          ],
+          "pivot": [
+            13,
+            55
+          ],
+          "pivotUnity": [
+            0.1831,
+            0.49541
+          ]
+        },
+        {
+          "key": "Pauldron",
+          "file": "Hero/Pauldron.png",
+          "size": [
+            156,
+            88
+          ],
+          "pivot": [
+            97,
+            70
+          ],
+          "pivotUnity": [
+            0.62179,
+            0.20455
+          ]
+        },
+        {
+          "key": "Shield",
+          "file": "Hero/Shield.png",
+          "size": [
+            242,
+            260
+          ],
+          "pivot": [
+            121,
+            130
+          ],
+          "pivotUnity": [
+            0.5,
+            0.5
+          ]
+        }
+      ],
+      "neutral": [
+        [
+          0.13699,
+          0.19962,
+          -0.19962,
+          0.13699,
+          14.28421,
+          -22.27368,
+          61.85467
+        ],
+        [
+          0.24211,
+          0,
+          0,
+          0.24211,
+          26.14737,
+          0
+        ],
+        [
+          -0.12575,
+          0.20688,
+          -0.20688,
+          -0.12575,
+          -15.25263,
+          -22.27368,
+          59.68249
+        ],
+        [
+          -0.24211,
+          0,
+          0,
+          0.24211,
+          -26.14737,
+          0
+        ],
+        [
+          0.24211,
+          0,
+          0,
+          0.24211,
+          24.69474,
+          -47.45263
+        ],
+        [
+          0.18048,
+          0.01993,
+          -0.01993,
+          0.18048,
+          43.82105,
+          -52.53684
+        ],
+        [
+          0.24211,
+          0,
+          0,
+          0.24211,
+          43.82105,
+          -52.53684
+        ],
+        [
+          0.24211,
+          0,
+          0,
+          0.24211,
+          -18.15789,
+          -43.57895
+        ],
+        [
+          -0.24211,
+          0,
+          0,
+          0.24211,
+          -13.8,
+          -23.96842
+        ],
+        [
+          0.24211,
+          0,
+          0,
+          0.24211,
+          -15.25263,
+          -40.67368
+        ],
+        [
+          0.24211,
+          0,
+          0,
+          0.24211,
+          2.42105,
+          -36.31579
+        ],
+        [
+          0.24211,
+          0,
+          0,
+          0.24211,
+          1.93684,
+          -66.33684
+        ],
+        null,
+        null,
+        [
+          -0.04462,
+          0.23796,
+          -0.23796,
+          -0.04462,
+          -25.17895,
+          -69.72632,
+          81.3941
+        ],
+        [
+          -0.06317,
+          0.23372,
+          -0.23372,
+          -0.06317,
+          -28.81053,
+          -50.35789,
+          38.32754
+        ],
+        null,
+        [
+          0.23968,
+          0,
+          0,
+          0.24211,
+          -23,
+          -69.72632
+        ],
+        [
+          0.24211,
+          0,
+          0,
+          0.24211,
+          -31.23158,
+          -41.4
+        ]
+      ]
+    },
+    "Thrower": {
+      "layers": [
+        {
+          "key": "Legs",
+          "file": "Thrower/Legs.png",
+          "size": [
+            326,
+            135
+          ],
+          "pivot": [
+            149,
+            126
+          ],
+          "pivotUnity": [
+            0.45706,
+            0.06667
+          ]
+        },
+        {
+          "key": "Torso",
+          "file": "Thrower/Torso.png",
+          "size": [
+            473,
+            402
+          ],
+          "pivot": [
+            256,
+            363
+          ],
+          "pivotUnity": [
+            0.54123,
+            0.09701
+          ]
+        }
+      ],
+      "neutral": [
+        [
+          0.244,
+          0,
+          0,
+          0.244,
+          0,
+          0
+        ],
+        [
+          0.244,
+          0,
+          0,
+          0.244,
+          3.416,
+          -25.62
+        ]
+      ]
+    }
+  },
+  "props": [
+    {
+      "key": "rock0",
+      "file": "Rocks/rock0.png",
+      "cell": [
+        2,
+        1
+      ],
+      "size": [
+        314,
+        314
+      ],
+      "pivot": [
+        157,
+        174.44444
+      ],
+      "pivotUnity": [
+        0.5,
+        0.44444
+      ],
+      "drawSize": [
+        90,
+        90
+      ]
+    },
+    {
+      "key": "rock1",
+      "file": "Rocks/rock1.png",
+      "cell": [
+        3,
+        3
+      ],
+      "size": [
+        314,
+        314
+      ],
+      "pivot": [
+        157,
+        174.44444
+      ],
+      "pivotUnity": [
+        0.5,
+        0.44444
+      ],
+      "drawSize": [
+        90,
+        90
+      ]
+    },
+    {
+      "key": "rock2",
+      "file": "Rocks/rock2.png",
+      "cell": [
+        7,
+        5
+      ],
+      "size": [
+        314,
+        314
+      ],
+      "pivot": [
+        157,
+        174.44444
+      ],
+      "pivotUnity": [
+        0.5,
+        0.44444
+      ],
+      "drawSize": [
+        90,
+        90
+      ]
+    },
+    {
+      "key": "rock3",
+      "file": "Rocks/rock3.png",
+      "cell": [
+        8,
+        2
+      ],
+      "size": [
+        314,
+        314
+      ],
+      "pivot": [
+        157,
+        174.44444
+      ],
+      "pivotUnity": [
+        0.5,
+        0.44444
+      ],
+      "drawSize": [
+        90,
+        90
+      ]
+    }
+  ],
+  "clips": [
+    {
+      "file": "Poses/01.json",
+      "title": "Удар топором",
+      "duration": 1.86,
+      "boss": "Warden",
+      "hero": "Hero",
+      "frames": 56
+    },
+    {
+      "file": "Poses/02.json",
+      "title": "Щитовой удар",
+      "duration": 3.04,
+      "boss": "Warden",
+      "hero": "Hero",
+      "frames": 92
+    },
+    {
+      "file": "Poses/03.json",
+      "title": "Щитовой удар · промах",
+      "duration": 3.04,
+      "boss": "Warden",
+      "hero": "Hero",
+      "frames": 92
+    },
+    {
+      "file": "Poses/04.json",
+      "title": "Мощный удар",
+      "duration": 2.96,
+      "boss": "Warden",
+      "hero": "Hero",
+      "frames": 89
+    },
+    {
+      "file": "Poses/05.json",
+      "title": "Мощный удар · уход",
+      "duration": 2.96,
+      "boss": "Warden",
+      "hero": "Hero",
+      "frames": 89
+    },
+    {
+      "file": "Poses/06.json",
+      "title": "Возвратный бросок",
+      "duration": 2.1,
+      "boss": "Warden",
+      "hero": "Hero",
+      "frames": 64
+    },
+    {
+      "file": "Poses/07.json",
+      "title": "Удар секирой",
+      "duration": 1.86,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 56
+    },
+    {
+      "file": "Poses/08.json",
+      "title": "Ледяной осколок",
+      "duration": 2.05,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 62
+    },
+    {
+      "file": "Poses/09.json",
+      "title": "Ледокол · попадание",
+      "duration": 3.05,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 92
+    },
+    {
+      "file": "Poses/10.json",
+      "title": "Ледокол · уклонение",
+      "duration": 3.05,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 92
+    },
+    {
+      "file": "Poses/11.json",
+      "title": "Свободная полоса",
+      "duration": 3.05,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 92
+    },
+    {
+      "file": "Poses/12.json",
+      "title": "Таран в панцире",
+      "duration": 3.05,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 92
+    },
+    {
+      "file": "Poses/13.json",
+      "title": "Раскол панциря",
+      "duration": 3.05,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 92
+    },
+    {
+      "file": "Poses/14.json",
+      "title": "Таран · полный блок",
+      "duration": 3.05,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 92
+    },
+    {
+      "file": "Poses/15.json",
+      "title": "Ледяная волна",
+      "duration": 3.05,
+      "boss": "Jarl",
+      "hero": "Thrower",
+      "frames": 92
+    },
+    {
+      "file": "Poses/16.json",
+      "title": "Щит с «Приманкой»",
+      "duration": 3.05,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 92
+    },
+    {
+      "file": "Poses/17.json",
+      "title": "Двойной таран",
+      "duration": 5.3,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 160
+    },
+    {
+      "file": "Poses/18.json",
+      "title": "Две глыбы · победа",
+      "duration": 5.65,
+      "boss": "Jarl",
+      "hero": "Hero",
+      "frames": 170
+    }
+  ]
+}
