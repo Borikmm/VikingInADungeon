@@ -1,9 +1,10 @@
 'use strict';
 (()=>{
  const q=s=>document.querySelector(s),c=q('canvas').getContext('2d',{alpha:false});
+ const demo=window.fireScene;
  const images={},voices={},audioNames=[...new Set(clips.flatMap(m=>m.cues.map(n=>n.name)))];
  let index=0,now=0,live=false,last=0,full=false,loop=false,sound=false,raf;
- const current=()=>clips[index],pressed=(id,b)=>q(id).setAttribute('aria-pressed',String(b));
+ const current=()=>clips[index],pressed=(id,b)=>q(id)?.setAttribute('aria-pressed',String(b));
  function render(){
   const m=current();
   const data=Battle.draw(c,images,m,now,{full});
@@ -15,10 +16,13 @@
   const m=current(),ice=m.ice;
   document.body.classList.toggle('ice',ice);
   q('#seek').max=m.duration*1000;
-  q('#arena').textContent=ice?'Замёрзший драккар':'Зал запертых врат';
+  q('#arena').textContent=demo?.arena||(ice?'Замёрзший драккар':'Зал запертых врат');
   q('#clip').textContent=(index+1)+' / '+clips.length+'   ·   '+m.title;
   q('#list').innerHTML=clips.map((item,k)=>item.ice===ice?`<button data-index="${k}" aria-pressed="${k===index}"><span class="num">${String(k+1).padStart(2,'0')}</span>${item.title}</button>`:'').join('');
-  pressed('[data-first="0"]',!ice);pressed('[data-first="6"]',ice);
+  const chapters=[...document.querySelectorAll('[data-first]')];
+  for(const [k,item] of chapters.entries()){
+   item.setAttribute('aria-pressed',String(index>=+item.dataset.first&&index<+(chapters[k+1]?.dataset.first??clips.length)));
+  }
   render();
  }
  function tick(frame){
@@ -43,9 +47,9 @@
  const pauseAt=t=>{play(false);now=Math.max(0,Math.min(current().duration,t));render()};
  const jump=(k)=>{select(k);play(true)};
  async function load(){
-  const names=['warden','jarl','thrower','shield','hero','heroAxe','rock0','rock1','rock2','rock3','gate','ice','gate-board2x','ice-board2x'];
+  const names=demo?Object.keys(demo.art):['warden','jarl','thrower','shield','hero','heroAxe','rock0','rock1','rock2','rock3','gate','ice','gate-board2x','ice-board2x'];
   await Promise.all(names.map(async n=>{
-   const src='Art/'+n+(/^(gate|ice)/.test(n)?'.webp':'.png');
+   const src=demo?.art[n]||'Art/'+n+(/^(gate|ice)/.test(n)?'.webp':'.png');
    const img=new Image();img.src=window.offline?.[src]||src;await img.decode();images[n]=img;
   }));
   await document.fonts.load('900 32px Nunito');
@@ -60,7 +64,7 @@
   q('#sound').onclick=()=>{
    sound=!sound;pressed('#sound',sound);
    if(sound&&!Object.keys(voices).length)for(const n of audioNames){
-    const path='../../../Assets/Resources/Music/Saga/'+n+'.wav';
+    const path=(demo?'../':'')+'../../../Assets/Resources/Music/Saga/'+n+'.wav';
     voices[n]=new Audio(window.offline?.[path]||path);
    }
    if(!sound)for(const audio of Object.values(voices))audio.pause();

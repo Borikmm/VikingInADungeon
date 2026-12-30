@@ -19,13 +19,13 @@
   const edge = shape('M139 211 Q168 199 206 205 L223 238 L226 350 L272 351 L251 420 L172 420 L127 381 Z');
 
   window.drawHero = function drawHero(ctx, images, state) {
-    const {t=0,run=0,stride=0,hit=0,block=0,ready=0} = state;
+    const {t=0,run=0,stride=0,hit=0,block=0,ready=0,chop=0} = state;
     const phase=stride*Math.PI*2;
     const swing=Math.sin(phase)*run, bounce=(1-Math.cos(phase*2))*run;
     const breath=Math.sin(t*3.1)*(1-run)*(1-hit);
     const brace=ready*(1-hit);
     const recoil=hit*(1-.65*block);
-    const lean=-.31*recoil+.085*brace+.145*run+.055*block;
+    const lean=-.31*recoil+.085*brace+.145*run+.055*block+.125*chop;
     const crouch=13*brace+18*block+15*recoil-6*bounce+4*breath;
     const dx=-18*recoil+6*run+4*brace;
     const pose=(x,y,r,sx,sy,draw)=>{
@@ -68,12 +68,12 @@
     pose(265+dx,332+crouch,lean,1,1,()=>{
       ctx.translate(-265,-332);
       // The weapon follows the wrist. The fingers close around the haft.
-      pose(357,286,.16*swing+.14*block-.13*brace+.15*recoil,1,1,()=>{
+      pose(357,286,.16*swing+.14*block-.13*brace+.15*recoil+.44*chop,1,1,()=>{
         ctx.translate(-357,-286);
         stroke(331,269,382,296,72,ink);
         stroke(331,269,382,296,50,'#19387b');
         segment(forearm);
-        pose(436,265,.11+.14*swing-.08*brace+.23*recoil-.18*block,.75,.75,()=>{
+        pose(436,265,.11+.14*swing-.08*brace+.23*recoil-.18*block+.86*chop,.75,.75,()=>{
           ctx.drawImage(images.heroAxe,-63,-252);
         });
         segment(knuckles);

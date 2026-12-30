@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сердце Рагнарёка · Владыка пламени</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header><div><h1>Владыка пламени</h1><p>Этаж 100 · Макет финального боя</p></div><div id="bosses"><button data-first="0">Пробуждение</button><button data-first="2">Прыжки и корона</button><button data-first="6">Рагнарёк</button><button data-first="8">Раскол души</button></div></header>
+<main>
+<section>
+<div id="screen"><canvas width="1600" height="900" aria-label="Анимация атаки на игровой арене"></canvas><div id="wait">Готовлю арену…</div></div>
+<div class="line"><strong id="clip"></strong><output id="time">0.00</output></div>
+<input type="range" min="0" max="2000" step="1" value="0" id="seek" aria-label="Момент атаки">
+<div class="controls">
+<button id="play">Пауза</button><button id="restart">С начала</button>
+<button id="prev" title="Назад на один кадр" aria-label="Назад на один кадр">−1 кадр</button>
+<button id="next" title="Вперёд на один кадр" aria-label="Вперёд на один кадр">+1 кадр</button>
+<select aria-label="Скорость" id="speed"><option value=".25">× 0,25</option><option value=".5">× 0,5</option><option selected value="1">× 1</option><option value="1.5">× 1,5</option></select>
+<button id="loop" aria-pressed="false">Повтор</button>
+<button id="zoom" aria-pressed="false">Вся арена</button>
+<button id="sound" aria-pressed="false">Звук</button>
+<button id="expand">На весь экран</button>
+</div>
+<p class="help">Пробел — пауза. Стрелки ← → переключают атаки. Крест — удар в следующий ответ. Янтарная трещина без креста безопасна.</p>
+</section>
+<aside><h2 id="arena"></h2><nav id="list"></nav></aside>
+</main>
+<script src="../effects.js"></script><script src="../hero.js"></script><script src="../rig.js"></script>
+<script src="score.js"></script><script src="arena.js"></script><script src="actor.js"></script>
+<script src="signals.js"></script><script src="stage.js"></script><script src="../player.js"></script>
+</body></html>
