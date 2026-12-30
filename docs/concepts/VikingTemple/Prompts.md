@@ -1,6 +1,6 @@
 # UI-08 · Рисунки для трёх храмов
 
-Рисунки сделаны встроенным ImageGen. Для трёх листов зданий и листа значков включена прозрачность. У пейзажей фон непрозрачный. Надписи, цены, кнопки и рамки собираются в [примерке](index.html).
+Рисунки сделаны встроенным ImageGen. Для трёх листов зданий и обоих листов значков включена прозрачность. У пейзажей фон непрозрачный. Надписи, цены, кнопки и рамки собираются в [примерке](index.html).
 
 ## Солнечный чертог
 
@@ -49,4 +49,16 @@ Use case: stylized-concept. Create a PRODUCTION ICON ATLAS. Exactly nine separat
 8. Indigo round shield with a white sculpted wolf's head in profile and crescent moon in bright silver rim.
 9. Round rich dark green shield with golden antlers clasping a single large leaf in rich gold rim.
 The nine illustrated inventory objects have solid chunky silhouettes, crisp single clean outer ink outline, top-left highlights, rounded exaggerated volumes. No cutoffs. No watermark.
+```
+
+## GD-10 · Новые значки для «Солнечного чертога»
+
+ImageGen, прозрачный фон. Из одной строки слева направо сохранены три PNG размером 724 × 724.
+
+```text
+Use case: stylized-concept. A production sprite atlas of EXACTLY THREE separate cutout icons for the upgrade menu of an original premium 2D casual Viking fantasy game. Wide horizontal canvas 3:1. EXACTLY ONE ROW of THREE isolated icons of equal apparent size at centers x=16.67%, 50%, 83.33%. The objects never touch. Each occupies roughly 81% of the width of its third, with empty gutters and safe margins. Transparent alpha background. No external glows, no connecting elements, no tiles or UI, no discs, no circles behind them.
+Polished and colorful, bold near-black ink contour around each silhouette, round chunky bevels, golden edges, vividly saturated glossy gems, hand painted cel-shaded highlights and deep shadows with warm reflected light on metal. Very clear action-game pictograms readable at tiny size. A single main object in each icon. Top-left light, thick dark outer stroke, strong contrast like premium hand painted casual fantasy inventory icons.
+LEFT: "Cheat death": charming ivory cartoon skull in front view with dark violet eye sockets, tiny smile, wearing a dark purple hood with a thick gold edging, ONE bright polished ruby RED HEART jewel mounted centrally on its forehead. A small curl of magical teal ghost flame on each side. Cute and heroic, not gruesome. Bold, high contrast, the heart and skull are clear.
+CENTER: "Thor's wrath": chunky ornate Norse warhammer, shown diagonally with a big broad blocky silver-and-dark-blue hammerhead upper right, golden bevel bands, bright cyan lightning bolt emblem engraved on the center, short brown leather-wrapped handle towards bottom left. Two jagged bright cyan electric lightning bolts either side of the hammer head, compact icon.
+RIGHT: "All four gifts upgraded": a majestic, richly golden Norse royal CROWN with four distinct bright inset gemstones along its curved frontal band, red, blue, green, purple. From its center rises a BIG thick bright luminous gold double UPWARD chevron symbol like a level-up arrow, with clean dark ochre outlines, unmistakable boost. Two small glints. Read from a distance as a magical crown powering up. No letters, no text, no watermark, no numbers. No extra objects. Entire image must have real transparent background.
 ```

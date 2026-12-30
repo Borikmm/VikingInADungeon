@@ -17,7 +17,7 @@
 | [UI-05 · Двойной ход, путь, справочник и квесты](#ui-05) | **№ 1 «Кузница» с расположением из № 3** · внедрено в YG-22 | [Примерка](docs/concepts/BattleHud/index.html) · [В бою](docs/concepts/BattleHud/Forge/Battle.png) | [Исходный лист деталей](docs/concepts/BattleHud/Forge/Sprites.png) · [Комплект](docs/concepts/BattleHud/Forge/README.md) · [Разметка](docs/concepts/BattleHud/Forge/Layout.json) |
 | [UI-06 · Древо умений](#ui-06) | **№ 2 «Иггдрасиль»** · внедрено в YG-27 | [Сборка](docs/concepts/TalentTree/Ash/index.html) · [Состояния](docs/concepts/TalentTree/Ash/States.png) | [219 деталей](docs/concepts/TalentTree/Ash/Sprites.png) · [Комплект](docs/concepts/TalentTree/Ash/README.md) · [Разметка](docs/concepts/TalentTree/Ash/Layout.json) |
 | [UI-07 · Награда за этаж](#ui-07) | **№ 3 «Знамёна» · № 1 «Тип сверху»** · внедрено в YG-27. [Эффекты № 1](#ui-07-forge) внедрены в YG-29 | [Сборка](docs/concepts/FloorRewards/Banners/Top/index.html) · [По слоям](docs/concepts/FloorRewards/Banners/Top/Layers.png) · [Состояния](docs/concepts/FloorRewards/Banners/Top/States.png) | [276 деталей](docs/concepts/FloorRewards/Banners/Top/Sprites.png) · [Комплект](docs/concepts/FloorRewards/Banners/Top/README.md) · [Разметка](docs/concepts/FloorRewards/Banners/Top/Layout.json) |
-| [UI-08 · Храм викингов](docs/concepts/VikingTemple/README.md) | Три варианта на выбор. В игру не перенесены | [Примерка в хабе](docs/concepts/VikingTemple/index.html) · [Солнечный чертог](docs/concepts/VikingTemple/Sun.webp) · [Лунный дозор](docs/concepts/VikingTemple/Moon.webp) · [Золотая роща](docs/concepts/VikingTemple/Grove.webp) | [18 обликов, значки и фоны](docs/concepts/VikingTemple/Art/) |
+| [UI-08 · Храм викингов](#ui-08) | **№ 1 «Солнечный чертог»** · выбран, в игру не перенесён | [Примерка в хабе](docs/concepts/VikingTemple/index.html) · [Окно](docs/concepts/VikingTemple/Sun.webp) · [Наведение](docs/concepts/VikingTemple/Preview.webp) | [Сборка](docs/concepts/VikingTemple/README.md) · [Облики и значки](docs/concepts/VikingTemple/Art/) |
 
 В Photoshop открыть «Окно → Композиции слоёв». В файле панели можно переключать снаряжение и значения атаки. В файлах со снимками боя и хаба сохранены варианты оформления для сравнения.
 
@@ -511,3 +511,14 @@ y = 62 + (r + 0.5) × dy
 В вариантах 1–3 пять и шесть карт занимают два ряда. Вариант 4 сохраняет строки, в варианте 5 описание сохраняет крупный размер. Исходная игровая раздача остаётся однорядной. В макетах «Осмотр» сохраняет набор карт. На фоне используются кадры YG-24. Переход на следующий этаж, реклама и запись в профиль не выполняются.
 
 При изменении «Знамён» сверять сборку с [правилами наград](docs/technical/rewards.md), [RewardCard](Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/RewardCard.cs) и [BaseRewardsManager](Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/Managers/BaseRewardsManager.cs).
+
+<a id="ui-08"></a>
+## UI-08 · Храм викингов № 1 «Солнечный чертог»
+
+[Интерактивный макет](docs/concepts/VikingTemple/index.html) · [Состав и состояния](docs/concepts/VikingTemple/README.md) · [Новые значки и облики](docs/concepts/VikingTemple/Art/)
+
+Слева в арке показывать [храм купленного уровня](docs/concepts/VikingTemple/Sun.webp). На площади использовать тот же спрайт с привязкой к середине основания. Внизу пять ромбов. Открытые отмечать золотом и римскими цифрами, будущие затемнять и закрывать замком. У храма без даров закрыты все пять.
+
+При [наведении на I или II при III уровне](docs/concepts/VikingTemple/Preview.webp) подсветить ромб, подменить только здание в арке и подписать просматриваемый облик внизу. Верхняя надпись показывает купленный уровень. При уходе курсора, отпускании пальца или потере фокуса вернуть текущее здание и обычную подпись. Замок не реагирует. После подтверждения покупки обновить площадь и окно и открыть ровно один новый ромб.
+
+Справа расположить пять даров по GD-10. Первые два значка прежние, для III использовать [череп с сердцем](docs/concepts/VikingTemple/Art/i-cheat-death.png), для IV — [молот](docs/concepts/VikingTemple/Art/i-thunder.png), для V — [корону](docs/concepts/VikingTemple/Art/i-blessings.png). Значок III показывает [подсказку I ранга](docs/concepts/VikingTemple/Talent.webp) и не запускает покупку. На V в строке и подтверждении показывать только «Усиливает все предыдущие дары храма».
