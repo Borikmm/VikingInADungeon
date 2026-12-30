@@ -193,10 +193,17 @@ namespace Viking.Tests
                         waits++;
                     }
                     yield return Until(() => (int)Read(hero, "XP") <= 0 || floor == 20 && Enemies.Count == 0 ||
-                        ((bool)Read(hero, "CanAction") && !(bool)Read(hero, "IsBusy")),
+                        GameObject.Find("Guide-Armor") || ((bool)Read(hero, "CanAction") && !(bool)Read(hero, "IsBusy")),
                         $"Player control on floor {floor}, turn {turns}");
                     minimumHealth = Math.Min(minimumHealth, (int)Read(hero, "XP"));
                     yield return ReadDiscoveries();
+                    // A first blue heart can appear mid-fight, after the floor entry checks.
+                    if (GameObject.Find("Guide-Armor"))
+                    {
+                        yield return Lesson("Armor");
+                        yield return Until(() => (bool)Read(hero, "CanAction") && !(bool)Read(hero, "IsBusy"),
+                            "player control after the armour lesson");
+                    }
                 }
 
                 int health = (int)Read(hero, "XP");

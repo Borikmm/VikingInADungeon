@@ -235,3 +235,9 @@ Unity 6000.5.8f1 подтвердила 175 из 175 EditMode в `Logs/Tests/yg2
 - [Щиты и слои](../../Assets/Tests/PlayMode/GuardianChargeFlowTests.cs) проверяют совмещение руки с телом, семь образов и подсказку на клетке. [Обучение](../../Assets/Tests/PlayMode/DungeonFlowTests.cs) проверяет руку во время примера с упавшим щитом. Кадры guardian-outfits и guide-guardian-after-block.
 - [Реклама](../../Assets/Tests/PlayMode/PlatformFlowTests.cs) проверяет отказ, повторный вход в бой, доступность кнопок и повторный подсчёт. [Хаб](../../Assets/Tests/PlayMode/TempleFlowTests.cs) проверяет порог последней руной, перезапуск, переход к уроку и восстановление после закрытия.
 - Для сайта из game design/talents выполнить `node sync.cjs --check`, `python -B export_equipment.py --check`, `python -B export_floors.py --check`, все *.test.cjs вместе с check.cjs, затем `python -B -m unittest discover -s . -p 'test_*.py'`. [Результаты](../history/YG-27.md#проверки).
+
+## Бои и финал YG-31
+
+Для повторения проверки включите `VIKING_FULL_PLAYTEST=1` и `VIKING_PLAYTEST_SEED=1066` в окружении запуска Unity. На профиле с экипировкой [автоматический игрок](../../Assets/Tests/PlayMode/PlaytestSimulation.cs) подтверждает урок первого синего сердца и посреди боя. Он ждёт возврата управления перед следующей атакой. Для отдельного прогона используйте фильтр `HubKeepsWornGearThroughCombatAndProfileReload|SkipThenDescendThroughAllRewardsAndRecoverThrown|VikingFightsThroughFiveFloorsUsingOnlyLegalActions`.
+
+[Бои и сохранения](boss-fights.md) · [Проверка поз и эффектов](boss-motion.md#проверка) · [Испытания](endless.md) · [Сводка и ограничения](../history/YG-31.md#проверки)
