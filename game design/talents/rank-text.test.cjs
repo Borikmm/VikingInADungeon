@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const readBook = require('./test-book.cjs');
 
 const source = ['catalog','design','equipment','rank-text'].map(name =>
   fs.readFileSync(path.join(__dirname, name + '.js'), 'utf8')).join('\n');
@@ -22,17 +23,11 @@ test('Без книги остаётся утверждённая подпись
 });
 
 test('Для каждого ранга совпадают подписи, периоды и ограничения из выгрузки', () => {
-  const templates = {
-    guard:'В начале этажа снижай урон от ударов врагов на {0}. Защищено ударов — {1}.',
-    riposte:'Если враг отнимет красное сердце, ты ударишь в ответ. Босс получит {0} урона.',
-    Split:'Когда оружие убивает врага, лишний урон получает враг прямо за ним.\nМаксимум — {0} урона.',
-    Stock:'Разбив ящик, ты получишь {3}.',
-    Push:'Ты можешь оттолкнуть соседнего врага на {2}. В бездне он погибнет.\nУрон — {0}.'
-  };
+  // Тексты редактируются в книге. Числа берём из автономного снимка симулятора.
+  const {ranks, texts} = readBook();
   for (const t of allTalents) t.ranks.forEach(({effect, description, duration}, i) => {
-    const template = t.id === 'bastion' && i === 1
-      ? 'Щит поглотит до {0} урона от каждого удара. Упавший щит можно поднять снова.' : templates[t.id];
-    const row = {...feats[t.id]?.[i], template};
+    const source = ranks[t.id][i];
+    const row = {...feats[t.id]?.[i], template:source.template, effect:source.effect, texts};
     assert.deepEqual(render(t.id, i, row), {effect, description, duration}, t.id + ' ' + (i + 1));
   });
 });

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {execFileSync} = require('node:child_process');
+const readBook = require('./test-book.cjs');
 const read = file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const files=['catalog.js','design.js','equipment.js','art.js'];
 const {byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData} =
@@ -115,10 +115,7 @@ test('Пороги, перенос убийств и пределы. Два та
 });
 
 test('Обновление из Excel не меняет ни один ранг в свежей выгрузке Unity',()=>{
-  const windows=process.platform==='win32';
-  const inspect='import json,talent_book;print(json.dumps(talent_book.read(),ensure_ascii=True))';
-  const book=JSON.parse(execFileSync(windows?'py':'python3',[...(windows?['-3']:[]),'-B','-c',inspect],
-    {cwd:__dirname,encoding:'utf8'}));
+  const book=readBook();
   const scripts=['catalog.js','equipment.js','design.js','rank-text.js','tuning.js'];
   const refreshed=vm.runInNewContext(scripts.map(read).join('\n')+'\n;Tuning.apply(book,{});allTalents',{book});
   assert.equal(refreshed.length,allTalents.length);
