@@ -212,3 +212,25 @@ small{display:block;color:#a8bdd4;margin-top:12px;font:500 14px/1.45 "Segoe UI",
   nav button{font-size:12px;padding:0 5px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Отдельная область общих талантов GD-17. */
+#endlessJump{position:absolute;top:17px;right:18px;gap:6px;border:1px solid #aa8553;border-radius:9px;padding:0 12px;height:41px;background:#101c30f5;box-shadow:0 3px 14px #0005;font-size:14px;color:var(--gold)}
+#endlessJump:hover{border-color:var(--gold)}
+#endlessJump b,.infinity{font:700 23px/1 Georgia,serif;color:var(--gold)}
+.infinity{position:absolute;left:-9px;top:-4px;padding:0 4px 2px;background:#132238;border:1px solid #b29467;border-radius:50%}
+.node.legacy em{max-width:100px;overflow:hidden}
+#legacyRank{min-width:0;width:clamp(100px,15vw,150px);font:inherit;color:var(--gold);background:#091425;border:1px solid #536a84;border-radius:5px;text-align:center}
+#legacyRank:invalid{border-color:#fa7f70}
+.legacy .rank-line button{height:39px}
+.legacy .halo{height:clamp(110px,15vh,168px)}
+.legacy .halo .coin{width:clamp(78px,11vh,116px)}
+.legacy .description p,.choice b{overflow-wrap:anywhere}
+@media(max-width:860px){
+  #endlessJump{top:9px;right:12px;height:36px;font-size:13px;padding:0 7px}
+}
+@media(max-width:739px) and (min-height:521px){
+  #endlessJump{top:45px}
+}
+@media(max-width:860px) and (max-height:520px){
+  #endlessJump{top:5px;height:31px}
+}

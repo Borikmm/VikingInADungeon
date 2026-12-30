@@ -32,6 +32,17 @@ function glyph(t) {
   }
   return '<i aria-hidden="true" class="glyph" style="background-position:'+((t.icon%8)*100/7)+'% '+(Math.floor(t.icon/8)*20)+'%"></i>';
 }
+// Временные значки GD-17 для просмотра в дереве.
+function legacyGlyph(id) {
+  const drawings={
+    HuntSeal:'<path fill="#f3dab0" d="M17 42C-1 35 6 6 32 6s33 29 15 36l-2 12-13 5-13-5Z"/><path fill="#311e31" d="M14 30l14 4q-12 15-14-4ZM50 30l-14 4q12 15 14-4ZM29 45l3-6 3 6Z"/><path d="M26 50v7m6-7v7m6-7v7"/><path stroke="#b12532" fill="#ff755d" d="M32 10l6 8-6 8-6-8ZM32 9v20"/>',
+    ThunderRing:'<circle cx="32" cy="33" r="20" fill="none" stroke="#92deff"/><path d="M32 3l6 8-6 8-6-8ZM13 35l6 8-6 8-6-8ZM51 35l6 8-6 8-6-8Z" fill="#aff7ff"/><path fill="#ffd577" d="M37 15L19 37h10l-6 22 22-31H34Z"/>',
+    SmokeTrail:'<path fill="#a2c6e5" d="M10 41C0 37 6 24 16 26 6 19 21 5 31 16 36 4 54 11 49 23 62 20 64 37 51 39Q27 33 10 41Z"/><path d="M17 29q4-8 12-5m5-4q5-4 9 2" stroke="#edf9ff" fill="none"/><path fill="#955739" d="M28 20l18 6-5 16q17 4 12 12H27l-11-3 3-10 6-3Z"/><path fill="#ffcf75" d="M26 16l24 7-3 8-24-7ZM15 48l14 3h25v6H28l-14-4Z"/>',
+    ReturnBanner:'<path d="M11 58V6h5v52Z" fill="#ebbb6b"/><path d="M16 9q13-7 24 0t17 2l-4 36q-12 4-22-2t-15-1Z" fill="#46b889"/><path d="M34 38Q17 23 27 19q5-2 8 4 7-10 12 0 0 6-13 15Z" fill="#fff5ce"/>',
+    FlameLegacy:'<path fill="#f06b39" d="M15 52Q1 35 13 19l7 8Q28 19 26 4q20 13 18 27l9-10q10 23-6 31Z"/><path fill="#ffe479" d="M34 18l8 24-13 8-9-9Z"/><path fill="#f8bf56" d="M5 31l14 10 11-9-6 13 6 12-17-2ZM59 31L45 41l-9-8-4 11 5 13 14-2Z"/><path d="M13 49l10 2m16 0 12-2"/>'
+  };
+  return '<svg class="glyph" aria-hidden="true" viewBox="0 0 64 64" stroke="#211425" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'+drawings[id]+'</svg>';
+}
 function face(path) {
   return '<i class="face" aria-hidden="true" style="background-position:'+({Berserker:'50% 0', Guardian:'100% 0', Thrower:'0 100%'})[path]+'"></i>';
 }
