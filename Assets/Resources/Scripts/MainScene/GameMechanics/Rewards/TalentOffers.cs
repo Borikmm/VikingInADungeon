@@ -8,6 +8,7 @@ internal sealed class TalentOffers
 {
     private readonly List<(string id, int weight, bool talent, bool epic, Action offer)> _pool = new();
     internal bool GuaranteeEpic { get; set; }
+    internal RunSkills Skills { get; set; }
     internal string[] Rejected { get; set; }
 
     internal bool HasRemaining => _pool.Count > 0;
@@ -38,6 +39,7 @@ internal sealed class TalentOffers
         foreach (var feat in Feats.All)
         {
             if (feat == Feat.Thor || feat == Feat.CheatDeath && Temple.Level < 3 ||
+                Feats.Unbounded(feat) && floor <= Campaign.Last ||
                 Feats.Path(feat) != pool || Feats.ExcludedFor(feat, path) || !skills.CanLearn(feat))
             {
                 continue;
@@ -63,11 +65,28 @@ internal sealed class TalentOffers
     {
         int chance = DataBook.Int("draw.talent", 40);
         int talentsDue = floor % 5 == 0 ? 3 : 0;
+        bool needEpic = GuaranteeEpic;
+        var skills = Skills;
+        if (count > 0 && skills != null && DeepRules.Guaranteed(floor))
+        {
+            DeepRules.Prepare(skills, floor);
+            string id = Feats.Id(skills.LegacyOrder[skills.LegacyIndex]);
+            int index = _pool.FindIndex(card => card.id == id);
+            if (index >= 0)
+            {
+                var legacy = _pool[index];
+                _pool.RemoveAt(index);
+                legacy.offer();
+                needEpic &= !legacy.epic;
+                count--;
+                talentsDue--;
+            }
+        }
         // Mandatory endless cards are outside the pool. Repeats are allowed only after
         // exhausting fresh cards within each guarantee, including a sole eligible epic.
         for (int i = 0; i < count && _pool.Count > 0; i++)
         {
-            bool epic = GuaranteeEpic && i == 0 && _pool.Exists(card => card.epic);
+            bool epic = needEpic && i == 0 && _pool.Exists(card => card.epic);
             bool guaranteed = !epic && talentsDue > 0 && _pool.Exists(card => card.talent);
             var choices = _pool.FindAll(card => epic ? card.epic : !guaranteed || card.talent);
             if (Rejected != null && choices.Exists(card => Array.IndexOf(Rejected, card.id) < 0))

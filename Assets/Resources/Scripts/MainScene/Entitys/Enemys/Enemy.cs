@@ -182,6 +182,12 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
     /// </summary>
     public abstract UniTask Action();
 
+    public override UniTask<bool> GetDamage(int damage) =>
+        base.GetDamage(Map ? Map.Deep?.Mitigate(this, damage) ?? damage : damage);
+
+    public override UniTask GetDamage(int damage, BaseEntity whoAttacked) =>
+        base.GetDamage(Map ? Map.Deep?.Mitigate(this, damage) ?? damage : damage, whoAttacked);
+
     internal async UniTask MoveToOpenCell(MapCell destination)
     {
         if (Rooted || destination == null || !destination.CanEnemyEnter)
@@ -195,7 +201,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
         if (this && destination)
         {
             Map.Presenter.FinishMove(destination, gameObject);
-            await BattleSkills.Approach(this);
+            if (IsAlife) await BattleSkills.Approach(this);
         }
     }
 
@@ -246,7 +252,7 @@ public abstract class Enemy : BaseEntity, IMainLoopAction
             RareDrop.Finish(_crystal);
         }
         _spriteRenderer.enabled = false;
-        if (!_fallen)
+        if (!_fallen && this is not DungeonBoss)
         {
             EnemyDeath.Play(this);
         }

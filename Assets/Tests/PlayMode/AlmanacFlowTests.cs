@@ -83,7 +83,7 @@ namespace Viking.Tests
             var page = GameObject.Find("Canvas/Almanac");
             Assert.IsTrue(page.GetComponent<Image>().raycastTarget);
             Assert.IsNull(page.GetComponent<Button>());
-            Assert.AreEqual("Встречено " + known + "/7",
+            Assert.AreEqual("Встречено " + known + "/9",
                 Read(GameObject.Find(Book + "Count").GetComponent("TextMeshProUGUI"), "text"));
             for (int i = 0; i < AlmanacEnemies.Length; i++)
             {

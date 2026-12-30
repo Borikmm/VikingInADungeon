@@ -6,7 +6,7 @@ const Floors = (() => {
   const {waves, stats, tuning: t, events, allies, names} = waveData;
   const width = 11, height = 8, size = width * height, start = 3;
   const bosses = {20:'boss', 50:'frost', 100:'fire'};
-  const objectNames = {abyss:'Бездна', rock:'Скала', crate:'Ящик', runePower:'Руна удара',
+  const objectNames = {abyss:'Бездна', rock:'Скала', glacier:'Ледяная глыба', crate:'Ящик', runePower:'Руна удара',
     runeShield:'Руна щита', ice:'Тонкий лёд', horn:'Боевой рог', chain:'Цепь люстры',
     barrel:'Бочка', forge:'Кузница', bjorn:names.bjorn, prisoner:'Пленный лучник', roger:names.roger};
   const options = [
@@ -125,8 +125,9 @@ const Floors = (() => {
     }
     const unit = {name:names[key],type,rank,hp,damage,rare:false};
     if (type === 'boss') {
-      unit.phase = Object.fromEntries(['shield','fury','armor','tankDamage','killerDamage','throw']
-        .map(field => [field,t[key+'.'+field]]));
+      unit.maxHp = hp;
+      unit.phase = Object.fromEntries(Object.entries(t).filter(([id])=>id.startsWith(key+'.'))
+        .map(([id,value])=>[id.slice(key.length+1),value]));
     }
     if (type === 'hound') Object.assign(unit,{range:t['hound.range'],splash:t['hound.splash']});
     if (type === 'archer') unit.range = t['archer.range'];
@@ -397,6 +398,39 @@ const Floors = (() => {
       armor,cooldown,range:type==='archer'?t['rescue.archerRange']:1};
   }
 
+  // Срез перед выбранным ходом. Выбор испытания не расходует генератор самой расстановки.
+  function trial(board,seed) {
+    const {floor,options,enemies,objects} = board;
+    const interval = t['deep.trialEvery'];
+    if (floor <= 100 || (floor-100)%interval) return null;
+    const kind = ['Bearer','Rain','Hunt'][((floor-100)/interval-1)%3];
+    const carrier = enemies.filter(e=>e.type==='warrior' && !e.extra)
+      .sort((a,b)=>a.rare-b.rare || id(a)-id(b))[0];
+    if (kind === 'Bearer') return {kind,carrier,name:'Знаменосец',shield:t['deep.shield']};
+    const period = t[kind==='Hunt'?'deep.huntEvery':'deep.rainEvery'];
+    const turn = Math.max(1,Math.trunc(options.trialTurn || (kind==='Hunt'?period:period+1)));
+    if (kind==='Hunt') return {kind,carrier,name:'Великая охота',period,turn,steps:turn%period?1:2};
+
+    const rain = [], power = enemy(floor,'warrior',3).damage;
+    if (turn>1 && (turn-1)%period===0) {
+      const rng = random(seed^turn);
+      const blocked = new Set(objects.filter(o=>['rock','abyss','barrel','chain','forge','crate','bjorn','prisoner','roger'].includes(o.type)).map(id));
+      const occupied = enemies.map(id);
+      const exits = adjacent[start].filter(i=>!blocked.has(i)&&!occupied.includes(i));
+      const safe = exits.length ? pick(exits,rng) : start;
+      const pool = ids.filter(i=>i!==safe && i!==start && !blocked.has(i));
+      if (safe!==start) rain.push(position(start));
+      const targets = occupied.filter(i=>pool.includes(i));
+      if (targets.length && rain.length<t['deep.rainCells']) {
+        const target = pick(targets,rng);
+        rain.push(position(target));
+        pool.splice(pool.indexOf(target),1);
+      }
+      while (pool.length && rain.length<t['deep.rainCells']) rain.push(position(draw(pool,rng)));
+    }
+    return {kind,name:'Огненный дождь',power,period,turn,rain};
+  }
+
   function generate(floor,seed=1,settings={},gear=settings.gear || {}) {
     if (!Number.isInteger(floor) || floor<1 || floor>2147483647) throw new RangeError('Неверный номер этажа.');
     const options = {...defaults,...settings};
@@ -421,9 +455,10 @@ const Floors = (() => {
     let meeting = null;
     if (boss) {
       spawn(4*width+5,enemy(floor,'boss',0));
-      // Пока это декор. Будущая механика Снежного ярла будет создавать глыбы во время боя.
-      if (floor===50 && options.decor) {
-        for (const [x,y] of [[2,1],[3,3],[7,5],[8,2]]) decor.push({x,y,snow:true});
+      if (floor===50) {
+        [[2,1],[3,3],[7,5],[8,2]].forEach(([x,y],variant)=>{
+          place(id({x,y}),'glacier',{variant});
+        });
       }
     }
     else {
@@ -435,7 +470,7 @@ const Floors = (() => {
       field(board,meeting);
     }
     const ally = summon(board);
-    return {floor,seed,gridSeed,width,height,player,exit,boss,meeting,ally,enemies,objects,
+    return {floor,seed,gridSeed,width,height,player,exit,boss,meeting,ally,enemies,objects,trial:trial(board,gridSeed),
       decor:decor.filter(cell=>free.has(id(cell)) && !danger.has(id(cell)))};
   }
 

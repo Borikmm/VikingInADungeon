@@ -129,8 +129,24 @@ body.in-lab .field,body.in-lab aside,body.in-lab #reset,[hidden]{display:none!im
 .window{min-height:0;flex:1;display:grid;place-items:center;container-type:size;margin:6px 0}
 .scene:has(.arena-gate){--hall:url("../../Assets/Resources/Saga/GateHall.png")}
 .scene:has(.arena-ship){--hall:url("../../Assets/Resources/Saga/IceShip.png")}
-.scene:has(.arena-gate,.arena-ship){background:linear-gradient(180deg,#061522e6,#051b311f 28%,#051b3140 73%,#091424ed),var(--hall) center/cover}
-#board .snow-boulder{position:absolute;inset:0;display:grid;place-items:center;color:#e6fcff;font:normal 6cqw/1 "Segoe UI Symbol",sans-serif;text-shadow:0 2px 3px #183e64,0 0 8px #15cdff;-webkit-text-stroke:.12cqw #226391;pointer-events:none}
+.scene:has(.arena-fire){--hall:url("../../docs/concepts/BossMotion/Fire/Art/Hall.png")}
+.scene:has(.arena-gate,.arena-ship,.arena-fire){background:linear-gradient(180deg,#061522e6,#051b311f 28%,#051b3140 73%,#091424ed),var(--hall) center/cover}
+.arena-fire #board .tile:after{background:#242229 url("../../docs/concepts/BossMotion/Fire/Kit/Arena/Floor/Tile01.png") center/cover}
+.arena-ship #board .tile:after{filter:hue-rotate(165deg) saturate(.55)}
+#board .boss-hit,#board .boss-plates,#board .ember{position:absolute;display:flex;align-items:center;justify-content:center;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font:900 clamp(9px,1.9cqw,20px)/1.2 "Nunito",sans-serif;color:white;background:#90100c;border:1px solid #ffc995;border-radius:4px;padding:.05em .26em;text-shadow:0 1px 2px #230000;pointer-events:none}
+#board :is(.player,.foe,.friend,.glacier) .boss-hit{left:76%;top:34%}
+#board .boss-plates{top:26%;left:13%;background:#063b69;border-color:#94fff2}
+#board .ember{border:0;background:transparent;color:#ffc255;text-shadow:0 0 5px #ff5b00,0 1px 1px #301200}
+#board .figure img.art{aspect-ratio:auto;object-fit:contain;max-height:130%}
+#board .boss .figure img.art{width:103%;transform:translateY(-13%)}
+#board .glacier .figure img.art{width:88%;max-height:99%}
+.glacier-controls{display:flex;gap:4px}
+#board .deep-pin{position:absolute;top:3%;left:4%;display:block;width:40%;aspect-ratio:1;pointer-events:none;filter:drop-shadow(0 1px 2px #160918)}
+#board .deep-pin.seal{left:auto;right:4%}
+#board .deep-pin.protected{width:26%;top:26%;filter:hue-rotate(169deg) drop-shadow(0 1px 2px #130a1a)}
+.glacier-controls button{flex:1}
+.glacier-controls .on{background:#204963;border:1px solid #67bad2;color:#eeffff;border-radius:6px}
+#lab select[data-prop^="fight."]{max-width:76%}
 #board{position:relative;width:min(100cqw,110.22cqh);aspect-ratio:852/773;container-type:inline-size;isolation:isolate;filter:drop-shadow(0 6px 5px #020906a3)}
 .hex{position:absolute;width:11.85%;aspect-ratio:1.15;display:block;transform:translate(-50%,-50%);pointer-events:none;--hex:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
 .tile,.tint,.hex .figure,#board .deco{position:absolute;inset:0;pointer-events:none}
@@ -240,6 +256,8 @@ body.in-lab .field,body.in-lab aside,body.in-lab #reset,[hidden]{display:none!im
   #lab .rail{padding:15px}
   #lab .rail.right{grid-column:1/-1;grid-row:2}
   #lab .rail.left{grid-column:1/-1;grid-row:3}
+  #lab .simulation:has([data-prop="fight.phase"]) .rail.left{grid-row:2}
+  #lab .simulation:has([data-prop="fight.phase"]) .rail.right{grid-row:3}
   .simulation .rail.left .floor-select{position:absolute;top:0;left:0;right:0;background:#112135;padding:5px 13px;margin:0}
   .simulation{position:relative;padding-top:100px}
   .simulation .rail.left .floor-select .entry{padding-block:3px}

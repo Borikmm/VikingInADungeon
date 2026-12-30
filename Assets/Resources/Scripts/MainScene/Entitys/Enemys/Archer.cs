@@ -75,7 +75,8 @@ public class Archer : Enemy, IShowRangeAttack
         }
         else if (player && player.IsAlife)
         {
-            await player.GetDamage(_damage, this);
+            int hit = Map.Deep?.Intercept(this, hero, _damage) ?? _damage;
+            if (hit > 0) await player.GetDamage(hit, this);
         }
     }
 

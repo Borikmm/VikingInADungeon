@@ -89,6 +89,7 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
             // меняем текущую клетку у обьекта, который передвигается
             entity.ThisMapSell = to;
             entity.Move(to);
+            if (entity is Enemy enemy) _map.Deep?.Entered(enemy);
         }
 
     }

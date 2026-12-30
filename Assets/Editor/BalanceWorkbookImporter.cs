@@ -82,6 +82,11 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                 throw new BuildFailedException(boss + " — здоровье должно быть выше порога щита, затем идёт порог ярости.");
             }
         }
+        int split = int.Parse(all["fire.split"]);
+        if (split % 2 != 0 || split >= int.Parse(all["fire.fury"]))
+        {
+            throw new BuildFailedException("Порог разделения Владыки должен быть чётным и ниже порога ярости.");
+        }
         for (int floor = 1; floor <= Campaign.Last; floor++)
         {
             if (!Campaign.IsBoss(floor) && !all.ContainsKey("wave." + floor + ".count"))
@@ -227,8 +232,9 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                         }
                         int level = Value(2, 1, Feats.Max(talent));
                         bool gift = talent is Feat.CheatDeath or Feat.Thor;
-                        int minimum = talent == Feat.Push ? -1 : gift || talent == Feat.Gather ? 1 : 0;
-                        int uses = talent == Feat.Thor ? 1 : 0;
+                        int minimum = talent == Feat.Push ? -1 :
+                            gift || Feats.Unbounded(talent) || talent == Feat.Gather ? 1 : 0;
+                        int uses = talent == Feat.Thor || Feats.Unbounded(talent) ? 1 : 0;
                         Put(id + ".power" + level, Value(3, minimum, talent == Feat.CheatDeath ? 100 : 999).ToString());
                         Put(id + ".uses" + level, Value(4, uses, gift ? uses : 100).ToString());
                         Put(id + ".rarity" + level, Value(5, gift ? 5 : 1, 5).ToString());

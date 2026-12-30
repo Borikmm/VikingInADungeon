@@ -22,7 +22,10 @@ internal sealed class FloorSnapshot
     public string[] Rejected;
     public Allies.Party Party;
     public FieldSnapshot Field;
+    public DeepSnapshot Deep;
     public DungeonDecor.Detail[] Decor;
+    // Bits 0..3 are intact glaciers. A fifth bit distinguishes a clear arena from a pre-YG-31 save.
+    public int GlacierMask;
     public List<int> Rocks = new(), Pits = new();
     public List<Pickup> Pickups = new();
     public List<EnemySnapshot> Enemies = new();
@@ -34,7 +37,9 @@ internal sealed class FloorSnapshot
         Hero = map.Model.Player.CaptureTurn();
         Party = Allies.Capture(map);
         Field = map.Events?.Capture();
+        Deep = map.Deep?.Capture();
         Decor = map.GetComponentsInChildren<DungeonDecor>().Select(detail => detail.Capture()).ToArray();
+        if (Floor == 50) GlacierMask = Glaciers.Capture(map);
         foreach (var actor in map.entitiesOnMap)
         {
             if (actor is Enemy enemy && enemy && enemy.IsAlife)
@@ -94,6 +99,7 @@ internal sealed class FloorSnapshot
             if (item.Partner > 0) Cell(item.Cell).Pickup.Link(Cell(item.Partner).Pickup, true);
         }
         if (!DungeonDecor.SetArena(map, Floor)) DungeonDecor.Resume(map, Decor);
+        if (Floor == 50) Glaciers.Place(map, GlacierMask, Hero);
         FieldEvents.RestoreFloor(map, Field);
         if (Cleared) ((SimpleMapPresenter)map.Presenter).CheckEnemys();
         return player;
@@ -134,6 +140,7 @@ internal sealed class RunCheckpoint : MonoBehaviour, IEventReceiver<CanAction>
     internal void RestoreHero(Player hero, Descent passage)
     {
         hero.RestoreTurn(passage, _saved.Hero);
+        DeepBattle.Enter(_map, _saved.Floor, _saved);
         _saved = null;
     }
 

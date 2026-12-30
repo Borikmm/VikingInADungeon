@@ -8,6 +8,7 @@ internal static class TalentArt
     {
         Feat.CheatDeath => TempleArt.Gift3,
         Feat.Thor => TempleArt.Gift4,
+        _ when Feats.Unbounded(feat) => Legacy(Index(feat) - 50),
         _ => Slice(Index(feat))
     };
 
@@ -19,10 +20,14 @@ internal static class TalentArt
         Feat.Call => 47,
         Feat.CheatDeath => 48,
         Feat.Thor => 49,
+        _ when Feats.Unbounded(feat) => 50 + (int)feat - (int)Feat.HuntSeal,
         _ => (int)feat
     };
 
     internal static Sprite Get(string id) => Slice(Index(id));
+
+    internal static Sprite Legacy(int index) =>
+        SagaArt.Slice("Legacy", index, new Rect(index * 128, 0, 128, 128), 1024, 128);
 
     internal static int Index(string id) => id switch
     {

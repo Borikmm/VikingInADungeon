@@ -30,6 +30,8 @@ public sealed class RunGuidance : MonoBehaviour
     private bool _pendingRange;
     private bool _armorExplained;
     private string _key;
+    private Image _trial;
+    private bool _deepPending;
 
     private static GameInfoManager Profile => BootStrap.GameInfoManager;
     private string ClassKey => PathGuide.Key(_player.Build.Path, _player is PlayerArcher);
@@ -55,6 +57,15 @@ public sealed class RunGuidance : MonoBehaviour
         SagaHud.Place(help.transform, 1, 1, 108, 94, -324, -57);
         ForgeHud.Part(help.transform, "buttons/question", 54, 45, 59.52f, 81.84f);
         ForgeHud.Part(help.transform, "frame/spark", 18, 16, 14.52f, 17.16f);
+        _trial = SagaHud.Image(_canvas, "TrialBadge", null);
+        SagaHud.Place(_trial.transform, .5f, 1, 53, 53, -83, -59);
+        _trial.gameObject.SetActive(false);
+        HubUi.Bind(_trial.rectTransform, () =>
+        {
+            if (!CanReadTalent || _map.Deep == null) return;
+            Begin("Lessons", true);
+            DeepGuide.Trial(_page, _map.Deep.State.Trial, Close);
+        });
         RefreshClass();
         if (Campaign.InProgress && Profile.HasRead("Arrival")) return;
         ShowArrival();
@@ -173,6 +184,10 @@ public sealed class RunGuidance : MonoBehaviour
     {
         RefreshClass();
         _player.RefreshStatus();
+        var trial = _map.Deep?.State.Trial ?? DeepTrial.None;
+        _trial.gameObject.SetActive(trial != DeepTrial.None);
+        if (trial != DeepTrial.None) _trial.sprite = DeepRules.Icon(trial);
+        _deepPending = floor > Campaign.Last && Campaign.LegendsOpen;
         bool direct = DeveloperMode.TakeDirectStart();
         _pendingRange = false;
         foreach (var actor in _map.entitiesOnMap)
@@ -180,6 +195,11 @@ public sealed class RunGuidance : MonoBehaviour
             if (actor is Enemy enemy)
             {
                 var type = enemy is DungeonBoss ? EnemyType.Boss : enemy.Type;
+                if (type == EnemyType.Boss && floor is 50 or 100)
+                {
+                    Profile.RecordSpecial(floor == 50 ? "frost" : "fire");
+                    continue;
+                }
                 // An interrupted introduction can leave an almanac record without the range lesson.
                 if (!direct && type == EnemyType.archer && NeedsLesson("Danger"))
                 {
@@ -201,6 +221,7 @@ public sealed class RunGuidance : MonoBehaviour
         if (direct)
         {
             _armorExplained = true;
+            if (_deepPending) TryEncounter();
             return;
         }
         _watchExit = floor == 1 && NeedsLesson("Exit");
@@ -229,12 +250,32 @@ public sealed class RunGuidance : MonoBehaviour
         TryEncounter();
     }
 
+    private bool TryDeep()
+    {
+        var skills = _player.Build.Skills;
+        var feat = skills.PendingLesson;
+        var trial = _map.Deep?.State.Trial ?? DeepTrial.None;
+        if (Feats.Unbounded(feat) && skills.Rank(feat) == 1 && !Profile.HasRead("Deep-" + feat))
+        {
+            Begin("Deep-" + feat, true);
+            TalentLesson.ForFeat(skills, feat).Show(_page, Close);
+            return true;
+        }
+        skills.PendingLesson = default;
+        _deepPending = false;
+        if (trial == DeepTrial.None || Profile.HasRead("Deep-" + trial)) return false;
+        Begin("Deep-" + trial, true);
+        DeepGuide.Trial(_page, trial, Close);
+        return true;
+    }
+
     private void TryEncounter()
     {
         if (!CanOpen || _map.Presenter.ReadingStory)
         {
             return;
         }
+        if (_deepPending && TryDeep()) return;
         // A fifth-floor unlock may still own the foreground while a new path waits behind it.
         if (_pendingPath)
         {
@@ -311,7 +352,8 @@ public sealed class RunGuidance : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (_pendingPath || HasPendingEncounter || _pendingRange)
+        if (_trial && _trial.gameObject.activeSelf && _map.Deep == null) _trial.gameObject.SetActive(false);
+        if (_deepPending || _pendingPath || HasPendingEncounter || _pendingRange)
         {
             TryEncounter();
             return;

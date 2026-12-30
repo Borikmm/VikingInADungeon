@@ -11,7 +11,7 @@ internal sealed class DungeonDecor : MonoBehaviour
     private SpriteRenderer _art;
     private static bool _visible;
 
-    // Kept separate from terrain and entity placement, including the four future Jarl obstacles.
+    // Kept separate from terrain, the Jarl's ice and entity placement.
     private static readonly (int x, int y, int art)[] Hall =
     {
         (0, 0, 2), (1, 2, 4), (0, 4, 0), (1, 7, 5), (2, 5, 1), (2, 1, 3),
@@ -22,7 +22,6 @@ internal sealed class DungeonDecor : MonoBehaviour
 
     private static readonly (int x, int y, int art)[] Ship =
     {
-        (2, 1, 12), (3, 3, 13), (7, 5, 14), (8, 2, 15),
         (0, 1, 8), (0, 4, 10), (1, 6, 9), (1, 3, 11), (2, 7, 8), (3, 5, 10),
         (4, 1, 9), (4, 6, 11), (5, 7, 8), (6, 2, 11), (6, 0, 8), (8, 7, 9),
         (9, 0, 10), (9, 4, 8), (10, 2, 9), (10, 6, 11)
@@ -32,6 +31,8 @@ internal sealed class DungeonDecor : MonoBehaviour
     {
         var background = GameObject.Find("CanvasBG").GetComponentInChildren<UnityEngine.UI.Image>();
         ArenaLight.Set(background, map, floor);
+        BossMotion.Arena(background, map, floor);
+        if (floor == 100) return true;
         if (floor is not (20 or 50))
         {
             background.sprite = SagaArt.Background(false);
@@ -44,7 +45,7 @@ internal sealed class DungeonDecor : MonoBehaviour
         foreach (var (x, y, art) in floor == 20 ? Hall : Ship)
         {
             if (x < map.X && y < map.Y)
-                Draw(map.GetCellWithXY(x, y), Variants + art, art < 12 && (x + y) % 2 == 0);
+                Draw(map.GetCellWithXY(x, y), Variants + art, (x + y) % 2 == 0);
         }
         return true;
     }
@@ -112,7 +113,7 @@ internal sealed class DungeonDecor : MonoBehaviour
         if (art >= 0)
         {
             var rect = new Rect(art % 4 * 100, (3 - art / 4) * 100, 100, 100);
-            float side = art >= 12 ? .91f : art >= 4 ? .71f : .62f;
+            float side = art >= 4 ? .71f : .62f;
             SagaArt.Fit(decor._art, SagaArt.Slice("BossDecor", art, rect, 400, 400), side, side, 1);
         }
         else
@@ -121,7 +122,7 @@ internal sealed class DungeonDecor : MonoBehaviour
             float width = variant is 1 or 3 ? .76f : .65f;
             SagaArt.Fit(decor._art, SagaArt.Slice("DungeonDecor", variant, rect, 384, 128), width, width / 2, 1);
         }
-        decor._art.color = new Color(1, 1, 1, art >= 12 ? 1f : .84f);
+        decor._art.color = new Color(1, 1, 1, .84f);
         decor._art.flipX = flip;
         decor.transform.position = cell.transform.position + new Vector3(art >= 12 ? 0 : flip ? -.1f : .1f, .055f);
         decor._art.enabled = _visible;

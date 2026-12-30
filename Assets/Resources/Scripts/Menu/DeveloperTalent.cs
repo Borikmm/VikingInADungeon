@@ -11,6 +11,7 @@ internal sealed class DeveloperTalent
     internal readonly Feat? Skill;
     internal readonly int Max;
     internal readonly int Group;
+    internal bool Legacy => Skill.HasValue && Feats.Unbounded(Skill.Value);
 
     private DeveloperTalent(HeroPath path = HeroPath.None, PathTalent? slot = null, Feat? skill = null)
     {
@@ -55,6 +56,7 @@ internal sealed class DeveloperTalent
             if (Skill == Feat.Barrel) return "После открытия бочек";
             if (Skill == Feat.CheatDeath) return "С III уровня храма в наградах, с V начинаете с I рангом";
             if (Skill == Feat.Thor) return "С IV уровня храма в начале вылазки, в наградах нет";
+            if (Legacy) return "С 101-го этажа. Каждый ранг усиливает эффект. Предельного ранга нет.";
             if (Group == 1) return "С награды за 9-й этаж · один из трёх";
             if (Group == 2) return "С награды за 17-й этаж · один из трёх";
             if (Group == 3 || Group == 4) return "После выбора пути · один из двух";
@@ -99,7 +101,7 @@ internal sealed class DeveloperRanks
                 if (other.Group == talent.Group) _ranks.Remove(other);
             }
         }
-        _ranks[talent] = Math.Clamp(rank, 0, talent.Max);
+        _ranks[talent] = Math.Clamp(rank, 0, talent.Legacy ? int.MaxValue : talent.Max);
     }
 
     internal void Clear(HeroPath path)
@@ -127,7 +129,8 @@ internal sealed class DeveloperRanks
             if (talent.Skill.HasValue)
             {
                 // Сценарий «Поле боя» создаёт свой набор умений и не передаёт ручные настройки.
-                if (ranks != null) run.Skills.Ranks[(int)talent.Skill.Value] = ranks.Rank(talent, strong);
+                if (ranks != null && (!talent.Legacy || run.Floor > Campaign.Last))
+                    run.Skills.Ranks[(int)talent.Skill.Value] = ranks.Rank(talent, strong);
                 continue;
             }
 

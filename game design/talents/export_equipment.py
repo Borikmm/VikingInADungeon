@@ -77,6 +77,10 @@ def export():
         ranks.append(dict(power=int(row["D"]), uses=int(row["E"])))
 
     special = {r["A"]: int(r["C"]) for r in balance[NEW]}
+    values.update((key, amount) for key, amount in special.items() if key.startswith("deep."))
+    for row in balance["Таланты"]:
+        if row["A"] in {"feat.HuntSeal", "feat.ThunderRing", "feat.SmokeTrail", "feat.ReturnBanner", "feat.FlameLegacy"}:
+            feats[row["A"].removeprefix("feat.")][0]["template"] = row["M"]
     for code, (count, knobs) in SPECIAL_FIELDS.items():
         feats[code] = [{key: special[f"feat.{code}.{key}{i}"] for key in knobs}
                        for i in range(1, count+1)]

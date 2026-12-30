@@ -46,6 +46,7 @@ public partial class VikingRewardsManager
         var card = RunReward.Create(info.Name, info.Category, info.Icon(), info.Effect,
             info.Description, duration, () => Learn(build, feat), info.Warning, rarity, info.Id);
         card.TalentOwner = Feats.Path(feat);
+        if (Feats.Unbounded(feat)) card.LegacyRank = rank;
         _options.Add(card);
     }
 
@@ -67,6 +68,7 @@ public partial class VikingRewardsManager
         var history = BootStrap.GameInfoManager.Pack.Journey;
         Expedition.Save(history.Remember(Feats.Id(feat)));
         int rank = build.Skills.Rank(feat);
+        if (rank == 1 && Feats.Unbounded(feat)) build.Skills.PendingLesson = feat;
         var banner = HubUi.Plate(transform.parent, "LearnedTalent", 0, 0, 0, 670, 98);
         SagaHud.Place(banner, .5f, .5f, 670, 98, 0, 330);
         HubUi.Art(banner, "Icon", Feats.Icon(feat), 89, 49, 74, 74);

@@ -14,6 +14,30 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         private static object JourneyValue(string key) => GameType("Campaign").GetProperty(key).GetValue(null);
+        private static void CheckCoronationSize()
+        {
+            Canvas.ForceUpdateCanvases();
+            var root = GameObject.Find("Coronation").GetComponent<RectTransform>();
+            var corners = new Vector3[4];
+            root.GetWorldCorners(corners);
+            var canvas = root.GetComponentInParent<Canvas>().rootCanvas;
+            var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var size = RectTransformUtility.WorldToScreenPoint(camera, corners[2]) -
+                RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+            float scale = Mathf.Min(Screen.width / 1920f, Screen.height / 1080f);
+            Assert.AreEqual(1920 * scale, size.x, 3f);
+            Assert.AreEqual(1080 * scale, size.y, 3f);
+
+            var panel = (RectTransform)root.parent;
+            var original = panel.sizeDelta;
+            var mainScale = root.localScale.x;
+            panel.sizeDelta -= panel.rect.size * .5f;
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(mainScale / 2f, root.localScale.x, .001f);
+            panel.sizeDelta = original;
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(mainScale, root.localScale.x, .001f);
+        }
         private static void UnlockHub() => GameType("Campaign").GetMethod("Unlock").Invoke(null, null);
         private static void OpenMarketAfterDeath()
         {
@@ -232,18 +256,25 @@ namespace Viking.Tests
                 Assert.AreEqual(1, Enemies.Count);
                 var lord = Find("DungeonBoss");
                 Assert.IsTrue(lord);
-                Assert.AreEqual(floor == 50 ? 86 : 155, Read(lord, "XP"));
+                Assert.AreEqual(floor == 50 ? 135 : 360, Read(lord, "XP"));
                 CheckArena(floor);
                 Assert.AreEqual(true, Read(Read(Hero, "Build"), "IsBossFloor"));
                 yield return Snapshot("boss-" + floor);
-                Damage(lord, 999);
+                yield return HurtBoss(lord, 999);
                 yield return ReadDiscoveries();
                 if (floor == 100)
                 {
-                    yield return Until(() => CanPress("ContinueEndless"), "Final results");
+                    yield return Until(() => CanPress("VictoryNext"), "Curse of the Lord");
+                    Assert.IsFalse(GameObject.Find("ContinueEndless"));
                     Assert.IsTrue(GameObject.Find("VictoryViking"));
                     Assert.IsFalse(GameObject.Find("DefeatSkull"));
-                    Assert.AreEqual("Победа!", TreeText("ResultTitle"));
+                    Assert.AreEqual("Да здравствует новый Владыка!", TreeText("ResultTitle"));
+                    CheckCoronationSize();
+                    yield return new WaitForSeconds(2.7f);
+                    yield return Snapshot("victory-crown");
+                    Click("VictoryNext");
+                    yield return Until(() => CanPress("ContinueEndless"), "Final results");
+                    Assert.AreEqual("Бездонное подземелье", TreeText("ResultTitle"));
                     Assert.AreEqual(100, Read(ExpeditionState(), "BestFloor"));
                     yield return new WaitForSeconds(1.7f);
                     yield return Snapshot("victory-100");
@@ -307,9 +338,19 @@ namespace Viking.Tests
             Click("Canvas/Buttons/Start");
             yield return Loaded("SampleScene");
             yield return Ready();
-            Damage(Find("DungeonBoss"), 999);
+            yield return HurtBoss(Find("DungeonBoss"), 999);
             yield return ReadDiscoveries();
-            yield return Until(() => CanPress("FinishInHub"), "Victory with pending settlement");
+            yield return Until(() => CanPress("VictoryNext"), "Victory with pending settlement");
+            Click("VictoryNext");
+            yield return Until(() => CanPress("FinishInHub"), "Endless decision");
+            Click("VictoryGuide");
+            yield return Until(() => CanPress("Deep-HuntSeal"), "Guide after campaign");
+            Click("Deep-HuntSeal");
+            yield return Until(() => CanPress("LessonOK"), "Legacy example");
+            Click("LessonOK");
+            yield return Until(() => CanPress("DeepBack"), "Back to endless lessons");
+            Click("DeepBack");
+            yield return null;
             int balance = (int)ExpeditionValue("Gold");
             Assert.AreEqual(before, Life());
             Assert.AreEqual(3, Read(ExpeditionState(), "RunesGathered"));
@@ -319,6 +360,7 @@ namespace Viking.Tests
             GameType("BootStrap").GetMethod("LoadScene").Invoke(null, new object[] { 0 });
             yield return Loaded("Menu");
             yield return Until(() => CanPress("FinishInHub") && CanPress("ContinueEndless"), "Restored victory");
+            CheckCoronationSize();
             Assert.AreEqual(101, JourneyValue("NextFloor"));
             Assert.AreEqual(balance, ExpeditionValue("Gold"));
             Assert.AreEqual(before, Life());
@@ -354,8 +396,15 @@ namespace Viking.Tests
             Click("Canvas/Buttons/Start");
             yield return Loaded("SampleScene");
             yield return Ready();
-            Damage(Find("DungeonBoss"), 999);
+            yield return HurtBoss(Find("DungeonBoss"), 999);
             yield return ReadDiscoveries();
+            yield return Until(() => CanPress("VictoryNext"), "Victory first page");
+            GameType("BootStrap").GetMethod("LoadScene").Invoke(null, new object[] { 0 });
+            yield return Loaded("Menu");
+            yield return Until(() => CanPress("VictoryNext"), "Restored first page");
+            CheckCoronationSize();
+            Assert.IsFalse(GameObject.Find("FinishInHub"));
+            Click("VictoryNext");
             yield return Until(() => CanPress("FinishInHub"), "Finish in hub");
             int gold = (int)ExpeditionValue("Gold");
             Click("FinishInHub");
@@ -365,6 +414,11 @@ namespace Viking.Tests
             PressVisibleButton("Legends");
             yield return new WaitForSeconds(.3f);
             Assert.IsTrue(CanPress("Tab0"));
+            Assert.IsTrue(GameObject.Find("PersonalBest/BestFloor"));
+            Assert.IsTrue(GameObject.Find("PersonalBest/Earned"));
+            PressVisibleButton("ByGold");
+            yield return null;
+            Assert.IsTrue(CanPress("ByFloor"));
             PressVisibleButton("Tab2");
             yield return null;
             Assert.IsFalse(GameObject.Find("HowToUnlock"));

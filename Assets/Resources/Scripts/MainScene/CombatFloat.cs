@@ -4,6 +4,31 @@ using UnityEngine;
 
 internal static class CombatFloat
 {
+    internal static void BossHint(DungeonBoss boss, string message)
+    {
+        if (!boss.Active) return;
+        // Keep all warning cells and the faces of both parts visible during the tip.
+        var canvas = GameObject.Find("Canvas").transform;
+        var old = canvas.Find("Boss hint");
+        if (old)
+        {
+            old.gameObject.SetActive(false);
+            Object.Destroy(old.gameObject);
+        }
+        var root = SagaMenu.Create(canvas, "Boss hint");
+        root.SetAsFirstSibling();
+        SagaHud.Place(root, 1, 1, 300, 146, -172, -210);
+        ForgeHud.Plate(root, "frame/steel");
+        var label = ForgeHud.Label(root, message, 150, 73, 253, 110, 30);
+        label.color = ForgeHint.Gold;
+        label.textWrappingMode = TextWrappingModes.Normal;
+        label.enableAutoSizing = true;
+        label.fontSizeMax = 30;
+        root.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+        DOTween.Sequence().SetLink(root.gameObject).AppendInterval(2.2f)
+            .Append(root.DOScale(Vector3.zero, .22f)).OnComplete(() => Object.Destroy(root.gameObject));
+    }
+
     internal static void Damage(BaseEntity target, int loss)
     {
         if (loss <= 0 || !target || !target.ThisMapSell)
@@ -15,10 +40,12 @@ internal static class CombatFloat
             Card(target, effects, "−" + loss);
             return;
         }
-        var root = Root(target, "HitNumber", -.34f);
+        bool lord = target is DungeonBoss && Campaign.CurrentFloor == 100;
+        float side = lord && target.ThisMapSell.X >= target.Map.GetPlayerCell().X ? 1f : -1f;
+        var root = Root(target, "HitNumber", side * .34f);
         Backing(root, loss >= 10 ? .92f : .69f, .52f);
         var label = Label(root, "−" + loss, 5.2f, target is Player ? new Color32(255, 103, 90, 255) : Color.white);
-        Rise(root, label, -.16f);
+        Rise(root, label, side * .16f);
     }
 
     // Show each pool actually spent. A blue heart absorbs damage, it doesn't reduce the hit to zero.
@@ -72,7 +99,7 @@ internal static class CombatFloat
         }
         if (value.Length == 0)
         {
-            value = "0";
+            value = Campaign.CurrentFloor == 100 && block ? DataBook.Text("FireFight.Block", "Блок") : "0";
         }
         if (icons.Count > 0)
         {

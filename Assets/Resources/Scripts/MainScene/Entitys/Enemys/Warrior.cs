@@ -72,7 +72,8 @@ public class Warrior : Enemy
         }
 
         // Moving and attacking are mutually exclusive, including on the assassin's second step.
-        for (int step = 0; step < StepsPerTurn; step++)
+        int steps = Map.Deep?.Accelerated(this) == true ? 2 : StepsPerTurn;
+        for (int step = 0; step < steps; step++)
         {
             var routes = Map.Presenter.EnemyRoutes;
             var next = step == 0 && routes != null
@@ -83,7 +84,7 @@ public class Warrior : Enemy
                 return;
             }
             await MoveToOpenCell(next);
-            if (!this || !player || !player.IsAlife ||
+            if (!this || !IsAlife || !player || !player.IsAlife ||
                 FlatHexGrid.Distance((next.X, next.Y), (playerCell.X, playerCell.Y)) == 1)
             {
                 return;

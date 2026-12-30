@@ -8,12 +8,12 @@ const vm = require('node:vm');
 const readBook = require('./test-book.cjs');
 const read = file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const files=['catalog.js','design.js','equipment.js','art.js'];
-const {byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData,legacyPlans,legacyGlyph,legacyDescription} =
+const {byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData,legacy,legacyGlyph,legacyDescription} =
   vm.runInNewContext(files.map(read).join('\n')+
-    '\n;({byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData,legacyPlans,legacyGlyph,legacyDescription})');
+    '\n;({byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData,legacy,legacyGlyph,legacyDescription})');
 const ids=Object.keys(byId);
 
-test('GD-17 · пять макетов с независимым ростом силы вне игровой сборки',()=>{
+test('GD-17 · пять талантов с независимым ростом силы',()=>{
   const rows=[
     ['HuntSeal','Печать охоты','Эпический',2],
     ['ThunderRing','Громовой круг','Эпический',2],
@@ -21,29 +21,27 @@ test('GD-17 · пять макетов с независимым ростом с
     ['ReturnBanner','Знамя возвращения','Легендарный',3],
     ['FlameLegacy','Наследие пламени','Легендарный',3]
   ];
-  assert.deepEqual(Object.keys(legacyPlans),rows.map(([id])=>id));
+  assert.deepEqual(Object.keys(legacy),rows.map(([id])=>id));
   const run=buildState(),icons=new Set();
   for(const [id,name,rarity,power] of rows){
-    const plan=legacyPlans[id];
-    assert.equal(plan.name,name);
+    const plan=legacy[id];
+    assert.equal(byId[id].name,name);
     assert.equal(plan.rarity,rarity);
     assert.ok(plan.duration&&plan.effect);
-    assert.equal(byId[id],undefined);
-    assert.equal(run.set(id,1),false);
-    for(const n of [1n,10n,100000000000000001n])
-      assert.ok(legacyDescription(id,String(n)).includes(String(n*BigInt(power))));
+    assert.ok(run.set(id,101));
+    for(const n of [1,10,101])assert.ok(legacyDescription(id,n).includes(String(n*power)));
     const svg=legacyGlyph(id);
     assert.ok(svg.includes('<path')&&!svg.includes('undefined'));
     icons.add(svg);
   }
   assert.equal(icons.size,5);
-  assert.equal(run.ranks.size,0);
+  assert.equal(run.ranks.size,5);
 });
 
 test('Каждый талант встречается один раз, с описаниями рангов и иконкой',()=>{
   assert.equal(ids.length,allTalents.length);
   assert.equal(Object.keys(paths).length,3);
-  assert.equal(ids.length,43);
+  assert.equal(ids.length,48);
   assert.deepEqual(['CheatDeath','Thor'].map(id=>byId[id].icon),[48,49]);
   assert.equal(byId.Thor.ranks[0].weight,0);
   assert.equal(byId.CheatDeath.ranks.length,3);
@@ -53,7 +51,7 @@ test('Каждый талант встречается один раз, с оп�
   assert.deepEqual(['Giant','Hunger','Lure','Call'].map(id=>byId[id].icon),[44,45,46,47]);
   for(const id of ['guard','fury','Press'])assert.equal(byId[id].ranks.length,4);
   for(const id of ['bastion','Roll','Overflow'])assert.equal(byId[id].ranks.length,3);
-  assert.deepEqual([...Object.values(layouts).flat(2)].sort(),[...ids].sort());
+  assert.deepEqual([...Object.values(layouts).flat(2),...Object.keys(legacy)].sort(),[...ids].sort());
   for(const [key,rows] of Object.entries(layouts)){
     assert.equal(rows.flat().length,key==='None'?19:8);
     for(const id of rows.flat()){
@@ -79,7 +77,7 @@ test('Каждый ранг доступен отдельно, за предел
       assert.ok(b.set(id,i));
       assert.equal(b.ranks.get(id),i);
     }
-    assert.ok(!b.set(id,talent.ranks.length+1));
+    assert.equal(b.set(id,talent.ranks.length+1),!!legacy[id]);
     assert.ok(b.set(id,0));
     assert.equal(b.ranks.size,0);
   }

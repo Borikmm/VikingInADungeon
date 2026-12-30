@@ -12,6 +12,14 @@ public sealed class TalentNode
     public HeroPath Path { get; }
     public int Rank { get; }
     internal int MaxRank { get; }
+    internal bool Legacy => MaxRank == int.MaxValue;
+    internal Rarity? LegacyTier { get; }
+    internal string LegacyLabel => Feats.LegacyRank(Rank) + " " + (LegacyTier switch
+    {
+        Rarity.Legendary => "<color=#FF886E>◆</color>",
+        Rarity.Epic => "<color=#D3A0FF>◆</color>",
+        _ => "<color=#81D9FF>◆</color>"
+    });
     public bool Known { get; }
     public bool Active => Count > 0;
     public int Count { get; }
@@ -23,13 +31,14 @@ public sealed class TalentNode
     public string Duration => _card.Duration;
 
     internal TalentNode(UpgradeInfo card, string parentId, HeroPath path, int rank, int count, CampaignRecord history,
-        int maxRank = 0)
+        int maxRank = 0, Rarity? legacyTier = null)
     {
         Id = card.Id;
         ParentId = parentId;
         Path = path;
         Rank = rank;
         MaxRank = maxRank;
+        LegacyTier = legacyTier;
         Count = Math.Max(0, count);
         Known = Active || history.Talents.Contains(Id);
         _card = Known ? card : default;
@@ -89,7 +98,7 @@ public static class TalentTree
                 }
                 int rank = path == HeroPath.None || path == run.Path ? run.Skills?.Rank(feat) ?? 0 : 0;
                 nodes.Add(new TalentNode(Feats.Info(feat, rank), parent, path, Math.Max(1, rank), rank, history,
-                    Feats.Max(feat)));
+                    Feats.Limit(feat), Feats.Unbounded(feat) ? Feats.RarityOf(feat, rank) : null));
             }
         }
 

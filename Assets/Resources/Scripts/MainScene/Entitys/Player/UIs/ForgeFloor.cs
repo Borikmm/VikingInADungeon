@@ -58,14 +58,19 @@ internal sealed class ForgeFloor
         _boss.gameObject.SetActive(boss);
         _number.text = floor.ToString();
         _word.text = DataBook.Text("ScoreManager.01", "Этаж");
+        // Значок испытания остаётся внутри той же рамки даже при активном двойном ходе.
+        bool trial = DeepRules.Trial(floor) != DeepTrial.None;
+        float reserved = trial ? 58 : 0;
+        float center = 132 + reserved * .5f;
+        _number.rectTransform.sizeDelta = new Vector2(trial ? 100 : 136, 70);
         // Account for different glyph bearings, e.g. 1 versus 100, at the same baseline.
         _number.ForceMeshUpdate(true);
         var digits = _number.textBounds;
         const float gap = 12;
-        _word.rectTransform.sizeDelta = new Vector2(220 - gap - digits.size.x, 60);
+        _word.rectTransform.sizeDelta = new Vector2(220 - reserved - gap - digits.size.x, 60);
         _word.ForceMeshUpdate(true);
         var word = _word.textBounds;
-        _word.rectTransform.anchoredPosition = new Vector2(132 - (gap + digits.size.x) / 2 - word.center.x, -62.5f);
-        _number.rectTransform.anchoredPosition = new Vector2(132 + (gap + word.size.x) / 2 - digits.center.x, -62.5f);
+        _word.rectTransform.anchoredPosition = new Vector2(center - (gap + digits.size.x) / 2 - word.center.x, -62.5f);
+        _number.rectTransform.anchoredPosition = new Vector2(center + (gap + word.size.x) / 2 - digits.center.x, -62.5f);
     }
 }

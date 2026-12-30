@@ -71,44 +71,34 @@ namespace Viking.Tests
 
         private static IEnumerator DodgeAtBoardEdge(object boss)
         {
-            var killer = Read(Read(boss, "_manager"), "CurrentStage");
-            var afterThrow = (int)Read(Hero, "XP");
-            Assert.AreSame(Cell(Hero), Read(killer, "_targetCell"));
-            for (int step = 0; step < 5 && Read(killer, "_targetCell") != null; step++)
+            var turn = Read(boss, "Turn");
+            var origin = Cell(boss);
+            int afterSlam = (int)Read(Hero, "XP");
+            for (int i = 1; i <= 2; i++)
             {
                 yield return AwaitBoss(Call(boss, "Action"));
+                Assert.AreEqual(afterSlam - i, Read(Hero, "XP"), "Axe throw");
+                Assert.AreSame(origin, Cell(boss), "The axe returns without moving the boss");
+                Assert.AreEqual(2 - i, Read(turn, "Ordinary"));
             }
-            Assert.IsNull(Read(killer, "_targetCell"));
-            Assert.AreEqual(afterThrow - 1, Read(Hero, "XP"), "Axe recovery at occupied cell");
 
-            // A vertical swing at the lower edge normally covers all four available diagonals.
-            var above = Call(Map, "GetCellWithXY", 3, 1);
+            var above = RouteCell(3, 1);
             if (Cell(boss) != above)
-            {
                 Call(Map, "MoveToCell", Cell(boss), above, ((Component)boss).gameObject);
-            }
-            var countdown = killer.GetType().GetField("_dashCountdown", Members);
-            countdown.SetValue(killer, 0);
             yield return AwaitBoss(Call(boss, "Action"));
-            var warned = (IList)Read(killer, "_recoloredCells");
-            Assert.IsTrue(warned.Contains(Cell(Hero)));
+            var warned = (int[])Read(turn, "Zone");
+            Assert.Contains(Read(Cell(Hero), "Number"), warned);
             Tap(Cell(Hero));
             var moves = ((IList)Read(Presenter, "GreenCells")).Cast<object>();
-            var escape = moves.FirstOrDefault(move => !warned.Contains(move));
+            var escape = moves.FirstOrDefault(move => (bool)Read(move, "CanHeroEnter")
+                && !warned.Contains((int)Read(move, "Number")));
             Assert.IsNotNull(escape, "Every exit at the lower edge was marked unsafe");
             yield return Snapshot("boss-warning");
             Tap(escape);
             yield return Ready();
             Assert.AreSame(escape, Cell(Hero));
-            Assert.IsEmpty(warned);
-            Assert.AreEqual(afterThrow - 1, Read(Hero, "XP"), "Dodging consumed the swing");
-
-            countdown.SetValue(killer, 0);
-            yield return AwaitBoss(Call(boss, "Action"));
-            Assert.IsTrue(warned.Contains(Cell(Hero)));
-            yield return AwaitBoss(Call(boss, "Action"));
-            Assert.IsEmpty(warned);
-            Assert.AreEqual(afterThrow - 2, Read(Hero, "XP"), "Staying on the warning took one hit");
+            Assert.IsEmpty((int[])Read(turn, "Zone"));
+            Assert.AreEqual(afterSlam - 2, Read(Hero, "XP"), "Dodging consumed the swing");
         }
 
         [UnityTest]
@@ -162,7 +152,7 @@ namespace Viking.Tests
             Assert.AreEqual(1, Enemies.Count);
             var boss = Enemies[0];
             Assert.AreEqual("DungeonBoss", boss.GetType().Name);
-            Assert.AreEqual(40, Read(boss, "XP"));
+            Assert.AreEqual(55, Read(boss, "XP"));
             PlayingTheme("Siege");
             var heading = Read(Read(manager, "scoreManager"), "_stageScoreMain");
             Assert.AreEqual("Победи босса", Read(heading, "text"));
@@ -171,20 +161,20 @@ namespace Viking.Tests
             var damage = boss.GetType().GetMethod("GetDamage", new[] { typeof(int) });
             IEnumerator Hit(int amount) => AwaitBoss(damage.Invoke(boss, new object[] { amount }));
 
-            // The test skips all reward screens. Give the hero the extra heart needed to survive three hits.
-            Call(Hero, "PlusMaxXP", 1);
+            // The test skips reward screens. Survive a slam and two ordinary attacks on the last heart.
+            Call(Hero, "PlusMaxXP", 5 - (int)Read(Hero, "XP"));
             var spawn = Cell(boss);
-            yield return EnterPhase(boss, "StandartStage");
+            Assert.AreEqual(1, Read(boss, "Phase"));
             yield return AwaitBoss(Call(boss, "Action"));
             Assert.AreNotSame(spawn, Cell(boss));
             Assert.GreaterOrEqual(LastSoundFrame("BossStep"), 0);
 
-            yield return Hit(14);
+            yield return Hit(15);
             var cry = LastSoundFrame("BossCry");
             Assert.GreaterOrEqual(cry, 0);
             Assert.AreEqual(cry, LastSoundFrame("BossArmor"));
             Assert.AreEqual(-1, LastSoundFrame("BossPain"));
-            Assert.AreEqual(26, Read(boss, "XP"));
+            Assert.AreEqual(40, Read(boss, "XP"));
             yield return EnterPhase(boss, "TankStage");
             yield return Snapshot("boss-shields");
             var shield = Read(Read(boss, "_manager"), "CurrentStage");
@@ -193,28 +183,29 @@ namespace Viking.Tests
             {
                 yield return Hit(7);
                 Assert.AreEqual(remaining, Read(shield, "_armorRemain"));
-                Assert.AreEqual(26, Read(boss, "XP"));
-                Assert.AreEqual(cry, LastSoundFrame("BossArmor"), "The shields took the hit");
+                Assert.AreEqual(40, Read(boss, "XP"));
+                Assert.AreEqual(cry, LastSoundFrame("BossCry"), "The shields took the hit");
             }
 
-            yield return Hit(13);
+            yield return Hit(25);
             var pain = LastSoundFrame("BossPain");
             Assert.Greater(pain, cry);
             Assert.AreEqual(pain, LastSoundFrame("BossArmor"));
             Assert.AreEqual(cry, LastSoundFrame("BossCry"));
-            Assert.AreEqual(13, Read(boss, "XP"));
+            Assert.AreEqual(15, Read(boss, "XP"));
             yield return EnterPhase(boss, "KillerStage");
             var health = (int)Read(Hero, "XP");
             yield return AwaitBoss(Call(boss, "Action"));
-            Assert.AreEqual(health - 1, Read(Hero, "XP"), "Axe throw");
+            Assert.AreEqual(health - 2, Read(Hero, "XP"), "Warned swing");
             yield return DodgeAtBoardEdge(boss);
             Assert.IsFalse(Earned("Finall"));
 
             Assert.AreEqual(1, Read(Hero, "XP"));
             int beforeVictory = (int)ExpeditionValue("Gold");
-            yield return Hit(13);
+            int beforeVictoryArmor = LastSoundFrame("BossArmor");
+            yield return Hit(15);
             Assert.Greater(LastSoundFrame("BossFall"), pain);
-            Assert.AreEqual(pain, LastSoundFrame("BossArmor"));
+            Assert.AreEqual(beforeVictoryArmor, LastSoundFrame("BossArmor"));
             Assert.AreEqual(pain, LastSoundFrame("BossPain"));
             Assert.AreEqual(cry, LastSoundFrame("BossCry"));
             PlayingTheme("Runelight");

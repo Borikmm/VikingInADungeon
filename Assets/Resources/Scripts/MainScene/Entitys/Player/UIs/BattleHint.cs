@@ -49,6 +49,17 @@ internal sealed class BattleHint : MonoBehaviour, IPointerEnterHandler, IPointer
         Ground(source, "GroundShieldHint", tip => tip.Describe(ShieldHint.Title, GuardianShield.Icon,
             DataBook.Text("PathGuide.11", "Шагни на щит, чтобы снова защищаться.")));
 
+    internal static BattleHint ShowDeep(MapCell cell)
+    {
+        var trial = cell.DeepTrial;
+        if (trial != DeepTrial.None)
+            return Ground(cell, "DeepTrialHint", tip => tip.Describe(DeepGuide.Name(trial), DeepRules.Icon(trial),
+                DeepGuide.Rule(trial), DeepGuide.Hint(trial)));
+        var hero = cell.GetComponentInParent<Map>()?.Model.Player;
+        var talent = TalentLesson.ForFeat(hero ? hero.Build.Skills : null, cell.DeepTalent.Value);
+        return Ground(cell, "DeepTalentHint", tip => tip.Talent(talent));
+    }
+
     private static BattleHint Ground(Component source, string id, Action<ForgeHint> describe)
     {
         if (!source.TryGetComponent<BattleHint>(out var hint))

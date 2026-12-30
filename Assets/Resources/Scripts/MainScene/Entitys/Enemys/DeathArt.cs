@@ -17,9 +17,6 @@ internal static class DeathArt
         new(1195, 550), new(1230, 566), new(1240, 521), new(1277, 557),
         new(1290, 557), new(1310, 522), new(1327, 555), new(1357, 534),
         new(1343, 612), new(1280, 619), new(1220, 633));
-    public static readonly Sprite Visor = Cut("Visor", new(1278, 662),
-        new(1224, 629), new(1289, 617), new(1344, 608), new(1347, 647),
-        new(1320, 690), new(1260, 714), new(1235, 694));
     public static readonly Sprite Blade = Cut("Blade", new(1053, 645),
         new(1018, 663), new(1038, 615), new(1077, 583), new(1144, 561),
         new(1130, 617), new(1186, 662), new(1193, 707), new(1134, 692),

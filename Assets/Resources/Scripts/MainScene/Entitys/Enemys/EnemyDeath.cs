@@ -43,15 +43,10 @@ internal sealed class EnemyDeath
         }
 
         var burst = new EnemyDeath(enemy);
-        bool boss = enemy is DungeonBoss;
         bool magic = enemy is Mag;
-        BootStrap.MusicManager.PlaySound(boss ? "BossFall" : magic ? "Crumble" : "Bones");
-        float duration = boss ? 0.74f : magic ? 0.60f : 0.48f;
-        if (boss)
-        {
-            burst.ShatterArmour();
-        }
-        else if (magic)
+        BootStrap.MusicManager.PlaySound(magic ? "Crumble" : "Bones");
+        float duration = magic ? 0.60f : 0.48f;
+        if (magic)
         {
             burst.Extinguish();
         }
@@ -105,15 +100,6 @@ internal sealed class EnemyDeath
         Sparks(6, 0.41f, new Color32(156, 63, 232, 255), 0.15f);
         Toss(DeathArt.Crystal, 0.27f, new(-0.25f, 0.23f), new(-0.27f, -0.07f), 0.14f, 98, 0.49f);
         Toss(DeathArt.Skull, 0.31f, new(0, 0.21f), new(0.13f, -0.14f), 0.11f, -54, 0.43f);
-    }
-
-    private void ShatterArmour()
-    {
-        Sparks(10, 0.52f, new Color32(252, 76, 19, 255));
-        Sparks(7, 0.47f, new Color32(255, 194, 45, 255), 0.22f);
-        Toss(DeathArt.Blade, 0.36f, new(-0.27f, 0.09f), new(-0.29f, -0.16f), 0.12f, 87, 0.54f);
-        Toss(DeathArt.Visor, 0.35f, new(0.205f, 0.07f), new(0.26f, -0.175f), 0.07f, -164, 0.55f);
-        Toss(DeathArt.Crown, 0.46f, new(0, 0.26f), new(-0.05f, -0.09f), 0.125f, -53, 0.73f);
     }
 
     private void Sparks(int count, float duration, Color tint, float delay = 0f)

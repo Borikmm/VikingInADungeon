@@ -20,6 +20,7 @@ TEXT_FIELDS = {
     "name": ("Название", 80), "effect": ("Короткий эффект", 160), "template": ("Описание", 1000),
 }
 COMMON_TEXTS = {
+    "Вылазка": ("Deep.Duration",),
     "Храм и вылазка": ("Temple.CooldownOne", "Temple.CooldownFew", "Temple.Cooldown", "Temple.ThorLimit"),
     "Таланты": ("feat.half", "feat.pushOne", "feat.pushTwo", "feat.limit", "feat.permanent"),
     "Уроки талантов": ("feat.wardOne", "feat.wardFew", "feat.wardMany", "feat.limitFew"),
@@ -183,7 +184,10 @@ def read(book=BOOK):
             else:
                 n = talent(("feat."+code, i))
                 prefix = f"feat.{code}.{i}."
-                if code == "CheatDeath":
+                infinite = 50 <= t["icon"] <= 54
+                if infinite:
+                    add(prefix+"power", "power", "Сила за ранг", "Таланты", "D"+n, 1, 999)
+                elif code == "CheatDeath":
                     label = "Красных сердец" if i == 1 else "Доля максимума красных сердец, %"
                     add(prefix+"power", "power", label, "Таланты", "D"+n, 1, 100)
                     key = f"feat.CheatDeath.cooldown{i}"
@@ -204,7 +208,7 @@ def read(book=BOOK):
                 if code == "CheatDeath":
                     rank["uses"] = number("Таланты", "E"+n, 0, 0)
                 else:
-                    add(prefix+"uses", "uses", "Срабатываний за этаж", "Таланты", "E"+n, int(code == "Thor"), 100)
+                    add(prefix+"uses", "uses", "Срабатываний за этаж", "Таланты", "E"+n, int(code == "Thor" or infinite), 100)
                 quality("Таланты", n, prefix+"rarity")
                 text(f"feat.{code}.info{i}", "template", "Таланты", "M"+n)
             if code in CARD_LABELS:

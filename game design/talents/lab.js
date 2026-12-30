@@ -4,6 +4,7 @@
   const seed=()=>Math.floor(1+Math.random()*999999);
   const controlDefaults=Object.fromEntries(Floors.options.map(o=>[o.id,o.default]));
   const state={
+    fight:{},
     gear:Stats.defaults(),conditions:{},bonuses:{},floor:60,layout:seed(),roll:seed(),forced:'',remaining:0,find:'',
     objects:{...controlDefaults,fresh:false},display:{threats:false,steps:false,labels:true,coords:false,exit:false}
   };
@@ -45,7 +46,7 @@
     }
   }catch{build.reset()}
   function live(s=getStats()){
-    $('#reset').disabled=!build.path&&!build.ranks.size&&!legacyRanks.size&&!state.remaining&&
+    $('#reset').disabled=!build.path&&!build.ranks.size&&!state.remaining&&
       !Object.values(state.bonuses).some(Boolean)&&!Object.values(state.conditions).some(Boolean);
     $('#live').innerHTML=`<span class="hp">♥ ${s.currentHp===s.hp?s.hp:s.currentHp+'/'+s.hp}</span><span>⚔ ${s.melee}</span><span>Бросок ${s.canThrow?s.throw:'—'}</span><span>Этаж ${state.floor}</span>`;
     save();
@@ -209,11 +210,48 @@
     }
     setTimeout(tick,0);
   }
+  let placing='';
+  function fightControls(field){
+    const b=field.preview, enemy=field.enemies[0], opt=state.fight;
+    const phase=b.split?4:b.phase;
+    const mode=(key,label)=>button('place:'+key,label,placing===key?'on':'soft');
+    const ice=field.floor===50?
+      '<div class="glacier-controls">'+['2, 1','3, 3','7, 5','8, 2'].map((where,i)=>
+        button('glacier:'+i,where,(opt.broken||0)&(1<<i)?'soft':'on')).join('')+'</div>'+
+        '<p>Нажмите координаты, чтобы разбить или вернуть глыбу.</p>':'';
+    const trail=field.floor===100&&['second','echo','jump','trail'].includes(b.action);
+    return `<section class="rail left" data-scroll="controls">
+      <h2>Параметры</h2>${floorControls()}
+      <h3>${field.floor===100?waveData.names.fire:enemy.name}</h3>
+      ${select('fight.phase','Фаза',b.names.map((n,i)=>[i+1,roman[Math.min(i,2)]+' · '+n]),phase)}
+      ${numeric('fight.hp','Осталось ОЗ',b.hp,1,b.levels[0],true)}
+      ${b.maxArmor?numeric('fight.plates',field.floor===20?'Щиты':'Пластины',enemy.plates,0,b.maxArmor,true):''}
+      ${select('fight.action','Приём',b.moves,b.action)}
+      ${['jump','chase','ram'].includes(b.action)?check('fight.rooted','Пригвоздить',opt.rooted):''}
+      <div class="filters">${mode('hero','Герой')}${mode('boss','Босс')}${trail?mode('anchor','След'):''}</div>
+      <p>${placing?'Укажите клетку на поле.':'Выберите фигуру для перестановки. Нажмите клетку без выбора, чтобы проверить урон.'}</p>
+      ${ice}
+      ${button('reset-boss','На исходные позиции','soft wide','undo')}
+      <h3>Отображение</h3>
+      <div class="toggles">${['labels','steps','coords'].map(k=>check('display.'+k,names[k],state.display[k])).join('')}</div>
+    </section>`;
+  }
+  function trialControls(){
+    const t=model.field.trial;
+    if(!t)return '';
+    const rule=t.kind==='Bearer'?'Соседи воина под знаменем получают на '+t.shield+'% меньше урона. Синие щиты показывают защиту.':
+      t.kind==='Hunt'?'На этом ходу охотник может пройти '+t.steps+' кл. Маршрут показан до движения других врагов.':
+      t.rain.length?'После действия огонь ударит по отмеченным клеткам. Урон · '+t.power+'.':
+      'Метки появятся в конце каждого '+t.period+'-го хода.';
+    return '<h3>'+t.name+'</h3>'+(t.turn?numeric('conditions.trialTurn','Ход',t.turn,1,1000000,true):'')+'<p>'+rule+'</p>';
+  }
   function controls(){
+    if(model.field.boss)return fightControls(model.field);
     const {objects,display}=state;
     const targets=Floors.options.filter(o=>!['bone','decor'].includes(o.id)).map(o=>[o.id,o.name]);
     return `<section class="rail left" data-scroll="controls">
       <h2>Параметры</h2>${floorControls()}
+      ${trialControls()}
       ${numeric('layout','Код поля',state.layout,1,2147483647)}
       ${button('roll-field','Новая расстановка','soft wide','shuffle')}
       ${disclosure('search','Найти расстановку',
@@ -230,7 +268,15 @@
     </section>`;
   }
   function makeField(n){
-    return Floors.generate(state.floor,n,state.objects,{...state.gear,rogerUpgrades:state.bonuses.roger});
+    if(state.fight.floor!==state.floor){
+      state.fight={floor:state.floor};
+      delete state.conditions.trialTurn;
+      placing='';
+    }
+    const field=Floors.generate(state.floor,n,{...state.objects,trialTurn:state.conditions.trialTurn},
+      {...state.gear,rogerUpgrades:state.bonuses.roger});
+    if(field.boss)BossPreview.preview(field,state.fight);
+    return field;
   }
   function findField(){
     const kind=state.find;
@@ -281,7 +327,7 @@
     const perPage=30, last=Math.max(0,Math.ceil((r.rows??rows.length)/perPage)-1);
     historyPage=Math.min(last,Math.max(0,historyPage));
     function caption(c){
-      return esc(c.name)+(c.kind==='talent'?' '+roman[c.rank-1]:c.rank>1?' ×'+c.rank:'');
+      return esc(c.name)+(c.kind==='talent'?' '+legacyRank(c.rank):c.rank>1?' ×'+c.rank:'');
     }
     function offer(o){
       return `<span class="offer" data-tier="${tier(o)}" title="${o.rarity||'Путь'}">${caption(o)}</span>`;
@@ -317,7 +363,7 @@
       ${sectionView==='history'&&previewRun?historyView():`<section class="scene ${zoomed?'big':''}">
         <div class="scene-head"><div><h2>Этаж ${f}</h2><span>${status} · врагов ${field.enemies.length}</span></div>
           ${button('expand',zoomed?'Свернуть':'Поле','soft','fit')}</div>
-        <div class="window ${f===20?'arena-gate':f===50?'arena-ship':''}"><div id="board">${B.draw(model,state.gear.skin,s,{...state.display,selected})}</div></div>
+        <div class="window ${f===20?'arena-gate':f===50?'arena-ship':f===100?'arena-fire':''}"><div id="board">${B.draw(model,state.gear.skin,s,{...state.display,selected})}</div></div>
         <div id="inspect">${B.summary(model,s,selected)}</div>
       </section>`}
       <section class="rail right" data-scroll="report">
@@ -350,7 +396,21 @@
       v=clamp(Math.trunc(Number(val)||0),Number(input.min),Number(input.max));
     }
     const [root,prop]=key.split('.');
-    if(root==='fresh')state.objects.fresh=Boolean(Number(v));
+    if(root==='fight'){
+      const b=model.field.preview;
+      const opt=state.fight;
+      if(prop==='phase')opt.hp=b.levels[Number(v)-1];
+      else opt[prop]=v;
+      if(['phase','hp'].includes(prop)){
+        const phase=b.levels.filter(limit=>opt.hp<=limit).length;
+        if(phase!==(b.split?4:b.phase)||prop==='phase'){
+          delete opt.plates;
+          delete opt.action;
+        }
+      }
+      placing='';
+      selected='';
+    }else if(root==='fresh')state.objects.fresh=Boolean(Number(v));
     else if(root==='kills')samples[prop]=v;
     else if(root==='bag')state.gear.bag[Number(prop)]=v;
     else if(prop){
@@ -376,6 +436,17 @@
     if(e.key==='Enter'&&e.target.type==='number')e.target.blur();
   });
   function focusCell(id){
+    if(placing&&model.field.boss){
+      const cell=model.cells.find(c=>B.key(c)===id);
+      if(cell.blocked || (cell.piece&&!(placing==='anchor'&&cell.piece.type==='hero'))){
+        toast('Укажите свободную клетку');
+        return;
+      }
+      state.fight[placing]={x:cell.x,y:cell.y};
+      placing=selected='';
+      draw();
+      return;
+    }
     selected=selected===id?'':id;
     const s=getStats();
     $('#board').innerHTML=B.draw(model,state.gear.skin,s,{...state.display,selected});
@@ -388,6 +459,18 @@
     if(!btn)return;
     const [act,k]=btn.dataset.do.split(':');
     switch(act){
+      case 'reset-boss':state.fight={};selected=placing='';break;
+      case 'place':placing=placing===k?'':k;selected='';sectionView='map';break;
+      case 'glacier':{
+        const opt=state.fight;
+        const spot=['2,1','3,3','7,5','8,2'][Number(k)];
+        if((opt.broken||0)&(1<<k)&&model.cells.find(c=>B.key(c)===spot).piece){
+          toast('Клетка занята');return;
+        }
+        opt.broken=(opt.broken||0)^(1<<k);
+        placing=selected='';
+        break;
+      }
       case 'sim':open('simulate');return;
       case 'kit':open('equipment');return;
       case 'tree':tree();$('#branches').click();return;

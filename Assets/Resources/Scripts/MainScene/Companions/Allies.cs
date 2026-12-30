@@ -64,10 +64,6 @@ public sealed class Allies : MonoBehaviour
             }
             return;
         }
-        if (isBoss && floor is 50 or 100)
-        {
-            BootStrap.GameInfoManager.RecordSpecial(floor == 50 ? "frost" : "fire");
-        }
         if (isBoss)
         {
             return;

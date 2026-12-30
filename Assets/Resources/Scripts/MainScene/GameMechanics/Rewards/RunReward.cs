@@ -24,6 +24,7 @@ public sealed class RunReward : BaseReward
     public string Warning { get; private set; }
     public bool IsPath { get; private set; }
     public HeroPath? TalentOwner { get; internal set; }
+    internal int LegacyRank { get; set; }
 
     public static RunReward Create(string title, RewardCategory category, Sprite icon, string effect,
         string detail, string duration, System.Action action, string warning = null, Rarity? rarity = null, string id = null)

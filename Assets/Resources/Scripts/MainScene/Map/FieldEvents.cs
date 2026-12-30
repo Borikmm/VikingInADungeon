@@ -250,6 +250,7 @@ internal sealed partial class FieldEvents
             stunned.SkipStunnedTurn();
             return UniTask.CompletedTask;
         }
+        map.Deep?.Acting(actor);
         if (map.Events?.AttacksBlocked != true || actor is not Enemy enemy)
         {
             return Allies.RespondAsync(map, actor);

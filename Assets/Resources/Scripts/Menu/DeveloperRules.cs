@@ -16,7 +16,7 @@ internal static class DeveloperRules
             (HeroPath.Berserker, PathTalent.Support) =>
                 $"Защищено ударов за этаж — {RunBuild.GuardHits(rank)}. Урон врага × {penalty} − {RunBuild.GuardReduction(rank)}, минимум 0. Далее срабатывают «Теснота» и броня.",
             (HeroPath.Guardian, PathTalent.Attack) =>
-                $"Прибавка = {rank} × {RunBuild.ReturnBonus}. Ответ на обычном этаже = {RunBuild.Counter} + {rank * RunBuild.ReturnBonus}, на этаже босса = {RunBuild.CounterBoss} + {rank * RunBuild.ReturnBonus}. Нужна потеря здоровья или «Звон стали».",
+                $"Прибавка = {rank} × {RunBuild.ReturnBonus}. Ответ на обычном этаже = {RunBuild.Counter} + {rank * RunBuild.ReturnBonus}, на этаже босса = {RunBuild.CounterBoss} + {rank * RunBuild.ReturnBonus}. Нужна потеря красных сердец. Бонус не действует на «Звон стали».",
             (HeroPath.Guardian, PathTalent.Support) when rank == 3 =>
                 $"Блоков щита — {RunBuild.ShieldUses} до дополнительных талантов. Каждый полностью гасит удар, сохраняя руну и броню.",
             (HeroPath.Guardian, PathTalent.Support) =>
@@ -69,7 +69,7 @@ internal static class DeveloperRules
             Feat.Thorns => $"За блок щитом соседний враг получает {power} урона до ответного удара. Дальний стрелок вне радиуса 1 клетки не получит урон.",
             Feat.Dent => $"Блок помечает нападавшего. Первая атака оружием по метке получает +{power} урона и снимает метку. Повторный блок метки не складывает.",
             Feat.Skin => Ward(power) + " Нужен именно подбор упавшего щита. Сам блок щитом ничего не добавляет.",
-            Feat.Chime => $"При потере всей брони ответ = базовый ответ + «Отпор» + {power}. База — {RunBuild.Counter}, на этаже босса — {RunBuild.CounterBoss}. Второго ответа за ту же атаку нет.",
+            Feat.Chime => $"При потере {(rank == 4 ? "любого" : "последнего")} синего сердца отдельный ответ = база + {power}. На обычном этаже {RunBuild.Counter + power}, на этаже босса {RunBuild.CounterBoss + power}. За рану добавляется ответ с «Отпором».",
             Feat.Crowd => $"При двух и более соседях урон = урон врага × {penalty} − «Стойкость» − {power}, минимум 0. Заряд расходуется только при уроне после «Стойкости».",
             Feat.Grit => $"Каждое потерянное красное сердце даёт +{power} к следующему взмаху. Предел +{Feats.Cap(feat, rank)}. Бросок сохраняет бонус.",
             Feat.Press when rank == 4 => "Выживший повторно получает итоговый урон от взмаха.",
@@ -92,6 +92,7 @@ internal static class DeveloperRules
             Feat.Lure => "За каждый блок падает отдельный щит. Подбор возвращает один блок. " +
                 $"Перехват стрел — {Flag("arrows")}, магии — {Flag("magic")}, преграда — {Flag("barrier")}. «Зов щита» недоступен.",
             Feat.Call => $"Убийство возвращает лежащий щит. Блоков без «Оплота» — {1 + power}, с ним — {RunBuild.ShieldUses + power}. «Приманка» недоступна.",
+            _ when Feats.Unbounded(feat) => $"Сила = {Feats.Power(feat, 1)} × {rank} = {power}. Применений за этаж — {Feats.Uses(feat, rank)}. Ранг влияет только на силу.",
             Feat.Hook => "За возврат топора можно подобрать 1 руну на нём или рядом с ним. Заряд расходуется только при успешном подборе.",
             _ => throw new ArgumentOutOfRangeException(nameof(feat))
         };

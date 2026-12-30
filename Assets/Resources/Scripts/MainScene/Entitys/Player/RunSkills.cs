@@ -10,7 +10,8 @@ public enum Feat
     Chase, Disarm, Thorns, Dent, Skin, Chime,
     Crowd, Grit, Press, Overflow, Pin, Rest,
     Chips, Bounce, Push, Barrel, ReturnHit, Hook,
-    Giant, Hunger, Lure, Call, CheatDeath, Thor
+    Giant, Hunger, Lure, Call, CheatDeath, Thor,
+    HuntSeal, ThunderRing, SmokeTrail, ReturnBanner, FlameLegacy
 }
 
 [Serializable]
@@ -21,6 +22,9 @@ public sealed class RunSkills
     public int GiantHealth, HungerDamage;
     public int ThorLeft, RescueFloor;
     public bool Rescued;
+    public Feat[] LegacyOrder;
+    public int LegacyIndex;
+    public Feat PendingLesson;
     [NonSerialized] private int[] _spent;
     [NonSerialized] internal bool Charged;
     [NonSerialized] internal int GritPower;
@@ -62,6 +66,9 @@ public sealed class RunSkills
             ThorLeft = ThorLeft,
             RescueFloor = RescueFloor,
             Rescued = Rescued,
+            LegacyOrder = (Feat[])LegacyOrder?.Clone(),
+            LegacyIndex = LegacyIndex,
+            PendingLesson = PendingLesson,
             HungerKills = HungerKills,
             GiantHealth = GiantHealth,
             HungerDamage = HungerDamage
@@ -74,11 +81,11 @@ public sealed class RunSkills
     }
 
     public int Rank(Feat feat) => Ranks == null || (int)feat >= Ranks.Length
-        ? 0 : Math.Clamp(Ranks[(int)feat], 0, Feats.Max(feat));
+        ? 0 : Math.Clamp(Ranks[(int)feat], 0, Feats.Limit(feat));
 
     public bool CanLearn(Feat feat)
     {
-        if (Rank(feat) >= Feats.Max(feat))
+        if (Rank(feat) >= Feats.Limit(feat))
         {
             return false;
         }

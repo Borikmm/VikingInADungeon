@@ -36,8 +36,6 @@ internal static class SpecialEnemies
         {
             "hound" => Allies.Portrait(3),
             "roger" => Allies.Portrait(2),
-            "frost" => SagaArt.Slice("Lords", 50, new Rect(0, 0, 878, 887), 1774, 887),
-            "fire" => SagaArt.Slice("Lords", 100, new Rect(878, 0, 896, 887), 1774, 887),
             _ => EnemyAlmanac.Illustration(RareType)
         };
 
@@ -52,18 +50,8 @@ internal static class SpecialEnemies
                 return Fellowship.Recruited(2) ? DataBook.Text("SpecialEnemies.02", "Теперь он твой помощник") :
                     DataBook.Text("SpecialEnemies.03", "Воин второго ранга");
             }
-            var hp = Key switch
-            {
-                "hound" => DataBook.Int("hound.hp", 50),
-                "frost" => DataBook.Int("frost.hp", 86),
-                _ => DataBook.Int("fire.hp", 155)
-            };
-            var power = Key switch
-            {
-                "hound" => ChainHound.Impact,
-                "frost" => DataBook.Int("frost.damage", 2),
-                _ => DataBook.Int("fire.damage", 3)
-            };
+            var hp = DataBook.Int("hound.hp", 50);
+            var power = ChainHound.Impact;
             return DataBook.Format("SpecialEnemies.04", $"Здоровье {hp}   •   Урон {power}");
         }
 
@@ -79,15 +67,10 @@ internal static class SpecialEnemies
                 case "hound":
                     var hound = PartyHud.Report(1);
                     return (hound.Action + "\n" + hound.Effect, hound.Tip);
-                case "roger":
+                default:
                     return (DataBook.Text("SpecialEnemies.05", "Скелет в шляпе нападает,\nесли у тебя нет кости босса."),
                         DataBook.Text("PartyHud.19", "Кость иногда падает с босса на 50-м этаже."));
-                case "frost":
-                    return (DataBook.Text("SpecialEnemies.06", "Прикрывается щитами. С ними\nходит через раз. Потом метает топор."),
-                        DataBook.Text("SpecialEnemies.07", "Сбей щиты, пока ярл стоит на месте."));
-                default:
-                    return (DataBook.Text("SpecialEnemies.08", "Преследует тебя каждый ход,\nдаже когда поднимает щиты."),
-                        DataBook.Text("SpecialEnemies.09", "Прибереги двойной ход для броска топора."));
+
             }
         }
     }
@@ -99,8 +82,6 @@ internal static class SpecialEnemies
         {
             new("hound", DataBook.Text("PartyHud.11", "Цепной пёс"), first),
             new("roger", Fellowship.Name(2), first),
-            new("frost", DataBook.Text("DungeonBoss.01", "Ледяной ярл"), 50),
-            new("fire", DataBook.Text("DungeonBoss.02", "Владыка пламени"), 100),
             new(EnemyType.warrior, DataBook.Text("EnemyAlmanac.01", "Воин")),
             new(EnemyType.tank, DataBook.Text("EnemyAlmanac.05", "Танк")),
             new(EnemyType.archer, DataBook.Text("EnemyAlmanac.09", "Лучник")),
@@ -123,8 +104,8 @@ internal static class SpecialEnemies
                 known++;
             }
             float x = .102f + .159f * (i % 2);
-            float y = .828f - .158f * (i / 2);
-            var tile = SagaMenu.Place(SagaMenu.Create(book, "Entry-" + entry.Key), x, y - .151f, x + .15f, y);
+            float y = .828f - .198f * (i / 2);
+            var tile = SagaMenu.Place(SagaMenu.Create(book, "Entry-" + entry.Key), x, y - .188f, x + .15f, y);
             tiles[index] = SagaMenu.Art(tile, SagaArt.Card(false), true);
             tiles[index].color = Ink(entry);
             HubUi.Bind(tile, () => Select(index));

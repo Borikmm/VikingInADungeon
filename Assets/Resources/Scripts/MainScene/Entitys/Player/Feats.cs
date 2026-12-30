@@ -100,8 +100,8 @@ public static class Feats
             RewardCategory.Protection, Rarity.Rare, new[] { 1, 2, 2, 3 }, new[] { 1, 1, 2, 2 }),
         // Chime
         new("Звон стали", "Ответ сквозь броню",
-            "Если враг разбил последнее синее сердце, ответный удар нанесёт на {0} урона больше.",
-            RewardCategory.Protection, Rarity.Epic, new[] { 0, 0, 1, 1 }, new[] { 1, 2, 2, 3 }),
+            "За последнее синее сердце ударь в ответ с бонусом +{0} к базовому урону. «Отпор» усиливает только ответ за рану.",
+            RewardCategory.Protection, Rarity.Epic, new[] { 0, 1, 3, 3 }, new[] { 1, 2, 3, 3 }),
         // Crowd
         new("Теснота", "Защита в окружении",
             "Если рядом хотя бы два врага, ты получишь на {0} урона меньше после удвоения.",
@@ -172,6 +172,26 @@ public static class Feats
         new("Гнев Тора", "Удар молнии",
             "Выберите врага на любом расстоянии, и молния нанесёт ему {0} урона. Не тратит ход. На боссов этот приём не действует.",
             RewardCategory.Damage, Rarity.Legendary, new[] { 25 }, new[] { 1 }),
+        // HuntSeal
+        new("Печать охоты", "Удар по отмеченному врагу",
+            "Печать отмечает врага, у которого в начале боя больше всего здоровья. Когда вы убиваете другого врага оружием, отмеченный получает {0} урона.",
+            RewardCategory.Damage, Rarity.Epic, new[] { 2 }, new[] { 3 }),
+        // ThunderRing
+        new("Громовой круг", "Молнии за движение",
+            "Шагните на три разные клетки. Молнии нанесут по {0} урона двум ближайшим врагам. Атаки сохраняют шаги. После разряда круг начинается заново.",
+            RewardCategory.Damage, Rarity.Epic, new[] { 2 }, new[] { 2 }),
+        // SmokeTrail
+        new("Дымный след", "Защита при отступлении",
+            "После шага на прошлой клетке до конца ответа врагов остаётся дым. Первая стрела лучника или выстрел мага через него наносит на {0} урона меньше. Затем дым исчезает.",
+            RewardCategory.Protection, Rarity.Rare, new[] { 1 }, new[] { 3 }),
+        // ReturnBanner
+        new("Знамя возвращения", "Лечение у знамени",
+            "После трёх ваших убийств загорается знамя на стартовой клетке. Вернитесь к нему до конца боя, чтобы восстановить {0} ед. здоровья.",
+            RewardCategory.Health, Rarity.Legendary, new[] { 3 }, new[] { 1 }),
+        // FlameLegacy
+        new("Наследие пламени", "Огненные ловушки",
+            "Первые два врага, убитые вашим оружием, оставляют тлеющие трещины. Вступивший на трещину враг и его соседи получают по {0} урона. Союзники в безопасности. Взрыв не создаёт ловушек.",
+            RewardCategory.Damage, Rarity.Legendary, new[] { 3 }, new[] { 2 }),
     };
 
     internal static int Group(Feat feat) => feat switch
@@ -198,12 +218,31 @@ public static class Feats
     public static string Id(Feat feat) => "feat." + feat;
     public static string Name(Feat feat) => DataBook.Text(Id(feat) + ".name", Rules[(int)feat].Name);
     public static int Max(Feat feat) => Rules[(int)feat].Uses.Length;
+    // У Наследия одна строка в книге. Она задаёт коэффициент, а не последний ранг.
+    public static bool Unbounded(Feat feat) => (uint)((int)feat - (int)Feat.HuntSeal) <= 4;
+    internal static int Limit(Feat feat) => Unbounded(feat) ? int.MaxValue : Max(feat);
+    internal static string RankText(int rank) => rank switch
+    {
+        1 => "I", 2 => "II", 3 => "III", 4 => "IV", 5 => "V",
+        6 => "VI", 7 => "VII", 8 => "VIII", 9 => "IX", 10 => "X", _ => rank.ToString()
+    };
+
+    internal static string LegacyRank(int rank) => "<color=#FFD459>∞</color> " + RankText(rank);
     public static Sprite Icon(Feat feat) => TalentArt.Get(feat);
-    public static int Uses(Feat feat, int rank) => Math.Clamp(DataBook.Int(Id(feat) + ".uses" + rank,
-        Rules[(int)feat].Uses[rank - 1]), 0, 100);
+    public static int Uses(Feat feat, int rank)
+    {
+        if (Unbounded(feat)) rank = 1;
+        return Math.Clamp(DataBook.Int(Id(feat) + ".uses" + rank, Rules[(int)feat].Uses[rank - 1]),
+            Unbounded(feat) ? 1 : 0, 100);
+    }
 
     public static int Power(Feat feat, int rank)
     {
+        if (Unbounded(feat))
+        {
+            long factor = Math.Clamp(DataBook.Int(Id(feat) + ".power1", Rules[(int)feat].Power[0]), 1, 999);
+            return (int)Math.Min(int.MaxValue, factor * Math.Max(rank, 0));
+        }
         int min = feat switch
         {
             Feat.Push => -1,
@@ -225,19 +264,22 @@ public static class Feats
 
     public static Rarity RarityOf(Feat feat, int rank)
     {
+        if (Unbounded(feat)) rank = 1;
         var rarity = feat is Feat.Roll or Feat.Giant or Feat.Hunger or Feat.Lure or Feat.Call
             ? (Rarity)((int)Rarity.Rare + rank - 1) : Rules[(int)feat].Rarity;
+        if (feat == Feat.Chime && rank == 4) rarity = Rarity.Legendary;
         return (Rarity)Math.Clamp(DataBook.Int(Id(feat) + ".rarity" + rank, (int)rarity + 1) - 1, 0, 4);
     }
 
     internal static UpgradeInfo Info(Feat feat, int rank)
     {
         var rule = Rules[(int)feat];
-        rank = Math.Clamp(rank, 1, Max(feat));
+        rank = Math.Clamp(rank, 1, Limit(feat));
         int power = Power(feat, rank);
         int uses = Uses(feat, rank);
         string pattern = (feat, rank) switch
         {
+            (Feat.Chime, 4) => "Потеряв синее сердце, ударь в ответ с бонусом +{0} к базе. Один ответ за удар, даже если броня уцелела.",
             (Feat.CheatDeath, > 1) => "Вместо гибели у вас останется {0}% от максимума красных сердец. До начала вашего хода вы неуязвимы.",
             (Feat.Wall, >= 3) => "Если рядом с врагом есть скала или ящик, твоё оружие нанесёт ему на {0} урона больше.",
             (Feat.Gather, 3) => rule.Description + " Разбей все ящики в этом радиусе и сразу забери их руны.",
@@ -267,7 +309,7 @@ public static class Feats
         {
             pattern = "Если враг разобьёт последнее синее сердце, ты ударишь в ответ даже без раны.";
         }
-        pattern = DataBook.Text(Id(feat) + ".info" + rank, pattern);
+        pattern = DataBook.Text(Id(feat) + ".info" + (Unbounded(feat) ? 1 : rank), pattern);
         string strength = power == -1 ? DataBook.Text("feat.half", "половина твоего здоровья, минимум 1") : power.ToString();
         string text = pattern.Replace("{0}", strength).Replace("{1}", (feat == Feat.Grit ? Cap(feat, rank) : uses).ToString());
         if (feat == Feat.Giant || feat == Feat.Hunger)
@@ -298,6 +340,10 @@ public static class Feats
         if (feat == Feat.Thor)
         {
             duration = DataBook.Format("Temple.ThorLimit", $"За вылазку — {Temple.Thunder(Temple.Level)}, за этаж — {uses}");
+        }
+        if (feat == Feat.FlameLegacy)
+        {
+            duration = DataBook.Format("Deep.Duration", $"До {uses} ловушек на {DeepRules.Crack} хода за этаж");
         }
         return new UpgradeInfo(Id(feat), Name(feat), rule.Category, () => Icon(feat),
             DataBook.Text(Id(feat) + ".effect", rule.Effect), GameTextStyle.Derive(pattern, TalentText.Emphasize(text)), duration);

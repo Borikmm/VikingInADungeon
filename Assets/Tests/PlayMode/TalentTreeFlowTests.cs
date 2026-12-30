@@ -208,7 +208,7 @@ namespace Viking.Tests
             yield return Snapshot("tree-hud");
             PressVisibleButton("OpenTree");
             yield return new WaitForSeconds(.4f);
-            CheckTreeMap(0, 64, 8);
+            CheckTreeMap(0, 69, 8);
             Assert.IsTrue((bool)Read(Presenter, "ReadingStory"));
             Assert.IsFalse((bool)Read(Hero, "CanAction"));
             Assert.IsFalse(EventSystem.current.sendNavigationEvents);
@@ -238,7 +238,7 @@ namespace Viking.Tests
             Assert.AreEqual("Новое умение", TreeText("TreeEffect"));
             PressVisibleButton("TreePaths");
             yield return null;
-            CheckTreeMap(0, 64, 8);
+            CheckTreeMap(0, 69, 8);
             Assert.IsEmpty(KnownTalents);
             PressVisibleButton("TreeClose");
             yield return Ready();
@@ -391,12 +391,12 @@ namespace Viking.Tests
             var build = Read(Hero, "Build");
             var strength = Read(build, "DamageUpgrades");
             GameType("TalentTree").GetMethod("RevealAll", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
-            Assert.AreEqual(74, KnownTalents.Count);
+            Assert.AreEqual(79, KnownTalents.Count);
             Assert.AreEqual(strength, Read(build, "DamageUpgrades"));
             Assert.AreEqual("Scout", Read(build, "Path").ToString());
             PressVisibleButton("OpenTree");
             yield return new WaitForSeconds(.4f);
-            CheckTreeMap(34, 34, 2);
+            CheckTreeMap(39, 39, 2);
             Assert.IsNull(GameObject.Find("TreeNode-guardian"));
             PressVisibleButton("TreeProgress");
             Assert.AreEqual("Лучник", TreeText("TreeTitle"));
@@ -409,7 +409,7 @@ namespace Viking.Tests
             yield return Snapshot("tree-archer");
             PressVisibleButton("TreeShared");
             yield return null;
-            Assert.AreEqual(18, GameObject.Find("TreeScroll").GetComponentsInChildren<Button>().Length);
+            Assert.AreEqual(23, GameObject.Find("TreeScroll").GetComponentsInChildren<Button>().Length);
             PressVisibleButton("TreeRun");
             yield return null;
             Assert.AreEqual(1, GameObject.Find("TreeScroll").GetComponentsInChildren<Button>().Length);

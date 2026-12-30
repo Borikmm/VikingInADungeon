@@ -211,19 +211,17 @@ namespace Viking.Tests
             Click("Canvas/Buttons/Start");
             yield return Loaded("SampleScene");
             yield return Ready();
-            Damage(Enemies[0], 35);
-            yield return new WaitForSeconds(.5f);
-            Damage(Enemies[0], 1);
-            yield return new WaitForSeconds(.4f);
+            yield return HurtBoss(Enemies[0], 45);
+            yield return HurtBoss(Enemies[0], 16);
             var tank = Find("TankStage");
             var armor = Read(tank, "_armorRemain");
             Assert.AreEqual(3, armor);
             var hp = Read(Enemies[0], "XP");
+            Assert.AreEqual(84, hp);
             yield return ReopenTurn();
             Assert.AreEqual(hp, Read(Enemies[0], "XP"));
             Assert.AreEqual(armor, Read(Find("TankStage"), "_armorRemain"));
-            Damage(Enemies[0], 1);
-            yield return new WaitForSeconds(.4f);
+            yield return HurtBoss(Enemies[0], 7);
             Assert.AreEqual(2, Read(Find("TankStage"), "_armorRemain"));
             Assert.AreEqual(hp, Read(Enemies[0], "XP"));
         }

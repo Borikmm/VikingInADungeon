@@ -58,7 +58,7 @@ internal static class LessonBook
     private static Entry Topic(string id, string title, Sprite icon, params LessonSlide[] pages) =>
         new(id, title, icon, (panel, done) => LessonCard.Show(panel, pages, done));
 
-    private static List<Entry> Basics()
+    private static List<Entry> Basics(Player player)
     {
         var lessons = new List<Entry>();
         if (Profile.HasRead("Arrival"))
@@ -67,23 +67,8 @@ internal static class LessonBook
         }
         if (Campaign.LegendsOpen)
         {
-            var title = DataBook.Text("Legends.Endless", "Бесконечная вылазка");
-            lessons.Add(Topic("Endless", title, SagaArt.Item(2),
-                new LessonSlide(title,
-                    DataBook.Text("Endless.Descend", "За 100-м этажом путь продолжается."),
-                    DataBook.Text("Endless.Cards", "«Заточка» и «Закалка» доступны всегда."),
-                    DataBook.Text("Endless.Growth", "Их можно брать сколько угодно раз."),
-                    card => LessonCard.Icon(card, SagaArt.Item(7))),
-                new LessonSlide(DataBook.Text("Endless.Healing", "Лечение"),
-                    DataBook.Text("Endless.Kill", "Гибель врага восстановит 1 ед. здоровья."),
-                    DataBook.Format("Endless.KillStep", $"Через каждые {Endless.KillInterval} этажей ещё +1."),
-                    DataBook.Text("Endless.Double", "Берсерк и Следопыт получают вдвое больше."),
-                    card => LessonCard.Icon(card, SagaArt.Item(8))),
-                new LessonSlide(DataBook.Text("Endless.Danger", "Сила врагов"),
-                    DataBook.Format("Endless.EnemyHealth", $"Каждые {Endless.HealthInterval} этажа у врагов +1 к здоровью."),
-                    DataBook.Format("Endless.EnemyAttack", $"Каждые {Endless.DamageInterval} этажей +1 к атаке."),
-                    DataBook.Format("Endless.RestGuide", $"Спуск восстановит {Endless.RecoveryPercent}% запаса здоровья."),
-                    card => DrawStat(card, true))));
+            lessons.Add(new Entry("Endless", DeepGuide.Title, Feats.Icon(Feat.FlameLegacy),
+                (page, done) => DeepGuide.Show(page, player ? player.Build.Skills : null, done)));
         }
         var introduction = new List<LessonSlide>();
         bool legacy = !Profile.HasRead("Intro-Wake") && !Profile.HasRead("SkipBasics") &&
@@ -160,6 +145,34 @@ internal static class LessonBook
             lessons.Add(Topic("ShopLesson", DataBook.Text("LessonBook.32", "Хаб и покупки"), HubArt.Coin, HubLesson.Slides()));
         }
         return lessons;
+    }
+
+    internal static LessonSlide[] DeepRulesSlides()
+    {
+        var title = DeepGuide.Title;
+        return new[]
+        {
+                new LessonSlide(title,
+                    DataBook.Text("Endless.Descend", "За 100-м этажом путь продолжается."),
+                    DataBook.Text("Endless.Cards", "«Заточка» и «Закалка» доступны всегда."),
+                    DataBook.Text("Endless.Growth", "Их можно брать сколько угодно раз."),
+                    card => LessonCard.Icon(card, SagaArt.Item(7))),
+                new LessonSlide(DataBook.Text("Endless.Healing", "Лечение"),
+                    DataBook.Text("Endless.Kill", "Гибель врага восстановит 1 ед. здоровья."),
+                    DataBook.Format("Endless.KillStep", $"Через каждые {Endless.KillInterval} этажей ещё +1."),
+                    DataBook.Text("Endless.Double", "Берсерк и Следопыт получают вдвое больше."),
+                    card => LessonCard.Icon(card, SagaArt.Item(8))),
+                new LessonSlide(DataBook.Text("Endless.Danger", "Сила врагов"),
+                    DataBook.Format("Endless.EnemyHealth", $"Каждые {Endless.HealthInterval} этажа у врагов +1 к здоровью."),
+                    DataBook.Format("Endless.EnemyAttack", $"Каждые {Endless.DamageInterval} этажей +1 к атаке."),
+                    DataBook.Format("Endless.RestGuide", $"Спуск восстановит {Endless.RecoveryPercent}% запаса здоровья."),
+                    card => DrawStat(card, true)),
+                new LessonSlide(DataBook.Text("Deep.Record", "Рекорд в Храме Легенд"),
+                    DataBook.Text("Deep.Clear", "В зачёт идёт только зачищенный этаж."),
+                    DataBook.Text("Deep.Deeper", "Спускайся глубже, чтобы побить свой рекорд."),
+                    DataBook.Text("Deep.Start", "Новую вылазку начнёшь с первого этажа."),
+                    card => LessonCard.Icon(card, HubArt.Trophy))
+        };
     }
 
     private static void DrawStat(Transform card, bool damage)
@@ -262,7 +275,7 @@ internal static class LessonBook
         right.localScale = new Vector3(-1, 1, 1);
         HubBanners.Text(panel, "Heading", DataBook.Text("LessonBook.33", "Справочник"),
             63, 797, 99, 446, 103, HubBanners.Cream);
-        var entries = new[] { Basics(), Heroes(player), Enemies(player), Discoveries(), Talents(player) };
+        var entries = new[] { Basics(player), Heroes(player), Enemies(player), Discoveries(), Talents(player) };
         string[] labels = { DataBook.Text("LessonBook.34", "Уроки"), DataBook.Text("LessonBook.35", "Герои"), DataBook.Text("LessonBook.36", "Враги"), DataBook.Text("LessonBook.37", "Открытия"), TalentLesson.Title };
         var tabs = new Button[entries.Length];
         var captions = new TMP_Text[entries.Length];

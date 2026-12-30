@@ -308,7 +308,11 @@ internal sealed class TreeView : MonoBehaviour
         ribbon.name = "Name";
         ribbon.raycastTarget = true;
         var label = Label(ribbon.transform, "Caption", DisplayName(node), small ? 19 : 22, w / 2, h / 2, w - 16, h, Cream);
-        if (node.Known && entry.Limit > 1)
+        if (node.Known && node.Legacy)
+        {
+            Label(face, "Rank", node.LegacyLabel, 21, mid, size + h + 18, 123, 25, Gold);
+        }
+        else if (node.Known && entry.Limit > 1)
         {
             for (int i = 0; i < entry.Limit; i++)
             {

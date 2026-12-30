@@ -26,13 +26,10 @@ internal sealed class EnemySnapshot
     public int[] Splash;
     public bool FacingLeft;
     public StagesBoss Phase;
-    public bool SkipEntry;
-    public bool SkipDefense;
     public int Armor;
-    public int DashCountdown;
-    public int[] Warning;
-    public int AxeTarget;
-    public float AxeAngle;
+    public int FightVersion;
+    public string Role;
+    public BossTurn Boss;
 
     internal static EnemySnapshot Capture(Enemy enemy)
     {

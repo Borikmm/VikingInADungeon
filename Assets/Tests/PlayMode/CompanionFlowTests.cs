@@ -108,14 +108,18 @@ namespace Viking.Tests
             Assert.AreEqual(true, Call(restored, "HasSpecial", "fire"));
             Assert.AreEqual(false, Call(restored, "HasSpecial", "rare.brute"));
             Click("Canvas/Buttons/Almanac");
+            foreach (string key in new[] { "frost", "fire" })
+            {
+                Assert.IsTrue(GameObject.Find(Book + "Entry-" + key + "/Portrait"));
+                Click(Book + "Entry-" + key);
+                yield return Snapshot("party-book-" + key);
+            }
             Click(Book + "SpecialEntries");
-            Assert.AreEqual("Встречено 5/10",
+            Assert.AreEqual("Встречено 3/8",
                 Read(GameObject.Find(Book + "Special/Count").GetComponent("TextMeshProUGUI"), "text"));
             Assert.IsTrue(GameObject.Find(Book + "Special/Entry-rare.brute/Art/Unknown"));
             Assert.IsFalse(GameObject.Find(Book + "Special/Entry-hound/Art/Unknown"));
             yield return Snapshot("party-book");
-            Click(Book + "Special/Entry-fire");
-            yield return Snapshot("party-book-fire");
             Click(Book + "Special/Entry-rare.warrior");
             yield return Snapshot("party-book-rare");
             Click(Book + "Special/Entry-rare.brute");

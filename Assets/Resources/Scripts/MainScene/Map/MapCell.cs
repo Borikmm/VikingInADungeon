@@ -32,6 +32,7 @@ public class MapCell : MonoBehaviour
     public bool IsAbyss = false;
     public bool IsRock => _rock;
     internal bool Fixture { get; set; }
+    internal int GlacierIndex { get; set; }
     public bool IsBlocked => IsAbyss || IsRock || Fixture;
     public FloorPickup Pickup { get; internal set; }
     public bool HasCrate => Pickup && Pickup.Kind == FloorObject.Crate;
@@ -52,6 +53,8 @@ public class MapCell : MonoBehaviour
     private SpriteRenderer _stepMarker;
     private SpriteRenderer _rock;
     private BattleHint _pickupHint;
+    internal DeepTrial DeepTrial;
+    internal Feat? DeepTalent;
 
 
     public void Init(Color startColor)
@@ -80,8 +83,10 @@ public class MapCell : MonoBehaviour
     private void OnMouseEnter()
     {
         bool rune = Pickup && Pickup.IsRune;
-        if ((!rune && !DroppedShield) || Time.timeScale <= 0 || IsPointerOnInterface()) return;
-        _pickupHint = rune ? BattleHint.ShowGroundRune(Pickup) : BattleHint.ShowGroundShield(DroppedShield);
+        if (Time.timeScale <= 0 || IsPointerOnInterface()) return;
+        if (DeepTrial != DeepTrial.None || DeepTalent.HasValue) _pickupHint = BattleHint.ShowDeep(this);
+        else if (rune || DroppedShield)
+            _pickupHint = rune ? BattleHint.ShowGroundRune(Pickup) : BattleHint.ShowGroundShield(DroppedShield);
     }
 
     private void OnMouseExit() => HidePickupHint();

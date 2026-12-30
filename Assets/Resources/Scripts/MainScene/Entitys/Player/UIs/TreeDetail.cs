@@ -33,7 +33,9 @@ internal static class TreeDetail
         string title = node.Known ? node.Name : DataBook.Text("TreeView.07", "Ещё закрыто");
         Label(card, "TreeTitle", title, title.Length > 14 ? 35 : 43, 239, 282, 414, 58, Cream);
 
-        string status = node.Active
+        string status = node.Legacy && node.Known ? node.LegacyLabel + " · " +
+            (node.Active ? DataBook.Text("TreeView.09", "В этой вылазке") : DataBook.Text("TreeView.10", "Открыто ранее"))
+            : node.Active
             ? node.MaxRank > 1 ? DataBook.Format("TreeView.22", $"В вылазке · Ур. {node.Rank}/{node.MaxRank}")
             : node.Count > 1 ? DataBook.Format("TreeView.08", $"В этой вылазке ×{node.Count}")
             : DataBook.Text("TreeView.09", "В этой вылазке")

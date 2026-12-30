@@ -67,8 +67,8 @@ test('Все предложения имеют актуальный ранг, в
             assert.ok(!build.blocker(t));
             assert.ok(t.path==='None' || t.path===build.path);
             assert.equal(c.rank,(build.ranks.get(c.id)||0)+1);
-            assert.equal(c.weight,t.ranks[c.rank-1].weight);
-            assert.equal(c.rarity,t.ranks[c.rank-1].rarity);
+            assert.equal(c.weight,t.ranks[t.icon>=50?0:c.rank-1].weight);
+            assert.equal(c.rarity,t.ranks[t.icon>=50?0:c.rank-1].rarity);
             if (t.group===1) assert.ok(f>=9);
             if (t.group===2) assert.ok(f>=17);
             if (c.id==='Barrel') assert.ok(f>=values['ach.FieldBarrel.floor']);
@@ -164,25 +164,37 @@ test('Стартовые дары не заменяют награды и сох
   }
 });
 
-test('На 105-м этаже единственный эпик повторяется, Роджер не занимает место, при исчерпании эпиков остаются таланты',()=>{
+test('Гарантия наследия совместима с храмом и Роджером, при перебросе меняется только непоказанная часть очереди',()=>{
   const build=buildState(), gear={temple:5,ally:'roger'};
   build.choose('Berserker');
-  for (const talent of Object.values(byId)) {
-    if (talent.ranks[0].rarity===classes[3]) build.set(talent.id,talent.ranks.length);
-  }
-  build.set('CheatDeath',1);
   const state={gear,build,options:{gear},bonuses:{edge:6,heart:6,armor:0,roger:0},maxHp:18,missing:0};
   const deal=prior=>Rewards.deal(105,state,()=>0,prior).offers;
-  const initial=deal();
-  for (const cards of [initial,deal(initial)]) {
-    assert.deepEqual(Array.from(cards,c=>c.id).slice(0,3),['edge','heart','armor']);
-    assert.equal(cards.filter(c=>c.kind==='talent').length,2);
+  const initial=deal(), next=deal(initial);
+  assert.notEqual(initial[2].id,next[2].id);
+  for (const cards of [initial,next]) {
+    assert.deepEqual(Array.from(cards,c=>c.id).slice(0,2),['edge','heart']);
+    assert.ok(byId[cards[2].id].icon>=50);
+    assert.ok(cards.slice(0,5).some(c=>c.rarity===classes[3]));
     assert.equal(cards.length,6);
     assert.equal(cards.at(-1).id,'roger');
     assert.equal(new Set(cards.map(c=>c.id)).size,cards.length);
   }
-  state.bonuses.armor=values['reward.armorCap'];
-  assert.equal(deal(initial).filter(c=>c.kind==='talent').length,3);
+  state.order=['HuntSeal'];
+  assert.equal(deal(next)[2].id,'HuntSeal');
+});
+test('Наследие открывается с 101-го, пятёрки перебираются без повторов',()=>{
+  const rows=Rewards.generate(326,123,{gear:{temple:5}}).history;
+  const guaranteed=[];
+  for(const row of rows){
+    if(row.floor<=100)assert.ok(!row.offers.some(c=>byId[c.id]?.icon>=50));
+    else if(row.floor%5===0) {
+      const offer=row.offers[2];
+      assert.ok(byId[offer.id].icon>=50);
+      guaranteed.push(offer.id);
+    }
+  }
+  assert.equal(guaranteed.length,45);
+  for(let i=0;i<45;i+=5)assert.equal(new Set(guaranteed.slice(i,i+5)).size,5);
 });
 
 test('Храм V сохраняет гарантию на обеих заменах и предлагает следующий ранг спасения',()=>{

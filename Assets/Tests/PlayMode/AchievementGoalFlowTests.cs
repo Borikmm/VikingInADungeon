@@ -49,7 +49,7 @@ namespace Viking.Tests
             Count("Kill100", 100);
             Assert.AreEqual(160, ExpeditionValue("Gold"));
             Assert.AreEqual(160L, Read(Read(HubPack, "Stats"), "Gold"));
-            Assert.AreEqual(160, Read(Read(ExpeditionState(), "Income"), "Other"));
+            Assert.AreEqual(160, Read(Read(ExpeditionState(), "Income"), "QuestGold"));
             Call(manager, "BindProfile");
             Call(manager, "SyncArcher");
             Count("Kill100", 1);

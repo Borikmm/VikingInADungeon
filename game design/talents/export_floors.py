@@ -61,10 +61,10 @@ def snapshot():
     tuning = {r["A"]: int(r["C"]) for sheet in ("Умения", "Встречи")
               for r in rows("Противники", sheet)
               if not r["A"].startswith(("rare.stone", "roger.bone"))}
-    for sheet in ("Поле боя", "Храм и экономика", "Находки"):
+    for sheet in ("Поле боя", "Храм и экономика", "Находки", "Новые таланты"):
         for row in rows("Баланс", sheet):
             key = row["A"]
-            if key.startswith(("field.", "rune.")) or key.startswith("ach.Field") and key.endswith(".floor"):
+            if key.startswith(("field.", "rune.", "deep.")) or key.startswith("ach.Field") and key.endswith(".floor"):
                 tuning[key] = int(row["C"])
     events = {r["A"].split(".")[1]: numbers(r, "CDE") + [int(r.get(c, 0)) for c in "FGH"]
               for r in rows("Противники", "События")}

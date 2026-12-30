@@ -58,6 +58,7 @@ public class Map : MonoBehaviour
 
     public MapPresenter Presenter => _presenter;
     internal FieldEvents Events { get; set; }
+    internal DeepBattle Deep { get; set; }
 
 
     public MapModel Model => _model;

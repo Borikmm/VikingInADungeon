@@ -136,6 +136,47 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator QuestLinesSurviveReloadAndScrollIndependentlyOfTotal()
+        {
+            yield return LoadAtHall(25);
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
+            var ids = new[] { "Kill20", "Kill50", "Kill100", "Get50Damage", "Get100Damage", "BerserkerBoss", "GuardianBoss" };
+            foreach (var id in ids) Call(profile, "SaveQuestGold", id, 50);
+            Assert.AreEqual(0, Call(profile, "SaveQuestGold", ids[0], 50));
+            var treasure = GameType("Expedition").GetMethod("Collect");
+            treasure.Invoke(null, new object[] { 10 });
+            treasure.Invoke(null, new object[] { 15 });
+            // Treasure is part of the end-of-turn snapshot. Let MSManager.LateUpdate flush it.
+            yield return null;
+            yield return null;
+            var loaded = System.Activator.CreateInstance(GameType("GameInfoManager"));
+            Call(loaded, "Init");
+            var income = Read(Read(Read(loaded, "Pack"), "Journey"), "Income");
+            Assert.AreEqual(350, Read(income, "QuestGold"));
+            Assert.AreEqual(25, Read(income, "Treasures"));
+            Assert.AreEqual(0, Read(income, "Other"));
+            Damage(Hero, 999);
+            yield return Until(() => CanPress("VisitHub"), "settle quest and treasure income");
+            var view = GameObject.Find("GameOverPanel/Income").GetComponent<ScrollRect>();
+            Assert.IsTrue(view && view.vertical && !view.horizontal);
+            var rows = view.content.GetComponentsInChildren<Transform>().Where(row => row.name == "Source").ToArray();
+            Assert.AreEqual(8, rows.Length);
+            Assert.AreEqual("Карта „Сокровища“", Read(rows[0].GetComponent("TextMeshProUGUI"), "text"));
+            Assert.IsTrue(rows.Skip(1).All(row => ((string)Read(row.GetComponent("TextMeshProUGUI"), "text")).StartsWith("За квест «")));
+            foreach (var pos in new[] { 0f, 1f })
+            {
+                view.verticalNormalizedPosition = pos;
+                yield return null;
+                Assert.AreEqual(pos, view.verticalNormalizedPosition, .01f);
+                Assert.IsTrue(TreeText("LootSummary").EndsWith("+375"));
+                yield return Snapshot(pos == 0 ? "quests-bottom" : "quests-top");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator IncomeCountsSixSourcesWithoutAddingThePreviousWalletOrPayingTwice()
         {
             yield return LoadAtHall(25);

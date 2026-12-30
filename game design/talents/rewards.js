@@ -53,10 +53,10 @@ const Rewards = (() => {
       if (id === 'Thor' || id === 'CheatDeath' && !(gear.temple >= 3)) continue;
       if (path !== 'None' && path !== build.path) continue;
       const current = build.ranks.get(id) || 0;
-      if (current >= t.ranks.length || build.blocker(t)) continue;
+      if ((legacy[id] ? f <= 100 : current >= t.ranks.length) || build.blocker(t)) continue;
       if (id === 'speed' && f < 5 || group === 1 && f < 9 || group === 2 && f < 17) continue;
       if (id === 'Barrel' && !options.barrelUnlocked && f < values['ach.FieldBarrel.floor']) continue;
-      const {rarity,weight} = t.ranks[current];
+      const {rarity,weight} = legacy[id] || t.ranks[current];
       pool.push({id,name:t.name,kind:'talent',rank:current+1,rarity,weight});
     }
     return pool;
@@ -91,7 +91,26 @@ const Rewards = (() => {
       const source = drawn.kind === 'talent' ? talents : ordinary;
       source.splice(source.indexOf(drawn),1);
     }
-    if (gear.temple >= 5 && offers.length < count) {
+    if (f > 100 && (f - 100) % values['deep.offerEvery'] === 0) {
+      if (!state.order?.length) {
+        const order = state.order = Object.keys(legacy);
+        for (let i=order.length-1;i>0;i--) {
+          const j=Math.floor(rng()*(i+1));
+          [order[i],order[j]]=[order[j],order[i]];
+        }
+      }
+      const order=state.order;
+      if (previous && order.length>1) {
+        const j=1+Math.floor(rng()*(order.length-1));
+        [order[0],order[j]]=[order[j],order[0]];
+      }
+      const chosen=talents.find(c=>c.id===order[0]);
+      if (chosen) {
+        offers.push(chosen);
+        talents.splice(talents.indexOf(chosen),1);
+      }
+    }
+    if (gear.temple >= 5 && offers.length < count && !offers.some(c=>c.rarity === classes[3])) {
       const epic = [...talents,...ordinary].filter(c=>c.rarity === classes[3]);
       const choices = fresh(epic);
       if (epic.length) draw(choices.length ? choices : epic);
@@ -164,7 +183,12 @@ const Rewards = (() => {
     let rows=0;
     function record(row){
       if (!page) { history.push(row); return; }
-      if (row.kind!=='regular') progress.push(row);
+      if (row.kind!=='regular') {
+        // При большой глубине достаточно последнего полученного ранга каждого таланта.
+        const prev=legacy[row.id] && progress.find(item=>item.id===row.id);
+        if (prev) prev.rank=row.rank;
+        else progress.push({id:row.id,kind:row.kind,rank:row.rank});
+      }
       if (page.filter!=='all' && row.kind!==page.filter) return;
       if (rows>=page.start && rows<page.start+page.size) history.push(row);
       rows++;
@@ -204,6 +228,7 @@ const Rewards = (() => {
         rerolls.push(f);
         ({offers,alternatives} = deal(f,state,draw,offers));
       }
+      if (f > 100 && (f - 100) % values['deep.offerEvery'] === 0) state.order.shift();
       const chosen = pick(offers,score,decide);
       const {id,rank} = chosen;
       record({floor:f,...chosen,offers,redraws,missing:state.missing,maxHp:state.maxHp});

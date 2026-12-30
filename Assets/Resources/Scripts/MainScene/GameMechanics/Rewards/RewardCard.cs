@@ -291,7 +291,9 @@ public partial class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerE
         }
         if (!card.IsPath)
         {
-            Text(_tier, RewardArt.Tier(card.Rarity), x + count * step / 2, y,
+            string tier = RewardArt.Tier(card.Rarity);
+            if (card.LegacyRank > 0) tier += " " + Feats.LegacyRank(card.LegacyRank);
+            Text(_tier, tier, x + count * step / 2, y,
                 compact ? 89 : 147, compact ? 22 : 31, compact ? 15 : narrow ? 19 : 22);
         }
     }

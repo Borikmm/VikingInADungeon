@@ -33,6 +33,12 @@ public class SimpleMapPresenter : MapPresenter, IEventReceiver<EnemyDead>, IEven
                 }
             }
             CheckEnemys();
+            if (@event.Enemy.Map)
+            {
+                var battle = @event.Enemy.Map.Deep;
+                if (MSManager.MapHollow) battle?.Finish();
+                else battle?.Refresh();
+            }
         }
     }
 

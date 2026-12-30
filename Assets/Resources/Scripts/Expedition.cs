@@ -45,11 +45,40 @@ public struct RunIncome
     public int Rare;
     public int Lamp;
     public int Heart;
+    // Retain the old aggregate only when loading a run saved before itemisation.
     public int Other;
+    public int Treasures;
+    public List<QuestIncome> Quests;
+
+    [Serializable]
+    public struct QuestIncome
+    {
+        public string Id;
+        public int Amount;
+    }
+
+    internal int CreditQuest(ExpeditionPack pack, string id, int amount)
+    {
+        if (amount <= 0 || string.IsNullOrEmpty(id) || Quests?.Exists(row => row.Id == id) == true) return 0;
+        int earned = pack.Credit(amount);
+        if (earned > 0) (Quests ??= new()).Add(new QuestIncome { Id = id, Amount = earned });
+        return earned;
+    }
+
+    public int QuestGold
+    {
+        get
+        {
+            int sum = 0;
+            if (Quests != null) foreach (var row in Quests) sum += row.Amount;
+            return sum;
+        }
+    }
+
     public int Record;
     public int Gems;
     public int TotalGold(int runes) => (int)Math.Min(int.MaxValue,
-        (long)Enemies + Rare + Lamp + Heart + Other + Record + runes);
+        (long)Enemies + Rare + Lamp + Heart + Other + Treasures + QuestGold + Record + runes);
 }
 
 [Serializable]
@@ -300,7 +329,7 @@ public static class Expedition
 
     public static void Collect(int amount)
     {
-        Pack.Journey.Income.Other += Pack.Credit(amount);
+        Pack.Journey.Income.Treasures += Pack.Credit(amount);
         Save(true);
     }
 

@@ -30,6 +30,7 @@ public sealed class CampaignRecord
     public int RogerUpgrades;
     public List<string> Talents = new();
     public int LastBoss;
+    public int VictoryPage;
     public int HighestBoss;
     public int BestFloor;
     public string Checkpoint;
@@ -133,6 +134,7 @@ public sealed class CampaignRecord
 
     internal void ClearRun()
     {
+        VictoryPage = 0;
         Passage = null;
         Checkpoint = null;
         StartingGold = -1;
@@ -281,6 +283,7 @@ public static class Campaign
         {
             Temple.Bless(hero.Build.Skills, Record);
         }
+        DeepBattle.Enter(hero.Map, CurrentFloor);
         var pack = BootStrap.GameInfoManager.Pack;
         if (pack.Beer)
         {
@@ -310,6 +313,7 @@ public static class Campaign
         Record.Checkpoint = null;
         Record.SeparateHubAccess = true;
         Record.LastBoss = floor;
+        Record.VictoryPage = 0;
         Record.HighestBoss = Mathf.Max(Record.HighestBoss, floor);
         if (floor == 50 && !Fellowship.Recruited(2) &&
             UnityEngine.Random.Range(0, 100) < DataBook.Int("roger.boneChance", 50))
@@ -363,6 +367,7 @@ public static class Campaign
         // One write settles runes, gear and provisions and consumes the checkpoint together.
         pack.Finish(!defeated);
         Expedition.Save();
+        YandexGameBridge.PublishRecord();
         return income;
     }
 }

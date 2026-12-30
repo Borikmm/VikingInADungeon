@@ -23,7 +23,7 @@ LIMIT = 1024 * 1024  # Описания всех рангов в одном па
 APP = "VikingTalents/1"
 FILES = {"/" + name: HERE / name for name in (
     "index.html atlas.css lab.css editor.css catalog.js design.js art.js atlas.js "
-    "waves.js floors.js equipment.js stats.js rewards.js board.js lab.js rank-text.js tuning.js editor.js"
+    "waves.js floors.js boss-preview.js equipment.js stats.js rewards.js board.js lab.js rank-text.js tuning.js editor.js"
 ).split()}
 FILES["/"] = FILES["/index.html"]
 for font in ("Nunito-900.ttf", "Ponomr/Ponomar-Regular.ttf"):
@@ -32,6 +32,11 @@ for image in (ROOT / "Assets/Resources/Saga").glob("*.png"):
     FILES["/Assets/Resources/Saga/" + image.name] = image
 for icon in ("i-cheat-death.png", "i-thunder.png"):
     path = "docs/concepts/VikingTemple/Art/" + icon
+    FILES["/" + path] = ROOT / path
+for part in ("Art/warden", "Art/jarl", "Art/rock0", "Art/rock1", "Art/rock2", "Art/rock3",
+             "Fire/Art/Hall", "Fire/Art/lord", "Fire/Kit/Hud/IconAxe", "Fire/Kit/Hud/IconCrown",
+             "Fire/Kit/Arena/Floor/Tile01"):
+    path = "docs/concepts/BossMotion/" + part + ".png"
     FILES["/" + path] = ROOT / path
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".ttf": "font/ttf"}

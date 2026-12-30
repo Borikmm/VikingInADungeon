@@ -29,9 +29,9 @@ class TalentBookTests(unittest.TestCase):
         ranks = self.data["ranks"]
         sheets = xlsx.load(self.book)[1]
         numbers = {k: f for k, f in self.fields.items() if isinstance(f["value"], int)}
-        self.assertEqual(len(numbers), 380)
-        self.assertEqual(len(ranks), 43)
-        self.assertEqual(sum(map(len, ranks.values())), 132)
+        self.assertEqual(len(numbers), 395)
+        self.assertEqual(len(ranks), 48)
+        self.assertEqual(sum(map(len, ranks.values())), 137)
         self.assertEqual(sum(f["sheet"] == "Новые таланты" for f in self.fields.values()), 37)
         self.assertEqual(len({(f["file"], f["sheet"], f["cell"]) for f in self.fields.values()}), len(self.fields))
         self.assertEqual({k for rows in ranks.values() for row in rows for k in row["fields"]}, set(self.fields))
@@ -90,7 +90,7 @@ class TalentBookTests(unittest.TestCase):
         labels = xlsx.load(self.texts)[1]
         sheets = xlsx.load(self.book)[1]
         strings = {k: f for k, f in self.fields.items() if isinstance(f["value"], str)}
-        self.assertEqual(Counter(f["kind"] for f in strings.values()), {"name": 43, "effect": 42, "template": 132})
+        self.assertEqual(Counter(f["kind"] for f in strings.values()), {"name": 48, "effect": 47, "template": 137})
         for key, field in strings.items():
             self.assertRegex(key, r"^[A-Za-z0-9._-]+$")
             sheet, addr = field["sheet"], field["cell"]

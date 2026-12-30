@@ -1,120 +1,72 @@
-﻿using Cysharp.Threading.Tasks;
-using System;
-using System.Collections.Generic;
-using UnityEngine;
+using Cysharp.Threading.Tasks;
 
 public class StagesManager
 {
-
     public StageBoss CurrentStage;
+    private readonly DungeonBoss _boss;
+    private readonly TankStage _tank;
+    internal int Armor => _tank.Armor;
+    internal int Phase => CurrentStage is StandartStage ? 1 : CurrentStage is TankStage ? 2 : 3;
 
-    private StandartStage _standartStage;
-    private KillerStage _killerStage;
-    private TankStage _tankStage;
-
-
-    protected Dictionary<Type, StageBoss> _states = new Dictionary<Type, StageBoss>();
-
-    private bool _skipMove = false;
-
-    public void Init(DungeonBoss enemy, GameObject axe)
+    internal StagesManager(DungeonBoss boss)
     {
-        InitStages(enemy, axe);
+        _boss = boss;
+        _tank = boss.GetComponent<TankStage>();
+        foreach (var stage in boss.GetComponents<StageBoss>()) stage.Init(boss);
+        UpdatePhase();
+    }
 
-        switch (enemy.SavedState?.Phase)
+    internal void UpdatePhase()
+    {
+        StageBoss next = DungeonBoss.PhaseAt(_boss.XP) switch
         {
-            case StagesBoss.Tank:
-                ChangeStage<TankStage>();
-                break;
-            case StagesBoss.Killer:
-                ChangeStage<KillerStage>();
-                break;
-            default:
-                ChangeStage<StandartStage>();
-                break;
-        }
-        if (enemy.SavedState != null)
+            StagesBoss.Standart => _boss.GetComponent<StandartStage>(),
+            StagesBoss.Tank => _tank,
+            _ => _boss.GetComponent<KillerStage>()
+        };
+        if (CurrentStage == next) return;
+        if (CurrentStage && Campaign.CurrentFloor != 100)
         {
-            _skipMove = enemy.SavedState.SkipEntry;
+            var turn = _boss.Turn;
+            turn.Ordinary = 0;
+            // Keep an announced ram and its power, even across two phase boundaries.
+            if (turn.Step != BossStep.Ram)
+            {
+                _boss.Motion.ClearWarning();
+                turn.Clear();
+            }
         }
-    }
-
-    internal void CaptureStage(EnemySnapshot saved)
-    {
-        saved.SkipEntry = _skipMove;
-        if (CurrentStage is TankStage tank)
+        CurrentStage = next;
+        _boss.ChangeDamage(next switch
         {
-            saved.Phase = StagesBoss.Tank;
-            tank.CaptureDefense(saved);
-        }
-        else if (CurrentStage is KillerStage killer)
-        {
-            saved.Phase = StagesBoss.Killer;
-            killer.CaptureFury(saved);
-        }
+            TankStage => DungeonBoss.Setting("tankDamage", 1, 2, 2),
+            KillerStage => DungeonBoss.Setting("killerDamage", 1, 2, 2),
+            _ => DungeonBoss.Setting("damage", 1, 2, 2)
+        });
+        int plates = next == _tank && Campaign.CurrentFloor != 100
+            ? DungeonBoss.Setting("armor", 2, 4, 0) : 0;
+        if (_boss.SavedState is { Phase: StagesBoss.Tank } saved)
+            plates = System.Math.Min(plates, saved.Armor);
+        _tank.SetArmor(plates);
     }
 
-    public void Dead()
+    internal int Absorb(int damage)
     {
-        CurrentStage.Dead();
+        if (Armor == 0) return damage;
+        RemoveArmor(1);
+        return Campaign.CurrentFloor == 50 ? System.Math.Max(0, damage - DataBook.Int("frost.absorb", 10)) : 0;
     }
 
-    private void InitStages(DungeonBoss enemy, GameObject axe)
+    internal void RemoveArmor(int count)
     {
-        // Standart
-        _standartStage = enemy.GetComponent<StandartStage>();
-        _standartStage.Init(enemy, axe);
-
-        _killerStage = enemy.GetComponent<KillerStage>();
-        _killerStage.Init(enemy, axe);
-
-        _tankStage = enemy.GetComponent<TankStage>();
-        _tankStage.Init(enemy, axe);
-
-
-        _states[typeof(StandartStage)] = _standartStage;
-        _states[typeof(KillerStage)] = _killerStage;
-        _states[typeof(TankStage)] = _tankStage;
+        _tank.SetArmor(System.Math.Max(0, Armor - count));
+        _boss.ShowPose();
     }
 
-    public async UniTask Action()
+    public UniTask Action() => Campaign.CurrentFloor switch
     {
-        if (_skipMove)
-        {
-            _skipMove = false;
-            return;
-        }
-        await CurrentStage.Action();
-    }
-
-    public void ChangeStage<Stage>(Stage stage) where Stage: StageBoss
-    {
-        if (CurrentStage != null)
-        {
-            CurrentStage.WhatDoWhenExitFromStage();
-        }
-
-
-        CurrentStage = stage;
-        ChangeStateFunc();
-    }
-
-    public void ChangeStage<Stage>() where Stage : StageBoss
-    {
-        if ( CurrentStage != null )
-        {
-            CurrentStage.WhatDoWhenExitFromStage();
-        }
-
-        CurrentStage = _states[typeof(Stage)];
-        ChangeStateFunc();
-    }
-
-    private void ChangeStateFunc()
-    {
-        CurrentStage.EnterToStage();
-        _skipMove = true;
-        
-    }
+        50 => FrostFight.Respond(_boss),
+        100 => FireFight.Respond(_boss),
+        _ => CurrentStage.Action()
+    };
 }
-

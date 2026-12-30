@@ -68,6 +68,7 @@ public class ScoreManager: MonoBehaviour, IEventReceiver<EnemyDead>
     public void OnEvent(EnemyDead @event)
     {
         var enemy = @event.Enemy;
+        if (enemy is DungeonBoss { IsFinalDeath: false }) return;
         if (enemy.Type != EnemyType.warriorTutor)
         {
             BootStrap.GameInfoManager.Pack.Stats.Kill(enemy);

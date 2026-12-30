@@ -251,38 +251,32 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator FieldSnapshotRestoresBossAxeAndWarning()
+        public IEnumerator FieldSnapshotRestoresBossWarningBetweenRams()
         {
             yield return LoadAtHall(50);
             Click("Canvas/Buttons/Start");
             yield return Loaded("SampleScene");
             yield return Ready();
-            // The phase changes only after both passes of the damage animation finish.
             var boss = Enemies[0];
-            var damage = boss.GetType().GetMethod("GetDamage", new[] { typeof(int) });
-            yield return AwaitBoss(damage.Invoke(boss, new object[] { 60 }));
+            yield return HurtBoss(boss, 95);
             yield return EnterPhase(boss, "KillerStage");
-            yield return AwaitBoss(Call(boss, "Action"));
-            int axeCell = (int)Read(Cell(Hero), "Number");
+            int[] Warning() => (int[])Read(Read(Enemies[0], "Turn"), "Zone");
+            Assert.IsNotEmpty(Warning());
             PlaceForField(RouteCell(9, 6));
-            yield return ReopenTurn();
-            var killer = Find("KillerStage");
-            var target = (Component)Read(killer, "_targetCell");
-            Assert.AreEqual(axeCell, Read(target, "Number"));
-            Assert.AreSame(target.transform, ((GameObject)Read(Enemies[0], "_axe")).transform.parent);
-            Call(killer, "RecoverAxe");
-            Call(killer, "DashPrepare", Cell(Hero));
-            int[] Warning() => ((IList)Read(Find("KillerStage"), "_recoloredCells")).Cast<object>()
-                .Select(cell => (int)Read(cell, "Number")).ToArray();
-            int[] warning = Warning();
+            yield return AwaitBoss(Call(boss, "Action"));
+            var warning = Warning();
             Assert.IsNotEmpty(warning);
+            Assert.AreEqual(2, Read(Read(boss, "Turn"), "Strike"));
             PlaceForField(RouteCell(1, 1));
             yield return ReopenTurn();
             CollectionAssert.AreEqual(warning, Warning());
+            Assert.AreEqual(5, Read(Read(Enemies[0], "Turn"), "Damage"));
+            Assert.AreEqual(2, Read(Read(Enemies[0], "Turn"), "Strike"));
             var health = Read(Hero, "XP");
             yield return AwaitBoss(Call(Enemies[0], "Action"));
             Assert.IsEmpty(Warning());
             Assert.AreEqual(health, Read(Hero, "XP"));
+            Assert.AreEqual(2, Read(Read(Enemies[0], "Turn"), "Ordinary"));
         }
 
         [UnityTest]

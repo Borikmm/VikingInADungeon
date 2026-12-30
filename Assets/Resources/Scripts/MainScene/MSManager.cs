@@ -166,6 +166,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
     protected void SpawnEnemys(int floor)
     {
         DungeonDecor.SetArena(map, floor);
+        if (floor == 50) Glaciers.Place(map);
         MapHollow = false;
         _checkedLastHeart = false;
         Allies.Enter(map, floor, Campaign.IsBoss(floor));
@@ -286,6 +287,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
         RebuildLevel();
         _player.NextStage(Campaign.IsBoss(_stage));
+        DeepBattle.Enter(map, _stage);
         map.Skip = false;
         EffectsManager.CanWinter = true;
         await _overlay.DOFade(0, 0.18f).SetLink(gameObject).AsyncWaitForCompletion();
@@ -466,6 +468,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
         if (keepPlaying)
         {
             journey.LastBoss = 0;
+            journey.VictoryPage = 0;
             Expedition.Save();
             DOTween.KillAll();
             BootStrap.LoadScene(1);

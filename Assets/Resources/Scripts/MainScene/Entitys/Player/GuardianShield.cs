@@ -22,12 +22,22 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
     internal static GuardianShield Intercept(Enemy shooter, MapCell target)
     {
         var map = shooter.Map;
-        var start = shooter.ThisMapSell;
         int rank = map.Model.Player.Build.Skills.Rank(Feat.Lure);
         if (!Feats.Lure(rank, shooter is Mag ? "magic" : "arrows"))
         {
             return null;
         }
+        var cell = FirstOnRay(shooter, target, null);
+        return cell ? cell.DroppedShield : null;
+    }
+
+    internal static bool Crosses(Enemy shooter, MapCell target, MapCell smoke) =>
+        FirstOnRay(shooter, target, smoke) == smoke;
+
+    private static MapCell FirstOnRay(Enemy shooter, MapCell target, MapCell smoke)
+    {
+        var map = shooter.Map;
+        var start = shooter.ThisMapSell;
         if (shooter is Mag && start.X != target.X)
         {
             if (start.Y != target.Y || (target.X - start.X) % 2 != 0) return null;
@@ -35,7 +45,7 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
             for (int x = start.X + delta; x != target.X; x += delta)
             {
                 var cell = map.GetCellWithXY(x, start.Y);
-                if (cell.DroppedShield) return cell.DroppedShield;
+                if (smoke ? cell == smoke : cell.DroppedShield) return cell;
             }
             return null;
         }
@@ -43,12 +53,12 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
         for (var direction = HexDirection.Up; direction <= HexDirection.RightDown; direction++)
         {
             var cell = start;
-            GuardianShield closest = null;
+            MapCell closest = null;
             for (int step = 0; step < range && cell; step++)
             {
                 cell = BattleSkills.Next(map, cell, direction);
                 if (cell == target) return closest;
-                if (cell && !closest) closest = cell.DroppedShield;
+                if (cell && !closest && (smoke ? cell == smoke : cell.DroppedShield)) closest = cell;
             }
         }
         return null;

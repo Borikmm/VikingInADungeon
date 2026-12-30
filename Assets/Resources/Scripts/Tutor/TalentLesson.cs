@@ -72,6 +72,8 @@ internal readonly struct TalentLesson
     internal string Status => Usage switch
     {
         State.Stored => DataBook.Text("Talents.Stored", "Изучено в прошлой вылазке"),
+        _ when _feat is Feat f && Feats.Unbounded(f) => Feats.LegacyRank(Rank) + " · " +
+            DataBook.Format("Deep.Charges", $"Осталось срабатываний — {Left} из {Feats.Uses(f, Rank)}"),
         State.Spent when _feat == Feat.CheatDeath => DataBook.Format("Temple.Ready", $"Снова готов на этаже {_readyFloor}"),
         _ when _feat == Feat.CheatDeath => Card.Duration,
         State.Spent when _feat == Feat.Thor && RunUses > 0 => DataBook.Text("Temple.ThorSpent", "Молния уже использована на этом этаже"),
@@ -114,6 +116,7 @@ internal readonly struct TalentLesson
         }
         foreach (var feat in Feats.All)
         {
+            if (includeHistory && Feats.Unbounded(feat)) continue;
             int rank = build?.Skills.Rank(feat) ?? 0;
             if (rank == 0 && history?.Contains(Feats.Id(feat)) != true)
             {
@@ -196,6 +199,11 @@ internal readonly struct TalentLesson
 
     internal void Show(RectTransform page, Action close)
     {
+        if (_feat.HasValue && Feats.Unbounded(_feat.Value))
+        {
+            DeepGuide.Talent(page, _feat.Value, this, close);
+            return;
+        }
         string rank = DataBook.Format("Talents.Rank", $"Уровень {Rank}");
         string duration = _feat.HasValue ? "  ·  " + Card.Duration : "";
         var slide = new LessonSlide(Card.Name, Scope + "  ·  " + rank + duration, Details, Status, Draw);
@@ -248,6 +256,7 @@ internal readonly struct TalentLesson
                 Feat.Thorns => DataBook.Format("Trial.Thorns", $"Щит отбил удар\nВрагу вблизи −{power} здоровья"),
                 Feat.Dent => DataBook.Format("Trial.Dent", $"Щит отбил удар\nУрон по обидчику +{power}"),
                 Feat.Skin => DataBook.Format("Trial.Skin", $"Щит снова в руке\nБроня +{power}"),
+                Feat.Chime when Rank == 4 => DataBook.Format("Trial.Chime4", $"Потеряно синее сердце\nОтвет на {RunBuild.Counter + power} без «Отпора»"),
                 Feat.Chime => DataBook.Format("Trial.Chime", $"Броня разбита\nОтвет на {RunBuild.Counter + power} без других талантов"),
                 Feat.Crowd => DataBook.Format("Trial.Crowd", $"Два врага рядом\nВместо {incoming} получишь {Math.Max(0, incoming - power)} урона"),
                 Feat.Grit => DataBook.Format("Trial.Grit", $"Ты потерял красное сердце\nУрон взмахом +{Math.Min(Feats.Cap(Feat.Grit, Rank), power)}"),

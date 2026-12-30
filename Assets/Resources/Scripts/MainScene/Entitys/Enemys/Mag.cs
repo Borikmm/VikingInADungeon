@@ -99,7 +99,8 @@ public class Mag : Enemy, IShowRangeAttack
                 else if (player && player.IsAlife)
                 {
                     int before = player.XP;
-                    await player.GetDamage(_damage, this);
+                    int hit = Map.Deep?.Intercept(this, playerCell, _damage) ?? _damage;
+                    if (hit > 0) await player.GetDamage(hit, this);
                     if (this && IsAlife && player && player.XP < before && UseSpecial())
                     {
                         Restore(DataBook.Int("rare.leech", 2));

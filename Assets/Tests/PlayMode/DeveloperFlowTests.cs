@@ -85,7 +85,7 @@ namespace Viking.Tests
             Assert.AreEqual(10000, DeveloperGold);
             Assert.AreEqual(30, TeamValue("Stones"));
             CollectionAssert.AreEqual(new[] { 1, 1, 1 }, (int[])Read(ExpeditionState(), "Levels"));
-            Assert.AreEqual(74, KnownTalents.Count);
+            Assert.AreEqual(79, KnownTalents.Count);
             yield return Snapshot("dev-late");
 
             string developer = CurrentSaveDirectory;
@@ -107,7 +107,7 @@ namespace Viking.Tests
             yield return null;
             Assert.AreEqual(developer, CurrentSaveDirectory);
             Assert.AreEqual(10000, DeveloperGold);
-            Assert.AreEqual(74, KnownTalents.Count);
+            Assert.AreEqual(79, KnownTalents.Count);
             Assert.IsTrue((bool)Call(progress, "CheckAchievement", "Stage4"));
             Assert.IsTrue((bool)Call(progress, "CheckReward", "PlayerArcher"));
             PressVisibleButton("DeveloperClose");

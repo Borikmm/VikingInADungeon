@@ -244,6 +244,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
             return;
         }
         Journey.RerollsSpent++;
+        DeepRules.Prepare(_player.Build.Skills, Campaign.CurrentFloor, true);
         BootStrap.GameInfoManager.Pack.Stats.Rerolls++;
         RollRewards(Campaign.CurrentFloor, NeedsHealing(Campaign.CurrentFloor), _shownIds);
         RunCheckpoint.DeferSave();
@@ -326,6 +327,7 @@ public abstract class BaseRewardsManager : MonoBehaviour, IEventReceiver<PlayerC
             ? DataBook.Format("Endless.Rest", $"Этаж {floor} пройден · Спуск восстановит {Endless.RecoveryPercent}% здоровья")
             : DataBook.Format("BaseRewardsManager.05", $"Этаж {floor} пройден");
         SetHeading(DataBook.Text("BaseRewardsManager.04", "Выбери одну награду"), subtitle);
+        DeepRules.Prepare(_player.Build.Skills, floor);
         RollSeed = Random.state;
         var options = GetRewardsForSet();
         _reroll.gameObject.SetActive(CanReroll);

@@ -54,7 +54,8 @@ test('Основные волны, накопленные победы, приб
     assert.equal(enemyCount(f),expected);
     const map = generate(f,42,off);
     assert.equal(map.enemies.length,expected);
-    assert.ok(!map.objects.length && !map.decor.length && !map.ally && !map.meeting);
+    assert.equal(map.objects.length,f===50?4:0);
+    assert.ok(!map.decor.length && !map.ally && !map.meeting);
     total += expected;
     if (boss) continue;
     const hpBonus = f>100 ? 6+Math.floor((f-101)/3) : f<=20 ? 0 : 1+Math.floor((f-21)/10);
@@ -73,11 +74,11 @@ test('Основные волны, накопленные победы, приб
 });
 
 test('Боссы занимают центр арены без обычной волны и встреч',()=>{
-  for (const [f,hp,damage,shield,fury,armor] of [[20,40,1,26,13,2],[50,86,2,59,30,4],[100,155,3,104,52,3]]) {
+  for (const [f,hp,damage,shield,fury,armor] of [[20,55,1,40,15,2],[50,135,2,90,40,4],[100,360,2,240,120,undefined]]) {
     const m = generate(f,77);
-    assert.ok(m.boss && !m.objects.length && !m.meeting);
-    assert.deepEqual(Array.from(m.decor,o=>[o.x,o.y,o.snow]), f===50 ?
-      [[2,1,true],[3,3,true],[7,5,true],[8,2,true]] : []);
+    assert.ok(m.boss && !m.meeting);
+    assert.deepEqual(Array.from(m.objects,o=>[o.x,o.y,o.type]), f===50 ?
+      [[2,1,'glacier'],[3,3,'glacier'],[7,5,'glacier'],[8,2,'glacier']] : []);
     assert.equal(generate(f,77,{decor:false}).decor.length,0);
     assert.equal(m.enemies.length,1);
     const [b] = m.enemies;

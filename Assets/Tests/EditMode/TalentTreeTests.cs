@@ -44,8 +44,8 @@ namespace Viking.Tests
             Campaign.GetMethod("Restore", Internal).Invoke(_history, null);
         }
 
-        [TestCase(false, "viking", 65)]
-        [TestCase(true, "archer", 35)]
+        [TestCase(false, "viking", 70)]
+        [TestCase(true, "archer", 40)]
         public void PreviewShowsOnlyTheHeroAndDoesNotSaveAnything(bool archer, string hero, int total)
         {
             var nodes = Nodes(Blank(archer));
@@ -67,7 +67,7 @@ namespace Viking.Tests
         [Test]
         public void EveryTalentHasItsOwnSpriteAcrossBothTrees()
         {
-            var icons = new Dictionary<string, Rect>();
+            var icons = new Dictionary<string, (string texture, Rect rect)>();
             foreach (bool archer in new[] { false, true })
             {
                 var run = Blank(archer);
@@ -77,20 +77,23 @@ namespace Viking.Tests
                     string key = Id(node).TrimEnd('1', '2', '3', '4');
                     var icon = Read<Sprite>(node, "Icon");
                     Assert.IsNotNull(icon, Id(node));
-                    Assert.AreEqual(key is "feat.CheatDeath" or "feat.Thor" ? "TempleParts" : "Talents",
+                    bool legacy = key is "feat.HuntSeal" or "feat.ThunderRing" or "feat.SmokeTrail" or
+                        "feat.ReturnBanner" or "feat.FlameLegacy";
+                    Assert.AreEqual(legacy ? "Legacy" : key is "feat.CheatDeath" or "feat.Thor" ? "TempleParts" : "Talents",
                         icon.texture.name, Id(node));
+                    var source = (icon.texture.name, icon.rect);
                     if (icons.TryGetValue(key, out var previous))
                     {
-                        Assert.AreEqual(previous, icon.rect, Id(node));
+                        Assert.AreEqual(previous, source, Id(node));
                     }
                     else
                     {
-                        Assert.IsFalse(icons.ContainsValue(icon.rect), Id(node));
-                        icons.Add(key, icon.rect);
+                        Assert.IsFalse(icons.ContainsValue(source), Id(node));
+                        icons.Add(key, source);
                     }
                 }
             }
-            Assert.AreEqual(47, icons.Count);
+            Assert.AreEqual(52, icons.Count);
         }
 
         [Test]
@@ -159,7 +162,7 @@ namespace Viking.Tests
                 Assert.IsTrue(nodes.Values.All(Known));
                 Assert.AreEqual(1, nodes.Values.Count(Active));
             }
-            Assert.AreEqual(74, Field<List<string>>("Talents").Count);
+            Assert.AreEqual(79, Field<List<string>>("Talents").Count);
             SetUp();
             Assert.AreEqual(1, Nodes(Blank()).Values.Count(Known));
         }
@@ -234,6 +237,8 @@ namespace Viking.Tests
             }
 
             Assert.AreEqual(9, Choices(8).Length);
+            CollectionAssert.DoesNotContain(Choices(100), "HuntSeal");
+            CollectionAssert.IsSubsetOf(new[] { "HuntSeal", "ThunderRing", "SmokeTrail", "ReturnBanner", "FlameLegacy" }, Choices(101));
             CollectionAssert.Contains(Choices(8, barrel: true), "Barrel");
             CollectionAssert.DoesNotContain(Choices(8), "Barrel");
             CollectionAssert.DoesNotContain(Choices(8), "Pierce");

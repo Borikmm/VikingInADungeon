@@ -27,10 +27,30 @@ internal static class EnemyAlmanac
         (EnemyType.mag, 10, DataBook.Text("EnemyAlmanac.21", "Маг"), DataBook.Text("EnemyAlmanac.22", "Скелет-маг"),
             DataBook.Text("EnemyAlmanac.23", "Бьёт соседей, а через клетку —\nпо вертикали и горизонтали."),
             DataBook.Text("EnemyAlmanac.24", "Держись вне оранжевых клеток.")),
-        (EnemyType.Boss, 20, DataBook.Text("EnemyAlmanac.25", "Босс"), DataBook.Text("EnemyAlmanac.26", "Страж подземелья"),
-            DataBook.Text("EnemyAlmanac.27", "Сначала бьёт вблизи. Затем закрывается\nщитами, а под конец бросает топор."),
-            DataBook.Text("EnemyAlmanac.28", "Выходи из красной зоны до удара!"))
+        (EnemyType.Boss, 20, DataBook.Text("EnemyAlmanac.25", "Страж"), DataBook.Text("EnemyAlmanac.26", "Страж подземелья"),
+            DataBook.Text("EnemyAlmanac.27", "Преследует тебя, затем таранит щитом.\nВ ярости бьёт по площади и метает топор."),
+            DataBook.Text("EnemyAlmanac.28", "Выходи из красной зоны до удара!")),
+        (EnemyType.Boss, 50, DataBook.Text("almanac.frost", "Ярл"), DataBook.Text("DungeonBoss.01", "Ледяной ярл"),
+            DataBook.Text("SpecialEnemies.06", "Разгоняется для тарана. Удар о глыбу\nразбивает броню и ранит Ярла."),
+            DataBook.Text("SpecialEnemies.07", "Встань перед глыбой и уйди с пути тарана.")),
+        (EnemyType.Boss, 100, DataBook.Text("almanac.fire", "Владыка"), DataBook.Text("DungeonBoss.02", "Владыка пламени"),
+            DataBook.Text("SpecialEnemies.08", "Прыгает на прицел и поджигает трещины.\nПод конец разделяется надвое."),
+            DataBook.Text("SpecialEnemies.09", "Замани его на тлеющий след и отойди."))
     };
+
+    private static bool Known(EnemyType type, int floor)
+    {
+        var profile = BootStrap.GameInfoManager;
+        if (type != EnemyType.Boss) return profile.HasEncountered(type);
+        var record = profile.Pack.Journey;
+        if (record.HighestBoss >= floor || record.BestFloor >= floor || record.Passage?.Floor >= floor) return true;
+        return floor switch
+        {
+            50 => profile.HasSpecial("frost"),
+            100 => profile.HasSpecial("fire"),
+            _ => profile.HasEncountered(EnemyType.Boss)
+        };
+    }
 
     private static readonly Color Mint = new Color32(115, 255, 202, 255);
     private static readonly Color Locked = new Color32(97, 112, 121, 255);
@@ -60,16 +80,16 @@ internal static class EnemyAlmanac
         {
             int index = i;
             var entry = entries[i];
-            bool known = BootStrap.GameInfoManager.HasEncountered(entry.type);
+            bool known = Known(entry.type, entry.floor);
             if (known)
             {
                 selected = i;
                 knownCount++;
             }
-            float x = .102f + .159f * (i % 2);
-            float y = .828f - .198f * (i / 2);
-            if (entry.type == EnemyType.Boss) x += .0795f;
-            var tile = SagaMenu.Place(SagaMenu.Create(page, "Entry-" + entry.type), x, y - .188f, x + .15f, y);
+            float x = .08f + .113f * (i % 3);
+            float y = .828f - .262f * (i / 3);
+            string key = entry.floor switch { 50 => "frost", 100 => "fire", _ => entry.type.ToString() };
+            var tile = SagaMenu.Place(SagaMenu.Create(page, "Entry-" + key), x, y - .248f, x + .108f, y);
             tiles[i] = SagaMenu.Art(tile, SagaArt.Card(false), true);
             tiles[i].color = known ? Color.white : Locked;
             var button = tile.gameObject.AddComponent<Button>();
@@ -81,7 +101,7 @@ internal static class EnemyAlmanac
             });
             if (known)
             {
-                Portrait(SagaMenu.Place(SagaMenu.Create(tile, "Portrait"), .184f, .283f, .816f, .89f), entry.type);
+                Portrait(SagaMenu.Place(SagaMenu.Create(tile, "Portrait"), .184f, .283f, .816f, .89f), entry.type, entry.floor);
             }
             else
             {
@@ -130,7 +150,7 @@ internal static class EnemyAlmanac
                     return;
                 }
                 tiles[selected].sprite = SagaArt.Card(false);
-                tiles[selected].color = BootStrap.GameInfoManager.HasEncountered(entries[selected].type)
+                tiles[selected].color = Known(entries[selected].type, entries[selected].floor)
                     ? Color.white : Locked;
                 details.gameObject.SetActive(false);
                 Object.Destroy(details.gameObject);
@@ -150,7 +170,7 @@ internal static class EnemyAlmanac
     private static void Describe(RectTransform card, int index)
     {
         var entry = Entries[index];
-        if (!BootStrap.GameInfoManager.HasEncountered(entry.type))
+        if (!Known(entry.type, entry.floor))
         {
             SagaMenu.Padlock(SagaMenu.Place(SagaMenu.Create(card, "Locked"), .387f, .52f, .613f, .766f));
             Label(card, "Title", DataBook.Text("EnemyAlmanac.33", "Незнакомый враг"), 66, SagaMenu.Gold, .12f, .377f, .88f, .5f);
@@ -162,8 +182,13 @@ internal static class EnemyAlmanac
         Label(card, "Title", entry.title, 64, SagaMenu.Gold, .276f, .783f, .724f, .915f);
         if (entry.type == EnemyType.Boss)
         {
-            Portrait(SagaMenu.Place(SagaMenu.Create(card, "Portrait"), .294f, .486f, .706f, .786f), entry.type);
-            int health = DataBook.Int("boss.hp", 40);
+            Portrait(SagaMenu.Place(SagaMenu.Create(card, "Portrait"), .294f, .486f, .706f, .786f), entry.type, entry.floor);
+            int health = entry.floor switch
+            {
+                50 => DataBook.Int("frost.hp", 135),
+                100 => DataBook.Int("fire.hp", 360),
+                _ => DataBook.Int("boss.hp", 55)
+            };
             Label(card, "Phases", DataBook.Format("EnemyAlmanac.35", $"{health} здоровья   •   Три фазы"), 53, SagaMenu.Gold, .077f, .34f, .923f, .492f);
         }
         else
@@ -197,9 +222,9 @@ internal static class EnemyAlmanac
 
     internal static Sprite Illustration(EnemyType type) => SagaArt.Ranked(type, 1);
 
-    private static void Portrait(RectTransform area, EnemyType type)
+    private static void Portrait(RectTransform area, EnemyType type, int floor)
     {
-        SagaMenu.Art(area, Illustration(type)).preserveAspect = true;
+        SagaMenu.Art(area, type == EnemyType.Boss ? BossMotion.Portrait(floor) : Illustration(type)).preserveAspect = true;
     }
 
     internal static TMP_Text Label(Transform parent, string name, string value, float size, Color tint,

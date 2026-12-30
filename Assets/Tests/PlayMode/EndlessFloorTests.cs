@@ -22,10 +22,80 @@ namespace Viking.Tests
             Click("Canvas/Buttons/Start");
             Click("ResumeRun");
             yield return Loaded("SampleScene");
+            if (floor == 120)
+            {
+                yield return Until(() => CanPress("OpenLock") || CanPress("LessonOK") || CanPress("EncounterOK"),
+                    "first endless tutorial");
+                yield return ReadDiscoveries();
+                if (CanPress("EncounterOK")) yield return ReadEncounters();
+                yield return Snapshot("deep-rain-entry");
+                yield return Until(() => CanPress("LessonOK") && GameObject.Find("Guide-Deep-Rain"), "first rain");
+                Assert.AreEqual(false, Read(Hero, "CanAction"));
+                Click("LessonOK");
+                yield return Until(() => !GameObject.Find("Guide-Deep-Rain"), "first rain confirmed");
+            }
             yield return Ready();
             Assert.AreEqual(floor, JourneyValue("CurrentFloor"));
             Assert.AreEqual(floor.ToString(), TreeText("Canvas/Floor/FloorNumber"));
             Assert.IsFalse(Find("DungeonBoss"));
+        }
+
+        [UnityTest]
+        public IEnumerator EndlessLegacyOfferRerollsWithoutSkippingItsLessonOrNextSlot()
+        {
+            yield return LoadEndlessFloor(105, 10, 10);
+            yield return OpenRewardChoice();
+            string[] Offers() => RewardButtons().Select(b => (string)Read(RewardOf(b), "Id")).ToArray();
+            var first = Offers();
+            CollectionAssert.AreEqual(new[] { "edge", "heart" }, first.Take(2));
+            PressVisibleButton("Reroll");
+            var second = Offers();
+            Assert.AreNotEqual(first[2], second[2]);
+            StringAssert.StartsWith("feat.", second[2]);
+            yield return ReopenTurn(true);
+            yield return Until(() => CanPress("InspectBoard"), "resume legacy draw");
+            CollectionAssert.AreEqual(second, Offers());
+            RewardButtons()[2].onClick.Invoke();
+            string title = "Guide-Deep-" + second[2].Substring(5);
+            yield return Until(() => GameObject.Find(title) && CanPress("LessonOK"), title);
+            Assert.AreEqual(false, Read(Hero, "CanAction"));
+            Assert.AreEqual(1, Read(Read(Read(Hero, "Build"), "Skills"), "LegacyIndex"));
+            yield return Snapshot("deep-lesson");
+            Click("LessonOK");
+            yield return Ready();
+            Assert.AreEqual(106, JourneyValue("CurrentFloor"));
+            yield return ReopenTurn();
+            yield return Ready();
+            Assert.IsFalse(GameObject.Find(title));
+            Assert.AreEqual(1, Read(Read(Read(Hero, "Build"), "Skills"), "LegacyIndex"));
+        }
+
+        [UnityTest]
+        public IEnumerator EndlessRainWaitsOneActionAndKeepsCellsAcrossReload()
+        {
+            yield return LoadEndlessFloor(120, 10, 30);
+            var battle = Read(Map, "Deep");
+            var state = Read(battle, "State");
+            Assert.AreEqual("Rain", Read(state, "Trial").ToString());
+            int[] Rain(object data) => ((IList)Read(data, "Rain")).Cast<int>().ToArray();
+            Call(battle, "AfterReply");
+            Call(battle, "AfterReply");
+            Assert.IsEmpty(Rain(state));
+            Call(battle, "AfterReply");
+            var cells = Rain(state);
+            Assert.AreEqual(3, cells.Distinct().Count());
+            Assert.IsTrue(GameObject.Find("TrialBadge"));
+            yield return Snapshot("deep-rain");
+            yield return ReopenTurn();
+            yield return Ready();
+            var resumed = Read(Read(Map, "Deep"), "State");
+            CollectionAssert.AreEqual(cells, Rain(resumed));
+            Assert.IsFalse(GameObject.Find("Guide-Deep-Rain"));
+            Click("TrialBadge");
+            yield return Until(() => CanPress("LessonOK"), "repeat trial");
+            Click("LessonOK");
+            yield return Ready();
+            CollectionAssert.AreEqual(cells, Rain(resumed));
         }
 
         [UnityTest]

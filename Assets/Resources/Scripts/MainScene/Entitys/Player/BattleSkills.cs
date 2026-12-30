@@ -223,7 +223,7 @@ internal static class BattleSkills
 
     // GetDamage changes health before yielding for animation. Both victims of one swing
     // receive damage at the moment of impact and share its charged weapon.
-    private static UniTask<bool> Apply(Enemy enemy, int amount, List<Feat> effects)
+    private static UniTask<bool> Apply(Enemy enemy, int amount, List<Feat> effects, bool weapon = false)
     {
         if (!enemy || !enemy.IsAlife)
         {
@@ -232,7 +232,10 @@ internal static class BattleSkills
         enemy.DamageSources = effects;
         try
         {
-            return enemy.GetDamage(amount);
+            var cell = enemy.ThisMapSell;
+            var hit = enemy.GetDamage(amount);
+            if (enemy && !enemy.IsAlife && enemy.Map) enemy.Map.Deep?.Killed(enemy, cell, weapon);
+            return hit;
         }
         finally
         {
@@ -243,6 +246,8 @@ internal static class BattleSkills
     internal static UniTask<bool> Damage(Enemy enemy, int amount, Feat feat) =>
         Apply(enemy, amount, new List<Feat> { feat });
 
+    internal static UniTask<bool> HeroDamage(Enemy enemy, int amount) => Apply(enemy, amount, null);
+
     private static UniTask<bool> Trigger(Player player, Enemy enemy, Feat feat)
     {
         var skills = player.Build.Skills;
@@ -251,7 +256,7 @@ internal static class BattleSkills
     }
 
     internal static bool Healthy(Enemy target) => target.XP >=
-        (target is DungeonBoss ? DungeonBoss.MaxHealth : target.FullHealth);
+        (target is DungeonBoss boss ? boss.HealthLimit : target.FullHealth);
 
     internal static bool Wall(MapCell cell) => cell && (cell.HasCrate || cell.IsRock);
 
@@ -269,7 +274,7 @@ internal static class BattleSkills
         }
         if (!player.HasAxe && !thrown && !player.Build.IsArcher)
         {
-            return await enemy.GetDamage(damage);
+            return await HeroDamage(enemy, damage);
         }
 
         var skills = player.Build.Skills;
@@ -309,8 +314,8 @@ internal static class BattleSkills
             Boost(Feat.Wall);
         }
 
-        int excess = damage - enemy.XP;
-        var hit = Apply(enemy, damage, effects);
+        int excess = (player.Map.Deep?.Mitigate(enemy, damage) ?? damage) - enemy.XP;
+        var hit = Apply(enemy, damage, effects, true);
         bool killed = !enemy.IsAlife || enemy.XP <= 0;
         if (!melee)
         {

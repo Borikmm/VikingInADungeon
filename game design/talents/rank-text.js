@@ -104,6 +104,8 @@ const RankText = (() => {
       if (id === 'Thor') {
         duration = fill(texts['Temple.ThorLimit'], 'За вылазку — {0}, за этаж — {1}', values['temple.thor4'], uses);
       }
+      if (id === 'FlameLegacy')
+        duration = fill(texts['Deep.Duration'], 'До {0} ловушек на {1} хода за этаж', uses, values['deep.crack']);
       return {effect:row.effect || texts['feat.' + id + '.effect'] || original.effect, description, duration};
     }
 

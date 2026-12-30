@@ -226,7 +226,7 @@ public class AchievementsManager : MonoBehaviour
             // Grant also runs when restoring a profile. Only crossing the goal here earns coins.
             if (achievement.GoldReward > 0)
             {
-                BootStrap.GameInfoManager.SaveQuestGold(achievement.GoldReward);
+                BootStrap.GameInfoManager.SaveQuestGold(id, achievement.GoldReward);
             }
             Grant(achievement);
             item.isHidden = false;

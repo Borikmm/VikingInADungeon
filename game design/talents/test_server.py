@@ -63,7 +63,8 @@ class EditorTests(unittest.TestCase):
 
     def test_only_public_files(self):
         for path in ["/", "/index.html", "/atlas.css", "/rank-text.js", "/lab.js",
-                     "/docs/concepts/VikingTemple/Art/i-cheat-death.png",
+                     "/docs/concepts/VikingTemple/Art/i-cheat-death.png", "/boss-preview.js",
+                     "/docs/concepts/BossMotion/Fire/Art/Hall.png", "/docs/concepts/BossMotion/Art/rock0.png",
                      "/docs/concepts/VikingTemple/Art/i-thunder.png",
                      "/Assets/Resources/Saga/CommonTalent.png", "/Assets/Resources/Fonts/Nunito-900.ttf",
                      "/Assets/Resources/Fonts/Ponomr/Ponomar-Regular.ttf"]:
@@ -137,7 +138,7 @@ class EditorTests(unittest.TestCase):
             if isinstance(value, str):
                 length = len(value.encode("utf-16-le")) // 2
                 changes[key] = value + "я" * (field["max"] - length)
-        self.assertEqual(len(changes), 217)
+        self.assertEqual(len(changes), 232)
         body = json.dumps({"version": self.version, "changes": changes}).encode("ascii")
         self.assertLessEqual(len(body), server.LIMIT)
         status, saved = self.request("POST", body=body, headers=self.headers)

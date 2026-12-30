@@ -205,13 +205,13 @@ test('Каждая копия расходника используется не
   assert.equal(run({bonuses:{roger:3}}).warnings.length, 1);
 });
 
-test('Страж. Один блок за удар. Шипы отдельно, Звон заменяет обычный ответ', () => {
+test('Страж. Один блок за удар. Шипы отдельно, Звон и ответ за рану складываются', () => {
   const s = run({path:'Guardian', ranks:{bastion:2,Thorns:4,riposte:2,Dent:3,Chime:4},
     bonuses:{armor:1},conditions:{dent:true}});
   assert.deepEqual([s.blocks,s.blockPower,s.reflection,s.melee,s.throw], [2,2,3,4,5]);
   const hit = s.receive(3,'melee');
   assert.deepEqual([hit.red,hit.blue,hit.blocked,hit.afterBlocks,hit.thorns,hit.counter], [0,1,2,1,2,4]);
-  assert.equal(s.receive(4,'ranged').counter, 4);
+  assert.equal(s.receive(4,'ranged').counter, 7);
   assert.equal(s.receive(4,'ranged').thorns, 0);
   assert.equal(s.receive(1).counter, 0);
   assert.equal(s.receive(100).counter, 0);
@@ -219,6 +219,15 @@ test('Страж. Один блок за удар. Шипы отдельно, З
   assert.equal(s.blocks, 2);
 });
 
+test('Звон стали не зависит от Отпора, срабатывает на неполной потере брони только с IV ранга', () => {
+  const receive = (Chime, chimeUsed=0, floor=8) => run({path:'Guardian', floor, ranks:{Chime,riposte:2},
+    bonuses:{armor:3},conditions:{chimeUsed}}).receive;
+  assert.equal(receive(3)(3).counter,0);
+  assert.equal(receive(4)(3).counter,4);
+  assert.equal(receive(4)(3).conditions.chimeUsed,1);
+  assert.equal(receive(4,3)(5).counter,3);
+  assert.equal(receive(4,0,20)(5).counter,9);
+});
 test('Страж. Приманка ловит нужный снаряд только с упавшим щитом. Зов III добавляет блок', () => {
   const input = {path:'Guardian',ranks:{Lure:1,bastion:1},conditions:{lure:true,blockUsed:true}};
   const s = run(input);
@@ -272,9 +281,44 @@ test('Помощник использует свой уровень. Карты 
   }
 });
 
+test('Наследие работает только за сотым этажом, растёт без предела и сохраняет лимиты',()=>{
+  const entries = {HuntSeal:[2,3],ThunderRing:[2,2],SmokeTrail:[1,3],ReturnBanner:[3,1],FlameLegacy:[3,2]};
+  for (const [id,[factor,uses]] of Object.entries(entries)) {
+    const hero=(rank,floor=101,conditions={})=>run({floor,ranks:{[id]:rank},conditions});
+    const before = hero(10,100);
+    assert.ok(!before.ranks[id] && before.warnings[0].includes('101'));
+    for (const rank of [1,2,10,11,20,2147483647]) {
+      const state=hero(rank);
+      assert.equal(state.extras[id].power,Math.min(2147483647,factor*rank));
+      assert.equal(state.deep[id].left,uses);
+      assert.ok(state.effects.some(line=>line.includes('∞ '+(rank===10?'X':rank===1?'I':rank===2?'II':rank))));
+      assert.equal(hero(rank,120,{['used'+id]:uses+1}).deep[id].left,0);
+    }
+  }
+  const banner = run({floor:110,currentHp:1,ranks:{ReturnBanner:20},conditions:{bannerKills:3}});
+  assert.equal(banner.deep.ReturnBanner.heal,banner.hp-1);
+});
+
+test('Дым ослабляет прошедший снаряд до защиты, отмена и лежащий щит сохраняют заряд',()=>{
+  const input={floor:121,ranks:{SmokeTrail:11},conditions:{smoke:true}};
+  const s=run(input), hit=s.receive(7,'magic');
+  assert.equal(hit.absorbed,7);
+  assert.equal(hit.incoming,0);
+  assert.equal(hit.conditions.usedSmokeTrail,1);
+  assert.equal(s.receive(17,'ranged').incoming,6);
+  assert.equal(s.receive(17,'melee').incoming,17);
+  const stopped=run({...input,ranks:{SmokeTrail:11,Disarm:1},conditions:{smoke:true,disarm:true}});
+  assert.equal(stopped.receive(5,'ranged').absorbed,0);
+  const shield=run({...input,path:'Guardian',ranks:{SmokeTrail:11,Lure:2},
+    conditions:{smoke:true,shieldDown:true,lure:true}});
+  assert.equal(shield.receive(7,'magic').absorbed,0);
+  const exhausted=run({...input,conditions:{smoke:true,usedSmokeTrail:3}});
+  assert.equal(exhausted.receive(17,'ranged').incoming,17);
+});
+
 test('Каждый ранг карты получает описание и устойчив к включению доступных ситуаций', () => {
   for (const t of allTalents) for (let rank=1; rank<=t.ranks.length; rank++) {
-    const input = {floor:19,path:t.path,ranks:{[t.id]:rank},gear:{temple:t.id==='Thor'?4:t.id==='CheatDeath'?3:0}};
+    const input = {floor:t.icon >= 50 ? 101 : 19,path:t.path,ranks:{[t.id]:rank},gear:{temple:t.id==='Thor'?4:t.id==='CheatDeath'?3:0}};
     const s = run(input);
     assert.ok(s.effects.some(line => line.includes(t.name)), t.id);
     assert.ok(!s.warnings.length, t.id);

@@ -56,9 +56,18 @@ public class MusicManager : MonoBehaviour
             _ => .42f
         };
         _featured.Stop();
+        _featured.pitch = 1f;
         _featured.clip = Resources.Load<AudioClip>("Music/" + theme);
         _featured.volume = _volume * _themeGain;
         _featured.Play();
+    }
+
+    internal void SiegePhase(int phase)
+    {
+        if (_theme == Theme.Siege && !_defeated)
+        {
+            _featured.pitch = phase >= 3 ? 1.08f : 1f;
+        }
     }
 
     internal void EndTheme(Theme theme)
@@ -86,7 +95,7 @@ public class MusicManager : MonoBehaviour
         PlaySound("DefeatSong", oneSound: true);
     }
 
-    private void PauseMusic()
+    internal void PauseMusic()
     {
         _defeated = true;
         _soundtrack.Pause();

@@ -173,6 +173,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
         AddUpgrades(deck, _player.Build);
         AddTalents(deck, _player.Build);
         int randomSlots = count - _options.Count;
+        deck.Skills = _player.Build.Skills;
         deck.Deal(Floor, randomSlots);
         HasAlternatives = deck.HasRemaining;
         if (_options.Count < count)
@@ -327,6 +328,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
         }
         BootStrap.MusicManager.PlaySound("RewardChosen");
         choice.Reward.Action();
+        DeepRules.Advance(_player.Build.Skills, Floor);
         ClearOptions();
         gameObject.SetActive(false);
         BootStrap.GameInfoManager.Pack.Stats.Rewards++;

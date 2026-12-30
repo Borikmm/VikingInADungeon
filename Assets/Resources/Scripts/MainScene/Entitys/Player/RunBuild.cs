@@ -98,7 +98,9 @@ public sealed partial class RunBuild
     public bool IsBossFloor { get; private set; }
     public int Steps { get; private set; }
     public bool CanShoot => Arrows > 0;
-    public int Reflection => Path == HeroPath.Guardian ? (IsBossFloor ? CounterBoss : Counter) + AttackRank * ReturnBonus : 0;
+    internal int CounterBase => IsBossFloor ? CounterBoss : Counter;
+    public int Reflection => Path == HeroPath.Guardian ? CounterBase + AttackRank * ReturnBonus : 0;
+    internal bool LostWard { get; private set; }
 
     public RunSkills Skills { get; private set; } = new();
     internal int Incoming { get; private set; }
@@ -439,7 +441,7 @@ public sealed partial class RunBuild
     {
         BeforeCrowd = -1;
         Prevented = 0;
-        BrokeWard = false;
+        LostWard = BrokeWard = false;
         Incoming = Math.Max(0, damage);
         if (damage <= 0 || ProtectedTurns > 0 || Skills.Rescued)
         {
@@ -481,7 +483,8 @@ public sealed partial class RunBuild
         damage -= absorbed;
         Ward -= absorbed;
         BeerWard = Math.Min(BeerWard, Ward);
-        BrokeWard = absorbed > 0 && Ward == 0;
+        LostWard = absorbed > 0;
+        BrokeWard = LostWard && Ward == 0;
         if (absorbed > 0 && !Skills.Charged)
         {
             Skills.Charged = Skills.Spend(Feat.Charge);

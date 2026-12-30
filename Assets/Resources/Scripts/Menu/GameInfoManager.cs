@@ -163,13 +163,12 @@ public class GameInfoManager
         return SaveBetweenTurns(Grant);
     }
 
-    internal int SaveQuestGold(int amount)
+    internal int SaveQuestGold(string id, int amount)
     {
         int earned = 0;
         SaveBetweenTurns(target =>
         {
-            earned = target.Credit(amount);
-            target.Journey.Income.Other += earned;
+            earned = target.Journey.Income.CreditQuest(target, id, amount);
             return true;
         });
         return earned;

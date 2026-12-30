@@ -238,6 +238,7 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         BootStrap.EventBus.Raise(new NextIterAlways());
         bool moving = ModeNow is PlayerVikingMoveMode || ModeNow is PlayerArcherMoveMode;
         bool roll = moving && ThisMapSell && BattleSkills.Distance(ThisMapSell, to) > 1;
+        var origin = ThisMapSell;
         Build.Skills.BonusStep = false;
         await _modsManager.ModeNowAction(to);
         if (moving && this && !IsTutor && MainGameLoopMechanic.CanIter)
@@ -250,6 +251,7 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
             if (this && _xp > 0)
             {
                 BattleSkills.AfterStep(this);
+                if (Map.Deep != null) await Map.Deep.Step(origin);
             }
         }
         if (!this)
@@ -569,10 +571,11 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
             enemy.Dented = true;
             SkillFX.Signal(enemy, Feat.Dent);
         }
-        bool chime = enemy && Build.BrokeWard && skills.Spend(Feat.Chime);
+        bool chime = enemy && _xp > 0 && Build.Path == HeroPath.Guardian &&
+            (Build.BrokeWard || Build.LostWard && skills.Rank(Feat.Chime) >= 4) && skills.Spend(Feat.Chime);
         bool thorns = blocked && skills.Ready(Feat.Thorns) && enemy.ThisMapSell && ThisMapSell &&
             BattleSkills.Distance(enemy.ThisMapSell, ThisMapSell) == 1 && skills.Spend(Feat.Thorns);
-        bool counter = Build.Reflection > 0 && _xp < before;
+        bool counter = enemy && Build.Reflection > 0 && _xp < before;
         await hit;
         if (!this || _xp <= 0 || !whoAttacked || !whoAttacked.IsAlife)
         {
@@ -588,11 +591,11 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         }
         if (chime)
         {
-            await BattleSkills.Damage(enemy, Build.Reflection + skills.Power(Feat.Chime), Feat.Chime);
+            await BattleSkills.Damage(enemy, Build.CounterBase + skills.Power(Feat.Chime), Feat.Chime);
         }
-        else if (counter)
+        if (counter && enemy && enemy.IsAlife)
         {
-            await whoAttacked.GetDamage(Build.Reflection);
+            await BattleSkills.HeroDamage(enemy, Build.Reflection);
         }
     }
 

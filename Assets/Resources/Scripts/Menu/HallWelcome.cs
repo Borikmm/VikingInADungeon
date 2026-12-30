@@ -76,6 +76,7 @@ internal sealed class HallWelcome : MonoBehaviour
         void Accept(Action next)
         {
             Journey.LastBoss = 0;
+            Journey.VictoryPage = 0;
             Expedition.Save();
             page.Close();
             next?.Invoke();
@@ -85,16 +86,13 @@ internal sealed class HallWelcome : MonoBehaviour
         {
             if (Journey.Passage?.Floor == Campaign.Last + 1)
             {
-                HubUi.Action(page.transform, "ContinueEndless", 0, DataBook.Text("Legends.Next", "Дальше"),
-                    640, 896, 590, 134, () => Accept(resume));
-                HubUi.Action(page.transform, "FinishInHub", 4, DataBook.Text("ExpeditionBar.01", "В хаб"),
-                    1280, 896, 590, 134, () =>
-                    {
-                        Campaign.FinishVictory();
-                        page.Close();
-                        MenuManager.ReturnToHub = true;
-                        BootStrap.LoadScene(0);
-                    });
+                DeepVictory.Show(page.transform, () => Accept(resume), () =>
+                {
+                    Campaign.FinishVictory();
+                    page.Close();
+                    MenuManager.ReturnToHub = true;
+                    BootStrap.LoadScene(0);
+                });
                 return;
             }
             HubUi.Action(page.transform, "FinishCampaign", 0, DataBook.Text("Voyage16.Menu", "В меню"),

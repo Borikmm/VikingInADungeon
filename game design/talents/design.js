@@ -14,38 +14,11 @@ const classes = ['Обычный','Необычный','Редкий','Эпич�
 const allTalents = vikingCatalog.talents;
 const growth = {Giant:'к здоровью', Hunger:'к урону'};
 
-// GD-17. Отдельный макет до внедрения в игру. Не попадает в каталог, раздачу или книгу.
-const legacyPlans = {
-  HuntSeal: {
-    name:'Печать охоты', rarity:'Эпический', power:2, effect:'Удар по отмеченному врагу',
-    description:n=>'Печать отмечает врага, у которого в начале боя больше всего здоровья. Когда вы убиваете другого врага оружием, отмеченный получает '+n+' урона.',
-    duration:'До 3 ударов за этаж'
-  },
-  ThunderRing: {
-    name:'Громовой круг', rarity:'Эпический', power:2, effect:'Молнии за движение',
-    description:n=>'Шагните на три разные клетки. Молнии нанесут по '+n+' урона двум ближайшим врагам. Атаки сохраняют шаги. После разряда круг начинается заново.',
-    duration:'До 2 разрядов за этаж'
-  },
-  SmokeTrail: {
-    name:'Дымный след', rarity:'Редкий', power:1, effect:'Защита при отступлении',
-    description:n=>'После шага на прошлой клетке до конца ответа врагов остаётся дым. Первая стрела лучника или выстрел мага через него наносит на '+n+' урона меньше. Затем дым исчезает.',
-    duration:'До 3 перехватов за этаж'
-  },
-  ReturnBanner: {
-    name:'Знамя возвращения', rarity:'Легендарный', power:3, effect:'Лечение у знамени',
-    description:n=>'После трёх ваших убийств загорается знамя на стартовой клетке. Вернитесь к нему до конца боя, чтобы восстановить '+n+' ед. здоровья.',
-    duration:'1 лечение за этаж'
-  },
-  FlameLegacy: {
-    name:'Наследие пламени', rarity:'Легендарный', power:3, effect:'Огненные ловушки',
-    description:n=>'Первые два врага, убитые вашим оружием, оставляют тлеющие трещины. Вступивший на трещину враг и его соседи получают по '+n+' урона. Союзники в безопасности. Взрыв не создаёт ловушек.',
-    duration:'До 2 ловушек на 3 хода за этаж'
-  }
-};
-
+// Игра экспортирует одну строку на растущий талант. Ранг меняет силу, число зарядов постоянно.
+const legacy = Object.fromEntries(allTalents.filter(t=>t.icon>=50 && t.icon<=54).map(t=>[t.id,t.ranks[0]]));
 function legacyDescription(id, rank) {
-  const plan=legacyPlans[id];
-  return plan.description(BigInt(plan.power)*BigInt(rank));
+  const {template, power, uses}=ExpeditionData.feats[id][0];
+  return template.replaceAll('{0}',String(Math.min(2147483647,power*Number(rank)))).replaceAll('{1}',String(uses));
 }
 
 function forecast(id, rank, kills) {
@@ -73,7 +46,7 @@ function buildState() {
   }
   function set(id, rank) {
     const t = byId[id];
-    if (!t || !Number.isInteger(rank) || rank < 0 || rank > t.ranks.length) return false;
+    if (!t || !Number.isInteger(rank) || rank < 0 || rank > (legacy[id] ? 2147483647 : t.ranks.length)) return false;
     if (rank === 0) return ranks.delete(id);
     if (blocker(t)) return false;
     if (t.path !== 'None') path = t.path;

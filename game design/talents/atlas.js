@@ -4,7 +4,6 @@ const viewport=$('#viewport'), world=$('#world'), panel=$('#panel'), inside=$('#
 const mobile=matchMedia('(max-width: 860px)');
 const phone=matchMedia('(max-width: 739px) and (orientation: portrait)');
 const build=buildState(), roman=['I','II','III','IV','V','VI'];
-const legacyRanks=new Map();
 const legacyNumerals=[...roman,'VII','VIII','IX','X'];
 const legacyRank=n=>legacyNumerals[n-1]||n;
 let legacyPreview='1';
@@ -16,8 +15,8 @@ const width=1060, pageHeight=680, second=850;
 let sharedHeight=pageHeight,legacyTop,legacyHeight;
 const centerX=i=>190+i*340;
 const groupMates=t=>allTalents.filter(x=>x.id!==t.id && t.group && x.group===t.group);
-const title=id=>paths[id]?.name || byId[id]?.name || legacyPlans[id]?.name || 'Викинг';
-const sectionOf=id=>legacyPlans[id]?'legacy':byId[id]?.path==='None'?'shared':'paths';
+const title=id=>paths[id]?.name || byId[id]?.name || 'Викинг';
+const sectionOf=id=>legacy[id]?'legacy':byId[id]?.path==='None'?'shared':'paths';
 const coords=(x,y)=>'style="left:'+x+'px;top:'+y+'px"';
 const tier=r=>classes.indexOf(r.rarity)+1;
 
@@ -26,7 +25,7 @@ function makeMap(){
   const line=(d,cls='')=>{lines+=`<path d="${d}" class="${cls}"/>`};
   const joint=(x,y)=>{lines+=`<path class="joint" d="M${x} ${y-6}l6 6-6 6-6-6Z"/>`};
   function node(id,x,y){
-    const t=byId[id], plan=legacyPlans[id];
+    const t=byId[id], plan=legacy[id];
     position.set(id,{x,y});
     holes+='<circle cx="'+x+'" cy="'+y+'" r="41"/>';
     nodes+=`<button class="node ${plan?'None legacy':t.path}" data-id="${id}" ${coords(x,y)}>
@@ -75,10 +74,10 @@ function makeMap(){
     if(row.includes('Thor')) nodes+=`<span class="gate" ${narrow?coords(530,y-68):coords(106,y)}>Храм</span>`;
   });
   legacyTop=second+sharedHeight+150;
-  const plans=Object.keys(legacyPlans), columns=narrow?2:3;
+  const plans=Object.keys(legacy), columns=narrow?2:3;
   legacyHeight=narrow?584:474;
   heading(legacyTop+64,'Наследие Владыки');
-  nodes+=`<span class="gate" ${coords(530,legacyTop+116)}>План · с награды за 101-й этаж</span>`;
+  nodes+=`<span class="gate" ${coords(530,legacyTop+116)}>С награды за 101-й этаж</span>`;
   line('M530 '+(legacyTop+132)+'V'+(legacyTop+211+139*(Math.ceil(plans.length/columns)-1)));
   for(let i=0;i<plans.length;i+=columns){
     const row=plans.slice(i,i+columns),y=legacyTop+211+139*i/columns;
@@ -94,8 +93,8 @@ function makeMap(){
 }
 function drawMap(){
   world.querySelectorAll('[data-id]').forEach(btn=>{
-    const id=btn.dataset.id,t=byId[id],plan=legacyPlans[id];
-    const rank=plan?legacyRanks.get(id):build.ranks.get(id);
+    const id=btn.dataset.id,t=byId[id],plan=legacy[id];
+    const rank=build.ranks.get(id);
     const rankText=rank?(plan?legacyRank(rank):roman[rank-1]):'';
     const chosen=t||plan?!!rank:build.path===id;
     const blocker=plan?null:t?build.blocker(t):build.path!==id && build.path;
@@ -106,8 +105,9 @@ function drawMap(){
     const label=title(id)+(rank?', ранг '+rankText:'')+(blocker?', закрыто. Выбрано «'+title(blocker)+'»':'');
     btn.setAttribute('aria-label',label);
     if(plan){
+      btn.querySelector('.label').textContent=t.name;
       btn.dataset.tier=tier(plan);
-      btn.title=label+' · '+plan.rarity+' · План, с награды за 101-й этаж';
+      btn.title=label+' · '+plan.rarity+' · С награды за 101-й этаж';
       btn.setAttribute('aria-label',btn.title);
     }else if(t){
       const name=btn.querySelector('.label');
@@ -131,9 +131,9 @@ function drawMap(){
   world.querySelectorAll('.lines path:not(.joint)').forEach(line=>{
     line.classList.toggle('dim',!!build.path && list.some(id=>line.classList.contains(id) && build.path!==id));
   });
-  $('#total').textContent=build.ranks.size+(legacyRanks.size?' + '+legacyRanks.size+'∞':'');
+  $('#total').textContent=build.ranks.size;
   $('#build').setAttribute('aria-pressed',showBuild);
-  $('#reset').disabled=!build.path && !build.ranks.size && !legacyRanks.size;
+  $('#reset').disabled=!build.path && !build.ranks.size;
 }
 
 function category(label) {
@@ -153,15 +153,15 @@ function growthLine(id){
   return `<b>+${bonus} ${growth[id]}</b><span>${left?'Ещё '+left+' '+noun:'Предел'}</span>`;
 }
 function buildPanel(){
-  const rows=[...build.ranks].map(([id,n])=>`<button class="choice" data-goto="${id}">${glyph(byId[id])}
+  const rows=[...build.ranks].filter(([id])=>!legacy[id]).map(([id,n])=>`<button class="choice" data-goto="${id}">${glyph(byId[id])}
     <span>${esc(title(id))}</span><b>${roman[n-1]}</b>${icon('next')}</button>`).join('');
-  const planned=[...legacyRanks].map(([id,n])=>`<button class="choice" data-goto="${id}">${legacyGlyph(id)}
-    <span>${title(id)}</span><b>${legacyRank(n)}</b>${icon('next')}</button>`).join('');
+  const endless=[...build.ranks].filter(([id])=>legacy[id]).map(([id,n])=>`<button class="choice" data-goto="${id}">${legacyGlyph(id)}
+    <span>${esc(title(id))}</span><b>${legacyRank(n)}</b>${icon('next')}</button>`).join('');
   return `${category('Моя сборка')}<div class="row-title">${face(build.path || 'Viking')}
     <h2>${build.path?title(build.path):'Викинг'}</h2></div>
     <div class="stats"><b>Талантов · ${build.ranks.size}</b><span>Рангов · ${[...build.ranks.values()].reduce((a,b)=>a+b,0)}</span></div>
-    <div class="choices">${rows || (planned?'':'<p>Нажми на талант на карте, чтобы добавить его в сборку.</p>')}
-    ${planned?'<h3>∞ Наследие Владыки</h3><small>План · вне расчёта симулятора</small>'+planned:''}</div>
+    <div class="choices">${rows || (endless?'':'<p>Нажми на талант на карте, чтобы добавить его в сборку.</p>')}
+    ${endless?'<h3>∞ Наследие Владыки</h3>'+endless:''}</div>
     ${build.path?button('leave','Освободить путь','undo','secondary'):''}
     ${build.path?'<small>Снимет таланты пути. Общие останутся.</small>':''}
     ${button('back','К описанию','next','secondary')}`;
@@ -211,35 +211,37 @@ function detail(t){
     ${info}<div class="spacer"></div>${action}`;
 }
 function legacyDetail(id){
-  const plan=legacyPlans[id];
-  return `${category('План · общий талант')}
+  const plan=legacy[id];
+  return `${category('Наследие Владыки')}
     <div class="halo"><div class="coin">${legacyGlyph(id)}</div></div>
-    <h2>${plan.name}</h2>
+    <h2>${esc(byId[id].name)}</h2>
     <div class="rarity" data-tier="${tier(plan)}"><i></i>${plan.rarity} <span>∞ Без предела</span></div>
     <div class="rank-line"><label for="legacyRank">Ранг</label><div>
       <button data-step="-1" aria-label="Уменьшить ранг" ${legacyPreview==='1'?'disabled':''}>${icon('minus')}</button>
       <input id="legacyRank" type="text" inputmode="numeric" pattern="[1-9][0-9]*" value="${legacyPreview}">
       <button data-step="1" aria-label="Повысить ранг">${icon('plus')}</button>
     </div></div>
-    <div class="description"><h3>${plan.effect}</h3>
-      <p aria-live="polite">${legacyDescription(id,legacyPreview)}</p>
-      <div class="duration">${icon('clock')}${plan.duration}</div>
-      <small>С награды за 101-й этаж. Каждые пять этажей с 105-го предлагается один из пяти талантов наследия. Можно взять все пять на любом пути.</small>
+    ${window.balance?.settings(byId[id],0)||''}
+    <div class="description"><h3>${esc(plan.effect)}</h3>
+      <p aria-live="polite">${esc(legacyDescription(id,legacyPreview))}</p>
+      <div class="duration">${icon('clock')}${esc(plan.duration)}</div>
+      <small>С награды за 101-й этаж. Сила растёт с каждым рангом. Заряды обновляются на каждом этаже.</small>
     </div>
-    <small>Макет GD-17. Выбор действует только на карте, без записи в Excel и расчёта в симуляторе.</small>
     <div class="spacer"></div>
-    ${legacyRanks.has(id)?button('dropPlan','Снять талант','minus','secondary'):button('takePlan','Выбрать талант','plus')}`;
+    ${build.ranks.has(id)?button('dropLegacy','Снять талант','minus','secondary'):button('takeLegacy','Выбрать талант','plus')}`;
 }
 function setLegacyRank(value){
+  value=String(Math.min(2147483647,Number(value)));
   legacyPreview=value;
-  if(legacyRanks.has(focus))legacyRanks.set(focus,value);
+  if(build.ranks.has(focus))build.set(focus,Number(value));
   inside.querySelector('.description p').textContent=legacyDescription(focus,value);
   inside.querySelector('[data-step="-1"]').disabled=value==='1';
   drawMap();
+  window.onAtlasChange?.();
 }
 function render(open=true){
   drawMap();
-  const plan=!showBuild&&legacyPlans[focus];
+  const plan=!showBuild&&legacy[focus];
   inside.className=showBuild?'build':plan?'legacy':byId[focus]?.path || focus;
   inside.dataset.tier=plan?tier(plan):showBuild||!byId[focus]?'':tier(byId[focus].ranks[preview-1]);
   inside.innerHTML=showBuild?buildPanel():plan?legacyDetail(focus):byId[focus]?detail(byId[focus]):pathPanel(focus);
@@ -251,24 +253,18 @@ function render(open=true){
 function inspect(id,open=true){
   showBuild=false;
   focus=id;
-  preview=build.ranks.get(id)||1;
-  legacyPreview=legacyRanks.get(id)||'1';
+  preview=legacy[id]?1:build.ranks.get(id)||1;
+  legacyPreview=String(build.ranks.get(id)||1);
   render(open);
 }
 function pick(id){
   const t=byId[id];
-  if(legacyPlans[id]){
-    if(!legacyRanks.has(id))legacyRanks.set(id,focus===id?legacyPreview:'1');
-    else if(id===focus && !showBuild && (!mobile.matches || panel.classList.contains('open')))legacyRanks.delete(id);
-    inspect(id);
-    return;
-  }
   if(window.balance?.editing){
     inspect(id);
     return;
   }
   if(t && !build.blocker(t)) {
-    if (!build.ranks.has(id)) build.set(id,focus===id?preview:1);
+    if (!build.ranks.has(id)) build.set(id,focus===id?(legacy[id]?Number(legacyPreview):preview):1);
     else if(id===focus && !showBuild && (!mobile.matches || panel.classList.contains('open'))) build.set(id,0);
   } else if(paths[id])build.choose(id);
   inspect(id);
@@ -321,8 +317,8 @@ inside.addEventListener('click',e=>{
   if(act==='leave'){build.leave();toast('Путь свободен. Общие таланты сохранены')}
   if(act==='take')build.set(focus,preview);
   if(act==='remove'){build.set(focus,0);preview=1}
-  if(act==='takePlan')legacyRanks.set(focus,legacyPreview);
-  if(act==='dropPlan'){legacyRanks.delete(focus);legacyPreview='1'}
+  if(act==='takeLegacy')build.set(focus,Number(legacyPreview));
+  if(act==='dropLegacy'){build.set(focus,0);legacyPreview='1'}
   if(act==='back')showBuild=false;
   render();
 });
@@ -333,7 +329,6 @@ $('#build').onclick=()=>{
 $('#close').onclick=()=>panel.classList.remove('open');
 $('#reset').onclick=()=>{
   build.reset();
-  legacyRanks.clear();
   legacyPreview='1';
   Object.assign(samples,{Giant:0,Hunger:0});
   window.resetExtras?.();

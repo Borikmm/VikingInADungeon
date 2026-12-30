@@ -450,6 +450,38 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator ChimeSpendsOnceForPartialArmorAndAddsToRiposteOnOverflow()
+        {
+            yield return OpenRouteBoard();
+            var target = (Component)Enemies[0];
+            PutWarrior(target, 1);
+            target.GetType().GetField("_xp", Members).SetValue(target, 32);
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+            var build = Read(Hero, "Build");
+            var attack = Enum.Parse(GameType("PathTalent"), "Attack");
+            Call(build, "Upgrade", attack);
+            Call(build, "Upgrade", attack);
+            var skills = Train("Chime", 3);
+            var feat = Enum.Parse(GameType("Feat"), "Chime");
+            var hit = Hero.GetType().GetMethod("GetDamage", new[] { typeof(int), GameType("BaseEntity") });
+            Call(build, "AddArmor", 3);
+            hit.Invoke(Hero, new object[] { 3, target });
+            yield return new WaitForSeconds(.45f);
+            Assert.AreEqual(32, Read(target, "XP"));
+            Assert.AreEqual(3, Call(skills, "Remaining", feat));
+            Train("Chime");
+            Call(build, "AddArmor", 2);
+            hit.Invoke(Hero, new object[] { 2, target });
+            yield return new WaitForSeconds(.6f);
+            Assert.AreEqual(28, Read(target, "XP"));
+            Assert.AreEqual(2, Call(skills, "Remaining", feat));
+            hit.Invoke(Hero, new object[] { 2, target });
+            yield return new WaitForSeconds(.85f);
+            Assert.AreEqual(21, Read(target, "XP"));
+            Assert.AreEqual(1, Call(skills, "Remaining", feat));
+        }
+
+        [UnityTest]
         public IEnumerator ReturnHitWaitsForATargetAndChoosesTheClosestToTheHero()
         {
             yield return OpenRouteBoard();

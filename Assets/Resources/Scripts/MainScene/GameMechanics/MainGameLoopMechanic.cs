@@ -65,6 +65,11 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
 
         if (inCombat)
         {
+            if (_map.Deep != null)
+            {
+                await _map.Deep.BeforeReply();
+                if (!this || !_map || !_player || _player.XP <= 0) return;
+            }
             await Allies.FightAsync(_map);
             if (!this || !_map || !_player || _player.XP <= 0)
             {
@@ -95,7 +100,9 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
         try
         {
             var order = routes?.InOrder(actors) ?? actors;
-            await UniTask.WhenAll(order.Select(Respond));
+            // Freeze leadership before any counterattack can kill the leading half.
+            var responders = order.Where(actor => actor is not DungeonBoss { Follower: true }).ToArray();
+            await UniTask.WhenAll(responders.Select(Respond));
         }
         finally
         {
@@ -115,6 +122,7 @@ public class MainGameLoopMechanic : MonoBehaviour, IEventReceiver<NextIter>
         if (!IsTutor && _map)
         {
             await FieldEvents.AfterTurnAsync(_map);
+            _map.Deep?.AfterReply();
             foreach (var actor in actors)
             {
                 if (actor && actor is Enemy enemy)
