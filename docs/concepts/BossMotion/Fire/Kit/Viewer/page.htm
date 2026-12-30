@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Владыка пламени • Сборка по слоям</title>
+<style>/* STYLE */</style></head>
+<body>
+<header><div><small>СЕРДЦЕ РАГНАРЁКА &nbsp; / &nbsp; ЭТАЖ 100</small><h1>Владыка пламени</h1></div><div class="detail">Сборка из PNG <span>30 кадров/с</span></div></header>
+<main>
+<section>
+<div class="screen"><canvas width="1600" height="900" aria-label="Сборка анимации Владыки пламени"></canvas><div id="wait">Собираю спрайты…</div></div>
+<div class="line"><strong id="title"></strong><output id="time"></output></div>
+<input type="range" min="0" max="1" value="0" id="scrub" aria-label="Кадр анимации">
+<div class="row"><button id="play">Пуск</button><button id="prev">−1 кадр</button><button id="next">+1 кадр</button><select id="speed" aria-label="Скорость"><option value=".25">× 0,25</option><option value=".5">× 0,5</option><option value="1" selected>× 1</option></select>
+<button id="loop" aria-pressed="false">Повтор</button><button id="sound" aria-pressed="false">Звук</button><button id="close" aria-pressed="false">Крупно</button></div>
+<div class="layers"><h2>Слои</h2><div id="layers" class="row"></div></div>
+</section>
+<aside><h2>Эпизоды</h2><nav id="list"></nav></aside>
+</main>
+<script type="application/json" id="input">/* INPUT */</script>
+<script>/* BUNDLE */</script>
+</body></html>
