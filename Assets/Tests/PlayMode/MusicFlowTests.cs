@@ -70,9 +70,13 @@ namespace Viking.Tests
             card.Select();
             Assert.AreEqual(Time.frameCount, LastSoundFrame("RewardFocus"));
             var click = LastSoundFrame("Button");
+            int nextFloor = (int)JourneyValue("CurrentFloor") + 1;
             card.onClick.Invoke();
             yield return Until(() => LastSoundFrame("RewardChosen") >= 0, "reward confirmation");
             Assert.AreEqual(click, LastSoundFrame("Button"), "The reward replaces the regular click");
+            // The new floor records encounters in this test's profile after the fade.
+            yield return Until(() => (int)JourneyValue("CurrentFloor") == nextFloor, "descend after the reward");
+            yield return Ready();
             Assert.AreSame(main, PlayingTheme("Runelight"));
         }
     }

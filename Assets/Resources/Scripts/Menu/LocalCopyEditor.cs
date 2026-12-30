@@ -1,5 +1,6 @@
 #if VIKING_COPY_EDITOR && UNITY_WEBGL && !UNITY_EDITOR
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Newtonsoft.Json;
 using TMPro;
@@ -16,6 +17,7 @@ internal sealed class LocalCopyEditor : MonoBehaviour
     [DllImport("__Internal")] private static extern void VikingCopyPicked(string key, string text, float size, string color);
 
     private static Dictionary<string, string> _data;
+    private static readonly ConditionalWeakTable<string, string> _replaced = new();
     private Graphic _target;
     private string _original;
     private bool _editing;
@@ -43,6 +45,11 @@ internal sealed class LocalCopyEditor : MonoBehaviour
         else _data["color." + key] = row["color"];
         GameTextStyle.Register(_data, key);
     }
+
+    // Open lessons retain the original string. Follow only that exact reference,
+    // leaving formatted strings and equal captions from other rows alone.
+    internal static string Latest(string text) =>
+        text != null && _replaced.TryGetValue(text, out string key) ? _data[key] : text;
 
     private void Update()
     {
@@ -85,7 +92,7 @@ internal sealed class LocalCopyEditor : MonoBehaviour
         var key = GameTextStyle.Key(_original);
         var size = _target is TMP_Text picked ? picked.fontSize : _target is Text older ? older.fontSize : 0;
         var color = _target ? _target.color : Color.white;
-        VikingCopyPicked(key ?? "", _original ?? "", size, "#" + ColorUtility.ToHtmlStringRGB(color));
+        VikingCopyPicked(key ?? "", Latest(_original) ?? "", size, "#" + ColorUtility.ToHtmlStringRGB(color));
     }
 
     [Preserve]
@@ -100,6 +107,8 @@ internal sealed class LocalCopyEditor : MonoBehaviour
             var key = change["key"];
             if (_data.ContainsKey(key))
             {
+                if (_data[key] != change["text"] && !string.IsNullOrEmpty(_data[key]))
+                    _replaced.GetValue(_data[key], _ => key);
                 UpdateRow(key, change);
                 var display = change["display"];
                 if (_original.Contains("<nobr>") && !display.Contains("<nobr>") && !display.Contains("<"))
