@@ -102,6 +102,7 @@ namespace Viking.Tests
             Click("PausePanel/Restart");
             yield return Until(() => CanPress("ConfirmRestart"), "restart warning");
             StringAssert.Contains("Припасы", TreeText("RestartPrompt/Panel/Warning"));
+            yield return new WaitForSeconds(.3f);
             yield return Snapshot("restart-prompt");
             DragOutOfHubDialog("ConfirmRestart", "RestartPrompt");
             Click("CancelRestart");

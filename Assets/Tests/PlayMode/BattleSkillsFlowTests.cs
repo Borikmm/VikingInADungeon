@@ -84,6 +84,13 @@ namespace Viking.Tests
         public IEnumerator GatherThreeOpensAllNearbyCratesAndCollectsTheirRunesForOneCharge()
         {
             yield return OpenRouteBoard();
+            // The empty test board is floor one. In a real run Gather is offered after floor nine.
+            var progress = Find("AchievementsManager");
+            Call(progress, "AddProgress", "FirstBlood", 1f);
+            yield return ReadDiscoveries("Пропуск хода");
+            Call(progress, "AddProgress", "BreakCrate", 1f);
+            yield return ReadDiscoveries("Руна удара", "Руна щита");
+            Assert.AreEqual(true, Call(progress, "CheckReward", "Loot"));
             PutWarrior((Component)Enemies[0], 7);
             var skills = Train("Gather", 3);
             var build = Read(Hero, "Build");

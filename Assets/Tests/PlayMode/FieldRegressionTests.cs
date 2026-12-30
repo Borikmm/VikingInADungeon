@@ -257,10 +257,12 @@ namespace Viking.Tests
             Click("Canvas/Buttons/Start");
             yield return Loaded("SampleScene");
             yield return Ready();
-            Damage(Enemies[0], 60);
-            yield return new WaitForSeconds(.5f);
-            yield return EnterPhase(Enemies[0], "KillerStage");
-            yield return AwaitBoss(Call(Enemies[0], "Action"));
+            // The phase changes only after both passes of the damage animation finish.
+            var boss = Enemies[0];
+            var damage = boss.GetType().GetMethod("GetDamage", new[] { typeof(int) });
+            yield return AwaitBoss(damage.Invoke(boss, new object[] { 60 }));
+            yield return EnterPhase(boss, "KillerStage");
+            yield return AwaitBoss(Call(boss, "Action"));
             int axeCell = (int)Read(Cell(Hero), "Number");
             PlaceForField(RouteCell(9, 6));
             yield return ReopenTurn();
