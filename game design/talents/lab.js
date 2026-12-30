@@ -45,7 +45,7 @@
     }
   }catch{build.reset()}
   function live(s=getStats()){
-    $('#reset').disabled=!build.path&&!build.ranks.size&&!state.remaining&&
+    $('#reset').disabled=!build.path&&!build.ranks.size&&!legacyRanks.size&&!state.remaining&&
       !Object.values(state.bonuses).some(Boolean)&&!Object.values(state.conditions).some(Boolean);
     $('#live').innerHTML=`<span class="hp">♥ ${s.currentHp===s.hp?s.hp:s.currentHp+'/'+s.hp}</span><span>⚔ ${s.melee}</span><span>Бросок ${s.canThrow?s.throw:'—'}</span><span>Этаж ${state.floor}</span>`;
     save();

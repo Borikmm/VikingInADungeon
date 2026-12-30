@@ -1,0 +1,527 @@
+{
+  "schema": 1,
+  "canvas": [
+    1920,
+    1080
+  ],
+  "coordinates": "top left, x right y down",
+  "slots": {
+    "lord": [
+      27,
+      22
+    ],
+    "axe": [
+      27,
+      22
+    ],
+    "crown": [
+      495,
+      22
+    ],
+    "reference": [
+      27,
+      22
+    ]
+  },
+  "label": {
+    "origin": [
+      96,
+      26
+    ],
+    "alignment": "left",
+    "size": 29
+  },
+  "amount": {
+    "origin": [
+      268,
+      63
+    ],
+    "alignment": "center",
+    "size": 22
+  },
+  "inactiveAlpha": 0.71,
+  "fillMask": [
+    100,
+    51,
+    338,
+    24
+  ],
+  "entries": [
+    {
+      "id": "GoldBase",
+      "file": "GoldBase.png",
+      "role": "lord",
+      "type": "base",
+      "rect": [
+        0,
+        0,
+        458,
+        90
+      ],
+      "atlas": [
+        1392,
+        288
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        57,
+        57,
+        57,
+        57
+      ]
+    },
+    {
+      "id": "GoldSocket",
+      "file": "GoldSocket.png",
+      "role": "lord",
+      "type": "socket",
+      "rect": [
+        10,
+        9,
+        72,
+        72
+      ],
+      "atlas": [
+        234,
+        234
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        45,
+        45,
+        45,
+        45
+      ]
+    },
+    {
+      "id": "GoldTrack",
+      "file": "GoldTrack.png",
+      "role": "lord",
+      "type": "track",
+      "rect": [
+        97,
+        48,
+        344,
+        30
+      ],
+      "atlas": [
+        1050,
+        108
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        33,
+        33,
+        33,
+        33
+      ]
+    },
+    {
+      "id": "GoldFill",
+      "file": "GoldFill.png",
+      "role": "lord",
+      "type": "fill",
+      "rect": [
+        100,
+        51,
+        338,
+        24
+      ],
+      "atlas": [
+        1032,
+        90
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        27,
+        27,
+        27,
+        27
+      ]
+    },
+    {
+      "id": "AmberBase",
+      "file": "AmberBase.png",
+      "role": "crown",
+      "type": "base",
+      "rect": [
+        0,
+        0,
+        458,
+        90
+      ],
+      "atlas": [
+        1392,
+        288
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        57,
+        57,
+        57,
+        57
+      ]
+    },
+    {
+      "id": "AmberSocket",
+      "file": "AmberSocket.png",
+      "role": "crown",
+      "type": "socket",
+      "rect": [
+        10,
+        9,
+        72,
+        72
+      ],
+      "atlas": [
+        234,
+        234
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        45,
+        45,
+        45,
+        45
+      ]
+    },
+    {
+      "id": "AmberTrack",
+      "file": "AmberTrack.png",
+      "role": "crown",
+      "type": "track",
+      "rect": [
+        97,
+        48,
+        344,
+        30
+      ],
+      "atlas": [
+        1050,
+        108
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        33,
+        33,
+        33,
+        33
+      ]
+    },
+    {
+      "id": "AmberFill",
+      "file": "AmberFill.png",
+      "role": "crown",
+      "type": "fill",
+      "rect": [
+        100,
+        51,
+        338,
+        24
+      ],
+      "atlas": [
+        1032,
+        90
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        27,
+        27,
+        27,
+        27
+      ]
+    },
+    {
+      "id": "SpentBase",
+      "file": "SpentBase.png",
+      "role": "axe",
+      "type": "base",
+      "rect": [
+        0,
+        0,
+        458,
+        90
+      ],
+      "atlas": [
+        1392,
+        288
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        57,
+        57,
+        57,
+        57
+      ]
+    },
+    {
+      "id": "SpentSocket",
+      "file": "SpentSocket.png",
+      "role": "axe",
+      "type": "socket",
+      "rect": [
+        10,
+        9,
+        72,
+        72
+      ],
+      "atlas": [
+        234,
+        234
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        45,
+        45,
+        45,
+        45
+      ]
+    },
+    {
+      "id": "SpentTrack",
+      "file": "SpentTrack.png",
+      "role": "axe",
+      "type": "track",
+      "rect": [
+        97,
+        48,
+        344,
+        30
+      ],
+      "atlas": [
+        1050,
+        108
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        33,
+        33,
+        33,
+        33
+      ]
+    },
+    {
+      "id": "IconLord",
+      "file": "IconLord.png",
+      "role": "lord",
+      "type": "icon",
+      "rect": [
+        11,
+        10,
+        70,
+        70
+      ],
+      "atlas": [
+        228,
+        228
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "IconAxe",
+      "file": "IconAxe.png",
+      "role": "axe",
+      "type": "icon",
+      "rect": [
+        11,
+        10,
+        70,
+        70
+      ],
+      "atlas": [
+        228,
+        228
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "IconCrown",
+      "file": "IconCrown.png",
+      "role": "crown",
+      "type": "icon",
+      "rect": [
+        11,
+        10,
+        70,
+        70
+      ],
+      "atlas": [
+        228,
+        228
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Phase",
+      "file": "Phase.png",
+      "role": "reference",
+      "type": "phase",
+      "rect": [
+        1481,
+        0,
+        385,
+        90
+      ],
+      "atlas": [
+        1173,
+        288
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        57,
+        57,
+        57,
+        57
+      ]
+    },
+    {
+      "id": "Caption",
+      "file": "Caption.png",
+      "role": "reference",
+      "type": "caption",
+      "rect": [
+        591,
+        901,
+        684,
+        135
+      ],
+      "atlas": [
+        2070,
+        423
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        66,
+        66,
+        66,
+        66
+      ]
+    },
+    {
+      "id": "Star",
+      "file": "Star.png",
+      "role": "reference",
+      "type": "star",
+      "rect": [
+        608,
+        953,
+        24,
+        24
+      ],
+      "atlas": [
+        90,
+        90
+      ],
+      "pad": 9,
+      "pixelsPerUnit": 3,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

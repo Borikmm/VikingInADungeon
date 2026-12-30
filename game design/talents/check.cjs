@@ -8,10 +8,37 @@ const vm = require('node:vm');
 const readBook = require('./test-book.cjs');
 const read = file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const files=['catalog.js','design.js','equipment.js','art.js'];
-const {byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData} =
+const {byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData,legacyPlans,legacyGlyph,legacyDescription} =
   vm.runInNewContext(files.map(read).join('\n')+
-    '\n;({byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData})');
+    '\n;({byId,layouts,paths,allTalents,forecast,buildState,ExpeditionData,legacyPlans,legacyGlyph,legacyDescription})');
 const ids=Object.keys(byId);
+
+test('GD-17 · пять макетов с независимым ростом силы вне игровой сборки',()=>{
+  const rows=[
+    ['HuntSeal','Печать охоты','Эпический',2],
+    ['ThunderRing','Громовой круг','Эпический',2],
+    ['SmokeTrail','Дымный след','Редкий',1],
+    ['ReturnBanner','Знамя возвращения','Легендарный',3],
+    ['FlameLegacy','Наследие пламени','Легендарный',3]
+  ];
+  assert.deepEqual(Object.keys(legacyPlans),rows.map(([id])=>id));
+  const run=buildState(),icons=new Set();
+  for(const [id,name,rarity,power] of rows){
+    const plan=legacyPlans[id];
+    assert.equal(plan.name,name);
+    assert.equal(plan.rarity,rarity);
+    assert.ok(plan.duration&&plan.effect);
+    assert.equal(byId[id],undefined);
+    assert.equal(run.set(id,1),false);
+    for(const n of [1n,10n,100000000000000001n])
+      assert.ok(legacyDescription(id,String(n)).includes(String(n*BigInt(power))));
+    const svg=legacyGlyph(id);
+    assert.ok(svg.includes('<path')&&!svg.includes('undefined'));
+    icons.add(svg);
+  }
+  assert.equal(icons.size,5);
+  assert.equal(run.ranks.size,0);
+});
 
 test('Каждый талант встречается один раз, с описаниями рангов и иконкой',()=>{
   assert.equal(ids.length,allTalents.length);

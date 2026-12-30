@@ -1,0 +1,6999 @@
+{
+  "schema": 1,
+  "canvas": [
+    1920,
+    1080
+  ],
+  "coordinates": "top-left, x right, y down",
+  "fps": 30,
+  "frameFields": [
+    "x",
+    "y",
+    "width",
+    "height",
+    "sampleTimeSec"
+  ],
+  "order": "row-major",
+  "boardRect": [
+    354,
+    121.5,
+    1212,
+    790
+  ],
+  "poses": "motion.json",
+  "player": "replay.js",
+  "entries": [
+    {
+      "group": "Source",
+      "id": "Hall",
+      "label": "Зал с лавой",
+      "file": "../../Art/Hall.png",
+      "blend": "normal",
+      "atlas": [
+        1672,
+        941
+      ],
+      "display": [
+        1920,
+        1080
+      ],
+      "pivotPx": [
+        0,
+        0
+      ],
+      "pixelsPerUnitXY": [
+        0.8708333333333333,
+        0.8712962962962963
+      ],
+      "unityPivot": [
+        0,
+        1
+      ],
+      "pixelsPerUnit": 0.8708333333333333,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          1672,
+          941,
+          0
+        ]
+      ],
+      "sha256": "7bc94c5372ba8b9ef13f508570d0894cfbcdf083545b4ab6bcc7bcd95da1ba96"
+    },
+    {
+      "group": "Source",
+      "id": "Throne",
+      "label": "Трон целиком",
+      "file": "../../Art/Throne.png",
+      "blend": "normal",
+      "atlas": [
+        1774,
+        887
+      ],
+      "display": [
+        296,
+        145
+      ],
+      "pivotPx": [
+        887,
+        458.7931034482759
+      ],
+      "pixelsPerUnitXY": [
+        5.993243243243243,
+        6.117241379310345
+      ],
+      "unityPivot": [
+        0.5,
+        0.48275862068965514
+      ],
+      "pixelsPerUnit": 5.993243243243243,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          1774,
+          887,
+          0
+        ]
+      ],
+      "sha256": "721407b155852272ab0228f85f4396f9dcca01ade714b85f1a2ceb204764ffaf"
+    },
+    {
+      "group": "Throne",
+      "id": "ThroneLeft",
+      "label": "Трон слева",
+      "file": "Throne/ThroneLeft.png",
+      "blend": "normal",
+      "atlas": [
+        887,
+        887
+      ],
+      "display": [
+        148,
+        145
+      ],
+      "pivotPx": [
+        887,
+        458.7931034482759
+      ],
+      "pixelsPerUnitXY": [
+        5.993243243243243,
+        6.117241379310345
+      ],
+      "unityPivot": [
+        1,
+        0.48275862068965514
+      ],
+      "pixelsPerUnit": 5.993243243243243,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          887,
+          887,
+          0
+        ]
+      ],
+      "sha256": "83586b4738729c033bf541d8900c555af71d11142993987fb5645940c1976947"
+    },
+    {
+      "group": "Throne",
+      "id": "ThroneRight",
+      "label": "Трон справа",
+      "file": "Throne/ThroneRight.png",
+      "blend": "normal",
+      "atlas": [
+        887,
+        887
+      ],
+      "display": [
+        148,
+        145
+      ],
+      "pivotPx": [
+        0,
+        458.7931034482759
+      ],
+      "pixelsPerUnitXY": [
+        5.993243243243243,
+        6.117241379310345
+      ],
+      "unityPivot": [
+        0,
+        0.48275862068965514
+      ],
+      "pixelsPerUnit": 5.993243243243243,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          887,
+          887,
+          0
+        ]
+      ],
+      "sha256": "3d5d4b510328b309512debed1f7d07e7880e5e3b6d99b95a16dee16657c65d09"
+    },
+    {
+      "group": "Floor",
+      "id": "Board",
+      "label": "Сетка 11 × 8",
+      "file": "Floor/Board.png",
+      "blend": "normal",
+      "atlas": [
+        2424,
+        1580
+      ],
+      "display": [
+        1212,
+        790
+      ],
+      "pivotPx": [
+        0,
+        0
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0,
+        1
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          2424,
+          1580,
+          0
+        ]
+      ],
+      "sha256": "ff05ad090a75732a1ee52006a5a21d546a924b21e1c5f749d08993e420d4e733"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile01",
+      "label": "Базальт 0,0",
+      "file": "Floor/Tile01.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.491892,
+        98.00731399999995
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017079583333334,
+        0.49996268367346963
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "aae17d31cdf1f0a5aedbb4267b6f7368044a1e91d8e379fe0872be12c81060a2"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile02",
+      "label": "Базальт 1,0",
+      "file": "Floor/Tile02.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.79351399999996,
+        98.68966699999987
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5027552569444443,
+        0.4964812908163272
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "507518525565c5f53d75440d916c0b241526a0bbeafbbc54b156a9973474c823"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile03",
+      "label": "Базальт 2,0",
+      "file": "Floor/Tile03.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.0951359999999,
+        98.00731399999995
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.500330333333333,
+        0.49996268367346963
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "31ac457f9cbeaf8ff2de24343827b8ea1e5c93a1e402a64e77524dc97e97b736"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile04",
+      "label": "Базальт 3,0",
+      "file": "Floor/Tile04.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.3967580000001,
+        98.68966699999987
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5013776319444447,
+        0.4964812908163272
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "bdc5ba1b816fbeb9f540ef5d025dae7dfecf29393cba71067c85c9de0a55fadd"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile05",
+      "label": "Базальт 4,0",
+      "file": "Floor/Tile05.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.69838000000004,
+        98.00731399999995
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5024249305555557,
+        0.49996268367346963
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "e237994b8eefadf9256f1190bdb053d6384f35bdad9e6323da1d2982a8749f36"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile06",
+      "label": "Базальт 5,0",
+      "file": "Floor/Tile06.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.000002,
+        98.68966699999987
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5000000069444445,
+        0.4964812908163272
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "5162b796ce68dd416f186b032b46e09baa0dd8df300a8159211463500a471642"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile07",
+      "label": "Базальт 6,0",
+      "file": "Floor/Tile07.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.30162400000017,
+        98.00731399999995
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5010473055555562,
+        0.49996268367346963
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "f5f28af3d4dfa85c417336410cdbe9556e29354f556eb0f65289c7a6b83191c4"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile08",
+      "label": "Базальт 7,0",
+      "file": "Floor/Tile08.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.60324600000013,
+        98.68966699999987
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5020946041666671,
+        0.4964812908163272
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "fd31588f3631ffa372884e21954d3032dc1811d2a36a12fb8ff5576877986639"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile09",
+      "label": "Базальт 8,0",
+      "file": "Floor/Tile09.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.90486800000008,
+        98.00731399999995
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.503141902777778,
+        0.49996268367346963
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "159b1a093f7d59f2cf0ad8ed540aa59a6fc8538c58c02c67c0094cf77a73a720"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile10",
+      "label": "Базальт 9,0",
+      "file": "Floor/Tile10.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.20649000000003,
+        98.68966699999987
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5007169791666668,
+        0.4964812908163272
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "882fb238eeb956ac41d63a52fbec356b81dbe9f08328d35d8ef4d15d3f1050d0"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile11",
+      "label": "Базальт 10,0",
+      "file": "Floor/Tile11.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.50811199999998,
+        98.00731399999995
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017642777777778,
+        0.49996268367346963
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "ffd329a665d0797524375535a790ea1c9e482799b583478d823b74c989851f7f"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile12",
+      "label": "Базальт 0,1",
+      "file": "Floor/Tile12.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.491892,
+        98.37202000000002
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017079583333334,
+        0.4981019387755101
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "6a5bf4f756396145f828807e27748c161a811b0eb31f7a7ac84db909b9b15d6a"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile13",
+      "label": "Базальт 1,1",
+      "file": "Floor/Tile13.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.79351399999996,
+        98.05437299999994
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5027552569444443,
+        0.49972258673469416
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "9f119ee6441dc2beb405c355cfb59d14d220204edd78d6461ecee76c3c497089"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile14",
+      "label": "Базальт 2,1",
+      "file": "Floor/Tile14.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.0951359999999,
+        98.37202000000002
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.500330333333333,
+        0.4981019387755101
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "7d89e6096a3abdf5dda0d356216b2e779b66aaf5c50dbfa0528cb765d5b4e0e9"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile15",
+      "label": "Базальт 3,1",
+      "file": "Floor/Tile15.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.3967580000001,
+        98.05437299999994
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5013776319444447,
+        0.49972258673469416
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "bf6ad6e42af96d1c3e5252e1ac5ba32fd39d3ff1ced69ff31b0bf8edb5417687"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile16",
+      "label": "Базальт 4,1",
+      "file": "Floor/Tile16.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.69838000000004,
+        98.37202000000002
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5024249305555557,
+        0.4981019387755101
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "06305c2736295a8b4ee7a1aaef4d83d24a3e5df1fa56c5b89c3ad6f39532774e"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile17",
+      "label": "Базальт 5,1",
+      "file": "Floor/Tile17.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.000002,
+        98.05437299999994
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5000000069444445,
+        0.49972258673469416
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "414e00e1e15b2ed497e0830a09bde46caa23bcea4112e0d6547e334d2a0d7220"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile18",
+      "label": "Базальт 6,1",
+      "file": "Floor/Tile18.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.30162400000017,
+        98.37202000000002
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5010473055555562,
+        0.4981019387755101
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "1350587663662898a0de9caa0ef3f5299d421fd7b9fdedabb512ac49c480eb7f"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile19",
+      "label": "Базальт 7,1",
+      "file": "Floor/Tile19.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.60324600000013,
+        98.05437299999994
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5020946041666671,
+        0.49972258673469416
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "8870a38b417f844015198fafaedfaa89dfd7c58f631c57b312ea619259d38c3d"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile20",
+      "label": "Базальт 8,1",
+      "file": "Floor/Tile20.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.90486800000008,
+        98.37202000000002
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.503141902777778,
+        0.4981019387755101
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "7a5fe1634ee35eb7c44459d60e6c6f615739aea040b2b400529d76eba21ac741"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile21",
+      "label": "Базальт 9,1",
+      "file": "Floor/Tile21.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.20649000000003,
+        98.05437299999994
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5007169791666668,
+        0.49972258673469416
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "81252873d5e218f9f5cd062e8b958eccb91ccee5340c3ee5f038fc5f1ce7ff78"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile22",
+      "label": "Базальт 10,1",
+      "file": "Floor/Tile22.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.50811199999998,
+        98.37202000000002
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017642777777778,
+        0.4981019387755101
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "be56fc7ed6928503a759bce1d09b4a66a9b3ef7f789647dd22b381c41ad4bd41"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile23",
+      "label": "Базальт 0,2",
+      "file": "Floor/Tile23.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.491892,
+        98.73672600000009
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017079583333334,
+        0.4962411938775506
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "99bcf125978cedccd8419c9f4c8623837081e2cf792253a632858b1d802966d4"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile24",
+      "label": "Базальт 1,2",
+      "file": "Floor/Tile24.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.79351399999996,
+        98.41907900000001
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5027552569444443,
+        0.49786184183673465
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "9f9fcad242c64c4a432852b9daecaa2c531366492021b47257687fafa9db56bc"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile25",
+      "label": "Базальт 2,2",
+      "file": "Floor/Tile25.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.0951359999999,
+        98.73672600000009
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.500330333333333,
+        0.4962411938775506
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "6260325dd377619492f5fc11093a2225d08e5270cbde43dede875bef65d7d4db"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile26",
+      "label": "Базальт 3,2",
+      "file": "Floor/Tile26.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.3967580000001,
+        98.41907900000001
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5013776319444447,
+        0.49786184183673465
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "ef4fcbc65a9e52d6d491237bd4681ef45ccd5778e9d1d4e1e95a562b3b36523f"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile27",
+      "label": "Базальт 4,2",
+      "file": "Floor/Tile27.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.69838000000004,
+        98.73672600000009
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5024249305555557,
+        0.4962411938775506
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "66276630314810b8b1c4842b12b10f58b51a527ac1e52fc32b137f7ebd61e547"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile28",
+      "label": "Базальт 5,2",
+      "file": "Floor/Tile28.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.000002,
+        98.41907900000001
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5000000069444445,
+        0.49786184183673465
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "cbf33426be03c1a3b155f08c71af88b3752d056c23ececb053ad4db6b22c8145"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile29",
+      "label": "Базальт 6,2",
+      "file": "Floor/Tile29.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.30162400000017,
+        98.73672600000009
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5010473055555562,
+        0.4962411938775506
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "705d1fc87dff112a5897788dc79e7ae25def6683b17186c09a2fb22910ca68f3"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile30",
+      "label": "Базальт 7,2",
+      "file": "Floor/Tile30.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.60324600000013,
+        98.41907900000001
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5020946041666671,
+        0.49786184183673465
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "382a944e24f956b6c5021ebbf5b3d763eded2edc7e31cb07870356dd44d2f6c3"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile31",
+      "label": "Базальт 8,2",
+      "file": "Floor/Tile31.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.90486800000008,
+        98.73672600000009
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.503141902777778,
+        0.4962411938775506
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "e10717b423716d3e906b9dabdc4faf993a55558a801e1fdc22feb0921ab7a86f"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile32",
+      "label": "Базальт 9,2",
+      "file": "Floor/Tile32.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.20649000000003,
+        98.41907900000001
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5007169791666668,
+        0.49786184183673465
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "9a6578774459ac7086b71fe813244bd1e922e5f44f1eedd8dba5946f5c8d6179"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile33",
+      "label": "Базальт 10,2",
+      "file": "Floor/Tile33.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.50811199999998,
+        98.73672600000009
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017642777777778,
+        0.4962411938775506
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "9b7413c3dcf15ae43098fd2c4390c1366dd8235e6aae44f448d0925b386e9061"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile34",
+      "label": "Базальт 0,3",
+      "file": "Floor/Tile34.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.491892,
+        98.10143199999993
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017079583333334,
+        0.4994824897959187
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "6f28895109f8edc87bdf106dbe28ad408dbf5530ca1324674881a7e89341f92a"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile35",
+      "label": "Базальт 1,3",
+      "file": "Floor/Tile35.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.79351399999996,
+        98.78378500000008
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5027552569444443,
+        0.49600109693877514
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "8744ca2a456487d4046b053978dd8c176db97569f0f8003e0b1b8c77217929bc"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile36",
+      "label": "Базальт 2,3",
+      "file": "Floor/Tile36.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.0951359999999,
+        98.10143199999993
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.500330333333333,
+        0.4994824897959187
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "63608caaa61f17e4045a050aea941d52314eb9b77c80cf926cd62a4429afb3f6"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile37",
+      "label": "Базальт 3,3",
+      "file": "Floor/Tile37.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.3967580000001,
+        98.78378500000008
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5013776319444447,
+        0.49600109693877514
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "18287399280b8a24c07f35160f7d78f8e6f7432f9f3881b91674d6c852c75d8b"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile38",
+      "label": "Базальт 4,3",
+      "file": "Floor/Tile38.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.69838000000004,
+        98.10143199999993
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5024249305555557,
+        0.4994824897959187
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "9b5710d8a7363bb15c5e52e8b04747d6e45c61a268bc29db8ec0790330472449"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile39",
+      "label": "Базальт 5,3",
+      "file": "Floor/Tile39.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.000002,
+        98.78378500000008
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5000000069444445,
+        0.49600109693877514
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "7b0212a3ddf2e2cc82ea58e078bbb464f3fabc56e68e785eb5e45839f9ba6d54"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile40",
+      "label": "Базальт 6,3",
+      "file": "Floor/Tile40.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.30162400000017,
+        98.10143199999993
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5010473055555562,
+        0.4994824897959187
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "67870d6acda417cb8adb859143abb2c85d985f4d805abd16080b37bb2ed8f7b8"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile41",
+      "label": "Базальт 7,3",
+      "file": "Floor/Tile41.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.60324600000013,
+        98.78378500000008
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5020946041666671,
+        0.49600109693877514
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "7f7f3ccbe0e18e26b5ab7dcf5a9a62b5c2d9d9728707eb9fd1827b625c3ac14b"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile42",
+      "label": "Базальт 8,3",
+      "file": "Floor/Tile42.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.90486800000008,
+        98.10143199999993
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.503141902777778,
+        0.4994824897959187
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "3fa630ad527eec43b22db949c47036f25ce04ca0abf80838b5e5e0d90094df7f"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile43",
+      "label": "Базальт 9,3",
+      "file": "Floor/Tile43.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.20649000000003,
+        98.78378500000008
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5007169791666668,
+        0.49600109693877514
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "0cb7ad449f2d8ba53b8983e2e589c673f2f6b2c9c17b449a13fc22cd76bc7d87"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile44",
+      "label": "Базальт 10,3",
+      "file": "Floor/Tile44.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.50811199999998,
+        98.10143199999993
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017642777777778,
+        0.4994824897959187
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "6a6f3723ba5107a97d33892c077b0e0bc527cdd97051f1d0d0fce47e6e99b393"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile45",
+      "label": "Базальт 0,4",
+      "file": "Floor/Tile45.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.491892,
+        98.466138
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017079583333334,
+        0.4976217448979592
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "6e5d3490d75eed0dec8a2ea9b0fc00ea8058ad74fa4878529909c7e1b73d13ed"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile46",
+      "label": "Базальт 1,4",
+      "file": "Floor/Tile46.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.79351399999996,
+        98.14849100000004
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5027552569444443,
+        0.49924239285714267
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "b2dd1dbeb39d299c70a6f12e61dc3d68c1157b60e5d53efdf55c4126d715554c"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile47",
+      "label": "Базальт 2,4",
+      "file": "Floor/Tile47.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.0951359999999,
+        98.466138
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.500330333333333,
+        0.4976217448979592
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "b45043f6a8a0304e7f8b960e8fa65270c25277e32425fd15f2cdb12b0227476c"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile48",
+      "label": "Базальт 3,4",
+      "file": "Floor/Tile48.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.3967580000001,
+        98.14849100000004
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5013776319444447,
+        0.49924239285714267
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "e2a846be5adb48f621f3ffb58ca2766c3b67603c6d058f7fee82ffbeffc3a881"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile49",
+      "label": "Базальт 4,4",
+      "file": "Floor/Tile49.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.69838000000004,
+        98.466138
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5024249305555557,
+        0.4976217448979592
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "1275bd6532f655237a976c2dbba397531961533d16a754a9ef45c99d8bbe15e2"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile50",
+      "label": "Базальт 5,4",
+      "file": "Floor/Tile50.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.000002,
+        98.14849100000004
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5000000069444445,
+        0.49924239285714267
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "e6166c9bee2b426895def56b245f9163f6635b89bf4f380dc26b0ee7c5a8e838"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile51",
+      "label": "Базальт 6,4",
+      "file": "Floor/Tile51.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.30162400000017,
+        98.466138
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5010473055555562,
+        0.4976217448979592
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "ff551225a8d03212bcff062992428f7f4918a0fbc5171e0b4aeafcf157c62071"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile52",
+      "label": "Базальт 7,4",
+      "file": "Floor/Tile52.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.60324600000013,
+        98.14849100000004
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5020946041666671,
+        0.49924239285714267
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "20fec97091bde28da5f2161470b675fe8a1ff1d13e2253c9125100bb5e0038f2"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile53",
+      "label": "Базальт 8,4",
+      "file": "Floor/Tile53.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.90486800000008,
+        98.466138
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.503141902777778,
+        0.4976217448979592
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "0b08222e6e7cbe66a3b612bde2080c929b6d828dd551540c9ae66bad1bd003ac"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile54",
+      "label": "Базальт 9,4",
+      "file": "Floor/Tile54.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.20649000000003,
+        98.14849100000004
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5007169791666668,
+        0.49924239285714267
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "b2128a7ad7243e1b7fed93b026d498cae08d1739ebfc4e83fb7196223f60c1de"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile55",
+      "label": "Базальт 10,4",
+      "file": "Floor/Tile55.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.50811199999998,
+        98.466138
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017642777777778,
+        0.4976217448979592
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "3ab75304c8ee7c00b441dcff8b484ee793d11bd7e8bd0e3f830b80815ebaecf0"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile56",
+      "label": "Базальт 0,5",
+      "file": "Floor/Tile56.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.491892,
+        98.83084400000007
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017079583333334,
+        0.4957609999999997
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "c1c03d5d64410524f5803fa58a015e49c67efd604567a54a1f6b74fe40082615"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile57",
+      "label": "Базальт 1,5",
+      "file": "Floor/Tile57.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.79351399999996,
+        98.51319699999999
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5027552569444443,
+        0.4973816479591837
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "e83e22fc699f4fee0db873b7166fc35ae618ac928ea39f910018cad341446b93"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile58",
+      "label": "Базальт 2,5",
+      "file": "Floor/Tile58.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.0951359999999,
+        98.83084400000007
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.500330333333333,
+        0.4957609999999997
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "8da11a86cc4e29776c3260f2b22ae88fc30c037317bfefc92a62c5f56b013703"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile59",
+      "label": "Базальт 3,5",
+      "file": "Floor/Tile59.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.3967580000001,
+        98.51319699999999
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5013776319444447,
+        0.4973816479591837
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "d6c0712591a3979767cc2edf176685701003bd9b80bbc494677eea6e441334b3"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile60",
+      "label": "Базальт 4,5",
+      "file": "Floor/Tile60.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.69838000000004,
+        98.83084400000007
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5024249305555557,
+        0.4957609999999997
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "16f12243ba1530081b783d3dc236dfd293c468461f2898ab15ca7183b24d9e1a"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile61",
+      "label": "Базальт 5,5",
+      "file": "Floor/Tile61.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.000002,
+        98.51319699999999
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5000000069444445,
+        0.4973816479591837
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "d9a62d69f804b0385878c11450ebde2c1c4749286c63ce9e508d868fa13e63e8"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile62",
+      "label": "Базальт 6,5",
+      "file": "Floor/Tile62.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.30162400000017,
+        98.83084400000007
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5010473055555562,
+        0.4957609999999997
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "4e6ae7307faecb18043b3fbfa6de33c26b65862b24dd525cbb83c42f95cbfb83"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile63",
+      "label": "Базальт 7,5",
+      "file": "Floor/Tile63.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.60324600000013,
+        98.51319699999999
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5020946041666671,
+        0.4973816479591837
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "e7eb6107b9a64c18e5bc3b9344d20da9bdd55e24b51c406896194b0e4d5b4dea"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile64",
+      "label": "Базальт 8,5",
+      "file": "Floor/Tile64.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.90486800000008,
+        98.83084400000007
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.503141902777778,
+        0.4957609999999997
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "9775e82b66644fa85987ebd614ef1f156cd0ea9778db49bae97265f15a5ad9f0"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile65",
+      "label": "Базальт 9,5",
+      "file": "Floor/Tile65.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.20649000000003,
+        98.51319699999999
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5007169791666668,
+        0.4973816479591837
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "b7a67f38ecef16f0b13a29c82a2ead3bc90b0ffa27bdba7c32d9767cd01adae4"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile66",
+      "label": "Базальт 10,5",
+      "file": "Floor/Tile66.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.50811199999998,
+        98.83084400000007
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017642777777778,
+        0.4957609999999997
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "15e6db317598127facafb50638e7f8a6197a173b9173d8a8ac0c94faa74f7f6d"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile67",
+      "label": "Базальт 0,6",
+      "file": "Floor/Tile67.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.491892,
+        98.19554999999991
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017079583333334,
+        0.49900229591836776
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "a9deabfc1d27810b816c762b7b0fd824ae7ca6dc29446c6fc53c0047ba563a2b"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile68",
+      "label": "Базальт 1,6",
+      "file": "Floor/Tile68.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.79351399999996,
+        98.87790300000006
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5027552569444443,
+        0.4955209030612242
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "1414b34351d3a0da6d7a07e70ace3b5ff24d51daf73c15253ed1cefd2cfc84a5"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile69",
+      "label": "Базальт 2,6",
+      "file": "Floor/Tile69.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.0951359999999,
+        98.19554999999991
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.500330333333333,
+        0.49900229591836776
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "162a8dcd5e3eb7dd8fb35a235a85e0255c04d1d7456599a72734171d97a8d854"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile70",
+      "label": "Базальт 3,6",
+      "file": "Floor/Tile70.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.3967580000001,
+        98.87790300000006
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5013776319444447,
+        0.4955209030612242
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "27a0886e7ee52f25f694a22c00c3d57e1b42f95c696fd0004aac54a8c3d50845"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile71",
+      "label": "Базальт 4,6",
+      "file": "Floor/Tile71.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.69838000000004,
+        98.19554999999991
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5024249305555557,
+        0.49900229591836776
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "d22a8986bfc67e9afe9ba7e51766b42762069ee305b8e459454ddfc47ee2f09f"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile72",
+      "label": "Базальт 5,6",
+      "file": "Floor/Tile72.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.000002,
+        98.87790300000006
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5000000069444445,
+        0.4955209030612242
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "304dc15e498b60e785c2614fad299ccab8e6ffde494fbba5e6d4038afaf5f6a0"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile73",
+      "label": "Базальт 6,6",
+      "file": "Floor/Tile73.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.30162400000017,
+        98.19554999999991
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5010473055555562,
+        0.49900229591836776
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "0bbfe0c4db40145ce6ac1267b49e3077003fed56076e9eed62b0f8c3d02e900f"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile74",
+      "label": "Базальт 7,6",
+      "file": "Floor/Tile74.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.60324600000013,
+        98.87790300000006
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5020946041666671,
+        0.4955209030612242
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "9a6027bfb85afb4d9d517140705a596bff78ed68dede201bd605e016aac78038"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile75",
+      "label": "Базальт 8,6",
+      "file": "Floor/Tile75.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.90486800000008,
+        98.19554999999991
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.503141902777778,
+        0.49900229591836776
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "065be6a0f7ec4d78d6f94dd524da42187c621f719a744531175a858938de74ef"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile76",
+      "label": "Базальт 9,6",
+      "file": "Floor/Tile76.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.20649000000003,
+        98.87790300000006
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5007169791666668,
+        0.4955209030612242
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "634b81c669db20a54296d3e597a2c99a84facd697018ee0747adc1e25a0d0b0b"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile77",
+      "label": "Базальт 10,6",
+      "file": "Floor/Tile77.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.50811199999998,
+        98.19554999999991
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017642777777778,
+        0.49900229591836776
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "ff2bbe7ea6f43864d34f9f233ff102ba4b19fa176761b0d1fec6f8738d8db0b7"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile78",
+      "label": "Базальт 0,7",
+      "file": "Floor/Tile78.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.491892,
+        98.56025599999998
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017079583333334,
+        0.49714155102040825
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "0efb55c9aef6e27666ca2ebceb2ce0f39482adbe19e757e7615ad8f107557057"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile79",
+      "label": "Базальт 1,7",
+      "file": "Floor/Tile79.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.79351399999996,
+        98.24260900000013
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5027552569444443,
+        0.4987621989795912
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "0dd9497c01d7efc9c3d731961f32b435882a6500d3013b3d168dee708f1ece01"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile80",
+      "label": "Базальт 2,7",
+      "file": "Floor/Tile80.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.0951359999999,
+        98.56025599999998
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.500330333333333,
+        0.49714155102040825
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "fb809cba8feebf6d759fe81ae4e967d14af22595f6c76e14c69f54cd91d11e73"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile81",
+      "label": "Базальт 3,7",
+      "file": "Floor/Tile81.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.3967580000001,
+        98.24260900000013
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5013776319444447,
+        0.4987621989795912
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "f7297ec5b2f89b1483f1360c7bc660e0608d84ab80c9f605870bbfdae6041461"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile82",
+      "label": "Базальт 4,7",
+      "file": "Floor/Tile82.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.69838000000004,
+        98.56025599999998
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5024249305555557,
+        0.49714155102040825
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "6a8c9411ead9d6a25fa9c98df707158ec996143c7dde1e389b0ddb5acf274050"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile83",
+      "label": "Базальт 5,7",
+      "file": "Floor/Tile83.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.000002,
+        98.24260900000013
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5000000069444445,
+        0.4987621989795912
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "052db03f9178e22581b08cdac475937c6846924ad42110f88643b0103d696de4"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile84",
+      "label": "Базальт 6,7",
+      "file": "Floor/Tile84.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.30162400000017,
+        98.56025599999998
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5010473055555562,
+        0.49714155102040825
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "0001a128437df90c4848ff946c7edadf6d4ad4b44b02d2b18b56cd5ca8973b86"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile85",
+      "label": "Базальт 7,7",
+      "file": "Floor/Tile85.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.60324600000013,
+        98.24260900000013
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5020946041666671,
+        0.4987621989795912
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "40a5ca12e750fcede60c11b23866b64efb9b011bc3fbb844ad385085c0756f53"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile86",
+      "label": "Базальт 8,7",
+      "file": "Floor/Tile86.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.90486800000008,
+        98.56025599999998
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.503141902777778,
+        0.49714155102040825
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "92525ef18bac59ccb2e515e153a757ed0d280187c42407e6c2eb283446e0f241"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile87",
+      "label": "Базальт 9,7",
+      "file": "Floor/Tile87.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.20649000000003,
+        98.24260900000013
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5007169791666668,
+        0.4987621989795912
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "897ded650bd5f4e0d566d896365c6741addfeedf7dd6811f009b70670c801c44"
+    },
+    {
+      "group": "Floor",
+      "id": "Tile88",
+      "label": "Базальт 10,7",
+      "file": "Floor/Tile88.png",
+      "blend": "normal",
+      "atlas": [
+        288,
+        196
+      ],
+      "display": [
+        144,
+        98
+      ],
+      "pivotPx": [
+        144.50811199999998,
+        98.56025599999998
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5017642777777778,
+        0.49714155102040825
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          288,
+          196,
+          0
+        ]
+      ],
+      "sha256": "98356ca6fa4f2064a0b77611f060798fe547037a20038f1afcaeee4302d04e91"
+    },
+    {
+      "group": "Throne",
+      "id": "LinkWide",
+      "label": "Звено анфас",
+      "file": "Throne/LinkWide.png",
+      "blend": "normal",
+      "atlas": [
+        184,
+        128
+      ],
+      "display": [
+        46,
+        32
+      ],
+      "pivotPx": [
+        92,
+        64
+      ],
+      "pixelsPerUnitXY": [
+        4,
+        4
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 4,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          184,
+          128,
+          0
+        ]
+      ],
+      "sha256": "bfc72f6b884a8d5c0136631175afa92b32ced2ef8e5017dd754ae977f2de4e91"
+    },
+    {
+      "group": "Throne",
+      "id": "LinkNarrow",
+      "label": "Звено ребром",
+      "file": "Throne/LinkNarrow.png",
+      "blend": "normal",
+      "atlas": [
+        184,
+        128
+      ],
+      "display": [
+        46,
+        32
+      ],
+      "pivotPx": [
+        92,
+        64
+      ],
+      "pixelsPerUnitXY": [
+        4,
+        4
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 4,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          184,
+          128,
+          0
+        ]
+      ],
+      "sha256": "ebfb1007cfdc9b9f96c8fa82d84db67ddafb8abe134c422350136b2468363b98"
+    },
+    {
+      "group": "Throne",
+      "id": "StoneChip",
+      "label": "Базальт",
+      "file": "Throne/StoneChip.png",
+      "blend": "normal",
+      "atlas": [
+        152,
+        136
+      ],
+      "display": [
+        38,
+        34
+      ],
+      "pivotPx": [
+        76,
+        68
+      ],
+      "pixelsPerUnitXY": [
+        4,
+        4
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 4,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          152,
+          136,
+          0
+        ]
+      ],
+      "sha256": "3428a0795bc3f724c3fe1dec7a45fef250c33be84b8ceef594cae1472f74e9e5"
+    },
+    {
+      "group": "Throne",
+      "id": "GoldChip",
+      "label": "Позолота",
+      "file": "Throne/GoldChip.png",
+      "blend": "normal",
+      "atlas": [
+        152,
+        136
+      ],
+      "display": [
+        38,
+        34
+      ],
+      "pivotPx": [
+        76,
+        68
+      ],
+      "pixelsPerUnitXY": [
+        4,
+        4
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 4,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          152,
+          136,
+          0
+        ]
+      ],
+      "sha256": "77efc046233fbd3c7b2a1ef62e70dd433f87eeabdec093caeb93366af74939b8"
+    },
+    {
+      "group": "Lava",
+      "id": "LavaBand",
+      "label": "Столб света",
+      "file": "Lava/LavaBand.png",
+      "blend": "additive",
+      "atlas": [
+        170,
+        998
+      ],
+      "display": [
+        170,
+        998
+      ],
+      "pivotPx": [
+        0,
+        0
+      ],
+      "pixelsPerUnitXY": [
+        1,
+        1
+      ],
+      "unityPivot": [
+        0,
+        1
+      ],
+      "pixelsPerUnit": 1,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          170,
+          998,
+          0
+        ]
+      ],
+      "sha256": "eb87a79b30c5a7e332bec9dfd9547811e3db92398a755d48bfd9dd67213c2e15"
+    },
+    {
+      "group": "Lava",
+      "id": "LavaGlow",
+      "label": "Отсвет лавы",
+      "file": "Lava/LavaGlow.png",
+      "blend": "additive",
+      "atlas": [
+        272,
+        272
+      ],
+      "display": [
+        272,
+        272
+      ],
+      "pivotPx": [
+        136,
+        136
+      ],
+      "pixelsPerUnitXY": [
+        1,
+        1
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 1,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          272,
+          272,
+          0
+        ]
+      ],
+      "sha256": "ee922ab5952e80af11f65d9dec5fb80af660f2dc33fc57ff2410d4cd5fd26fd7"
+    },
+    {
+      "group": "Lava",
+      "id": "Drop",
+      "label": "Капля",
+      "file": "Lava/Drop.png",
+      "blend": "normal",
+      "atlas": [
+        32,
+        120
+      ],
+      "display": [
+        16,
+        60
+      ],
+      "pivotPx": [
+        16,
+        60
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          32,
+          120,
+          0
+        ]
+      ],
+      "sha256": "cb383d30fc58d5d56fb38afde9f3750c519e54e984ea729b8b66fad57064fde4"
+    },
+    {
+      "group": "Lava",
+      "id": "StarGold",
+      "label": "Золотая искра",
+      "file": "Lava/StarGold.png",
+      "blend": "normal",
+      "atlas": [
+        72,
+        72
+      ],
+      "display": [
+        24,
+        24
+      ],
+      "pivotPx": [
+        36,
+        36
+      ],
+      "pixelsPerUnitXY": [
+        3,
+        3
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 3,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          72,
+          72,
+          0
+        ]
+      ],
+      "sha256": "fbeea2a9ccb4ed182b8bd3d92ade3ee6658ba29405ae2316fcb5b58377a8e0f6"
+    },
+    {
+      "group": "Lava",
+      "id": "StarWhite",
+      "label": "Светлая искра",
+      "file": "Lava/StarWhite.png",
+      "blend": "normal",
+      "atlas": [
+        72,
+        72
+      ],
+      "display": [
+        24,
+        24
+      ],
+      "pivotPx": [
+        36,
+        36
+      ],
+      "pixelsPerUnitXY": [
+        3,
+        3
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 3,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          72,
+          72,
+          0
+        ]
+      ],
+      "sha256": "fdc0d1d12292853fef919b73ce303f560fe4eed4840ea6e314d5753e0e293c1c"
+    },
+    {
+      "group": "Lava",
+      "id": "Dusk",
+      "label": "Угасание",
+      "file": "Lava/Dusk.png",
+      "blend": "normal",
+      "atlas": [
+        2,
+        2
+      ],
+      "display": [
+        1920,
+        1080
+      ],
+      "pivotPx": [
+        0,
+        0
+      ],
+      "pixelsPerUnitXY": [
+        0.0010416666666666667,
+        0.001851851851851852
+      ],
+      "unityPivot": [
+        0,
+        1
+      ],
+      "pixelsPerUnit": 0.0010416666666666667,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          2,
+          2,
+          0
+        ]
+      ],
+      "sha256": "cfafdeca572f71ba1058ae619b68b4f500aab0c208d233dd941408a8cf2f8ff2"
+    },
+    {
+      "group": "Lava",
+      "id": "Flame",
+      "label": "Язык лавы",
+      "file": "Lava/Flame.png",
+      "blend": "normal",
+      "atlas": [
+        1456,
+        3520
+      ],
+      "display": [
+        52,
+        160
+      ],
+      "pivotPx": [
+        42,
+        314
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.40384615384615385,
+        0.018750000000000044
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 14,
+      "rows": 11,
+      "frames": [
+        [
+          0,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          0,
+          104,
+          320,
+          0
+        ],
+        [
+          0,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          320,
+          104,
+          320,
+          0
+        ],
+        [
+          0,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          640,
+          104,
+          320,
+          0
+        ],
+        [
+          0,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          960,
+          104,
+          320,
+          0
+        ],
+        [
+          0,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          1280,
+          104,
+          320,
+          0
+        ],
+        [
+          0,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          1600,
+          104,
+          320,
+          0
+        ],
+        [
+          0,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          1920,
+          104,
+          320,
+          0
+        ],
+        [
+          0,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          2240,
+          104,
+          320,
+          0
+        ],
+        [
+          0,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          2560,
+          104,
+          320,
+          0
+        ],
+        [
+          0,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          2880,
+          104,
+          320,
+          0
+        ],
+        [
+          0,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          104,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          208,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          312,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          416,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          520,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          624,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          728,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          832,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          936,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          1040,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          1144,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          1248,
+          3200,
+          104,
+          320,
+          0
+        ],
+        [
+          1352,
+          3200,
+          104,
+          320,
+          0
+        ]
+      ],
+      "frameSelector": "round(height) - 1, height > 1",
+      "sha256": "1c8eb36adc04e5ed6e27bb32bcf5e5101a243d278ddd6235457e6059193ad92a"
+    },
+    {
+      "group": "Impact",
+      "id": "FlashGlow",
+      "label": "Вспышка",
+      "file": "Impact/FlashGlow.png",
+      "blend": "additive",
+      "atlas": [
+        208,
+        208
+      ],
+      "display": [
+        208,
+        208
+      ],
+      "pivotPx": [
+        104,
+        104
+      ],
+      "pixelsPerUnitXY": [
+        1,
+        1
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 1,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          208,
+          208,
+          0
+        ]
+      ],
+      "sha256": "24ba1e7c89a36e1e676cb7b75b082cc397c089b11ae4c696213aa3dbfa2fe938"
+    },
+    {
+      "group": "Impact",
+      "id": "FlashStar",
+      "label": "Ядро",
+      "file": "Impact/FlashStar.png",
+      "blend": "normal",
+      "atlas": [
+        192,
+        192
+      ],
+      "display": [
+        96,
+        96
+      ],
+      "pivotPx": [
+        96,
+        96
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          192,
+          192,
+          0
+        ]
+      ],
+      "sha256": "3a6b2083a5db49978e9b397187a102f790c5bb759d1eca8d8fb5c54aab762573"
+    },
+    {
+      "group": "Impact",
+      "id": "ShardStar",
+      "label": "Отблеск осколка",
+      "file": "Impact/ShardStar.png",
+      "blend": "normal",
+      "atlas": [
+        80,
+        80
+      ],
+      "display": [
+        40,
+        40
+      ],
+      "pivotPx": [
+        40,
+        40
+      ],
+      "pixelsPerUnitXY": [
+        2,
+        2
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 2,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          80,
+          80,
+          0
+        ]
+      ],
+      "sha256": "7dbfdfa4b903750ba91e9a9f44f1e146b16b3281318669f614af8abc5d3cdae5"
+    },
+    {
+      "group": "Impact",
+      "id": "Ray0",
+      "label": "Луч 1",
+      "file": "Impact/Ray0.png",
+      "blend": "normal",
+      "atlas": [
+        300,
+        60
+      ],
+      "display": [
+        100,
+        20
+      ],
+      "pivotPx": [
+        0,
+        30
+      ],
+      "pixelsPerUnitXY": [
+        3,
+        3
+      ],
+      "unityPivot": [
+        0,
+        0.5
+      ],
+      "pixelsPerUnit": 3,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          300,
+          60,
+          0
+        ]
+      ],
+      "sha256": "e247f369e432a92325a2e8c468521f9da1129efabd58948fd66cdb809e8bafd5"
+    },
+    {
+      "group": "Impact",
+      "id": "Ray1",
+      "label": "Луч 2",
+      "file": "Impact/Ray1.png",
+      "blend": "normal",
+      "atlas": [
+        300,
+        60
+      ],
+      "display": [
+        100,
+        20
+      ],
+      "pivotPx": [
+        0,
+        30
+      ],
+      "pixelsPerUnitXY": [
+        3,
+        3
+      ],
+      "unityPivot": [
+        0,
+        0.5
+      ],
+      "pixelsPerUnit": 3,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          300,
+          60,
+          0
+        ]
+      ],
+      "sha256": "a0aa17359ff9aed8b271af197845f3a6fdd99373a43f4ba783caa7cea48040c5"
+    },
+    {
+      "group": "Impact",
+      "id": "Shard1",
+      "label": "Осколок 1",
+      "file": "Impact/Shard1.png",
+      "blend": "normal",
+      "atlas": [
+        120,
+        120
+      ],
+      "display": [
+        40,
+        40
+      ],
+      "pivotPx": [
+        60,
+        60
+      ],
+      "pixelsPerUnitXY": [
+        3,
+        3
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 3,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          120,
+          120,
+          0
+        ]
+      ],
+      "sha256": "bd18e9c40828c3645719b1137ebfa928b45583ecb279772838d84e540f71e74d"
+    },
+    {
+      "group": "Impact",
+      "id": "Shard2",
+      "label": "Осколок 2",
+      "file": "Impact/Shard2.png",
+      "blend": "normal",
+      "atlas": [
+        120,
+        120
+      ],
+      "display": [
+        40,
+        40
+      ],
+      "pivotPx": [
+        60,
+        60
+      ],
+      "pixelsPerUnitXY": [
+        3,
+        3
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 3,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          120,
+          120,
+          0
+        ]
+      ],
+      "sha256": "119bf4c4641e2b9f0f6e77a920ed4a99165b929664a353298d8cbaaafe8fe45e"
+    },
+    {
+      "group": "Impact",
+      "id": "Shard3",
+      "label": "Осколок 3",
+      "file": "Impact/Shard3.png",
+      "blend": "normal",
+      "atlas": [
+        120,
+        120
+      ],
+      "display": [
+        40,
+        40
+      ],
+      "pivotPx": [
+        60,
+        60
+      ],
+      "pixelsPerUnitXY": [
+        3,
+        3
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 3,
+      "columns": 1,
+      "rows": 1,
+      "frames": [
+        [
+          0,
+          0,
+          120,
+          120,
+          0
+        ]
+      ],
+      "sha256": "69fe5d72e7e3926dbc1a967bca1fce7b65e08408c8621361f45349c7b296d42a"
+    }
+  ],
+  "grid": [
+    {
+      "id": "Tile01",
+      "xy": [
+        0,
+        0
+      ],
+      "center": [
+        441.745946,
+        856.503657
+      ],
+      "offsetPx": [
+        31,
+        1372
+      ]
+    },
+    {
+      "id": "Tile02",
+      "xy": [
+        1,
+        0
+      ],
+      "center": [
+        545.396757,
+        811.8448334999999
+      ],
+      "offsetPx": [
+        238,
+        1282
+      ]
+    },
+    {
+      "id": "Tile03",
+      "xy": [
+        2,
+        0
+      ],
+      "center": [
+        649.047568,
+        856.503657
+      ],
+      "offsetPx": [
+        446,
+        1372
+      ]
+    },
+    {
+      "id": "Tile04",
+      "xy": [
+        3,
+        0
+      ],
+      "center": [
+        752.698379,
+        811.8448334999999
+      ],
+      "offsetPx": [
+        653,
+        1282
+      ]
+    },
+    {
+      "id": "Tile05",
+      "xy": [
+        4,
+        0
+      ],
+      "center": [
+        856.34919,
+        856.503657
+      ],
+      "offsetPx": [
+        860,
+        1372
+      ]
+    },
+    {
+      "id": "Tile06",
+      "xy": [
+        5,
+        0
+      ],
+      "center": [
+        960.000001,
+        811.8448334999999
+      ],
+      "offsetPx": [
+        1068,
+        1282
+      ]
+    },
+    {
+      "id": "Tile07",
+      "xy": [
+        6,
+        0
+      ],
+      "center": [
+        1063.650812,
+        856.503657
+      ],
+      "offsetPx": [
+        1275,
+        1372
+      ]
+    },
+    {
+      "id": "Tile08",
+      "xy": [
+        7,
+        0
+      ],
+      "center": [
+        1167.301623,
+        811.8448334999999
+      ],
+      "offsetPx": [
+        1482,
+        1282
+      ]
+    },
+    {
+      "id": "Tile09",
+      "xy": [
+        8,
+        0
+      ],
+      "center": [
+        1270.952434,
+        856.503657
+      ],
+      "offsetPx": [
+        1689,
+        1372
+      ]
+    },
+    {
+      "id": "Tile10",
+      "xy": [
+        9,
+        0
+      ],
+      "center": [
+        1374.603245,
+        811.8448334999999
+      ],
+      "offsetPx": [
+        1897,
+        1282
+      ]
+    },
+    {
+      "id": "Tile11",
+      "xy": [
+        10,
+        0
+      ],
+      "center": [
+        1478.254056,
+        856.503657
+      ],
+      "offsetPx": [
+        2104,
+        1372
+      ]
+    },
+    {
+      "id": "Tile12",
+      "xy": [
+        0,
+        1
+      ],
+      "center": [
+        441.745946,
+        767.18601
+      ],
+      "offsetPx": [
+        31,
+        1193
+      ]
+    },
+    {
+      "id": "Tile13",
+      "xy": [
+        1,
+        1
+      ],
+      "center": [
+        545.396757,
+        722.5271865
+      ],
+      "offsetPx": [
+        238,
+        1104
+      ]
+    },
+    {
+      "id": "Tile14",
+      "xy": [
+        2,
+        1
+      ],
+      "center": [
+        649.047568,
+        767.18601
+      ],
+      "offsetPx": [
+        446,
+        1193
+      ]
+    },
+    {
+      "id": "Tile15",
+      "xy": [
+        3,
+        1
+      ],
+      "center": [
+        752.698379,
+        722.5271865
+      ],
+      "offsetPx": [
+        653,
+        1104
+      ]
+    },
+    {
+      "id": "Tile16",
+      "xy": [
+        4,
+        1
+      ],
+      "center": [
+        856.34919,
+        767.18601
+      ],
+      "offsetPx": [
+        860,
+        1193
+      ]
+    },
+    {
+      "id": "Tile17",
+      "xy": [
+        5,
+        1
+      ],
+      "center": [
+        960.000001,
+        722.5271865
+      ],
+      "offsetPx": [
+        1068,
+        1104
+      ]
+    },
+    {
+      "id": "Tile18",
+      "xy": [
+        6,
+        1
+      ],
+      "center": [
+        1063.650812,
+        767.18601
+      ],
+      "offsetPx": [
+        1275,
+        1193
+      ]
+    },
+    {
+      "id": "Tile19",
+      "xy": [
+        7,
+        1
+      ],
+      "center": [
+        1167.301623,
+        722.5271865
+      ],
+      "offsetPx": [
+        1482,
+        1104
+      ]
+    },
+    {
+      "id": "Tile20",
+      "xy": [
+        8,
+        1
+      ],
+      "center": [
+        1270.952434,
+        767.18601
+      ],
+      "offsetPx": [
+        1689,
+        1193
+      ]
+    },
+    {
+      "id": "Tile21",
+      "xy": [
+        9,
+        1
+      ],
+      "center": [
+        1374.603245,
+        722.5271865
+      ],
+      "offsetPx": [
+        1897,
+        1104
+      ]
+    },
+    {
+      "id": "Tile22",
+      "xy": [
+        10,
+        1
+      ],
+      "center": [
+        1478.254056,
+        767.18601
+      ],
+      "offsetPx": [
+        2104,
+        1193
+      ]
+    },
+    {
+      "id": "Tile23",
+      "xy": [
+        0,
+        2
+      ],
+      "center": [
+        441.745946,
+        677.868363
+      ],
+      "offsetPx": [
+        31,
+        1014
+      ]
+    },
+    {
+      "id": "Tile24",
+      "xy": [
+        1,
+        2
+      ],
+      "center": [
+        545.396757,
+        633.2095395
+      ],
+      "offsetPx": [
+        238,
+        925
+      ]
+    },
+    {
+      "id": "Tile25",
+      "xy": [
+        2,
+        2
+      ],
+      "center": [
+        649.047568,
+        677.868363
+      ],
+      "offsetPx": [
+        446,
+        1014
+      ]
+    },
+    {
+      "id": "Tile26",
+      "xy": [
+        3,
+        2
+      ],
+      "center": [
+        752.698379,
+        633.2095395
+      ],
+      "offsetPx": [
+        653,
+        925
+      ]
+    },
+    {
+      "id": "Tile27",
+      "xy": [
+        4,
+        2
+      ],
+      "center": [
+        856.34919,
+        677.868363
+      ],
+      "offsetPx": [
+        860,
+        1014
+      ]
+    },
+    {
+      "id": "Tile28",
+      "xy": [
+        5,
+        2
+      ],
+      "center": [
+        960.000001,
+        633.2095395
+      ],
+      "offsetPx": [
+        1068,
+        925
+      ]
+    },
+    {
+      "id": "Tile29",
+      "xy": [
+        6,
+        2
+      ],
+      "center": [
+        1063.650812,
+        677.868363
+      ],
+      "offsetPx": [
+        1275,
+        1014
+      ]
+    },
+    {
+      "id": "Tile30",
+      "xy": [
+        7,
+        2
+      ],
+      "center": [
+        1167.301623,
+        633.2095395
+      ],
+      "offsetPx": [
+        1482,
+        925
+      ]
+    },
+    {
+      "id": "Tile31",
+      "xy": [
+        8,
+        2
+      ],
+      "center": [
+        1270.952434,
+        677.868363
+      ],
+      "offsetPx": [
+        1689,
+        1014
+      ]
+    },
+    {
+      "id": "Tile32",
+      "xy": [
+        9,
+        2
+      ],
+      "center": [
+        1374.603245,
+        633.2095395
+      ],
+      "offsetPx": [
+        1897,
+        925
+      ]
+    },
+    {
+      "id": "Tile33",
+      "xy": [
+        10,
+        2
+      ],
+      "center": [
+        1478.254056,
+        677.868363
+      ],
+      "offsetPx": [
+        2104,
+        1014
+      ]
+    },
+    {
+      "id": "Tile34",
+      "xy": [
+        0,
+        3
+      ],
+      "center": [
+        441.745946,
+        588.550716
+      ],
+      "offsetPx": [
+        31,
+        836
+      ]
+    },
+    {
+      "id": "Tile35",
+      "xy": [
+        1,
+        3
+      ],
+      "center": [
+        545.396757,
+        543.8918925
+      ],
+      "offsetPx": [
+        238,
+        746
+      ]
+    },
+    {
+      "id": "Tile36",
+      "xy": [
+        2,
+        3
+      ],
+      "center": [
+        649.047568,
+        588.550716
+      ],
+      "offsetPx": [
+        446,
+        836
+      ]
+    },
+    {
+      "id": "Tile37",
+      "xy": [
+        3,
+        3
+      ],
+      "center": [
+        752.698379,
+        543.8918925
+      ],
+      "offsetPx": [
+        653,
+        746
+      ]
+    },
+    {
+      "id": "Tile38",
+      "xy": [
+        4,
+        3
+      ],
+      "center": [
+        856.34919,
+        588.550716
+      ],
+      "offsetPx": [
+        860,
+        836
+      ]
+    },
+    {
+      "id": "Tile39",
+      "xy": [
+        5,
+        3
+      ],
+      "center": [
+        960.000001,
+        543.8918925
+      ],
+      "offsetPx": [
+        1068,
+        746
+      ]
+    },
+    {
+      "id": "Tile40",
+      "xy": [
+        6,
+        3
+      ],
+      "center": [
+        1063.650812,
+        588.550716
+      ],
+      "offsetPx": [
+        1275,
+        836
+      ]
+    },
+    {
+      "id": "Tile41",
+      "xy": [
+        7,
+        3
+      ],
+      "center": [
+        1167.301623,
+        543.8918925
+      ],
+      "offsetPx": [
+        1482,
+        746
+      ]
+    },
+    {
+      "id": "Tile42",
+      "xy": [
+        8,
+        3
+      ],
+      "center": [
+        1270.952434,
+        588.550716
+      ],
+      "offsetPx": [
+        1689,
+        836
+      ]
+    },
+    {
+      "id": "Tile43",
+      "xy": [
+        9,
+        3
+      ],
+      "center": [
+        1374.603245,
+        543.8918925
+      ],
+      "offsetPx": [
+        1897,
+        746
+      ]
+    },
+    {
+      "id": "Tile44",
+      "xy": [
+        10,
+        3
+      ],
+      "center": [
+        1478.254056,
+        588.550716
+      ],
+      "offsetPx": [
+        2104,
+        836
+      ]
+    },
+    {
+      "id": "Tile45",
+      "xy": [
+        0,
+        4
+      ],
+      "center": [
+        441.745946,
+        499.233069
+      ],
+      "offsetPx": [
+        31,
+        657
+      ]
+    },
+    {
+      "id": "Tile46",
+      "xy": [
+        1,
+        4
+      ],
+      "center": [
+        545.396757,
+        454.5742455
+      ],
+      "offsetPx": [
+        238,
+        568
+      ]
+    },
+    {
+      "id": "Tile47",
+      "xy": [
+        2,
+        4
+      ],
+      "center": [
+        649.047568,
+        499.233069
+      ],
+      "offsetPx": [
+        446,
+        657
+      ]
+    },
+    {
+      "id": "Tile48",
+      "xy": [
+        3,
+        4
+      ],
+      "center": [
+        752.698379,
+        454.5742455
+      ],
+      "offsetPx": [
+        653,
+        568
+      ]
+    },
+    {
+      "id": "Tile49",
+      "xy": [
+        4,
+        4
+      ],
+      "center": [
+        856.34919,
+        499.233069
+      ],
+      "offsetPx": [
+        860,
+        657
+      ]
+    },
+    {
+      "id": "Tile50",
+      "xy": [
+        5,
+        4
+      ],
+      "center": [
+        960.000001,
+        454.5742455
+      ],
+      "offsetPx": [
+        1068,
+        568
+      ]
+    },
+    {
+      "id": "Tile51",
+      "xy": [
+        6,
+        4
+      ],
+      "center": [
+        1063.650812,
+        499.233069
+      ],
+      "offsetPx": [
+        1275,
+        657
+      ]
+    },
+    {
+      "id": "Tile52",
+      "xy": [
+        7,
+        4
+      ],
+      "center": [
+        1167.301623,
+        454.5742455
+      ],
+      "offsetPx": [
+        1482,
+        568
+      ]
+    },
+    {
+      "id": "Tile53",
+      "xy": [
+        8,
+        4
+      ],
+      "center": [
+        1270.952434,
+        499.233069
+      ],
+      "offsetPx": [
+        1689,
+        657
+      ]
+    },
+    {
+      "id": "Tile54",
+      "xy": [
+        9,
+        4
+      ],
+      "center": [
+        1374.603245,
+        454.5742455
+      ],
+      "offsetPx": [
+        1897,
+        568
+      ]
+    },
+    {
+      "id": "Tile55",
+      "xy": [
+        10,
+        4
+      ],
+      "center": [
+        1478.254056,
+        499.233069
+      ],
+      "offsetPx": [
+        2104,
+        657
+      ]
+    },
+    {
+      "id": "Tile56",
+      "xy": [
+        0,
+        5
+      ],
+      "center": [
+        441.745946,
+        409.91542200000004
+      ],
+      "offsetPx": [
+        31,
+        478
+      ]
+    },
+    {
+      "id": "Tile57",
+      "xy": [
+        1,
+        5
+      ],
+      "center": [
+        545.396757,
+        365.2565985
+      ],
+      "offsetPx": [
+        238,
+        389
+      ]
+    },
+    {
+      "id": "Tile58",
+      "xy": [
+        2,
+        5
+      ],
+      "center": [
+        649.047568,
+        409.91542200000004
+      ],
+      "offsetPx": [
+        446,
+        478
+      ]
+    },
+    {
+      "id": "Tile59",
+      "xy": [
+        3,
+        5
+      ],
+      "center": [
+        752.698379,
+        365.2565985
+      ],
+      "offsetPx": [
+        653,
+        389
+      ]
+    },
+    {
+      "id": "Tile60",
+      "xy": [
+        4,
+        5
+      ],
+      "center": [
+        856.34919,
+        409.91542200000004
+      ],
+      "offsetPx": [
+        860,
+        478
+      ]
+    },
+    {
+      "id": "Tile61",
+      "xy": [
+        5,
+        5
+      ],
+      "center": [
+        960.000001,
+        365.2565985
+      ],
+      "offsetPx": [
+        1068,
+        389
+      ]
+    },
+    {
+      "id": "Tile62",
+      "xy": [
+        6,
+        5
+      ],
+      "center": [
+        1063.650812,
+        409.91542200000004
+      ],
+      "offsetPx": [
+        1275,
+        478
+      ]
+    },
+    {
+      "id": "Tile63",
+      "xy": [
+        7,
+        5
+      ],
+      "center": [
+        1167.301623,
+        365.2565985
+      ],
+      "offsetPx": [
+        1482,
+        389
+      ]
+    },
+    {
+      "id": "Tile64",
+      "xy": [
+        8,
+        5
+      ],
+      "center": [
+        1270.952434,
+        409.91542200000004
+      ],
+      "offsetPx": [
+        1689,
+        478
+      ]
+    },
+    {
+      "id": "Tile65",
+      "xy": [
+        9,
+        5
+      ],
+      "center": [
+        1374.603245,
+        365.2565985
+      ],
+      "offsetPx": [
+        1897,
+        389
+      ]
+    },
+    {
+      "id": "Tile66",
+      "xy": [
+        10,
+        5
+      ],
+      "center": [
+        1478.254056,
+        409.91542200000004
+      ],
+      "offsetPx": [
+        2104,
+        478
+      ]
+    },
+    {
+      "id": "Tile67",
+      "xy": [
+        0,
+        6
+      ],
+      "center": [
+        441.745946,
+        320.59777499999996
+      ],
+      "offsetPx": [
+        31,
+        300
+      ]
+    },
+    {
+      "id": "Tile68",
+      "xy": [
+        1,
+        6
+      ],
+      "center": [
+        545.396757,
+        275.93895150000003
+      ],
+      "offsetPx": [
+        238,
+        210
+      ]
+    },
+    {
+      "id": "Tile69",
+      "xy": [
+        2,
+        6
+      ],
+      "center": [
+        649.047568,
+        320.59777499999996
+      ],
+      "offsetPx": [
+        446,
+        300
+      ]
+    },
+    {
+      "id": "Tile70",
+      "xy": [
+        3,
+        6
+      ],
+      "center": [
+        752.698379,
+        275.93895150000003
+      ],
+      "offsetPx": [
+        653,
+        210
+      ]
+    },
+    {
+      "id": "Tile71",
+      "xy": [
+        4,
+        6
+      ],
+      "center": [
+        856.34919,
+        320.59777499999996
+      ],
+      "offsetPx": [
+        860,
+        300
+      ]
+    },
+    {
+      "id": "Tile72",
+      "xy": [
+        5,
+        6
+      ],
+      "center": [
+        960.000001,
+        275.93895150000003
+      ],
+      "offsetPx": [
+        1068,
+        210
+      ]
+    },
+    {
+      "id": "Tile73",
+      "xy": [
+        6,
+        6
+      ],
+      "center": [
+        1063.650812,
+        320.59777499999996
+      ],
+      "offsetPx": [
+        1275,
+        300
+      ]
+    },
+    {
+      "id": "Tile74",
+      "xy": [
+        7,
+        6
+      ],
+      "center": [
+        1167.301623,
+        275.93895150000003
+      ],
+      "offsetPx": [
+        1482,
+        210
+      ]
+    },
+    {
+      "id": "Tile75",
+      "xy": [
+        8,
+        6
+      ],
+      "center": [
+        1270.952434,
+        320.59777499999996
+      ],
+      "offsetPx": [
+        1689,
+        300
+      ]
+    },
+    {
+      "id": "Tile76",
+      "xy": [
+        9,
+        6
+      ],
+      "center": [
+        1374.603245,
+        275.93895150000003
+      ],
+      "offsetPx": [
+        1897,
+        210
+      ]
+    },
+    {
+      "id": "Tile77",
+      "xy": [
+        10,
+        6
+      ],
+      "center": [
+        1478.254056,
+        320.59777499999996
+      ],
+      "offsetPx": [
+        2104,
+        300
+      ]
+    },
+    {
+      "id": "Tile78",
+      "xy": [
+        0,
+        7
+      ],
+      "center": [
+        441.745946,
+        231.280128
+      ],
+      "offsetPx": [
+        31,
+        121
+      ]
+    },
+    {
+      "id": "Tile79",
+      "xy": [
+        1,
+        7
+      ],
+      "center": [
+        545.396757,
+        186.62130450000006
+      ],
+      "offsetPx": [
+        238,
+        32
+      ]
+    },
+    {
+      "id": "Tile80",
+      "xy": [
+        2,
+        7
+      ],
+      "center": [
+        649.047568,
+        231.280128
+      ],
+      "offsetPx": [
+        446,
+        121
+      ]
+    },
+    {
+      "id": "Tile81",
+      "xy": [
+        3,
+        7
+      ],
+      "center": [
+        752.698379,
+        186.62130450000006
+      ],
+      "offsetPx": [
+        653,
+        32
+      ]
+    },
+    {
+      "id": "Tile82",
+      "xy": [
+        4,
+        7
+      ],
+      "center": [
+        856.34919,
+        231.280128
+      ],
+      "offsetPx": [
+        860,
+        121
+      ]
+    },
+    {
+      "id": "Tile83",
+      "xy": [
+        5,
+        7
+      ],
+      "center": [
+        960.000001,
+        186.62130450000006
+      ],
+      "offsetPx": [
+        1068,
+        32
+      ]
+    },
+    {
+      "id": "Tile84",
+      "xy": [
+        6,
+        7
+      ],
+      "center": [
+        1063.650812,
+        231.280128
+      ],
+      "offsetPx": [
+        1275,
+        121
+      ]
+    },
+    {
+      "id": "Tile85",
+      "xy": [
+        7,
+        7
+      ],
+      "center": [
+        1167.301623,
+        186.62130450000006
+      ],
+      "offsetPx": [
+        1482,
+        32
+      ]
+    },
+    {
+      "id": "Tile86",
+      "xy": [
+        8,
+        7
+      ],
+      "center": [
+        1270.952434,
+        231.280128
+      ],
+      "offsetPx": [
+        1689,
+        121
+      ]
+    },
+    {
+      "id": "Tile87",
+      "xy": [
+        9,
+        7
+      ],
+      "center": [
+        1374.603245,
+        186.62130450000006
+      ],
+      "offsetPx": [
+        1897,
+        32
+      ]
+    },
+    {
+      "id": "Tile88",
+      "xy": [
+        10,
+        7
+      ],
+      "center": [
+        1478.254056,
+        231.280128
+      ],
+      "offsetPx": [
+        2104,
+        121
+      ]
+    }
+  ],
+  "clips": [
+    {
+      "number": 1,
+      "title": "Раскалённая секира",
+      "duration": 4.4,
+      "frames": 132
+    },
+    {
+      "number": 2,
+      "title": "Первый рог",
+      "duration": 3.2,
+      "frames": 96
+    },
+    {
+      "number": 3,
+      "title": "Ловушка и две волны",
+      "duration": 10.6,
+      "frames": 318
+    },
+    {
+      "number": 4,
+      "title": "Преследование",
+      "duration": 6.9,
+      "frames": 207
+    },
+    {
+      "number": 5,
+      "title": "Огненное эхо",
+      "duration": 3.44,
+      "frames": 104
+    },
+    {
+      "number": 6,
+      "title": "Волна вместо прыжка",
+      "duration": 3.48,
+      "frames": 105
+    },
+    {
+      "number": 7,
+      "title": "Падение трона",
+      "duration": 3.2,
+      "frames": 96
+    },
+    {
+      "number": 8,
+      "title": "Двойной раскол",
+      "duration": 6.86,
+      "frames": 206
+    },
+    {
+      "number": 9,
+      "title": "Раскол души",
+      "duration": 4.05,
+      "frames": 122
+    },
+    {
+      "number": 10,
+      "title": "Общий удар двух целей",
+      "duration": 7.54,
+      "frames": 227
+    },
+    {
+      "number": 11,
+      "title": "Осталась Корона",
+      "duration": 4.87,
+      "frames": 147
+    },
+    {
+      "number": 12,
+      "title": "Осталась Секира",
+      "duration": 5.49,
+      "frames": 165
+    },
+    {
+      "number": 13,
+      "title": "Последний взмах",
+      "duration": 4.26,
+      "frames": 128
+    }
+  ],
+  "sources": {
+    "../../../effects.js": "069e148b641e5239236b7ac3feeb889147181fe5141756f9a7cc5b781a1c1c7d",
+    "../../score.js": "8ccf69fc694764a79f63f3e90f128c171df659b29a8a44b785e59e4c4929e2d2",
+    "../../stage.js": "baa3ae64c0b580b8a156916f44b02c18efe90f10aaa7d95e15f0704bb8aa19dd",
+    "../../arena.js": "64bf88a4be5a40e755d06f3ad3b250cd86fa8e426624c875c8d0614d47d9e97c",
+    "replay.js": "87827f7bd41761ae57938bc5d1fcbc88ee4804ad573bf3c0a3e679abe360e91d",
+    "motion.json": "c85fad3318ce03d64e151f5aebe4f6534251f25faebcc2733df901a36495ef0c"
+  },
+  "verification": {
+    "sprites": 112,
+    "frames": 265,
+    "samples": 2053,
+    "comparisons": 114,
+    "gridMAE": 0.13635911455069558,
+    "maxMAE": 0.47715964988425924,
+    "maxThroneMAE": 1.4305960264900661,
+    "maxLavaMAE": 0.7537264957264957
+  }
+}

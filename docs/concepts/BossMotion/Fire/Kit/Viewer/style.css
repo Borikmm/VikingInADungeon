@@ -1,0 +1,34 @@
+@font-face{font-family:Nunito;src:url('../../../../../../Assets/Resources/Fonts/Nunito-900.ttf');font-weight:900}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffca73;--paper:#fff1d8;--panel:#1b1b25;--dim:#b7afad}
+body{background:#101017;color:var(--paper);font:15px "Segoe UI",sans-serif;max-width:1850px;margin:auto;padding:20px 2.6vw 26px}
+header,.line,.row,.layers,.detail{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+header{margin-bottom:15px}
+h1,h2,.line strong{margin:0;font:900 28px Nunito,sans-serif}
+small{font-size:11px;letter-spacing:1.6px;color:var(--gold);font-weight:bold}
+h2{font-size:17px;color:var(--gold);margin:0 6px}
+.detail{color:var(--dim)}
+.detail span{background:#302720;color:var(--gold);padding:5px 12px;border-radius:20px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,22vw,340px);gap:20px}
+aside,.screen,.layers{background:var(--panel);border:1px solid #3a3742;border-radius:11px;align-self:start}
+aside{padding:14px 10px}
+nav{display:grid;gap:3px;margin-top:12px}
+button,select{cursor:pointer;background:#25242e;color:var(--paper);border:1px solid #484550;border-radius:7px;min-height:37px;padding:8px 13px;font:600 14px "Segoe UI",sans-serif}
+button:hover,select:hover{border-color:var(--gold)}
+nav button{display:flex;gap:12px;width:100%;text-align:left;background:transparent;border-color:transparent;padding:9px}
+nav span{color:var(--dim);font-variant-numeric:tabular-nums}
+nav button[aria-pressed=true],#play{background:var(--gold);color:#231613}
+nav button[aria-pressed=true] span{color:inherit}
+button[aria-pressed=true]{color:var(--gold);border-color:#a3723e;background:#33271c}
+.layers{padding:12px;margin-top:15px;gap:10px}
+.layers button[aria-pressed=false]{color:#a39796;text-decoration:line-through}
+#play{min-width:84px}
+.screen{position:relative;overflow:hidden}
+canvas{width:100%;height:auto;display:block;cursor:pointer}
+#wait:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;background:var(--panel);color:var(--gold)}
+.line{margin-top:11px}
+.line strong{font-size:20px}
+output{color:var(--dim);font:14px ui-monospace,monospace}
+input{display:block;width:100%;accent-color:var(--gold);cursor:pointer;margin:9px 0 15px}
+@media(max-width:1030px){main{grid-template-columns:100%}nav{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}body{padding:11px}button,select{padding:8px 10px}header{gap:4px}h1{font-size:24px}.detail{font-size:13px}}
