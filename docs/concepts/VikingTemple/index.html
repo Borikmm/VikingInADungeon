@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Храм викингов · Три облика</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+ <nav id="variants" aria-label="Облик храма">
+  <button data-variant="0">1  ·  Солнечный чертог</button>
+  <button data-variant="1">2  ·  Лунный дозор</button>
+  <button data-variant="2">3  ·  Золотая роща</button>
+ </nav>
+ <nav id="scenes" aria-label="Место"><button data-scene="hub">Хаб</button><button data-scene="temple">Окно храма</button></nav>
+</header>
+<section id="viewport" aria-label="Примерка в хабе"><svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="group" aria-label="Храм викингов"></svg></section>
+<nav id="levels" aria-label="Уровень после постройки"></nav>
+<footer>Примерка на кадре из игры. Выбери уровень или нажми «Улучшить». Покупки действуют только в макете.</footer>
+<div id="status" role="status" aria-live="polite"></div>
+</main>
+<script src="temple.js"></script>
+</body>
+</html>
