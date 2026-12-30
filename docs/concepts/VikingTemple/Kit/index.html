@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Солнечный чертог · Сборка по слоям</title>
+<style>
+@font-face{font-family:Nunito;src:url('../../../../Assets/Resources/Fonts/Nunito-900.ttf');font-weight:900;font-display:swap}
+:root{color-scheme:dark;--sun:#ffda8b}
+*{box-sizing:border-box}
+body{background:#121219;color:#fff4d9;font:15px "Segoe UI",sans-serif;margin:auto;width:min(1580px,96%)}
+header,nav,footer,.line,fieldset{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin:18px 0;justify-content:space-between}
+h1{font:900 24px Nunito,sans-serif;color:var(--sun);margin:0}
+a{color:var(--sun);text-underline-offset:4px}
+button,select{font:inherit;background:#262531;border:1px solid #56505d;border-radius:6px;color:inherit;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{color:#241508;border-color:#ffc266;background:#ffd386;font-weight:bold}
+#scene{border-radius:8px;overflow:hidden;background:repeating-conic-gradient(#282834 0% 25%,#20202b 0% 50%) 0 0/24px 24px}
+svg{display:block;width:100%;aspect-ratio:16/9}
+svg text{font:900 1em Nunito,"Segoe UI",sans-serif;pointer-events:none}
+svg text.body{font-family:"Segoe UI",sans-serif;font-weight:650}
+svg text.numeral{font-family:Georgia,serif;font-weight:700}
+.line,footer{margin:14px 0}
+fieldset{border:0;padding:0;margin:0}
+label{white-space:nowrap;cursor:pointer}
+input{accent-color:var(--sun);vertical-align:middle}
+output{color:#c6bece}
+footer{padding-bottom:18px}
+details{margin:18px 0}
+summary{cursor:pointer;color:var(--sun)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-top:12px}
+figure{background:#252530;border-radius:8px;text-align:center;margin:0;padding:10px;overflow-wrap:anywhere;line-height:1.55;font-size:13px}
+figure img{width:100%;height:96px;object-fit:contain}
+figure a{margin:0 6px}
+</style>
+<header><h1>Солнечный чертог · Слои</h1><nav><a href="../index.html">Проверить покупку</a><a href="Motion/index.html">Анимация</a><a href="Layout.json">Разметка</a></nav></header>
+<div class="line"><strong>Уровень</strong><nav id="levels"></nav>
+<select id="mode" aria-label="Режим"><option value="window">Окно храма</option><option value="hint">Обман смерти</option><option value="confirm">Подтверждение</option><option value="message">Сообщение</option><option value="hub">Площадь</option></select>
+<label><input id="split" type="checkbox" checked> Рамки по деталям</label><label><input id="hits" type="checkbox"> Зоны ввода</label>
+<button id="reset">Восстановить</button></div>
+<div id="scene"><svg viewBox="0 0 1920 1080" role="img" aria-label="Окно храма из отдельных спрайтов"></svg></div>
+<footer><fieldset id="toggles"></fieldset><output></output></footer>
+<details id="catalog"><summary>Каталог отдельных спрайтов</summary><div id="grid"></div></details>
+<script src="Source/catalog.js"></script>
+<script src="Source/assemble.js"></script>
+<script src="Source/view.js"></script>
+</html>

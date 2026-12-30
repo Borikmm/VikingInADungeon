@@ -1,0 +1,3203 @@
+{
+  "canvas": [
+    1920,
+    1080
+  ],
+  "coordinates": "rect = left, top, width, height in canvas units. Text center = x, y. Read layers back to front. Last hit wins. Examples only, load localized text and prices at runtime.",
+  "source": "Sprites.json",
+  "motion": "Motion/Motion.json",
+  "stages": [
+    {
+      "level": 0,
+      "window": [
+        254.04200000000003,
+        469.8,
+        384.91599999999994,
+        326.2
+      ],
+      "hub": [
+        861.293,
+        607.7,
+        197.41399999999996,
+        167.29999999999998
+      ]
+    },
+    {
+      "level": 1,
+      "window": [
+        232.0468,
+        432.52,
+        428.9064,
+        363.48
+      ],
+      "hub": [
+        850.0122,
+        588.5799999999999,
+        219.97560000000001,
+        186.42000000000002
+      ]
+    },
+    {
+      "level": 2,
+      "window": [
+        212.80100000000004,
+        399.90000000000003,
+        467.3979999999999,
+        396.09999999999997
+      ],
+      "hub": [
+        840.1415,
+        571.85,
+        239.71699999999998,
+        203.15
+      ]
+    },
+    {
+      "level": 3,
+      "window": [
+        199.054,
+        376.59999999999997,
+        494.892,
+        419.40000000000003
+      ],
+      "hub": [
+        833.091,
+        559.9,
+        253.81799999999998,
+        215.1
+      ]
+    },
+    {
+      "level": 4,
+      "window": [
+        185.30700000000002,
+        353.3,
+        522.386,
+        442.7
+      ],
+      "hub": [
+        826.0405000000001,
+        547.95,
+        267.919,
+        227.04999999999998
+      ]
+    },
+    {
+      "level": 5,
+      "window": [
+        171.56,
+        330,
+        549.88,
+        466
+      ],
+      "hub": [
+        818.99,
+        536,
+        282.02,
+        239
+      ]
+    }
+  ],
+  "profile": {
+    "hubBase": [
+      960,
+      775
+    ],
+    "windowBase": [
+      446.5,
+      796
+    ],
+    "pivot": [
+      0.5,
+      0
+    ],
+    "widthFactor": 1.18,
+    "frameScale": [
+      0.7,
+      0.78,
+      0.85,
+      0.9,
+      0.95,
+      1
+    ]
+  },
+  "views": {
+    "level3": {
+      "layers": [
+        {
+          "group": "base",
+          "id": "window/tavern",
+          "rect": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "fit": "none"
+        },
+        {
+          "group": "base",
+          "id": "veil/window",
+          "rect": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "fit": "none"
+        },
+        {
+          "group": "frame",
+          "id": "window/timber-shadow",
+          "rect": [
+            51,
+            154,
+            1818,
+            886
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/timber-rim",
+          "rect": [
+            51,
+            154,
+            1818,
+            886
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/timber-fill",
+          "rect": [
+            51,
+            154,
+            1818,
+            886
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/timber-inlay",
+          "rect": [
+            51,
+            154,
+            1818,
+            886
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/lining-shadow",
+          "rect": [
+            75,
+            176,
+            1770,
+            840
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/lining-rim",
+          "rect": [
+            75,
+            176,
+            1770,
+            840
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/lining-fill",
+          "rect": [
+            75,
+            176,
+            1770,
+            840
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/lining-inlay",
+          "rect": [
+            75,
+            176,
+            1770,
+            840
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/hatch",
+          "rect": [
+            108,
+            186,
+            1704,
+            815
+          ]
+        },
+        {
+          "group": "arch",
+          "id": "view/back",
+          "rect": [
+            101,
+            201,
+            691,
+            785
+          ]
+        },
+        {
+          "group": "arch",
+          "id": "view/rim",
+          "rect": [
+            101,
+            201,
+            691,
+            785
+          ]
+        },
+        {
+          "group": "arch",
+          "id": "view/wood",
+          "rect": [
+            101,
+            201,
+            691,
+            785
+          ]
+        },
+        {
+          "group": "arch",
+          "id": "view/sky",
+          "rect": [
+            101,
+            201,
+            691,
+            785
+          ]
+        },
+        {
+          "group": "arch",
+          "id": "view/dusk",
+          "rect": [
+            101,
+            201,
+            691,
+            785
+          ]
+        },
+        {
+          "group": "arch",
+          "id": "view/stars",
+          "rect": [
+            101,
+            201,
+            691,
+            785
+          ]
+        },
+        {
+          "group": "temple",
+          "id": "fx/ground",
+          "rect": [
+            199.054,
+            740.8018,
+            494.892,
+            86.3964
+          ]
+        },
+        {
+          "group": "temple",
+          "id": "stages/3",
+          "rect": [
+            199.054,
+            376.59999999999997,
+            494.892,
+            419.40000000000003
+          ],
+          "fit": "xMidYMax meet",
+          "shadow": "heavy",
+          "pivot": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "group": "arch",
+          "id": "view/mist",
+          "rect": [
+            101,
+            201,
+            691,
+            785
+          ]
+        },
+        {
+          "group": "arch",
+          "id": "view/edge",
+          "rect": [
+            101,
+            201,
+            691,
+            785
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "view/label-shadow",
+          "rect": [
+            264.5,
+            237,
+            363,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "view/label-rim",
+          "rect": [
+            264.5,
+            237,
+            363,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "view/label-fill",
+          "rect": [
+            264.5,
+            237,
+            363,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "view/label-inlay",
+          "rect": [
+            264.5,
+            237,
+            363,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "sample": "Уровень 3 из 5",
+          "center": [
+            446,
+            276
+          ],
+          "size": 33,
+          "color": "#fff7de",
+          "stroke": "#21101a",
+          "sw": 4
+        },
+        {
+          "group": "levels",
+          "id": "stone/base",
+          "rect": [
+            228,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/open-rim",
+          "rect": [
+            228,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/open-face",
+          "rect": [
+            228,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "sample": "I",
+          "center": [
+            270,
+            851
+          ],
+          "size": 23,
+          "color": "#512407",
+          "font": "numeral"
+        },
+        {
+          "group": "levels",
+          "id": "stone/glint",
+          "rect": [
+            251,
+            825,
+            18,
+            18
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/base",
+          "rect": [
+            316,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/open-rim",
+          "rect": [
+            316,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/open-face",
+          "rect": [
+            316,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "sample": "II",
+          "center": [
+            358,
+            851
+          ],
+          "size": 23,
+          "color": "#512407",
+          "font": "numeral"
+        },
+        {
+          "group": "levels",
+          "id": "stone/glint",
+          "rect": [
+            339,
+            825,
+            18,
+            18
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/base",
+          "rect": [
+            404,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/open-rim",
+          "rect": [
+            404,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/open-face",
+          "rect": [
+            404,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "sample": "III",
+          "center": [
+            446,
+            851
+          ],
+          "size": 23,
+          "color": "#512407",
+          "font": "numeral"
+        },
+        {
+          "group": "levels",
+          "id": "stone/glint",
+          "rect": [
+            427,
+            825,
+            18,
+            18
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/base",
+          "rect": [
+            492,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/closed-rim",
+          "rect": [
+            492,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/closed-face",
+          "rect": [
+            492,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "mark/lock",
+          "rect": [
+            513,
+            826,
+            42,
+            50
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/base",
+          "rect": [
+            580,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/closed-rim",
+          "rect": [
+            580,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "stone/closed-face",
+          "rect": [
+            580,
+            809,
+            84,
+            84
+          ]
+        },
+        {
+          "group": "levels",
+          "id": "mark/lock",
+          "rect": [
+            601,
+            826,
+            42,
+            50
+          ]
+        },
+        {
+          "group": "levels",
+          "sample": "Дары храма остаются с тобой навсегда.",
+          "center": [
+            446,
+            921
+          ],
+          "size": 26,
+          "color": "#ffecb6",
+          "stroke": "#20121b",
+          "sw": 4
+        },
+        {
+          "group": "frame",
+          "id": "window/rail",
+          "rect": [
+            797,
+            222,
+            3,
+            736
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rivet",
+          "rect": [
+            788,
+            215,
+            22,
+            22
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rivet",
+          "rect": [
+            788,
+            397,
+            22,
+            22
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rivet",
+          "rect": [
+            788,
+            579,
+            22,
+            22
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rivet",
+          "rect": [
+            788,
+            761,
+            22,
+            22
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rivet",
+          "rect": [
+            788,
+            943,
+            22,
+            22
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rail",
+          "rect": [
+            1805,
+            222,
+            3,
+            736
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rivet",
+          "rect": [
+            1796,
+            215,
+            22,
+            22
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rivet",
+          "rect": [
+            1796,
+            397,
+            22,
+            22
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rivet",
+          "rect": [
+            1796,
+            579,
+            22,
+            22
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rivet",
+          "rect": [
+            1796,
+            761,
+            22,
+            22
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/rivet",
+          "rect": [
+            1796,
+            943,
+            22,
+            22
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-shadow",
+          "rect": [
+            815,
+            202,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-rim",
+          "rect": [
+            815,
+            202,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-fill",
+          "rect": [
+            815,
+            202,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-inlay",
+          "rect": [
+            815,
+            202,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "sample": "Щедрая награда",
+          "center": [
+            969,
+            241.5
+          ],
+          "size": 34,
+          "color": "#a1f2c9",
+          "anchor": "start"
+        },
+        {
+          "group": "rows",
+          "sample": "В каждой раздаче наград",
+          "center": [
+            969,
+            280.5
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "rows",
+          "sample": "на одну карту больше.",
+          "center": [
+            969,
+            312.5
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "status",
+          "id": "mark/check",
+          "rect": [
+            1613,
+            235.5,
+            50,
+            50
+          ]
+        },
+        {
+          "group": "status",
+          "sample": "Получено",
+          "center": [
+            1638,
+            302.5
+          ],
+          "size": 26,
+          "color": "#a0f7be"
+        },
+        {
+          "group": "icons",
+          "id": "mark/base",
+          "rect": [
+            835,
+            219.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "mark/owned",
+          "rect": [
+            835,
+            219.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "mark/edge",
+          "rect": [
+            835,
+            219.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "gift/1",
+          "rect": [
+            850,
+            235,
+            86,
+            85
+          ],
+          "shadow": "small"
+        },
+        {
+          "group": "icons",
+          "id": "mark/number",
+          "rect": [
+            832,
+            285.5,
+            52,
+            52
+          ]
+        },
+        {
+          "group": "icons",
+          "sample": 1,
+          "center": [
+            858,
+            311.5
+          ],
+          "size": 23,
+          "color": "#ffec9b"
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-shadow",
+          "rect": [
+            815,
+            353,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-rim",
+          "rect": [
+            815,
+            353,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-fill",
+          "rect": [
+            815,
+            353,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-inlay",
+          "rect": [
+            815,
+            353,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "sample": "Новый выбор",
+          "center": [
+            969,
+            392.5
+          ],
+          "size": 34,
+          "color": "#a1f2c9",
+          "anchor": "start"
+        },
+        {
+          "group": "rows",
+          "sample": "Раз за вылазку можно перебросить",
+          "center": [
+            969,
+            431.5
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "rows",
+          "sample": "весь набор случайных карт.",
+          "center": [
+            969,
+            463.5
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "status",
+          "id": "mark/check",
+          "rect": [
+            1613,
+            386.5,
+            50,
+            50
+          ]
+        },
+        {
+          "group": "status",
+          "sample": "Получено",
+          "center": [
+            1638,
+            453.5
+          ],
+          "size": 26,
+          "color": "#a0f7be"
+        },
+        {
+          "group": "icons",
+          "id": "mark/base",
+          "rect": [
+            835,
+            370.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "mark/owned",
+          "rect": [
+            835,
+            370.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "mark/edge",
+          "rect": [
+            835,
+            370.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "gift/2",
+          "rect": [
+            850,
+            386,
+            86,
+            85
+          ],
+          "shadow": "small"
+        },
+        {
+          "group": "icons",
+          "id": "mark/number",
+          "rect": [
+            832,
+            436.5,
+            52,
+            52
+          ]
+        },
+        {
+          "group": "icons",
+          "sample": 2,
+          "center": [
+            858,
+            462.5
+          ],
+          "size": 23,
+          "color": "#ffec9b"
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-tall-shadow",
+          "rect": [
+            815,
+            504,
+            968,
+            178
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-tall-rim",
+          "rect": [
+            815,
+            504,
+            968,
+            178
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-tall-fill",
+          "rect": [
+            815,
+            504,
+            968,
+            178
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/owned-tall-inlay",
+          "rect": [
+            815,
+            504,
+            968,
+            178
+          ]
+        },
+        {
+          "group": "rows",
+          "sample": "Обман смерти",
+          "center": [
+            969,
+            542
+          ],
+          "size": 34,
+          "color": "#a1f2c9",
+          "anchor": "start"
+        },
+        {
+          "group": "rows",
+          "sample": "Открывает талант «Обман смерти».",
+          "center": [
+            969,
+            580
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "rows",
+          "sample": "Он спасает тебя от гибели.",
+          "center": [
+            969,
+            610
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "rows",
+          "sample": "Ищи его среди наград.",
+          "center": [
+            969,
+            640
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "status",
+          "id": "mark/check",
+          "rect": [
+            1613,
+            549,
+            50,
+            50
+          ]
+        },
+        {
+          "group": "status",
+          "sample": "Получено",
+          "center": [
+            1638,
+            616
+          ],
+          "size": 26,
+          "color": "#a0f7be"
+        },
+        {
+          "group": "icons",
+          "id": "mark/base",
+          "rect": [
+            835,
+            533,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "mark/owned",
+          "rect": [
+            835,
+            533,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "mark/edge",
+          "rect": [
+            835,
+            533,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "gift/3",
+          "rect": [
+            850,
+            548.5,
+            86,
+            85
+          ],
+          "shadow": "small"
+        },
+        {
+          "group": "icons",
+          "id": "mark/number",
+          "rect": [
+            832,
+            599,
+            52,
+            52
+          ]
+        },
+        {
+          "group": "icons",
+          "sample": 3,
+          "center": [
+            858,
+            625
+          ],
+          "size": 23,
+          "color": "#ffec9b"
+        },
+        {
+          "group": "icons",
+          "id": "mark/info",
+          "rect": [
+            910,
+            537,
+            40,
+            40
+          ]
+        },
+        {
+          "group": "icons",
+          "sample": "?",
+          "center": [
+            930,
+            557
+          ],
+          "size": 23,
+          "color": "#fff1c1"
+        },
+        {
+          "group": "rows",
+          "id": "row/next-shadow",
+          "rect": [
+            815,
+            678,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/next-rim",
+          "rect": [
+            815,
+            678,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/next-fill",
+          "rect": [
+            815,
+            678,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/next-inlay",
+          "rect": [
+            815,
+            678,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/stripes",
+          "rect": [
+            831,
+            694,
+            936,
+            119
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "mark/glint",
+          "rect": [
+            822,
+            674,
+            36,
+            36
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "mark/glint",
+          "rect": [
+            1746.6,
+            794.6,
+            28.799999999999997,
+            28.799999999999997
+          ]
+        },
+        {
+          "group": "rows",
+          "sample": "Гнев Тора",
+          "center": [
+            969,
+            717.5
+          ],
+          "size": 34,
+          "color": "#ffeb8b",
+          "anchor": "start"
+        },
+        {
+          "group": "rows",
+          "sample": "В каждой вылазке можешь трижды",
+          "center": [
+            969,
+            756.5
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "rows",
+          "sample": "ударить врага молнией.",
+          "center": [
+            969,
+            788.5
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "status",
+          "id": "header/coin",
+          "rect": [
+            1517,
+            698.5,
+            44,
+            44
+          ]
+        },
+        {
+          "group": "status",
+          "sample": "2 400",
+          "center": [
+            1564,
+            720.5
+          ],
+          "size": 29,
+          "color": "#fff6dc",
+          "anchor": "start"
+        },
+        {
+          "group": "status",
+          "id": "header/gem",
+          "rect": [
+            1667,
+            699.5,
+            39,
+            42
+          ]
+        },
+        {
+          "group": "status",
+          "sample": 7,
+          "center": [
+            1709,
+            720.5
+          ],
+          "size": 29,
+          "color": "#fff6dc",
+          "anchor": "start"
+        },
+        {
+          "group": "status",
+          "id": "button/raise-shadow",
+          "rect": [
+            1516,
+            743.5,
+            244,
+            73
+          ]
+        },
+        {
+          "group": "status",
+          "id": "button/raise-rim",
+          "rect": [
+            1516,
+            743.5,
+            244,
+            73
+          ]
+        },
+        {
+          "group": "status",
+          "id": "button/raise-fill",
+          "rect": [
+            1516,
+            743.5,
+            244,
+            73
+          ]
+        },
+        {
+          "group": "status",
+          "id": "button/raise-inlay",
+          "rect": [
+            1516,
+            743.5,
+            244,
+            73
+          ]
+        },
+        {
+          "group": "status",
+          "id": "button/raise-sheen",
+          "rect": [
+            1522,
+            749.5,
+            232,
+            57
+          ]
+        },
+        {
+          "group": "status",
+          "id": "mark/glint",
+          "rect": [
+            1715.6,
+            747.1,
+            28.799999999999997,
+            28.799999999999997
+          ]
+        },
+        {
+          "group": "status",
+          "sample": "Улучшить",
+          "center": [
+            1638,
+            776
+          ],
+          "size": 30,
+          "color": "#441804"
+        },
+        {
+          "group": "icons",
+          "id": "mark/base",
+          "rect": [
+            835,
+            695.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "mark/next",
+          "rect": [
+            835,
+            695.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "mark/edge",
+          "rect": [
+            835,
+            695.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "gift/4",
+          "rect": [
+            850,
+            711,
+            86,
+            85
+          ],
+          "shadow": "small"
+        },
+        {
+          "group": "icons",
+          "id": "mark/number",
+          "rect": [
+            832,
+            761.5,
+            52,
+            52
+          ]
+        },
+        {
+          "group": "icons",
+          "sample": 4,
+          "center": [
+            858,
+            787.5
+          ],
+          "size": 23,
+          "color": "#ffec9b"
+        },
+        {
+          "group": "rows",
+          "id": "row/locked-shadow",
+          "rect": [
+            815,
+            829,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/locked-rim",
+          "rect": [
+            815,
+            829,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/locked-fill",
+          "rect": [
+            815,
+            829,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "id": "row/locked-inlay",
+          "rect": [
+            815,
+            829,
+            968,
+            155
+          ]
+        },
+        {
+          "group": "rows",
+          "sample": "Мощь храма",
+          "center": [
+            969,
+            868.5
+          ],
+          "size": 34,
+          "color": "#ffe19d",
+          "anchor": "start"
+        },
+        {
+          "group": "rows",
+          "sample": "Усиливает все предыдущие",
+          "center": [
+            969,
+            907.5
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "rows",
+          "sample": "дары храма.",
+          "center": [
+            969,
+            939.5
+          ],
+          "size": 26,
+          "color": "#fff4df",
+          "anchor": "start",
+          "font": "body"
+        },
+        {
+          "group": "status",
+          "id": "mark/lock",
+          "rect": [
+            1617,
+            849.5,
+            42,
+            50
+          ]
+        },
+        {
+          "group": "status",
+          "id": "header/coin",
+          "rect": [
+            1517,
+            905.5,
+            44,
+            44
+          ]
+        },
+        {
+          "group": "status",
+          "sample": "4 000",
+          "center": [
+            1564,
+            927.5
+          ],
+          "size": 30,
+          "color": "#eee1c6",
+          "anchor": "start"
+        },
+        {
+          "group": "status",
+          "id": "header/gem",
+          "rect": [
+            1667,
+            906.5,
+            39,
+            42
+          ]
+        },
+        {
+          "group": "status",
+          "sample": 12,
+          "center": [
+            1709,
+            927.5
+          ],
+          "size": 30,
+          "color": "#eee1c6",
+          "anchor": "start"
+        },
+        {
+          "group": "icons",
+          "id": "mark/base",
+          "rect": [
+            835,
+            846.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "mark/locked",
+          "rect": [
+            835,
+            846.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "mark/edge",
+          "rect": [
+            835,
+            846.5,
+            116,
+            116
+          ]
+        },
+        {
+          "group": "icons",
+          "id": "gift/5",
+          "rect": [
+            850,
+            862,
+            86,
+            85
+          ],
+          "shadow": "small"
+        },
+        {
+          "group": "icons",
+          "id": "mark/number",
+          "rect": [
+            832,
+            912.5,
+            52,
+            52
+          ]
+        },
+        {
+          "group": "icons",
+          "sample": 5,
+          "center": [
+            858,
+            938.5
+          ],
+          "size": 23,
+          "color": "#ffec9b"
+        },
+        {
+          "group": "frame",
+          "id": "window/bolt",
+          "rect": [
+            90,
+            192,
+            30,
+            30
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/bolt",
+          "rect": [
+            90,
+            964,
+            30,
+            30
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/bolt",
+          "rect": [
+            1800,
+            192,
+            30,
+            30
+          ]
+        },
+        {
+          "group": "frame",
+          "id": "window/bolt",
+          "rect": [
+            1800,
+            964,
+            30,
+            30
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/tail",
+          "rect": [
+            1241,
+            43,
+            200,
+            112
+          ],
+          "mirror": false
+        },
+        {
+          "group": "heading",
+          "id": "header/fold",
+          "rect": [
+            1241,
+            43,
+            200,
+            112
+          ],
+          "mirror": false
+        },
+        {
+          "group": "heading",
+          "id": "header/tail",
+          "rect": [
+            479,
+            43,
+            200,
+            112
+          ],
+          "mirror": true
+        },
+        {
+          "group": "heading",
+          "id": "header/fold",
+          "rect": [
+            479,
+            43,
+            200,
+            112
+          ],
+          "mirror": true
+        },
+        {
+          "group": "heading",
+          "id": "header/banner-shadow",
+          "rect": [
+            609,
+            22,
+            702,
+            133
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/banner-rim",
+          "rect": [
+            609,
+            22,
+            702,
+            133
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/banner-fill",
+          "rect": [
+            609,
+            22,
+            702,
+            133
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/banner-inlay",
+          "rect": [
+            609,
+            22,
+            702,
+            133
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/stripes",
+          "rect": [
+            627,
+            41,
+            666,
+            90
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/disc",
+          "rect": [
+            553,
+            14,
+            138,
+            138
+          ],
+          "shadow": "heavy"
+        },
+        {
+          "group": "heading",
+          "id": "mark/glint",
+          "rect": [
+            569.6,
+            18.6,
+            28.799999999999997,
+            28.799999999999997
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/disc",
+          "rect": [
+            1229,
+            14,
+            138,
+            138
+          ],
+          "shadow": "heavy"
+        },
+        {
+          "group": "heading",
+          "id": "mark/glint",
+          "rect": [
+            1245.6,
+            18.6,
+            28.799999999999997,
+            28.799999999999997
+          ]
+        },
+        {
+          "group": "heading",
+          "sample": "Храм викингов",
+          "center": [
+            960,
+            82
+          ],
+          "size": 55,
+          "color": "#fff6d8",
+          "stroke": "#1b0c1a",
+          "sw": 5
+        },
+        {
+          "group": "heading",
+          "id": "header/coins-shadow",
+          "rect": [
+            45,
+            41,
+            240,
+            99
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/coins-rim",
+          "rect": [
+            45,
+            41,
+            240,
+            99
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/coins-fill",
+          "rect": [
+            45,
+            41,
+            240,
+            99
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/coins-inlay",
+          "rect": [
+            45,
+            41,
+            240,
+            99
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/coin",
+          "rect": [
+            61,
+            55,
+            67,
+            67
+          ]
+        },
+        {
+          "group": "heading",
+          "sample": "8 100",
+          "center": [
+            198,
+            89
+          ],
+          "size": 38,
+          "color": "#ffdf78"
+        },
+        {
+          "group": "heading",
+          "id": "header/gems-shadow",
+          "rect": [
+            288,
+            41,
+            163,
+            99
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/gems-rim",
+          "rect": [
+            288,
+            41,
+            163,
+            99
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/gems-fill",
+          "rect": [
+            288,
+            41,
+            163,
+            99
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/gems-inlay",
+          "rect": [
+            288,
+            41,
+            163,
+            99
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/gem",
+          "rect": [
+            304,
+            55,
+            67,
+            67
+          ]
+        },
+        {
+          "group": "heading",
+          "sample": 26,
+          "center": [
+            402.5,
+            89
+          ],
+          "size": 38,
+          "color": "#98eeff"
+        },
+        {
+          "group": "heading",
+          "id": "header/close",
+          "rect": [
+            1751,
+            28,
+            114,
+            114
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "action": "preview-1",
+          "rect": [
+            227,
+            808,
+            86,
+            86
+          ]
+        },
+        {
+          "action": "preview-2",
+          "rect": [
+            315,
+            808,
+            86,
+            86
+          ]
+        },
+        {
+          "action": "preview-3",
+          "rect": [
+            403,
+            808,
+            86,
+            86
+          ]
+        },
+        {
+          "action": "gift-1",
+          "rect": [
+            821,
+            208,
+            956,
+            139
+          ]
+        },
+        {
+          "action": "gift-2",
+          "rect": [
+            821,
+            359,
+            956,
+            139
+          ]
+        },
+        {
+          "action": "gift-3",
+          "rect": [
+            821,
+            510,
+            956,
+            162
+          ]
+        },
+        {
+          "action": "talent-info",
+          "rect": [
+            833,
+            533,
+            121,
+            117
+          ]
+        },
+        {
+          "action": "gift-4",
+          "rect": [
+            821,
+            684,
+            956,
+            139
+          ]
+        },
+        {
+          "action": "gift-5",
+          "rect": [
+            821,
+            835,
+            956,
+            139
+          ]
+        },
+        {
+          "action": "close",
+          "rect": [
+            1751,
+            28,
+            114,
+            114
+          ]
+        }
+      ]
+    },
+    "level3LookingAt1": [
+      {
+        "group": "temple",
+        "id": "fx/ground",
+        "rect": [
+          232.0468,
+          746.56156,
+          428.9064,
+          74.87688
+        ]
+      },
+      {
+        "group": "temple",
+        "id": "stages/1",
+        "rect": [
+          232.0468,
+          432.52,
+          428.9064,
+          363.48
+        ],
+        "fit": "xMidYMax meet",
+        "shadow": "heavy",
+        "pivot": [
+          0.5,
+          0
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "view/label-shadow",
+        "rect": [
+          264.5,
+          237,
+          363,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "view/label-rim",
+        "rect": [
+          264.5,
+          237,
+          363,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "view/label-fill",
+        "rect": [
+          264.5,
+          237,
+          363,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "view/label-inlay",
+        "rect": [
+          264.5,
+          237,
+          363,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "sample": "Уровень 3 из 5",
+        "center": [
+          446,
+          276
+        ],
+        "size": 33,
+        "color": "#fff7de",
+        "stroke": "#21101a",
+        "sw": 4
+      },
+      {
+        "group": "levels",
+        "id": "stone/glow",
+        "rect": [
+          206,
+          787,
+          128,
+          128
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/focus",
+        "rect": [
+          226,
+          807,
+          88,
+          88
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/base",
+        "rect": [
+          228,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/open-rim",
+        "rect": [
+          228,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/open-face",
+        "rect": [
+          228,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "sample": "I",
+        "center": [
+          270,
+          851
+        ],
+        "size": 23,
+        "color": "#512407",
+        "font": "numeral"
+      },
+      {
+        "group": "levels",
+        "id": "stone/glint",
+        "rect": [
+          251,
+          825,
+          18,
+          18
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/base",
+        "rect": [
+          316,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/open-rim",
+        "rect": [
+          316,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/open-face",
+        "rect": [
+          316,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "sample": "II",
+        "center": [
+          358,
+          851
+        ],
+        "size": 23,
+        "color": "#512407",
+        "font": "numeral"
+      },
+      {
+        "group": "levels",
+        "id": "stone/glint",
+        "rect": [
+          339,
+          825,
+          18,
+          18
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/base",
+        "rect": [
+          404,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/open-rim",
+        "rect": [
+          404,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/open-face",
+        "rect": [
+          404,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "sample": "III",
+        "center": [
+          446,
+          851
+        ],
+        "size": 23,
+        "color": "#512407",
+        "font": "numeral"
+      },
+      {
+        "group": "levels",
+        "id": "stone/glint",
+        "rect": [
+          427,
+          825,
+          18,
+          18
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/base",
+        "rect": [
+          492,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/closed-rim",
+        "rect": [
+          492,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/closed-face",
+        "rect": [
+          492,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "mark/lock",
+        "rect": [
+          513,
+          826,
+          42,
+          50
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/base",
+        "rect": [
+          580,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/closed-rim",
+        "rect": [
+          580,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "stone/closed-face",
+        "rect": [
+          580,
+          809,
+          84,
+          84
+        ]
+      },
+      {
+        "group": "levels",
+        "id": "mark/lock",
+        "rect": [
+          601,
+          826,
+          42,
+          50
+        ]
+      },
+      {
+        "group": "levels",
+        "sample": "Облик храма I уровня",
+        "center": [
+          446,
+          921
+        ],
+        "size": 26,
+        "color": "#ffecb6",
+        "stroke": "#20121b",
+        "sw": 4
+      }
+    ],
+    "level3Hub": {
+      "layers": [
+        {
+          "group": "base",
+          "id": "reference/hub",
+          "rect": [
+            0,
+            0,
+            1920,
+            1080
+          ]
+        },
+        {
+          "group": "temple",
+          "id": "fx/ground",
+          "rect": [
+            833.091,
+            740.8447,
+            253.81799999999998,
+            44.310599999999994
+          ]
+        },
+        {
+          "group": "temple",
+          "id": "stages/3",
+          "rect": [
+            833.091,
+            559.9,
+            253.81799999999998,
+            215.1
+          ],
+          "fit": "xMidYMax meet",
+          "shadow": "heavy",
+          "pivot": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/till",
+          "rect": [
+            96,
+            39,
+            114,
+            52
+          ]
+        },
+        {
+          "group": "heading",
+          "id": "header/stones",
+          "rect": [
+            373,
+            41,
+            95,
+            50
+          ]
+        },
+        {
+          "group": "heading",
+          "sample": "8 100",
+          "center": [
+            153,
+            64
+          ],
+          "size": 32,
+          "color": "#ffdb68"
+        },
+        {
+          "group": "heading",
+          "sample": 26,
+          "center": [
+            421,
+            65
+          ],
+          "size": 40,
+          "color": "#8de6ff"
+        }
+      ],
+      "hits": [
+        {
+          "action": "open",
+          "rect": [
+            774,
+            775,
+            372,
+            66
+          ]
+        }
+      ]
+    },
+    "rank1": [
+      {
+        "group": "overlay",
+        "id": "hint/arrow",
+        "rect": [
+          949,
+          563,
+          44,
+          56
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "hint/frame-shadow",
+        "rect": [
+          972,
+          374,
+          772,
+          438
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "hint/frame-rim",
+        "rect": [
+          972,
+          374,
+          772,
+          438
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "hint/frame-fill",
+        "rect": [
+          972,
+          374,
+          772,
+          438
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "hint/frame-inlay",
+        "rect": [
+          972,
+          374,
+          772,
+          438
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "hint/head",
+        "rect": [
+          991,
+          393,
+          734,
+          115
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "gift/3",
+        "rect": [
+          1011,
+          400,
+          102,
+          102
+        ]
+      },
+      {
+        "group": "overlay",
+        "sample": "Обман смерти  ·  I",
+        "center": [
+          1130,
+          434
+        ],
+        "size": 37,
+        "color": "#fff4cd",
+        "anchor": "start"
+      },
+      {
+        "group": "overlay",
+        "sample": "Легендарный талант",
+        "center": [
+          1130,
+          476
+        ],
+        "size": 26,
+        "color": "#ffbb53",
+        "anchor": "start"
+      },
+      {
+        "group": "overlay",
+        "sample": "Вместо гибели у тебя останется",
+        "center": [
+          1021,
+          553
+        ],
+        "size": 31,
+        "color": "#fff0ce",
+        "anchor": "start",
+        "font": "body"
+      },
+      {
+        "group": "overlay",
+        "sample": "одно красное сердце.",
+        "center": [
+          1021,
+          594
+        ],
+        "size": 32,
+        "color": "#ff987d",
+        "anchor": "start"
+      },
+      {
+        "group": "overlay",
+        "sample": "До начала твоего следующего хода",
+        "center": [
+          1021,
+          648
+        ],
+        "size": 30,
+        "color": "#fff0ce",
+        "anchor": "start",
+        "font": "body"
+      },
+      {
+        "group": "overlay",
+        "sample": "ты защищён от урона.",
+        "center": [
+          1021,
+          687
+        ],
+        "size": 30,
+        "color": "#fff0ce",
+        "anchor": "start",
+        "font": "body"
+      },
+      {
+        "group": "overlay",
+        "id": "hint/rule",
+        "rect": [
+          1016,
+          722,
+          668,
+          2
+        ]
+      },
+      {
+        "group": "overlay",
+        "sample": "Перезарядка — 5 этажей",
+        "center": [
+          1358,
+          756
+        ],
+        "size": 31,
+        "color": "#ffda79"
+      }
+    ],
+    "message": [
+      {
+        "group": "overlay",
+        "id": "dialog/message-shadow",
+        "rect": [
+          519,
+          464,
+          882,
+          141
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "dialog/message-rim",
+        "rect": [
+          519,
+          464,
+          882,
+          141
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "dialog/message-fill",
+        "rect": [
+          519,
+          464,
+          882,
+          141
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "dialog/message-inlay",
+        "rect": [
+          519,
+          464,
+          882,
+          141
+        ]
+      },
+      {
+        "group": "overlay",
+        "sample": "Этот дар уже действует.",
+        "center": [
+          960,
+          531
+        ],
+        "size": 35,
+        "color": "#fff3d4"
+      }
+    ],
+    "confirm4": [
+      {
+        "group": "overlay",
+        "id": "veil/confirm",
+        "rect": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "fit": "none"
+      },
+      {
+        "group": "overlay",
+        "id": "dialog/purchase-shadow",
+        "rect": [
+          430,
+          251,
+          1060,
+          572
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "dialog/purchase-rim",
+        "rect": [
+          430,
+          251,
+          1060,
+          572
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "dialog/purchase-fill",
+        "rect": [
+          430,
+          251,
+          1060,
+          572
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "dialog/purchase-inlay",
+        "rect": [
+          430,
+          251,
+          1060,
+          572
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "gift/4",
+        "rect": [
+          875,
+          173,
+          170,
+          170
+        ],
+        "shadow": "heavy"
+      },
+      {
+        "group": "overlay",
+        "sample": "Улучшить храм до уровня 4?",
+        "center": [
+          960,
+          393
+        ],
+        "size": 47,
+        "color": "#fff3d4"
+      },
+      {
+        "group": "overlay",
+        "sample": "Гнев Тора",
+        "center": [
+          960,
+          470
+        ],
+        "size": 36,
+        "color": "#ffcf68"
+      },
+      {
+        "group": "overlay",
+        "sample": "В каждой вылазке можешь трижды",
+        "center": [
+          960,
+          513
+        ],
+        "size": 25,
+        "color": "#fff1d2",
+        "font": "body"
+      },
+      {
+        "group": "overlay",
+        "sample": "ударить врага молнией.",
+        "center": [
+          960,
+          542
+        ],
+        "size": 25,
+        "color": "#fff1d2",
+        "font": "body"
+      },
+      {
+        "group": "overlay",
+        "id": "header/coin",
+        "rect": [
+          839,
+          601,
+          44,
+          44
+        ]
+      },
+      {
+        "group": "overlay",
+        "sample": "2 400",
+        "center": [
+          886,
+          623
+        ],
+        "size": 37,
+        "color": "#ffdf86",
+        "anchor": "start"
+      },
+      {
+        "group": "overlay",
+        "id": "header/gem",
+        "rect": [
+          989,
+          602,
+          39,
+          42
+        ]
+      },
+      {
+        "group": "overlay",
+        "sample": 7,
+        "center": [
+          1031,
+          623
+        ],
+        "size": 37,
+        "color": "#ffdf86",
+        "anchor": "start"
+      },
+      {
+        "group": "overlay",
+        "id": "button/buy-shadow",
+        "rect": [
+          557,
+          672,
+          391,
+          112
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "button/buy-rim",
+        "rect": [
+          557,
+          672,
+          391,
+          112
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "button/buy-fill",
+        "rect": [
+          557,
+          672,
+          391,
+          112
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "button/buy-inlay",
+        "rect": [
+          557,
+          672,
+          391,
+          112
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "button/buy-sheen",
+        "rect": [
+          563,
+          678,
+          379,
+          96
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "mark/glint",
+        "rect": [
+          903.6,
+          675.6,
+          28.799999999999997,
+          28.799999999999997
+        ]
+      },
+      {
+        "group": "overlay",
+        "sample": "Улучшить",
+        "center": [
+          752.5,
+          724
+        ],
+        "size": 37,
+        "color": "#441804"
+      },
+      {
+        "group": "overlay",
+        "id": "button/cancel-shadow",
+        "rect": [
+          971,
+          672,
+          391,
+          112
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "button/cancel-rim",
+        "rect": [
+          971,
+          672,
+          391,
+          112
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "button/cancel-fill",
+        "rect": [
+          971,
+          672,
+          391,
+          112
+        ]
+      },
+      {
+        "group": "overlay",
+        "id": "button/cancel-inlay",
+        "rect": [
+          971,
+          672,
+          391,
+          112
+        ]
+      },
+      {
+        "group": "overlay",
+        "sample": "Отмена",
+        "center": [
+          1166.5,
+          724
+        ],
+        "size": 37,
+        "color": "#fff3d4"
+      }
+    ],
+    "confirmHits": [
+      {
+        "action": "buy",
+        "rect": [
+          563,
+          678,
+          379,
+          96
+        ]
+      },
+      {
+        "action": "cancel",
+        "rect": [
+          977,
+          678,
+          379,
+          96
+        ]
+      }
+    ],
+    "lockedTall": [
+      {
+        "group": "rows",
+        "id": "row/locked-tall-shadow",
+        "rect": [
+          815,
+          504,
+          968,
+          178
+        ]
+      },
+      {
+        "group": "rows",
+        "id": "row/locked-tall-rim",
+        "rect": [
+          815,
+          504,
+          968,
+          178
+        ]
+      },
+      {
+        "group": "rows",
+        "id": "row/locked-tall-fill",
+        "rect": [
+          815,
+          504,
+          968,
+          178
+        ]
+      },
+      {
+        "group": "rows",
+        "id": "row/locked-tall-inlay",
+        "rect": [
+          815,
+          504,
+          968,
+          178
+        ]
+      }
+    ],
+    "availableTall": [
+      {
+        "group": "rows",
+        "id": "row/next-tall-shadow",
+        "rect": [
+          815,
+          504,
+          968,
+          178
+        ]
+      },
+      {
+        "group": "rows",
+        "id": "row/next-tall-rim",
+        "rect": [
+          815,
+          504,
+          968,
+          178
+        ]
+      },
+      {
+        "group": "rows",
+        "id": "row/next-tall-fill",
+        "rect": [
+          815,
+          504,
+          968,
+          178
+        ]
+      },
+      {
+        "group": "rows",
+        "id": "row/next-tall-inlay",
+        "rect": [
+          815,
+          504,
+          968,
+          178
+        ]
+      }
+    ]
+  },
+  "shadows": {
+    "heavy": {
+      "dx": 0,
+      "dy": 6,
+      "blur": 3,
+      "color": "#170808",
+      "alpha": 0.82
+    },
+    "small": {
+      "dx": 0,
+      "dy": 3,
+      "blur": 2.5,
+      "color": "#05040f",
+      "alpha": 0.9
+    }
+  },
+  "fonts": {
+    "normal": "Nunito 900",
+    "body": "Segoe UI 650 (mock only)",
+    "numeral": "Georgia bold (mock only)"
+  },
+  "input": {
+    "stone": [
+      86,
+      86
+    ],
+    "hover": 1.13,
+    "press": 0.93,
+    "help": 1.25,
+    "readOnlyPreview": true,
+    "reset": [
+      "leave",
+      "touchend",
+      "blur",
+      "cancel",
+      "Escape"
+    ],
+    "lockedPreview": false,
+    "swapMs": 0,
+    "toastMs": 1600
+  }
+}
