@@ -119,7 +119,7 @@ public class AchievementUIItem : MonoBehaviour
         "FieldHorn" => FieldArt.Horn,
         "FieldForge" => FieldArt.Forge,
         "Stage20" or "Finall" => BossEmblem(),
-        "Kill10Range" => SagaArt.Item(4),
+        "Kill10Range" => SagaArt.Action(2),
         "HubGold" => HubArt.Coin,
         "Kill25Archers" => BootStrap.GameInfoManager.HasEncountered(EnemyType.archer) ? SagaArt.Actor(3) : SagaArt.Item(4),
         "Kill50Range" => SagaArt.Item(4),

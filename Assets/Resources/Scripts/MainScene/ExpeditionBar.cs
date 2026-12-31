@@ -280,16 +280,23 @@ public sealed class ExpeditionBar : MonoBehaviour
             (DataBook.Format("Loot.Runes", $"Собрано рун — {runeCount}"), runeGold),
             (DataBook.Text("Loot.Record", "За новые рекорды"), income.Record),
             (DataBook.Text("Loot.Treasures", "Карта „Сокровища“"), income.Treasures),
-            (DataBook.Text("Loot.Other", "Из прежнего сохранения"), income.Other)
         };
+        int other = income.Other;
         if (income.Quests != null)
         {
             foreach (var quest in income.Quests)
             {
+                // Preserve previously earned currency without advertising a retired quest.
+                if (!AchievementsManager.Instance.IsVisibleQuest(quest.Id))
+                {
+                    other += quest.Amount;
+                    continue;
+                }
                 string name = DataBook.Text("ach." + quest.Id + ".description", DataBook.Text("Loot.Unknown", "Квест"));
                 rows.Add((DataBook.Format("Loot.Quest", $"За квест «{name}»"), quest.Amount));
             }
         }
+        if (other > 0) rows.Add((DataBook.Text("Loot.Other", "Из прежнего сохранения"), other));
         int gold = income.TotalGold(runeGold);
         offer &= !record.HubIntroduction && (gold > 0 || income.Gems > 0);
         var bar = SagaHud.Image(panel, "TotalGold", SagaArt.Plate(7));

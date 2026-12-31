@@ -111,7 +111,7 @@ namespace Viking.Tests
             yield return Ready();
             Assert.AreEqual(false, Read(foe, "IsAlife"));
             Assert.IsFalse(Enemies.Contains(foe));
-            Assert.AreEqual(gold + bounty * multiplier, ExpeditionValue("Gold"));
+            Assert.AreEqual(gold + bounty * multiplier * 80 / 100, ExpeditionValue("Gold"));
             Assert.AreEqual(1, Call(skills, "Remaining", Enum.Parse(GameType("Feat"), "Push")));
             Assert.IsNull(Read(RouteCell(3, 1), "EntityInside"));
             Assert.IsNull(Read(RouteCell(3, 2), "EntityInside"));

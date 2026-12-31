@@ -151,6 +151,9 @@ public class AchievementsManager : MonoBehaviour
         }
     }
 
+    internal bool IsVisibleQuest(string id) =>
+        achievements.Exists(item => item.id == id && !item.hiddenArchivement);
+
 #if UNITY_EDITOR
     internal IReadOnlyList<AchievementData> Catalog => achievements;
 

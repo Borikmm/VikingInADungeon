@@ -151,7 +151,7 @@ namespace Viking.Tests
             Assert.AreEqual(true, Read(panel, "HealUsed"));
             Assert.AreEqual(Read(Hero, "MaxHealth"), Read(Hero, "XP"));
             CollectionAssert.AreEqual(expected, Offers());
-            Assert.AreEqual(50, Read(Read(ExpeditionState(), "Income"), "Record"));
+            Assert.AreEqual(40, Read(Read(ExpeditionState(), "Income"), "Record"));
             Assert.AreEqual(gold, ExpeditionValue("Gold"));
             RewardButtons()[0].onClick.Invoke();
             yield return Until(() => (int)JourneyValue("CurrentFloor") == 26, "selected card descends");

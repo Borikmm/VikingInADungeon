@@ -294,7 +294,7 @@ namespace Viking.Tests
                 CheckForgeDescription(GameObject.Find("WearRules/Panel").transform);
                 var rules = TreeText("WearRules/Panel/Rules");
                 Assert.AreEqual(HubCopy("HubShop.WearRules"), rules);
-                foreach (string word in new[] { "100-м этаже", "101-й этаж", "перезапуск", "поражени", "припасы", "ломается" })
+                foreach (string word in new[] { "по 1 ед. прочности", "перезапуск", "поражени", "припасы", "ломается" })
                 {
                     StringAssert.Contains(word, rules);
                 }

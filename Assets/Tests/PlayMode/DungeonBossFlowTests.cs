@@ -222,7 +222,7 @@ namespace Viking.Tests
             yield return Snapshot("first-boss-victory");
             Assert.IsFalse(GameObject.Find("Hub"));
             int gold = (int)ExpeditionValue("Gold");
-            Assert.AreEqual(beforeVictory + 65 + 20 + 40, gold, "Boss, last heart and record");
+            Assert.AreEqual(beforeVictory + (65 + 20 + 40) * 80 / 100, gold, "Boss, last heart and record");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             Assert.AreEqual(gold, ExpeditionValue("Gold"));

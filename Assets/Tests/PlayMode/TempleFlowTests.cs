@@ -86,7 +86,7 @@ namespace Viking.Tests
         {
             yield return LoadAtHall(21);
             PrepareBuiltHub();
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 900 });
+            FundHub(900);
             var expedition = GameType("Expedition");
             foreach (var id in new[] { "axe1", "skin1", "bomb" })
             {

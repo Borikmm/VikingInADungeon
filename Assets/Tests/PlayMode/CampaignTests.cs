@@ -289,7 +289,9 @@ namespace Viking.Tests
             var list = GameObject.Find("Image/Scroll View").GetComponent<ScrollRect>();
             list.verticalNormalizedPosition = 0;
             yield return Snapshot("achievements-end");
-            Assert.IsNull(GameObject.Find("Image/Buttons/Archer"));
+            var buttons = GameObject.Find("Image/Buttons").transform;
+            Assert.IsFalse(buttons.Find("Archer").gameObject.activeInHierarchy);
+            Assert.AreEqual(2, buttons.Cast<Transform>().Count(button => button.gameObject.activeInHierarchy));
             foreach (var category in new[] { "Warrior", "Common" })
             {
                 Click("Image/Buttons/" + category);

@@ -420,7 +420,8 @@ namespace Viking.Tests
             Assert.AreNotEqual(Read(axe, "IsFinalDeath"), Read(crown, "IsFinalDeath"));
             yield return ReadDiscoveries();
             yield return Until(() => CanPress("VictoryNext"), "One campaign reward");
-            Assert.AreEqual(350, Read(Read(ExpeditionState(), "Income"), "Enemies"));
+            Assert.AreEqual(280, Read(Read(ExpeditionState(), "Income"), "Enemies"),
+                "The two parts grant a single Lord bounty at 80% of 350");
             Assert.AreEqual(101, JourneyValue("NextFloor"));
         }
     }

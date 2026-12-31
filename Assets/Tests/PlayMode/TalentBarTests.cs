@@ -275,7 +275,7 @@ namespace Viking.Tests
             var type = GameType("TalentLesson");
             var all = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(type));
             type.GetMethod("Collect", statics).Invoke(null, new object[] { all, null, true });
-            Assert.AreEqual(47, all.Count);
+            Assert.AreEqual(43, all.Count, "Four future Archer lessons stay hidden");
             foreach (var lesson in all)
             {
                 var line = (string)Call(lesson, "Example");
