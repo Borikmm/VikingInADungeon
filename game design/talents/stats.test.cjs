@@ -258,6 +258,21 @@ test('Метатель. Размах влияет только на бросок
   assert.deepEqual([s.extras.Split.power,s.extras.Chips.power,s.extras.Bounce.power,s.extras.ReturnHit.power], [2,3,3,1]);
   assert.deepEqual([s.speed,s.agility], [3,2]);
   assert.equal(s.warnings.length, 0);
+});
+
+test('Толкнуть расходует заряд на каждом ранге и оставляет герою ход', () => {
+  const preview = (Push, usedPush=0) => run({ranks:{Push},conditions:{usedPush}});
+  const detail = s => s.details.find(d=>d.name==='Толкнуть')?.value;
+  assert.equal(detail(preview(0)), undefined);
+  for (const [rank, damage, limit] of [[1,0,1],[2,1,1],[3,1,2],[4,1,2]]) {
+    const s = preview(rank);
+    assert.equal(s.push, damage);
+    assert.equal(s.situation.find(c=>c.id==='usedPush').max, limit);
+    assert.match(detail(s), /без расхода хода/);
+    assert.ok(detail(s).includes('Заряды ' + limit + ' → ' + (limit-1)));
+    assert.match(detail(preview(rank,limit)), /Заряды исчерпаны/);
+  }
+  assert.match(detail(preview(3,1)), /Заряды 1 → 0/);
   assert.equal(run({ranks:{Push:4},currentHp:1}).push, 1);
   assert.equal(run({ranks:{Push:4},bonuses:{heart:9},currentHp:9}).push, 4);
 });

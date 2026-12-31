@@ -4,16 +4,14 @@ using UnityEngine;
 public class MenuManager : MonoBehaviour
 {
     [SerializeField] PlayerClassSelectManager _classManager;
-#if UNITY_EDITOR
     private ArcherSeal _archerSeal;
-#endif
 
     internal static bool ReturnToHub;
     internal static bool ChooseHeroAfterDefeat;
 
     private void Start()
     {
-#if UNITY_EDITOR
+#if UNITY_EDITOR || VIKING_PLAYTEST
         DeveloperMode.EndVisit();
 #endif
         BindProfile();
@@ -52,13 +50,13 @@ public class MenuManager : MonoBehaviour
         _classManager.Init();
         _classManager.gameObject.SetActive(false);
         Campaign.PrepareHero();
-#if UNITY_EDITOR
         var buttons = _classManager.transform.parent.Find("Buttons");
-        if (HeroRoster.Archer)
+        if (!_archerSeal)
         {
-            if (!_archerSeal) _archerSeal = ArcherSeal.Create(buttons);
-            _archerSeal.Refresh();
+            _archerSeal = ArcherSeal.Create(buttons);
         }
+        _archerSeal.Refresh();
+#if UNITY_EDITOR || VIKING_PLAYTEST
         var marker = buttons.Find("TestProfile");
         if (!marker && DeveloperMode.Enabled)
         {

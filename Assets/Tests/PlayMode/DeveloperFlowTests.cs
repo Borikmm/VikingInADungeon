@@ -37,6 +37,18 @@ namespace Viking.Tests
             Assert.IsTrue(CanPress("DevStart"));
         }
 
+        private static void AssertVikingTreeRevealed()
+        {
+            var run = System.Activator.CreateInstance(GameType("Descent"), nonPublic: true);
+            var nodes = (IEnumerable)GameType("TalentTree").GetMethod("Build", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new[] { run, ExpeditionState() });
+            var expected = nodes.Cast<object>().Where(node => Read(node, "ParentId") != null)
+                .Select(node => (string)Read(node, "Id")).Distinct().ToArray();
+            CollectionAssert.AreEquivalent(expected, KnownTalents);
+            CollectionAssert.DoesNotContain(KnownTalents, "sniper");
+            CollectionAssert.DoesNotContain(KnownTalents, "scout");
+        }
+
         [UnityTest]
         public IEnumerator DeveloperProfileKeepsItsOwnProgressAcrossToggles()
         {
@@ -85,7 +97,7 @@ namespace Viking.Tests
             Assert.AreEqual(10000, DeveloperGold);
             Assert.AreEqual(30, TeamValue("Stones"));
             CollectionAssert.AreEqual(new[] { 1, 1, 1 }, (int[])Read(ExpeditionState(), "Levels"));
-            Assert.AreEqual(79, KnownTalents.Count);
+            AssertVikingTreeRevealed();
             yield return Snapshot("dev-late");
 
             string developer = CurrentSaveDirectory;
@@ -107,7 +119,7 @@ namespace Viking.Tests
             yield return null;
             Assert.AreEqual(developer, CurrentSaveDirectory);
             Assert.AreEqual(10000, DeveloperGold);
-            Assert.AreEqual(79, KnownTalents.Count);
+            AssertVikingTreeRevealed();
             Assert.IsTrue((bool)Call(progress, "CheckAchievement", "Stage4"));
             Assert.IsFalse((bool)Call(progress, "CheckReward", "PlayerArcher"));
             PressVisibleButton("DeveloperClose");
@@ -127,12 +139,10 @@ namespace Viking.Tests
             PressVisibleButton("DevPlus1");
             yield return null;
             Assert.IsTrue(CanPress("DevPathGuardian"));
-            PressVisibleButton("DevPathArcher");
-            yield return null;
-            Assert.IsNull(GameObject.Find("DevPathGuardian"));
-            Assert.IsTrue(CanPress("DevPathSniper"));
-            PressVisibleButton("DevPathViking");
-            yield return null;
+            Assert.IsFalse(CanPress("DevPathArcher"));
+            Assert.IsFalse(CanPress("DevPathSniper"));
+            Assert.IsFalse(CanPress("DevPathScout"));
+            Assert.IsTrue(CanPress("DevPathViking"));
             PressVisibleButton("DevFloor20");
             yield return null;
             PressVisibleButton("DevPlus10");

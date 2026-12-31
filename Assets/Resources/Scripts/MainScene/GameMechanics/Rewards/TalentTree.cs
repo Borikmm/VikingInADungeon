@@ -118,13 +118,13 @@ public static class TalentTree
         return nodes;
     }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || VIKING_PLAYTEST
     // Для демонстрации в тестовом профиле. Уровни, боевые параметры и герой не меняются.
     internal static void RevealAll()
     {
         var history = BootStrap.GameInfoManager.Pack.Journey;
         bool changed = Reveal(history, new Descent());
-        changed |= Reveal(history, new Descent { Archer = true });
+        if (HeroRoster.Archer) changed |= Reveal(history, new Descent { Archer = true });
         Expedition.Save(changed);
     }
 #endif

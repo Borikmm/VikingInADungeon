@@ -92,6 +92,62 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator PushKillDoesNotAdvanceTheSurvivingEnemy()
+        {
+            yield return OpenRouteBoard();
+            var other = (Component)Enemies[0];
+            PutWarrior(other, 5);
+            var target = SpawnWarrior(3, 1);
+            var skills = Train("Push", 2);
+            Call(Hero, "RefreshStatus");
+            yield return null;
+            PressVisibleButton("Push");
+            Tap(Cell(target));
+            yield return Ready();
+            Assert.IsFalse(Enemies.Contains(target));
+            Assert.AreSame(RouteCell(3, 5), Cell(other));
+            Assert.AreEqual(0, Call(skills, "Remaining", Enum.Parse(GameType("Feat"), "Push")));
+            Assert.IsTrue((bool)Read(Hero, "CanAction"));
+        }
+
+        [UnityTest]
+        public IEnumerator PushPreservesTheTurnAndSavesTheNewPositionAndCharge()
+        {
+            yield return OpenRouteBoard();
+            var foe = (Component)Enemies[0];
+            PutWarrior(foe, 1);
+            foe.GetType().GetField("_xp", Members).SetValue(foe, 20);
+            var push = Enum.Parse(GameType("Feat"), "Push");
+            var skills = Train("Push", 4);
+            var build = Read(Hero, "Build");
+            var speed = Read(Call(Hero, "CaptureTurn"), "SpeedRemaining");
+            Call(build, "Empower", 3, 10);
+            Call(Hero, "RefreshStatus");
+            yield return null;
+            PressVisibleButton("Push");
+            Tap(Cell(foe));
+            yield return Ready();
+            Assert.AreSame(RouteCell(3, 3), Cell(foe));
+            Assert.AreEqual(20 - Math.Max(1, (int)Read(Hero, "XP") / 2), Read(foe, "XP"));
+            Assert.AreEqual(1, Call(skills, "Remaining", push));
+            Assert.AreEqual(3, Read(build, "EmpoweredTurns"));
+            Assert.AreEqual(speed, Read(Call(Hero, "CaptureTurn"), "SpeedRemaining"));
+            yield return ReopenTurn(true);
+            yield return Ready();
+            var loaded = Read(Hero, "Build");
+            Assert.AreSame(RouteCell(3, 3), Cell((Component)Enemies[0]));
+            Assert.AreEqual(1, Call(Read(loaded, "Skills"), "Remaining", push));
+            Assert.AreEqual(3, Read(loaded, "EmpoweredTurns"));
+            Assert.AreEqual(speed, Read(Call(Hero, "CaptureTurn"), "SpeedRemaining"));
+            Click("Step");
+            Tap(RouteCell(3, 1));
+            yield return Ready();
+            Assert.AreSame(RouteCell(3, 1), Cell(Hero));
+            Assert.AreSame(RouteCell(3, 2), Cell((Component)Enemies[0]));
+            Assert.AreEqual(2, Read(loaded, "EmpoweredTurns"));
+        }
+
+        [UnityTest]
         public IEnumerator PushDropsArmouredEnemyIntoSecondPitAndPaysOnce()
         {
             yield return OpenRouteBoard();
@@ -111,6 +167,7 @@ namespace Viking.Tests
             yield return Ready();
             Assert.AreEqual(false, Read(foe, "IsAlife"));
             Assert.IsFalse(Enemies.Contains(foe));
+            Assert.AreSame(RouteCell(3, 7), Cell((Component)Enemies[0]));
             Assert.AreEqual(gold + bounty * multiplier * 80 / 100, ExpeditionValue("Gold"));
             Assert.AreEqual(1, Call(skills, "Remaining", Enum.Parse(GameType("Feat"), "Push")));
             Assert.IsNull(Read(RouteCell(3, 1), "EntityInside"));

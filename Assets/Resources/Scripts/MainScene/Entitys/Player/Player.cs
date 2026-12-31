@@ -331,7 +331,7 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         }
     }
 
-    private void BeginFreeSkill()
+    internal void BeginFreeSkill()
     {
         IsBusy = true;
         BootStrap.EventBus.Raise(new CanNotAction());
@@ -339,7 +339,7 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         RefreshStatus();
     }
 
-    private void FinishFreeSkill()
+    internal void FinishFreeSkill()
     {
         if (!this || !Map) return;
         IsBusy = false;
@@ -347,13 +347,6 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         RedrawMayBeMove();
         RefreshStatus();
         RunCheckpoint.DeferSave();
-    }
-
-    internal void BeginFieldAction()
-    {
-        IsBusy = true;
-        BootStrap.EventBus.Raise(new CanNotAction());
-        BootStrap.EventBus.Raise(new NextIterAlways());
     }
 
     internal void CompleteFieldAction()

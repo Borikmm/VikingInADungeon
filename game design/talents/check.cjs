@@ -70,6 +70,22 @@ test('Каждый талант встречается один раз, с оп�
   new vm.Script(read('atlas.js'));
 });
 
+test('Толкнуть доступен на каждом пути, на всех четырёх рангах ход сохраняется',()=>{
+  const talent=byId.Push;
+  assert.equal(talent.path,'None');
+  assert.equal(talent.icon,26);
+  assert.equal(talent.ranks.length,4);
+  for(const [i,row] of talent.ranks.entries()){
+    assert.match(row.description,/Не тратит ход\./);
+    assert.equal(row.duration,i<2?'1 раз за этаж':'2 раза за этаж');
+  }
+  for(const path of Object.keys(paths)){
+    const run=buildState();
+    assert.ok(run.choose(path));
+    assert.ok(run.set('Push',4));
+  }
+});
+
 test('Каждый ранг доступен отдельно, за пределы рангов выйти нельзя',()=>{
   for(const talent of allTalents){
     const b=buildState(),id=talent.id;

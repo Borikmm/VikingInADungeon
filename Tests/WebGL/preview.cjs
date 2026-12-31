@@ -1,9 +1,10 @@
-// Local smoke test for the exact entry points included in Builds/Yandex.zip.
+// Serve only packaged WebGL files. Use --playtest to select the local developer build.
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 
-const root = path.resolve(__dirname, "../../Builds", "Yandex");
+const playtest = process.argv.includes("--playtest");
+const root = path.resolve(__dirname, "../../Builds", playtest ? "Playtest35" : "Yandex");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const files = new Set(["index.html", "platform.js", ...html.match(/Build\/[A-Za-z0-9_.-]+/g)]);
 const port = Number(process.argv[2] || 8147);

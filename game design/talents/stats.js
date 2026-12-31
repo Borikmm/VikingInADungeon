@@ -406,7 +406,12 @@ const Stats = (() => {
     if (rank.ReturnHit) info('На возврате', power('ReturnHit') + ' ближайшему врагу на пути топора');
     if (rank.Barrel) info('Бочка', power('Barrel') + ' первому врагу на пути');
     if (rank.Intercept) info('Перехват', power('Intercept') + ' при первом сближении');
-    if (rank.Push) info('Толчок', 'Урон ' + push + (power('Push') < 0 ? ' при здоровье ' + currentHp : ''));
+    if (rank.Push) {
+      const {uses} = extras.Push, title = byId.Push.name;
+      const left = uses - counter('usedPush', title + ' · потрачено за этаж', uses);
+      const charges = !uses ? 'Без ограничений' : left ? 'Заряды ' + left + ' → ' + (left-1) : 'Заряды исчерпаны';
+      info(title, charges + ' · без расхода хода · урон ' + push + (power('Push') < 0 ? ' при здоровье ' + currentHp : ''));
+    }
     if (startWard || ward) info('Синие сердца', [parts([['Доспех',wardCapacity],
       ['Оберег',startWard-beer-wardCapacity], ['Пиво',beer]]), exhausted ? 'запас потрачен' : '', ...added].filter(Boolean).join(' · '));
     if (rank.Roll) {

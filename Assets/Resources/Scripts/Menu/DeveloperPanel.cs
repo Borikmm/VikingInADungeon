@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || VIKING_PLAYTEST
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -162,8 +162,11 @@ internal sealed class DeveloperPanel : MonoBehaviour
         }
 
         Label("Герой и путь", 1415, 411, 810, 48, SagaMenu.Gold);
-        AddPath("Viking", HeroPath.None, false, 1196, 517, 423);
-        AddPath("Archer", HeroPath.None, true, 1634, 517, 423);
+        AddPath("Viking", HeroPath.None, false, HeroRoster.Archer ? 1196 : 1415, 517, HeroRoster.Archer ? 423 : 830);
+        if (HeroRoster.Archer)
+        {
+            AddPath("Archer", HeroPath.None, true, 1634, 517, 423);
+        }
         if (_floor < 5)
         {
             Label("Пути доступны с 5-го этажа", 1415, 699, 826, 38, HubUi.Pale);

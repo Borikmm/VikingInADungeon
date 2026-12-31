@@ -55,15 +55,22 @@ public sealed class VikingSeal : Graphic
     protected override void OnPopulateMesh(VertexHelper mesh)
     {
         mesh.Clear();
-        Rect rect = rectTransform.rect;
+        MenuOutline.Draw(mesh, rectTransform.rect, Contour);
+    }
+}
+
+internal static class MenuOutline
+{
+    internal static void Draw(VertexHelper mesh, Rect rect, Vector2[] contour)
+    {
         Vector2 Point(Vector2 p) => new(rect.xMin + p.x * rect.width / 1672, rect.yMax - p.y * rect.height / 941);
         float unit = rect.height / 941;
         if (unit <= 0) return;
         float phase = 0;
-        for (int i = 1; i < Contour.Length; i++)
+        for (int i = 1; i < contour.Length; i++)
         {
-            Vector2 a = Point(Contour[i - 1]);
-            Vector2 delta = Point(Contour[i]) - a;
+            Vector2 a = Point(contour[i - 1]);
+            Vector2 delta = Point(contour[i]) - a;
             float length = delta.magnitude / unit;
             Vector2 tangent = delta.normalized * unit;
             Vector2 normal = Vector2.Perpendicular(tangent);

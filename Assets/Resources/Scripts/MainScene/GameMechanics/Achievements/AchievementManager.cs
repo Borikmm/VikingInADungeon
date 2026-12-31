@@ -154,7 +154,7 @@ public class AchievementsManager : MonoBehaviour
     internal bool IsVisibleQuest(string id) =>
         achievements.Exists(item => item.id == id && !item.hiddenArchivement);
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || VIKING_PLAYTEST
     internal IReadOnlyList<AchievementData> Catalog => achievements;
 
     internal void CompleteForTest(System.Predicate<string> match)

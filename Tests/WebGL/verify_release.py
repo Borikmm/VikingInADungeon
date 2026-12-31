@@ -1,9 +1,9 @@
-"""Check the exact WebGL package after running YandexBuild.Build."""
+"""Verify the public WebGL package, or the local test build with --playtest."""
 from pathlib import Path
+import argparse
 import gzip
 import hashlib
 import re
-import sys
 import zipfile
 
 
@@ -12,7 +12,13 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-def verify(archive):
+def verify(archive, *, playtest=False):
+    developer = ("DeveloperPanel", "DeveloperMode", "TestProfile", "Тестовый профиль")
+    forbidden = ("VIKING_COPY_EDITOR", "LocalCopyEditor", "TestVideo", "vikingFixture",
+                 "GoToTavern", "TavernManager", "PerformanceTestRunInfo",
+                 "PerformanceTestRunSettings", "Проверка покупки без оплаты")
+    if not playtest:
+        forbidden += developer
     folder = archive.with_suffix("")
     size = archive.stat().st_size
     with zipfile.ZipFile(archive) as package:
@@ -35,13 +41,14 @@ def verify(archive):
             require(content == (folder / name).read_bytes(), "Stale ZIP entry " + name)
             if name.endswith(".unityweb"):
                 content = gzip.decompress(content)
-            for marker in ("VIKING_COPY_EDITOR", "LocalCopyEditor", "DeveloperPanel",
-                           "DeveloperMode", "TestProfile", "TestVideo", "vikingFixture",
-                           "GoToTavern", "TavernManager", "Тестовый профиль", "PerformanceTestRunInfo",
-                           "PerformanceTestRunSettings", "Проверка покупки без оплаты"):
+            for marker in forbidden:
                 require(marker.encode() not in content and marker.encode("utf-16le") not in content,
                         f"Unexpected {marker} in {name}")
             if ".data." in name:
+                if playtest:
+                    for marker in developer + ("ArcherSeal", "DevStart", "DevField"):
+                        require(marker.encode() in content or marker.encode("utf-16le") in content,
+                                "Missing test build marker " + marker)
                 for marker in (b"WardShatter", b"AllyBadge", b"BossClock", b"gold.runPercent"):
                     require(marker in content, f"Missing {marker!r} in {name}")
     print(f"6 files, ZIP {size:,} bytes, unpacked {unpacked:,} bytes")
@@ -49,4 +56,9 @@ def verify(archive):
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1] if len(sys.argv) > 1 else "Builds/Yandex.zip"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", nargs="?", type=Path)
+    parser.add_argument("--playtest", action="store_true")
+    args = parser.parse_args()
+    default = "Builds/Playtest35.zip" if args.playtest else "Builds/Yandex.zip"
+    verify(args.archive or Path(default), playtest=args.playtest)

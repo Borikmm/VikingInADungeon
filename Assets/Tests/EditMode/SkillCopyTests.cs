@@ -91,11 +91,14 @@ namespace VikingInADungeon.Tests
         }
 
         [TestCase(1, "1 клетку")]
+        [TestCase(2, "1 клетку")]
         [TestCase(3, "1–2 клетки")]
         [TestCase(4, "1–2 клетки")]
         public void PushIncludesTheUnitInTheRange(int rank, string expected)
         {
-            CheckEmphasis(Label(Description("Push", rank), "Description"), expected);
+            string text = Label(Description("Push", rank), "Description");
+            CheckEmphasis(text, expected);
+            StringAssert.Contains("Не тратит ход.", Plain(text));
         }
 
         private static string Plain(string text) => Regex.Replace(text, "<[^>]*>", "");

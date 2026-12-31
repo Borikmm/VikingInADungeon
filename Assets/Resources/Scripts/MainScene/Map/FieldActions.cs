@@ -114,7 +114,7 @@ internal sealed partial class FieldEvents
                 {
                     if (cell == Target(direction) && _player.Build.Skills.Spend(feat))
                     {
-                        AttackAsync(cell, feat, direction).Forget();
+                        PushAsync(cell, direction).Forget();
                         return true;
                     }
                 }
@@ -159,26 +159,28 @@ internal sealed partial class FieldEvents
         return true;
     }
 
-    private void StartAction()
+    private async UniTask PushAsync(MapCell cell, HexDirection direction)
     {
         _acting = true;
         Selected = null;
-        _map.Presenter.ClearPlayerMove();
-        _player.BeginFieldAction();
-    }
-
-    private void FinishAction()
-    {
-        _acting = false;
-        if (_map && _map.Events == this && _player && _player.XP > 0)
+        _player.BeginFreeSkill();
+        try
         {
-            _player.CompleteFieldAction();
+            await PushTargetAsync(cell, direction);
+        }
+        finally
+        {
+            _acting = false;
+            if (_map && _map.Events == this && _player && _player.XP > 0)
+            {
+                _player.FinishFreeSkill();
+            }
         }
     }
 
-    private async UniTask AttackAsync(MapCell cell, Feat feat, HexDirection direction)
+    private async UniTask PushTargetAsync(MapCell cell, HexDirection direction)
     {
-        StartAction();
+        const Feat feat = Feat.Push;
         var skills = _player.Build.Skills;
         var enemy = (Enemy)cell.EntityInside;
         int damage = skills.Power(feat);
@@ -202,7 +204,6 @@ internal sealed partial class FieldEvents
                 {
                     enemy.Fall();
                 }
-                FinishAction();
                 return;
             }
             // Forced movement can push an enemy onto intact ice. Voluntary movement cannot.
@@ -232,7 +233,6 @@ internal sealed partial class FieldEvents
                 PickupEffect.Label(cell, FieldArt.Push, Feats.Name(feat));
             }
         }
-        FinishAction();
     }
 
     internal static async UniTask PushHeroAsync(Brute brute, Player hero)

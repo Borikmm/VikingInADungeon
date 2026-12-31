@@ -14,9 +14,17 @@ public static class YandexBuild
 
     internal static bool Packaging { get; private set; }
 
-    public static void Build()
+    public static void Build() => BuildPlayer(false);
+
+    public static void Playtest() => BuildPlayer(true);
+
+    private static void BuildPlayer(bool playtest)
     {
-        string output = OutputDirectory();
+        string output = OutputDirectory(playtest);
+        if (playtest != string.Equals(Path.GetFileName(output), "Playtest35", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new BuildFailedException("Use Builds/Playtest35 only for YandexBuild.Playtest.");
+        }
         string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled && scene.path != "Assets/Scenes/Tavern.unity")
             .Select(scene => scene.path).ToArray();
         if (scenes.Length == 0 || scenes[0] != "Assets/Scenes/Menu.unity")
@@ -38,6 +46,7 @@ public static class YandexBuild
                 scenes = scenes,
                 locationPathName = output,
                 target = BuildTarget.WebGL,
+                extraScriptingDefines = playtest ? new[] { "VIKING_PLAYTEST" } : Array.Empty<string>(),
                 options = BuildOptions.None
             });
             if (report.summary.result != BuildResult.Succeeded)
@@ -56,11 +65,11 @@ public static class YandexBuild
         }
     }
 
-    private static string OutputDirectory()
+    private static string OutputDirectory(bool playtest)
     {
         string[] args = Environment.GetCommandLineArgs();
         int at = Array.IndexOf(args, "-buildOutput");
-        string path = at >= 0 && at + 1 < args.Length ? args[at + 1] : "Builds/Yandex";
+        string path = at >= 0 && at + 1 < args.Length ? args[at + 1] : playtest ? "Builds/Playtest35" : "Builds/Yandex";
         string output = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         if (!Regex.IsMatch(Path.GetFileName(output), "^[A-Za-z0-9_-]+$"))
         {

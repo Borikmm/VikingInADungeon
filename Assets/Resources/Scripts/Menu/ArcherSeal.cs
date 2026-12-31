@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,41 +5,36 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class ArcherSeal : Graphic
 {
-    // Each strip follows the silhouette in Saga/Menu.png, in pixels from the top left.
-    private static readonly (int y, int left, int right)[][] Strips =
+    // Pixel coordinates on the 1672 × 941 menu background. The bow meets the hand at the grip.
+    private static readonly Vector2[] Silhouette =
     {
-        new[] // Hood, scarf, torso
-        {
-            (254, 1524, 1532), (271, 1527, 1553), (280, 1510, 1563),
-            (280, 1393, 1563), (295, 1326, 1558), (311, 1296, 1537),
-            (331, 1282, 1514), (359, 1268, 1510), (387, 1290, 1535),
-            (403, 1322, 1545), (450, 1294, 1546), (469, 1314, 1560),
-            (492, 1293, 1578), (522, 1269, 1612), (548, 1266, 1613),
-            (567, 1272, 1640), (595, 1260, 1672), (625, 1241, 1672),
-            (659, 1220, 1672), (728, 1236, 1672), (760, 1266, 1661),
-            (778, 1341, 1644), (828, 1271, 1624), (861, 1253, 1598),
-            (896, 1242, 1560), (909, 1272, 1542), (941, 1282, 1385)
-        },
-        new[] { (267, 1441, 1473), (280, 1393, 1510) },
-        new[] // Quiver
-        {
-            (320, 1558, 1579), (347, 1549, 1658), (371, 1544, 1672),
-            (420, 1544, 1662), (445, 1546, 1640), (470, 1554, 1644),
-            (513, 1600, 1626), (547, 1611, 1619)
-        },
-        new[] // Bow and hand
-        {
-            (163, 1218, 1232), (174, 1210, 1246), (186, 1226, 1253),
-            (215, 1236, 1260), (240, 1231, 1259), (263, 1223, 1254),
-            (351, 1172, 1219), (401, 1157, 1206), (450, 1149, 1202),
-            (505, 1149, 1209), (530, 1163, 1205), (548, 1164, 1205),
-            (567, 1143, 1227), (600, 1136, 1230), (630, 1140, 1225),
-            (658, 1163, 1221), (685, 1163, 1228), (698, 1149, 1208),
-            (774, 1151, 1206), (827, 1162, 1213), (885, 1186, 1230),
-            (941, 1217, 1246)
-        },
-        new[] { (243, 1252, 1260), (624, 1252, 1260) },
-        new[] { (895, 1252, 1260), (941, 1252, 1260) }
+        new(1217, 941), new(1182, 885), new(1159, 827), new(1147, 765), new(1147, 695),
+        new(1160, 689), new(1163, 659), new(1140, 636), new(1136, 587), new(1143, 564),
+        new(1162, 549), new(1162, 526), new(1147, 505), new(1149, 453), new(1157, 401),
+        new(1172, 351), new(1220, 260), new(1234, 225), new(1230, 192), new(1210, 174),
+        new(1217, 161), new(1235, 162), new(1252, 180), new(1261, 217), new(1257, 252),
+        new(1217, 351), new(1204, 401), new(1201, 457), new(1210, 507), new(1204, 545),
+        new(1227, 563), new(1231, 601), new(1227, 623), new(1240, 631), new(1261, 595),
+        new(1265, 563), new(1263, 530), new(1276, 504), new(1315, 474), new(1290, 452),
+        new(1297, 422), new(1318, 398), new(1288, 392), new(1297, 378), new(1276, 375),
+        new(1263, 354), new(1291, 349), new(1275, 326), new(1301, 326), new(1290, 308),
+        new(1300, 289), new(1312, 305), new(1327, 288), new(1442, 264), new(1475, 264),
+        new(1520, 275), new(1517, 246), new(1545, 256), new(1568, 282), new(1558, 307),
+        new(1519, 337), new(1542, 376), new(1555, 321), new(1571, 338), new(1586, 313),
+        new(1601, 341), new(1628, 312), new(1629, 337), new(1653, 324), new(1649, 354),
+        new(1662, 345), new(1659, 368), new(1672, 363)
+    };
+
+    private static readonly Vector2[] LowerBow =
+    {
+        new(1246, 941), new(1225, 874), new(1207, 802), new(1204, 742), new(1208, 710),
+        new(1229, 741), new(1268, 763), new(1300, 758), new(1343, 711), new(1323, 773),
+        new(1288, 793), new(1233, 882), new(1246, 904)
+    };
+
+    private static readonly Vector2[] Cape =
+    {
+        new(1672, 411), new(1641, 448), new(1655, 466), new(1621, 548), new(1652, 564), new(1672, 584)
     };
 
     private ForgeHint _hint;
@@ -50,7 +44,6 @@ public sealed class ArcherSeal : Graphic
         var area = SagaMenu.Place(SagaMenu.Create(buttons, "ArcherSeal"));
         var seal = area.gameObject.AddComponent<ArcherSeal>();
         seal.raycastTarget = false;
-        seal.color = new Color32(0, 10, 15, 134);
 
         var button = SagaMenu.Place(SagaMenu.Create(area, "ArcherLock"), .812f, .286f, .926f, .49f);
         var icon = SagaMenu.Place(SagaMenu.Create(button, "Icon"), .08f, .08f, .92f, .92f);
@@ -69,13 +62,11 @@ public sealed class ArcherSeal : Graphic
                 seal._hint.Hide();
                 return;
             }
-            int floor = DataBook.Int("rescue.first", 25);
             seal._hint = ForgeHint.Open(button, "ArcherHint", ForgeHint.Anchor.Lock);
             seal._hint.transform.SetParent(area, false);
             seal._hint.Closed += () => seal._hint = null;
             seal._hint.Describe(DataBook.Text("SagaMenu.18", "Лучник"), SagaArt.Portrait(1),
-                TalentText.Emphasize(DataBook.Format("ArcherSeal.Hint",
-                    $"С {floor}-го этажа ищи пленника. Победи цепного пса и освободи Лучника.")));
+                DataBook.Text("ArcherSeal.Hint", "говорят, лучники тоже заходят в это подземелье, чтобы покорить его..."));
         });
         return seal;
     }
@@ -96,70 +87,8 @@ public sealed class ArcherSeal : Graphic
     {
         mesh.Clear();
         Rect rect = rectTransform.rect;
-        float scaleX = rect.width / 1672;
-        float scaleY = rect.height / 941;
-        foreach (var strip in Strips)
-        {
-            for (int i = 0; i < strip.Length; i++)
-            {
-                var row = strip[i];
-                float y = rect.yMax - row.y * scaleY;
-                int index = mesh.currentVertCount;
-                mesh.AddVert(new Vector3(rect.xMin + row.left * scaleX, y), color, Vector2.zero);
-                mesh.AddVert(new Vector3(rect.xMin + row.right * scaleX, y), color, Vector2.zero);
-                if (i > 0)
-                {
-                    mesh.AddTriangle(index - 2, index - 1, index);
-                    mesh.AddTriangle(index, index - 1, index + 1);
-                }
-            }
-        }
-
-        // Draw the outside edges only. The hood, tunic and quiver overlap.
-        var contour = new (int x, int y)[]
-        {
-            (1282,941), (1242,896), (1253,861), (1271,828), (1341,778), (1266,760),
-            (1236,728), (1220,659), (1241,625), (1260,595), (1272,567), (1266,548),
-            (1269,522), (1293,492), (1314,469), (1294,450), (1322,403), (1290,387),
-            (1268,359), (1282,331), (1296,311), (1326,295), (1393,280), (1441,267),
-            (1473,267), (1510,280), (1524,254), (1563,280), (1558,295), (1514,331),
-            (1579,320), (1658,347), (1672,371), (1662,420), (1640,445), (1644,470),
-            (1626,513), (1619,547), (1640,567), (1672,595)
-        };
-        for (int i = 1; i < contour.Length; i++)
-        {
-            Stroke(contour[i - 1], contour[i]);
-        }
-        var bow = Strips[3];
-        for (int i = 1; i < bow.Length; i++)
-        {
-            var a = bow[i - 1];
-            var b = bow[i];
-            Stroke((a.left, a.y), (b.left, b.y));
-            Stroke((a.right, a.y), (b.right, b.y));
-        }
-        Stroke((bow[0].left, bow[0].y), (bow[0].right, bow[0].y));
-
-        void Stroke((int x, int y) start, (int x, int y) end)
-        {
-            var a = new Vector2(rect.xMin + start.x * scaleX, rect.yMax - start.y * scaleY);
-            var b = new Vector2(rect.xMin + end.x * scaleX, rect.yMax - end.y * scaleY);
-            var extend = (b - a).normalized * (scaleY * 1.8f);
-            var normal = Vector2.Perpendicular(extend);
-            Band(a - extend, b + extend, normal * 3, new Color32(92, 48, 3, 215));
-            Band(a - extend, b + extend, normal * 1.35f, new Color32(255, 202, 87, 255));
-        }
-
-        void Band(Vector2 a, Vector2 b, Vector2 offset, Color32 tint)
-        {
-            int v = mesh.currentVertCount;
-            mesh.AddVert(a - offset, tint, Vector2.zero);
-            mesh.AddVert(a + offset, tint, Vector2.zero);
-            mesh.AddVert(b + offset, tint, Vector2.zero);
-            mesh.AddVert(b - offset, tint, Vector2.zero);
-            mesh.AddTriangle(v, v + 1, v + 2);
-            mesh.AddTriangle(v, v + 2, v + 3);
-        }
+        MenuOutline.Draw(mesh, rect, Silhouette);
+        MenuOutline.Draw(mesh, rect, LowerBow);
+        MenuOutline.Draw(mesh, rect, Cape);
     }
 }
-#endif

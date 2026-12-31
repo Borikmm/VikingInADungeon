@@ -121,9 +121,10 @@ namespace Viking.Tests
             Tap(Cell(enemy));
             AssertReserved(enemy, 2);
             yield return Ready();
+            Assert.AreSame(RouteCell(3, 2), Cell(enemy), "The pushed enemy stays put until a regular action");
             Assert.AreEqual(false, Call(skills, "Ready", push));
             Assert.AreEqual(foe, Read(enemy, "XP"), "First push moves without damage");
-            Assert.AreEqual(hp, Read(Hero, "XP"), "Advancing after a push is a full enemy turn");
+            Assert.AreEqual(hp, Read(Hero, "XP"));
 
             PutWarrior(enemy, 3);
             var cask = RouteCell(3, 1);

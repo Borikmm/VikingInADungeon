@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || VIKING_PLAYTEST
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
@@ -138,7 +138,7 @@ internal static class DeveloperMode
     internal static void StartFloor(int floor, HeroPath path, bool strong, bool winBoss = false, bool archer = false,
         DeveloperRanks ranks = null)
     {
-        if (!Enabled)
+        if (!Enabled || !HeroRoster.Allows(path) || archer && !HeroRoster.Archer)
         {
             return;
         }
