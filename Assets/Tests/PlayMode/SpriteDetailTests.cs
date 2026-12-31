@@ -137,6 +137,13 @@ namespace Viking.Tests
             }
         }
 
+        private static float DetailBias(Material material, Sprite sprite)
+        {
+            float sampler = SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3
+                ? 0 : sprite.texture.mipMapBias;
+            return sampler + material.GetFloat("_DetailBias");
+        }
+
         [UnityTest]
         public IEnumerator BattleAppliesIndependentDetailToActorsItemsButtonsAndTiles()
         {
@@ -151,8 +158,13 @@ namespace Viking.Tests
             var weapon = GameObject.Find("HeldWeapon").GetComponent<Image>();
             var step = GameObject.Find("Step").GetComponent<Image>();
             var portrait = GameObject.Find("Health/Hero").GetComponent<Image>();
+            var enemy = ((Component)Enemies[0]).transform.Find("Saga").GetComponent<SpriteRenderer>();
             Assert.AreEqual("Saga/Detail Sprite", floor.shader.name);
             Assert.AreEqual("Saga/Detail Sprite", hero.sharedMaterial.shader.name);
+            Assert.AreEqual("Saga/Detail Sprite", enemy.sharedMaterial.shader.name);
+            Assert.AreEqual(-1.15f, DetailBias(hero.sharedMaterial, hero.sprite), .001f);
+            Assert.AreEqual(-1.15f, DetailBias(enemy.sharedMaterial, enemy.sprite), .001f);
+            Assert.AreEqual(-.65f, DetailBias(portrait.material, portrait.sprite), .001f);
             Assert.AreEqual("Saga/Detail UI", weapon.material.shader.name);
             Assert.AreEqual("Saga/Detail UI", step.material.shader.name);
             Assert.AreEqual("Saga/Detail UI", portrait.material.shader.name);

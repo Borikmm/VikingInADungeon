@@ -45,6 +45,26 @@ namespace VikingInADungeon.Tests
             Assert.GreaterOrEqual(shader.FindPropertyIndex("_DetailBias"), 0);
         }
 
+        [TestCase("Trainees")]
+        [TestCase("Hird")]
+        [TestCase("Jarls")]
+        [TestCase("Frost")]
+        [TestCase("Dragon")]
+        [TestCase("Asgard")]
+        [TestCase("Raiders")]
+        [TestCase("Bulwarks")]
+        [TestCase("Companions")]
+        [TestCase("Cast")]
+        [TestCase("Paths")]
+        public void FieldFiguresBlendAdjacentDetailLevels(string sheet)
+        {
+            var texture = Resources.Load<Texture2D>("Saga/" + sheet);
+            Assert.IsNotNull(texture, sheet);
+            Assert.AreEqual(FilterMode.Trilinear, texture.filterMode, sheet);
+            Assert.Greater(texture.mipmapCount, 1, sheet);
+            Assert.IsFalse(texture.isReadable, sheet);
+        }
+
         [Test]
         public void BothBossArenasHaveAnimatedBackgrounds()
         {

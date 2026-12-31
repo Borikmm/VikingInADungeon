@@ -7,7 +7,10 @@ using UnityEngine.UI;
 // Objects contains both the stone floor and independently scaled items.
 internal static class SagaSampling
 {
-    private const float Actor = -.65f;
+    // On the board a whole figure can be as small as 66 px. Keep finer mips
+    // than for the same art in a large menu illustration.
+    private const float FieldActor = -1.15f;
+    private const float Portrait = -.65f;
     private const float Item = -.58f;
     private const float Interface = -.50f;
     private const float Tile = -.34f;
@@ -57,10 +60,11 @@ internal static class SagaSampling
         float target = texture.name switch
         {
             "Objects" => sprite.name is "Objects0" or "Objects1" ? Tile : Item,
-            "Cast" or "Paths" or "Raiders" or "Bulwarks" or "Lords" or "Companions"
+            "Cast" or "Paths" or "Raiders" or "Bulwarks" or "Companions"
                 or "Trainees" or "Hird" or "Jarls" or "Frost" or "Dragon" or "Asgard"
-                or "Portraits" or "TraineesPortraits" or "HirdPortraits" or "JarlsPortraits"
-                or "FrostPortraits" or "DragonPortraits" or "AsgardPortraits" or "VictoryViking" => Actor,
+                => ui ? Portrait : FieldActor,
+            "Lords" or "Portraits" or "TraineesPortraits" or "HirdPortraits" or "JarlsPortraits"
+                or "FrostPortraits" or "DragonPortraits" or "AsgardPortraits" or "VictoryViking" => Portrait,
             "Arsenal" or "ForgeAxe" or "ForgeAxes" or "Bows" or "MasterBows" or "Fist"
                 or "FieldRelics" or "HallRelics" or "HubGoods" or "Symbols" or "Talents"
                 or "CommonTalent" or "Legacy" or "Landscape" => Item,
