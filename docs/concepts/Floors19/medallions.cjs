@@ -26,5 +26,7 @@ for(const [name,centres] of Object.entries(faces)){
     '<g clip-path="url(#disc)"><use xlink:href="#art" transform="translate(128 128) scale('+115/r+') translate(-'+x+' -'+y+')"/></g>'+border+
     (i>=4?badges[i-4]:'')+'</g>').join('');
   const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="768" height="512"><defs>'+atlas+clip+rim+field+'</defs>'+plates+'</svg>';
-  fs.writeFileSync(file+'Portraits.png',new Resvg(svg).render().asPng());
+  // Rasterise the artwork at 320 px per cell for the 318 px saved-run portrait.
+  const sheet = new Resvg(svg, {fitTo: {mode: 'width', value: 3 * 320}});
+  fs.writeFileSync(file+'Portraits.png', sheet.render().asPng());
 }

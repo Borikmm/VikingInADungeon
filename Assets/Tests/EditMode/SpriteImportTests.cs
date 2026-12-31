@@ -8,6 +8,7 @@ namespace VikingInADungeon.Tests
     {
         [TestCase("LegendTemple", 792, 528)]
         [TestCase("Banners", 2048, 2048)]
+        [TestCase("Landscape", 800, 800)]
         public void LargePanelsKeepEnoughDetailForFullHd(string sheet, int width, int height)
         {
             var texture = Resources.Load<Texture2D>("Saga/" + sheet);
@@ -15,6 +16,23 @@ namespace VikingInADungeon.Tests
             Assert.GreaterOrEqual(texture.width, width);
             Assert.GreaterOrEqual(texture.height, height);
             Assert.Greater(texture.mipmapCount, 1, "The same artwork is also used at smaller sizes.");
+        }
+
+        [TestCase("TraineesPortraits", 2048)]
+        [TestCase("AsgardPortraits", 2048)]
+        [TestCase("HirdPortraits", 1024)]
+        [TestCase("JarlsPortraits", 1024)]
+        [TestCase("FrostPortraits", 1024)]
+        [TestCase("DragonPortraits", 1024)]
+        public void PortraitSheetsKeepCompressedMipChains(string sheet, int width)
+        {
+            var texture = Resources.Load<Texture2D>("Saga/" + sheet);
+            Assert.AreEqual(width, texture.width, sheet);
+            Assert.AreEqual(1024, texture.height, sheet);
+            Assert.Greater(texture.mipmapCount, 1, sheet);
+            Assert.IsFalse(texture.isReadable, sheet);
+            Assert.IsTrue(UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsCompressedFormat(texture.graphicsFormat),
+                $"{sheet} imported as {texture.graphicsFormat}");
         }
 
         [TestCase("SagaSprite")]

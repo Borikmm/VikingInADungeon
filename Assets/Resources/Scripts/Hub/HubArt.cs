@@ -68,14 +68,15 @@ public static class HubArt
 
     public static Sprite Portrait(HeroPath path, bool archer, int tier)
     {
+        // PortraitImporter pads above and to the right of the original 3 x 2 grid.
         int i = Figure(path, archer);
         return tier switch
         {
-            0 => Clip("TraineesPortraits", i, new Rect(24 + i % 3 * 512, i < 3 ? 530 : 18, 462, 473), 1536, 1024),
+            0 => Clip("TraineesPortraits", i, new Rect(24 + i % 3 * 512, i < 3 ? 530 : 18, 462, 473), 2048, 1024),
             >= 1 and <= 4 => Clip(Masterworks[tier - 1] + "Portraits", i,
-                new Rect(i % 3, i < 3 ? 1 : 0, 1, 1), 3, 2),
+                new Rect(i % 3 * 320, i < 3 ? 320 : 0, 320, 320), 1024, 1024),
             5 => Clip("AsgardPortraits", i,
-                new Rect(3 + i % 3 * 512, i < 3 ? 522 : 10, 506, 502), 1536, 1024),
+                new Rect(3 + i % 3 * 512, i < 3 ? 522 : 10, 506, 502), 2048, 1024),
             _ => archer ? SagaArt.Portrait(1) : SagaArt.VikingPortrait(path)
         };
     }

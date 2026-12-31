@@ -147,10 +147,30 @@
 | Интерфейс | −0,50 | Плашки, кнопки, рамка атаки, вывески |
 | Клетки | −0,34 | Пол и ямы в бою, плитки в хабе |
 
-[SagaArt.Fit и SagaArt.Style](../../Assets/Resources/Scripts/SagaArt.cs) назначают общие материалы [спрайтов](../../Assets/Resources/Shaders/SagaSprite.shader) и [uGUI](../../Assets/Resources/Shaders/SagaUI.shader). В WebGL смещение задаётся непосредственно в шейдере. В редакторе Direct3D учитывается смещение импортёра, чтобы не применять его дважды. Пол и предметы используют общий атлас Objects, поэтому для Objects0 и Objects1 профиль выбирается по спрайту. При смене иконки между разными группами нужно повторить `SagaSampling.Apply(image)`, как при [смене оружия](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/DamageMedallion.cs). Текст TMP и рисунки без mip-уровней сохраняют штатную отрисовку.
+[SagaArt.Fit и SagaArt.Style](../../Assets/Resources/Scripts/SagaArt.cs) назначают общие материалы [спрайтов](../../Assets/Resources/Shaders/SagaSprite.shader) и [uGUI](../../Assets/Resources/Shaders/SagaUI.shader). В WebGL смещение задаётся непосредственно в шейдере. В редакторе Direct3D учитывается смещение импортёра, чтобы не применять его дважды. Пол и предметы используют общий атлас Objects, поэтому для Objects0 и Objects1 профиль выбирается по спрайту.
+
+При заполнении пустой ячейки или замене рисунка вызывайте `SagaSampling.SetIcon(image, sprite)`. Это обновляет материал только при замене спрайта и возвращает штатный материал для рисунка без профиля. Примеры есть на [панели талантов](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/TalentBar.cs), в [квестах](../../Assets/Resources/Scripts/MainScene/Entitys/Player/UIs/QuestPanel.cs), [открытиях](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/Notification.cs) и [карточках](../../Assets/Resources/Scripts/MainScene/GameMechanics/Rewards/RewardCard.cs). После прямого присваивания `image.sprite` используйте `SagaSampling.Apply(image)`. Текст TMP сохраняет штатную отрисовку.
 
 Для [справочника](tutorial.md) фон экспортируется из [исходного SVG](../concepts/HubInventory/Banners/Layers/guide.svg) сразу в 1594 × 979. Атлас Banners занимает 2048 × 2048. Пустое место снизу позволяет сохранить блочное сжатие DXT5 с mip-уровнями. При повторном экспорте обновлять также [области нарезки](../../Assets/Resources/Scripts/Hub/HubBanners.cs).
 
 Для [Храма Легенд](legends.md) предел импорта повышен с 512 до 1024. Для блочного сжатия DXT1 выбрано округление до большей степени двойки. Квадратная текстура показывается в пропорциях исходной иллюстрации 3 к 2. У [миниатюры и большого изображения](../../Assets/Resources/Scripts/Hub/LegendTemple.cs) отключено сохранение пропорций самой текстуры. Прямоугольники на эталонном холсте составляют 102 × 68 в хабе, 792 × 528 в закрытом храме и 576 × 384 в открытом. Для уменьшенных копий используется фильтр Kaiser.
 
 [Тесты импорта](../../Assets/Tests/EditMode/SpriteImportTests.cs) проверяют фильтры, размеры и оба шейдера. [Боевой сценарий](../../Assets/Tests/PlayMode/SpriteDetailTests.cs) проверяет разделение материалов, повторное использование материала пола и размер рамки справочника. Для визуальной сверки открыть первый этаж при 1280 × 720 и 1920 × 1080, проверить лицо, лезвие, кнопки и фактуру соседних клеток, затем открыть справочник и Храм Легенд в хабе. [Масштаб WebGL](webgl.md#плотность-экрана) проверять отдельно.
+
+### Портрет сохранённой вылазки
+
+В [HallWelcome.Resume](../../Assets/Resources/Scripts/Menu/HallWelcome.cs) под героя отведено 318 × 318 единиц. На экране 1920 × 1080 это 318 × 318 пикселей, на 1280 × 720 — 212 × 212. Сохранение пропорций может слегка уменьшить одну сторону. При проверке нового изображения сравнивайте размер области `sprite.rect` **после импорта** с самым крупным местом показа. Как и в [Храме викингов](hub.md#храм-викингов), крупный рисунок и миниатюры используют одну текстуру с уменьшенными копиями.
+
+| Лист портретов | PNG | Текстура в Unity | На одного героя |
+|---|---:|---:|---:|
+| TraineesPortraits | 1536 × 1024 | 2048 × 1024 | 462 × 473 |
+| HirdPortraits, JarlsPortraits, FrostPortraits, DragonPortraits | 960 × 640 | 1024 × 1024 | 320 × 320 |
+| AsgardPortraits | 1536 × 1024 | 2048 × 1024 | 506 × 502 |
+
+[HallWelcome.Resume](../../Assets/Resources/Scripts/Menu/HallWelcome.cs) передаёт в [HubArt.Portrait](../../Assets/Resources/Scripts/Hub/HubArt.cs) путь и класс из сохранённой вылазки, а ранг из надетого облика. Сетка из трёх столбцов и двух рядов общая для шести PNG. При смене фигур рангов 1–4 повторите из корня `node docs/concepts/Floors19/medallions.cjs`. [Генератор](../concepts/Floors19/medallions.cjs) использует локальный `@resvg/resvg-js` в `Logs/SagaGraphics/node_modules`, исходные фигуры 1536 × 1024 и векторные рамки. Не увеличивайте ранее собранный PNG.
+
+Для шести листов сохраните `Non Power of 2 → To larger`, Bilinear, Kaiser, Crunch с качеством 95 и отключённое чтение с CPU. При импорте Unity выбирает формат сжатия и выделяет текстуру с размерами, равными степеням двойки. [PortraitImporter](../../Assets/Editor/PortraitImporter.cs) помещает неизменённые пиксели PNG в левый нижний угол этой текстуры. Сверху и справа остаётся прозрачное поле. Без этой операции Unity растянет лица. Если отключить округление размеров, в текущей сборке WebGL хранится полный RGBA32 даже при включённом Crunch. [Тест импорта](../../Assets/Tests/EditMode/SpriteImportTests.cs) проверяет фактический формат, размеры, наличие уменьшенных копий и отключение чтения.
+
+Код упаковки выполняется только в редакторе. [Симулятор](../../game%20design/talents/board.js) продолжает читать исходные PNG сеткой 3 × 2. При смене размеров или добавлении комплекта обновите одновременно фильтр путей импортёра, прямоугольники в HubArt и проверки.
+
+В [PlayMode](../../Assets/Tests/PlayMode/SpriteDetailTests.cs) запустите `SavedRunPortraitKeepsFullHdDetailAcrossOutfitsAndPaths`. При заданном `VIKING_TEST_IMAGES` получатся кадры `resume-720.png` и `resume-1080.png`. Проверка охватывает все 36 прямоугольников, а также материал портрета в окне. [Результаты YG-32](../history/YG-32.md).

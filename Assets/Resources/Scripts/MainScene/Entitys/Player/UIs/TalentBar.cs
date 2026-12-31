@@ -213,7 +213,7 @@ internal sealed class TalentBadge : MonoBehaviour, IPointerEnterHandler, IPointe
         _well.sprite = TalentBar.Art("slot_well_" + state);
         _line.sprite = TalentBar.Art("slot_line_" + state);
         _shine.sprite = TalentBar.Art(spent ? "slot_shine_spent" : "slot_shine");
-        _icon.sprite = lesson.Card.Icon();
+        SagaSampling.SetIcon(_icon, lesson.Card.Icon());
         _icon.color = new Color(1, 1, 1, spent ? .54f : 1);
         bool showCount = lesson.Left != int.MaxValue || lesson.Armed;
         bool growth = lesson.KillsLeft > 0;

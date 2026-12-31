@@ -50,15 +50,17 @@ internal static class RareDrop
 
     private static Sprite CutStone()
     {
-        const int size = 160;
+        const int size = 256;
+        // Keep the original facet coordinates while filling the 256 px briefing icon.
+        const float step = 160f / size;
         var pixels = new Color32[size * size];
         var outline = new Color32(12, 21, 44, 255);
         var gold = new Color32(255, 197, 50, 255);
         for (int i = 0; i < pixels.Length; i++)
         {
-            float px = i % size - 79.5f;
+            float px = (i % size + .5f) * step - 80f;
             float x = Mathf.Abs(px);
-            float y = i / size - 79.5f;
+            float y = (i / size + .5f) * step - 80f;
             float rim = Mathf.Max(Mathf.Abs(y) + .615f * x - 76f, x - 62f);
             if (rim > 0)
             {
@@ -97,6 +99,6 @@ internal static class RareDrop
         texture.SetPixels32(pixels);
         texture.Apply(true, true);
         return Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f,
-            100, 0, SpriteMeshType.FullRect);
+            100 / step, 0, SpriteMeshType.FullRect);
     }
 }

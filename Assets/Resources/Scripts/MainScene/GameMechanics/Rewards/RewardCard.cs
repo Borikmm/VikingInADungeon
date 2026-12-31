@@ -156,8 +156,7 @@ public partial class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerE
         bool narrow = width < 400;
         string tone = RewardArt.Material(card);
         _cloth.sprite = RewardArt.Get((compact ? "Compact/" : "Flag/") + tone);
-        _image.sprite = reward.Sprite;
-        SagaSampling.Apply(_image);
+        SagaSampling.SetIcon(_image, reward.Sprite);
         _image.useSpriteMesh = reward.Sprite == GuardianShield.Icon;
 
         Illustration(card, tone, width, compact, narrow);
@@ -261,14 +260,14 @@ public partial class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerE
         float iconX = x - w / 2 + h * .66f;
         if (card.TalentOwner is HeroPath owner)
         {
-            _owner.sprite = common ? SagaArt.Slice("CommonTalent", 0, new Rect(0, 0, 256, 256), 256, 256)
-                : HubArt.Portrait(owner, owner is HeroPath.Sniper or HeroPath.Scout, Expedition.Skin?.Tier ?? 0);
+            SagaSampling.SetIcon(_owner, common ? SagaArt.Slice("CommonTalent", 0, new Rect(0, 0, 256, 256), 256, 256)
+                : HubArt.Portrait(owner, owner is HeroPath.Sniper or HeroPath.Scout, Expedition.Skin?.Tier ?? 0));
             Put(_seal, iconX, y, h, h);
             Put(_owner, h / 2, h / 2, h * .82f, h * .82f);
         }
         else
         {
-            _symbol.sprite = glyph == null ? card.Sprite : RewardArt.Get(glyph);
+            SagaSampling.SetIcon(_symbol, glyph == null ? card.Sprite : RewardArt.Get(glyph));
             Put(_symbol, iconX, y, h * .7f, h * .7f);
         }
         Text(_category, name, x + h * .36f, y, w - h * 1.91f, h * .79f, compact ? 19 : 23);

@@ -160,7 +160,7 @@ public class Notification : MonoBehaviour
         _title.text = page.title;
         _sprite.enabled = !page.IsEnemy;
         _question.gameObject.SetActive(page.IsEnemy);
-        _sprite.sprite = page.Icon;
+        SagaSampling.SetIcon(_sprite, page.Icon);
         _text.text = page.tip;
         bool hasBonus = !string.IsNullOrEmpty(page.bonus);
         _sprite.rectTransform.sizeDelta = new Vector2(394, hasBonus ? 184 : 210);

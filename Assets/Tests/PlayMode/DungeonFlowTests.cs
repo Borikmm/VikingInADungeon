@@ -122,7 +122,7 @@ namespace Viking.Tests
             button.onClick.Invoke();
         }
 
-        private static IEnumerator Snapshot(string name)
+        private static IEnumerator Snapshot(string name, int width = 1280, int height = 720)
         {
             var folder = Environment.GetEnvironmentVariable("VIKING_TEST_IMAGES");
             if (string.IsNullOrEmpty(folder))
@@ -140,12 +140,12 @@ namespace Viking.Tests
             var camera = Camera.main;
             var old = camera.targetTexture;
             var previous = RenderTexture.active;
-            var buffer = RenderTexture.GetTemporary(1280, 720, 24);
-            var texture = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            var buffer = RenderTexture.GetTemporary(width, height, 24);
+            var texture = new Texture2D(width, height, TextureFormat.RGB24, false);
             camera.targetTexture = buffer;
             yield return null;
             RenderTexture.active = buffer;
-            texture.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            texture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             texture.Apply();
             File.WriteAllBytes(Path.Combine(folder, name + ".png"), texture.EncodeToPNG());
             camera.targetTexture = old;

@@ -24,6 +24,14 @@ internal static class SagaSampling
         tile.sharedMaterial = _ice;
     }
 
+    // Reused slots can switch between different atlases and plain UI sprites.
+    internal static void SetIcon(Image image, Sprite sprite)
+    {
+        if (image.sprite == sprite) return;
+        image.sprite = sprite;
+        Apply(image);
+    }
+
     internal static void Apply(Image image)
     {
         image.material = For(image.sprite, true);
@@ -52,13 +60,15 @@ internal static class SagaSampling
             "Cast" or "Paths" or "Raiders" or "Bulwarks" or "Lords" or "Companions"
                 or "Trainees" or "Hird" or "Jarls" or "Frost" or "Dragon" or "Asgard"
                 or "Portraits" or "TraineesPortraits" or "HirdPortraits" or "JarlsPortraits"
-                or "FrostPortraits" or "DragonPortraits" or "AsgardPortraits" => Actor,
+                or "FrostPortraits" or "DragonPortraits" or "AsgardPortraits" or "VictoryViking" => Actor,
             "Arsenal" or "ForgeAxe" or "ForgeAxes" or "Bows" or "MasterBows" or "Fist"
                 or "FieldRelics" or "HallRelics" or "HubGoods" or "Symbols" or "Talents"
-                or "CommonTalent" => Item,
+                or "CommonTalent" or "Legacy" or "Landscape" => Item,
+            "DungeonDecor" => Tile,
             "Frames" or "Plates" or "Banners" or "ForgePanel" or "Insignia" or "Tasks"
                 or "Cards" or "Actions" or "ActionsArcher" or "RewardPlates" or "Trim"
-                or "Shops" or "Temple" or "TempleMarks" or "TempleStages" or "LegendTemple" => Interface,
+                or "Shops" or "Temple" or "TempleMarks" or "TempleStages" or "LegendTemple"
+                or "Construction" or "DefeatSkull" or "Loading" or "Tavern" => Interface,
             _ => 0
         };
         if (target == 0)

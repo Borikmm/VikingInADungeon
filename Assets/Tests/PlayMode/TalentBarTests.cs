@@ -135,6 +135,7 @@ namespace Viking.Tests
             Assert.AreEqual(new Vector2(312, 170), plate.sizeDelta);
             Assert.AreEqual("Боевой клич II", TalentLabel(plate, "Label"));
             var fury = plate.Find("Learned-fury2");
+            Assert.AreEqual("Saga/Detail UI", fury.Find("Symbol").GetComponent<Image>().material.shader.name);
             Assert.AreEqual("1", TalentLabel(fury, "Remaining/Label"));
             Assert.IsNotNull(GameObject.Find("BattleCry"));
             yield return Snapshot("forge-single");

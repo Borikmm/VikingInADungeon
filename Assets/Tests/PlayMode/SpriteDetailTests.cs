@@ -11,6 +11,40 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         [UnityTest]
+        public IEnumerator SavedRunPortraitKeepsFullHdDetailAcrossOutfitsAndPaths()
+        {
+            yield return LoadAtHall(51);
+            var record = ExpeditionState();
+            record.GetType().GetField("HighestBoss").SetValue(record, 50);
+            Click("Canvas/Buttons/Start");
+            yield return null;
+            Assert.IsTrue(CanPress("ResumeRun"));
+            var image = GameObject.Find("SavedRun/Hero").GetComponent<Image>();
+            yield return Snapshot("resume-720");
+            yield return Snapshot("resume-1080", 1920, 1080);
+
+            var size = image.rectTransform.rect.size;
+            Assert.AreEqual(new Vector2(318, 318), size);
+            Assert.AreEqual("Saga/Detail UI", image.material.shader.name);
+            var portrait = GameType("HubArt").GetMethod("Portrait");
+            string[] paths = { "None", "Berserker", "Guardian", "Thrower", "Sniper", "Scout" };
+            for (int tier = 0; tier <= 5; tier++)
+            {
+                for (int i = 0; i < paths.Length; i++)
+                {
+                    var path = System.Enum.Parse(GameType("HeroPath"), paths[i]);
+                    var sprite = (Sprite)portrait.Invoke(null, new[] { path, i >= 4, tier });
+                    var rect = sprite.rect;
+                    Assert.GreaterOrEqual(rect.width, size.x, sprite.name);
+                    Assert.GreaterOrEqual(rect.height, size.y, sprite.name);
+                    Assert.LessOrEqual(rect.xMax, sprite.texture.width, sprite.name);
+                    Assert.LessOrEqual(rect.yMax, sprite.texture.height, sprite.name);
+                    Assert.Greater(sprite.texture.mipmapCount, 1, sprite.name);
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator StarterAxesFollowTheHandWhenChoosingAPath()
         {
             foreach (string path in new[] { "Berserker", "Guardian", "Thrower" })

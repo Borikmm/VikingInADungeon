@@ -325,7 +325,8 @@ public sealed class QuestPanel : MonoBehaviour
             build.Path == HeroPath.Scout ? $"{build.Steps}/{RunBuild.ScoutSteps}" : null;
         if (stance != null)
         {
-            _stance.transform.parent.GetChild(0).GetComponent<Image>().sprite = build.IsAiming ? SagaArt.Item(4) : SagaArt.Action(0);
+            var icon = _stance.transform.parent.GetChild(0).GetComponent<Image>();
+            SagaSampling.SetIcon(icon, build.IsAiming ? SagaArt.Item(4) : SagaArt.Action(0));
         }
         Set(_stance, stance);
         Set(_strike, build.Bonus == FloorBonus.Strike ? DataBook.Format("QuestPanel.13", $"Атака +{RunBuild.StrikeDamage}") : null);
@@ -427,7 +428,7 @@ public sealed class QuestPanel : MonoBehaviour
 
             var (current, total) = AchievementGoal.Count(goal.Id, goal.Current, goal.Target, floor);
             _title.text = AchievementGoal.QuestTitle(goal.Id, goal.Title);
-            _icon.sprite = goal.Id switch
+            SagaSampling.SetIcon(_icon, goal.Id switch
             {
                 "GuardianBlock" => SagaArt.Symbol(5),
                 "Stage4" or "ThrowerHit" => SagaArt.Symbol(2),
@@ -436,7 +437,7 @@ public sealed class QuestPanel : MonoBehaviour
                     => ForgeHud.Get("buttons/scroll"),
                 "ThrowerReturn" => SagaArt.Symbol(3),
                 _ => AchievementUIItem.Emblem(goal.Id)
-            };
+            });
             _icon.useSpriteMesh = goal.Id == "GuardianShield";
             bool mixed = goal.Task.OpensQuest && goal.Task.unlockPages?.Length > 0;
             _lock.enabled = !mixed && !goal.Task.OpensQuest && goal.Task.GoldReward == 0;
@@ -446,7 +447,9 @@ public sealed class QuestPanel : MonoBehaviour
             SagaHud.Place(_token.transform, 0, 1, 36, 40, mixed ? 163 : single ? 79 : 100, -166);
             SagaHud.Place(_prize.transform, 0, 1, mixed ? 88 : single ? 148 : 122, 38,
                 mixed ? 227 : single ? 175 : 187, -166);
-            (_prize.text, _token.sprite) = Prize(goal.Task);
+            var (description, token) = Prize(goal.Task);
+            _prize.text = description;
+            SagaSampling.SetIcon(_token, token);
 
             _count.text = $"{current}/{total}";
             float progress = total > 0 ? Mathf.Clamp01((float)current / total) : 0;
