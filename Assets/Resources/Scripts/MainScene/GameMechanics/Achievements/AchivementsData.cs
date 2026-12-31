@@ -32,13 +32,14 @@ public class AchievementData : ScriptableObject
 
     internal QuestDifficulty Difficulty { get; private set; }
     internal int GoldReward { get; private set; }
+    internal bool Available => HeroRoster.Archer || (type != AchievementType.Archer && id != "ArcherPlayerClass");
     internal bool OpensQuest => nextArchivements != null &&
-        nextArchivements.Exists(next => next && !next.startArchivement && !next.hiddenArchivement);
+        nextArchivements.Exists(next => next && next.Available && !next.startArchivement && !next.hiddenArchivement);
 
     private int QuestGold()
     {
         // Hidden legacy entries and every real unlock have no coin payout.
-        if (hiddenArchivement || id is "Finall" or "HubGold" || rewards?.Count > 0 ||
+        if (!Available || hiddenArchivement || id is "Finall" or "HubGold" || rewards?.Count > 0 ||
             unlockPages?.Length > 0 || OpensQuest)
         {
             return 0;

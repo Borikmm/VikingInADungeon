@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System;
 
 // Служебные пояснения к расчёту. Меняется баланс — меняются и подставленные числа.
@@ -101,3 +102,4 @@ internal static class DeveloperRules
     private static string Ward(int power) =>
         $"Броня = текущая броня + {power}, максимум до предела синих сердец.";
 }
+#endif

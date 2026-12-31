@@ -154,6 +154,8 @@
       ${select('bag.'+i,'Ячейка '+(i+1),[['','Пусто'],...catalog.items.map(x=>[x.id,x.name])],g.bag[i])}</div>`).join('');
     const levels=n=>Array.from({length:n},(_,i)=>[i+1,(i+1)+' ур.']);
     const ally=catalog.allies.find(a=>a.id===g.ally);
+    const next=ally?.levels[g.allyLevel];
+    const limit=values['rescue.archerArrows'];
     return `<div class="outfit gridbox">
       <section class="rail left" data-scroll="kit">
         <h2>Подготовка</h2>${floorControls()}
@@ -163,6 +165,8 @@
           .map(x=>'<p><b>'+esc(x.name)+'</b> · '+esc(x.description)+'</p>').join('')+'<p>Для применения зелий отметьте их в условиях боя.</p>',true):''}
         <h3>Спутник</h3>${select('gear.ally','В отряде',[['','Никого'],...catalog.allies.map(x=>[x.id,x.name])],g.ally)}
         ${ally?select('gear.allyLevel','Уровень',levels(ally.levels.length),g.allyLevel)+'<p>'+esc(ally.description)+'</p>':''}
+        ${next?'<p>Повышение · '+next.gold+' зол. + '+next.gems+' сам.</p>':ally?'<p>Высший уровень</p>':''}
+        ${ally?.id==='archer'?numeric('gear.allyArrows','Осталось стрел',g.allyArrows??limit,0,limit,true):''}
         <h3>Бонусы профиля</h3>
         ${select('gear.quests','За квесты',[[0,'Нет'],[1,'+1 сердце'],[2,'+2 сердца']],g.quests)}
         ${select('gear.temple','Храм',[[0,'Закрыт'],...levels(5)],g.temple)}
@@ -174,6 +178,7 @@
         ${shelf('skin','Доспехи',catalog.skins,B.portrait,'ОЗ')}
         ${shelf('axe','Топор',catalog.axes,B.axe,'к урону')}
         <p>Выбранные вещи, таланты и усиления сохраняются при смене этажа.</p>
+        <p>За добычу в вылазке начисляется ${values['gold.runPercent']}% базового золота. Дробная часть переходит к следующей награде.</p>
       </section>
       <section class="rail right" data-scroll="hero">
         ${identity(s,true)}${button('tree','К талантам','soft wide','branch')}${breakdown(s)}
@@ -330,7 +335,8 @@
       return esc(c.name)+(c.kind==='talent'?' '+legacyRank(c.rank):c.rank>1?' ×'+c.rank:'');
     }
     function offer(o){
-      return `<span class="offer" data-tier="${tier(o)}" title="${o.rarity||'Путь'}">${caption(o)}</span>`;
+      const effect=o.id==='roger'?'<small>'+esc(Stats.rogerPreview(state.gear.allyLevel,o.rank-1)).replace(/\n/g,'<br>')+'</small>':'';
+      return `<span class="offer" data-tier="${tier(o)}" title="${o.rarity||'Путь'}">${caption(o)}${effect}</span>`;
     }
     return `<section class="history">
       <div class="section-top"><h2>Выбор игрока</h2>${button('history','К полю','soft','hex')}</div>
@@ -418,6 +424,7 @@
       state[root][prop]=numeric?Number(v):v;
     }else state[root]=v;
     if(prop==='slots')state.gear.bag.length=state.gear.slots;
+    if(prop==='ally'||root==='floor')delete state.gear.allyArrows;
     if(root==='floor')state.conditions.cheatProtected=false;
     if(prop==='thorSpent'&&!v)state.conditions.thorFloor=0;
     if(root==='conditions'&&v&&['full','injured'].includes(prop))state.conditions[prop==='full'?'injured':'full']=false;
@@ -486,7 +493,7 @@
         const {quests,temple}=state.gear;
         state.gear={...Stats.defaults(),quests,temple};break;
       }
-      case 'floor':state.floor=Number(k);state.conditions.cheatProtected=false;selected='';break;
+      case 'floor':state.floor=Number(k);delete state.gear.allyArrows;state.conditions.cheatProtected=false;selected='';break;
       case 'roll-field':state.layout=seed();selected='';sectionView='map';break;
       case 'roll-talents':state.roll=seed();break;
       case 'vanilla':state.objects={...controlDefaults,fresh:state.objects.fresh};selected='';break;

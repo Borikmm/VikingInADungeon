@@ -11,7 +11,7 @@ internal sealed class AllyUnit : BaseEntity
     private int _armour;
     private TextMeshPro _status;
     private SpriteRenderer _heart;
-    private SpriteRenderer _shield;
+    private AllyBadge _badge;
     private SpriteRenderer _ring;
     private Transform _stun;
     private bool _retired;
@@ -19,6 +19,26 @@ internal sealed class AllyUnit : BaseEntity
     internal int Id { get; private set; }
     internal bool CanSwap => !_visitor;
     internal int Guard => _armour;
+    internal int FullHealth { get; private set; }
+    internal int Arrows { get; private set; }
+    internal int ShotDamage => _damage;
+    internal int KnifeDamage => Fellowship.KnifeDamage(_damage);
+    internal int ActivePower => UsingKnife ? KnifeDamage : _damage;
+
+    internal bool UsingKnife
+    {
+        get
+        {
+            if (Id != 1 || _visitor) return false;
+            if (Arrows == 0) return true;
+            foreach (var actor in Map.entitiesOnMap)
+            {
+                if (actor is Enemy enemy && enemy && enemy.IsAlife && enemy.ThisMapSell &&
+                    Allies.Distance(ThisMapSell, enemy.ThisMapSell) == 1) return true;
+            }
+            return false;
+        }
+    }
 
     internal static AllyUnit Place(Map map, MapCell cell, int id, bool visitor)
     {
@@ -30,21 +50,25 @@ internal sealed class AllyUnit : BaseEntity
         unit._xp = visitor ? DataBook.Int("rescue.vikingHealth", 8) : Fellowship.Health(id);
         unit._damage = visitor ? DataBook.Int("rescue.vikingDamage", 3) : Fellowship.Power(id);
         unit._armour = visitor ? 0 : Fellowship.Defense(id);
+        unit.FullHealth = unit._xp;
+        if (!visitor && id == 1) unit.Arrows = Fellowship.ArrowLimit;
         unit.Occupy(cell);
         unit.InitEntity();
         return unit;
     }
 
-    internal void Resume(int health, int armour)
+    internal void Resume(int health, int armour, int quiver)
     {
         if (!_isAlife) return;
         _xp = health;
         _armour = armour;
+        if (Id == 1 && !_visitor && quiver > 0) Arrows = Mathf.Min(Arrows, quiver - 1);
         UpdateStatus();
         if (_xp <= 0)
         {
             _isAlife = false;
-            Stun();
+            if (_visitor) Stun();
+            else Retire();
         }
     }
 
@@ -63,6 +87,8 @@ internal sealed class AllyUnit : BaseEntity
             var full = _spriteRenderer.transform.localScale;
             _spriteRenderer.transform.localScale = full * .35f;
             _spriteRenderer.transform.DOScale(full, .3f).SetEase(Ease.OutBack).SetLink(gameObject);
+            _badge = new AllyBadge(this);
+            return;
         }
         Art("Ribbon", SagaArt.Plate(7), 1.02f, .31f, 0, -.28f, 65);
         _status = new GameObject("Companion state", typeof(RectTransform)).AddComponent<TextMeshPro>();
@@ -83,10 +109,6 @@ internal sealed class AllyUnit : BaseEntity
         if (_isAlife)
         {
             _heart = Art("Heart", SagaArt.Item(8), .19f, .17f, -.16f, -.28f, 68);
-            if (_armour > 0)
-            {
-                _shield = Art("Shield", GuardianShield.Icon, .2f, .2f, .105f, -.28f, 68);
-            }
             UpdateStatus();
         }
         else if (Id == 1)
@@ -122,16 +144,16 @@ internal sealed class AllyUnit : BaseEntity
         }
     }
 
+    internal void RefreshBadge() => _badge?.Refresh();
+
     private void UpdateStatus()
     {
-        bool guarded = _armour > 0;
-        _heart.transform.localPosition = new Vector3(guarded ? -.355f : -.16f, -.28f);
-        if (_shield)
+        if (_visitor)
         {
-            _shield.enabled = guarded;
+            _status.transform.localPosition = new Vector3(.095f, -.28f);
+            _status.text = _xp.ToString();
         }
-        _status.transform.localPosition = new Vector3(guarded ? .08f : .095f, -.28f);
-        _status.text = guarded ? $"{_xp}     <color=#92DFFF>{_armour}</color>" : _xp.ToString();
+        else RefreshBadge();
     }
 
     private void Occupy(MapCell target)
@@ -143,6 +165,7 @@ internal sealed class AllyUnit : BaseEntity
         Map.Model.WisdomCells.Remove((target.X, target.Y));
         transform.SetParent(target.transform, true);
         transform.position = target.transform.position;
+        RefreshBadge();
     }
 
     private void Leave()
@@ -182,7 +205,7 @@ internal sealed class AllyUnit : BaseEntity
             .OrderBy(e => Allies.Distance(ThisMapSell, e.ThisMapSell)).ThenBy(e => e.XP);
         foreach (var foe in foes)
         {
-            int range = Id == 1 ? DataBook.Int("rescue.archerRange", 3) : 1;
+            int range = Arrows > 0 ? Fellowship.ArrowRange : 1;
             var target = foe.ThisMapSell;
             int distance = Allies.Distance(ThisMapSell, target);
             if (distance > range)
@@ -203,8 +226,12 @@ internal sealed class AllyUnit : BaseEntity
             }
 
             _spriteRenderer.flipX = target.X < ThisMapSell.X;
-            if (Id == 1)
+            bool shoot = Id == 1 && distance > 1;
+            int damage = Id == 1 && !shoot ? KnifeDamage : _damage;
+            if (shoot)
             {
+                Arrows--;
+                RefreshBadge();
                 await ProjectileAsync(ThisMapSell, target, true);
             }
             else
@@ -213,7 +240,8 @@ internal sealed class AllyUnit : BaseEntity
             }
             if (this && foe && foe.IsAlife)
             {
-                await foe.GetDamage(_damage);
+                await foe.GetDamage(damage);
+                if (this) RefreshBadge();
             }
             return;
         }

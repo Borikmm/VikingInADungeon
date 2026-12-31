@@ -86,7 +86,7 @@ internal sealed partial class BossMotion
                     Screen(_path[0] - transform.position), _elapsed, scale: .54f);
                 break;
             case "melee":
-                _front.Draw(IsIce ? "IceArc" : "FireArc", Chest + _lunge, age + .21f, flip: -_flip);
+                BladeTrail();
                 _front.Draw(IsIce ? "IceHit" : "FireHit", hit, age, scale: .87f);
                 if (IsIce)
                 {
@@ -168,7 +168,7 @@ internal sealed partial class BossMotion
     private void Slam(float age, Vector2 point)
     {
         bool fury = _action == "fury";
-        if (fury) _front.Draw("FuryArc", Chest + _lunge, age + .29f, flip: -_flip);
+        if (fury) BladeTrail();
         else if (age >= -.29f && age < .15f)
             _front.Draw("BashLines", point, opacity: Mathf.Clamp01((.15f - age) * 5), flip: -_flip);
         foreach (var signal in _signals)
@@ -191,10 +191,18 @@ internal sealed partial class BossMotion
 
     private Vector2 Hand(int id, float t, string key)
     {
-        foreach (var layer in _atlas.Frame(id, t))
+        var pose = _atlas.SamplePose(id, t);
+        for (int i = 0; i < pose.Count; i++)
+        {
+            var layer = pose[i];
             if (layer.Art.Name == key) return new Vector2(_flip * layer.X, layer.Y) + _body.Origin;
+        }
         return Chest;
     }
+
+    // Both layers must change together. At exactly 250 ms, Resume + elapsed
+    // can round one float below .66 even though the release marker was reached.
+    private static bool AxeInFlight(float time) => time >= .66f - .000001f && time < 1.6f - .000001f;
 
     private void AxeFlight(float t, Vector2 hit)
     {
@@ -208,12 +216,12 @@ internal sealed partial class BossMotion
                 + new Vector2(0, (outgoing ? -63 : 33) * Mathf.Sin(Mathf.PI * u));
         }
 
-        if (t >= .66f && t < 1.6f)
+        if (AxeInFlight(t))
         {
             var p = Position(t);
             for (int i = 12; i >= 1; i--)
                 _back.Draw("Trail", Position(t - .008f * i), opacity: 1 - i / 13f, scale: 1 - i / 18f);
-            float angle = -22 * (t - .66f) * _flip;
+            float angle = (-.5404f - 6 * Mathf.PI * ((t - .66f) / .94f)) * _flip;
             _back.Draw("SpinLight", p, scale: .95f);
             _front.Draw("Spin", p, rotation: angle);
             _weapon.Draw("Warden/Axe", p, rotation: angle, scale: .313f, flip: _flip);
@@ -281,7 +289,7 @@ internal sealed partial class BossMotion
     private void FireStrike(float age, Vector2 point)
     {
         if (_action == "strip")
-            _front.Draw("Fire/AxeArc", Chest + new Vector2(0, -13), age + .32f, flip: _flip);
+            BladeTrail();
         if (_action == "wave" && age < 0)
         {
             float u = 1 + age / _shot.Contact;

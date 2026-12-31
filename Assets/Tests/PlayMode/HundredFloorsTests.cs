@@ -168,7 +168,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator ReplacementAfterRescueKeepsContinuationUntilHeroConfirmed()
+        public IEnumerator ReplacementAfterRescueKeepsContinuationUntilRestartConfirmed()
         {
             yield return LoadAtHall(51);
             Rescue(1);
@@ -179,7 +179,7 @@ namespace Viking.Tests
             record.GetType().GetField("TempleLevel").SetValue(record, 2);
             PrepareBuiltHub();
             var expedition = GameType("Expedition");
-            expedition.GetMethod("Collect").Invoke(null, new object[] { 600 });
+            expedition.GetMethod("Collect").Invoke(null, new object[] { 750 });
             var skin = expedition.GetMethod("Item").Invoke(null, new object[] { "skin1" });
             Assert.IsTrue((bool)expedition.GetMethod("Buy").Invoke(null, new[] { skin }));
             int Life() => (int)expedition.GetMethod("Durability").Invoke(null, new[] { skin });
@@ -204,8 +204,7 @@ namespace Viking.Tests
             PressVisibleButton("NewRun");
             yield return null;
             Assert.AreEqual(initial, Life());
-            Click("Canvas/SelectPlayerPanel/BG/Buttons/Right");
-            Click("Canvas/SelectPlayerPanel/BG/Cards/Archer/Play");
+            Assert.IsFalse(GameObject.Find("Canvas/SelectPlayerPanel"));
             yield return Until(() => CanPress("CancelRestart"), "confirm replacement");
             StringAssert.Contains("Припасы", TreeText("RestartPrompt/Panel/Warning"));
             Click("CancelRestart");
@@ -215,14 +214,17 @@ namespace Viking.Tests
             Assert.AreEqual(1, ((IList)ExpeditionValue("Bag")).Count);
             Assert.AreEqual(1, Read(record, "RunesGathered"));
             Assert.AreEqual(balance, ExpeditionValue("Gold"));
-            Click("Canvas/SelectPlayerPanel/BG/Cards/Archer/Play");
+            Click("Canvas/Buttons/Start");
+            yield return Until(() => CanPress("NewRun"), "replace saved run again");
+            Click("NewRun");
+            yield return Until(() => CanPress("ConfirmRestart"), "confirm replacement");
             Click("ConfirmRestart");
             yield return Until(() => CanPress("GameOverPanel/Button"), "previous expedition tally");
             Assert.IsNull(Read(record, "Passage"));
             StringAssert.StartsWith("Этаж 50", TreeText("GameOverPanel/Score"));
-            StringAssert.EndsWith("+603", TreeText("LootSummary"));
+            StringAssert.EndsWith("+602", TreeText("LootSummary"));
             Assert.AreEqual(0, Read(record, "RunesGathered"));
-            Assert.AreEqual(balance + 3, ExpeditionValue("Gold"));
+            Assert.AreEqual(balance + 2, ExpeditionValue("Gold"));
             Assert.AreEqual(initial - 1, Life());
             Assert.IsEmpty((IList)ExpeditionValue("Bag"));
             yield return Snapshot("restart-tally");
@@ -231,8 +233,8 @@ namespace Viking.Tests
             yield return Ready();
             Assert.AreEqual(1, JourneyValue("CurrentFloor"));
             Assert.AreEqual(initial - 1, Life(), "Confirmed replacement costs one use, even after reloading");
-            Assert.AreEqual(balance + 3, ExpeditionValue("Gold"), "Retry must not pay runes twice");
-            Assert.AreEqual(true, Read(Read(Hero, "Build"), "IsArcher"));
+            Assert.AreEqual(balance + 2, ExpeditionValue("Gold"), "Retry must not pay runes twice");
+            Assert.AreEqual(false, Read(Read(Hero, "Build"), "IsArcher"));
         }
 
         [UnityTest]
@@ -302,7 +304,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator RetryAfterRescueOpensOnlyHeroSelection()
+        public IEnumerator RetryAfterRescueStartsWithVikingWithoutHeroSelection()
         {
             yield return LoadAtHall(21);
             Rescue(1);
@@ -311,16 +313,13 @@ namespace Viking.Tests
             yield return Ready();
             Damage(Hero, 999);
             yield return Until(() => CanPress("Canvas/GameOverPanel/Button"), "retry after rescue");
+            var previous = Find("MSManager");
             Click("Canvas/GameOverPanel/Button");
-            yield return Loaded("Menu");
-            Assert.IsFalse(CanPress("StartAt21"));
-            Assert.IsFalse(CanPress("ResumeRun"));
-            Click("Canvas/SelectPlayerPanel/BG/Buttons/Right");
-            Click("Canvas/SelectPlayerPanel/BG/Cards/Archer/Play");
-            yield return Loaded("SampleScene");
+            yield return Until(() => Find("MSManager") != previous && Map && Hero, "retry with Viking");
+            Assert.IsFalse(GameObject.Find("Canvas/SelectPlayerPanel"));
             yield return Ready();
             Assert.AreEqual(1, JourneyValue("CurrentFloor"));
-            Assert.AreEqual(true, Read(Read(Hero, "Build"), "IsArcher"));
+            Assert.AreEqual(false, Read(Read(Hero, "Build"), "IsArcher"));
         }
 
         [UnityTest]
@@ -429,13 +428,16 @@ namespace Viking.Tests
             Click("HubBack");
             yield return null;
             var stats = Read(Read(ProfileForParty(), "Pack"), "Stats");
+            Call(stats, "Choose", System.Enum.Parse(GameType("HeroPath"), "Guardian"));
             for (int i = 0; i < 3; i++)
             {
                 Call(stats, "Choose", System.Enum.Parse(GameType("HeroPath"), "Scout"));
             }
             PressVisibleButton("Statistics");
             yield return new WaitForSeconds(.3f);
-            Assert.AreEqual("Следопыт", TreeText("Chronicle/Panel/Hero/Favorite"));
+            Assert.AreEqual("Страж", TreeText("Chronicle/Panel/Hero/Favorite"));
+            Assert.IsNull(GameObject.Find("Chronicle/Panel/Group2/Value7"));
+            Assert.IsNotNull(GameObject.Find("Chronicle/Panel/Group1/Value2"));
             Assert.AreEqual(1L, Read(stats, "Bosses"));
             Assert.AreEqual(1L, Read(stats, "Victories"));
             Assert.AreEqual(1L, Read(stats, "Floors"));
@@ -477,7 +479,7 @@ namespace Viking.Tests
             Assert.IsFalse(CanPress("UpgradeCompanion"));
             Click("LeaveCompanion");
             Assert.AreEqual(5, Invoke("Level", 0));
-            Assert.AreEqual(10, team.GetProperty("Stones").GetValue(null));
+            Assert.AreEqual(6, team.GetProperty("Stones").GetValue(null));
             Invoke("Select", 1);
             Assert.AreEqual(1, team.GetProperty("Selected").GetValue(null));
             var copy = Activator.CreateInstance(GameType("GameInfoManager"));
@@ -485,6 +487,7 @@ namespace Viking.Tests
             var roster = Read(Read(copy, "Pack"), "Journey");
             Assert.AreEqual(1, Read(roster, "Selected"));
             Assert.AreEqual(5, ((int[])Read(roster, "Levels"))[0]);
+            Assert.AreEqual(6, Read(roster, "Gems"));
             Assert.AreEqual(21, Read(Read(roster, "Passage"), "Floor"));
         }
     }

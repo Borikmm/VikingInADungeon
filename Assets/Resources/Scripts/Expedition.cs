@@ -41,6 +41,8 @@ public sealed class GearItem
 [Serializable]
 public struct RunIncome
 {
+    // Hundredths carried across loot sources, checkpoints and floors of this run.
+    public int Fraction;
     public int Enemies;
     public int Rare;
     public int Lamp;
@@ -160,28 +162,43 @@ public sealed class ExpeditionPack
         return Gold - before;
     }
 
+    private long ScaledLoot(int gross) =>
+        (long)Math.Max(0, gross) * DataBook.Int("gold.runPercent", 80) +
+        Math.Clamp(Journey.Income.Fraction, 0, 99);
+
+    internal int PreviewLoot(int gross) => (int)Math.Min(int.MaxValue - Gold, ScaledLoot(gross) / 100);
+
+    internal int CreditLoot(int gross)
+    {
+        long scaled = ScaledLoot(gross);
+        Journey.Income.Fraction = (int)(scaled % 100);
+        return Credit((int)Math.Min(int.MaxValue, scaled / 100));
+    }
+
     internal int CreditEnemy(int amount, bool rare, bool lamp)
     {
         int before = Gold;
         long multiplier = rare ? DataBook.Int("gold.rare", 2) : 1;
         int bounty = (int)Math.Clamp(amount * multiplier, 0, int.MaxValue);
         int basic = Math.Min(bounty, amount);
-        Journey.Income.Enemies += Credit(basic);
-        Journey.Income.Rare += Credit(bounty - basic);
+        Journey.Income.Enemies += CreditLoot(basic);
+        Journey.Income.Rare += CreditLoot(bounty - basic);
         if (lamp)
         {
-            Journey.Income.Lamp += Credit(DataBook.Int("gold.lamp", 10));
+            Journey.Income.Lamp += CreditLoot(DataBook.Int("gold.lamp", 10));
         }
         return Gold - before;
     }
 
-    internal int RuneValue(int gathered) => (int)Math.Clamp(
-        (long)gathered * DataBook.Int("gold.rune", 3), 0, int.MaxValue - Gold);
+    private static int RuneGold(int gathered) => (int)Math.Clamp(
+        (long)gathered * DataBook.Int("gold.rune", 3), 0, int.MaxValue);
+
+    internal int RuneValue(int gathered) => PreviewLoot(RuneGold(gathered));
 
     internal void SettleRunes(int gathered)
     {
         Journey.LastRuneCount = Math.Max(0, gathered);
-        Journey.LastRuneGold = Credit(RuneValue(Journey.LastRuneCount));
+        Journey.LastRuneGold = CreditLoot(RuneGold(Journey.LastRuneCount));
         Journey.RunesGathered = 0;
     }
 
@@ -329,13 +346,13 @@ public static class Expedition
 
     public static void Collect(int amount)
     {
-        Pack.Journey.Income.Treasures += Pack.Credit(amount);
+        Pack.Journey.Income.Treasures += Pack.CreditLoot(amount);
         Save(true);
     }
 
     internal static void LastHeart(int floor)
     {
-        Pack.Journey.Income.Heart += Pack.Credit(floor);
+        Pack.Journey.Income.Heart += Pack.CreditLoot(floor);
         Save(true);
     }
 

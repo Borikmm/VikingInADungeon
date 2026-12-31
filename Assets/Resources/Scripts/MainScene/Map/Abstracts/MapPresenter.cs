@@ -159,6 +159,17 @@ public abstract class MapPresenter : IEventReceiver<CanAction>, IEventReceiver<C
         }
 
         var cell = _mapModel.MapCells[y][x];
+        if (cell.HasAlly && cell.Helper.CanSwap && cell.Helper.IsAlife)
+        {
+            bool swap = _mapModel.Player.ModeNow is PlayerVikingMoveMode or PlayerArcherMoveMode &&
+                _map.Events?.Aiming != true && !SeeEnemysMove && cell.CanHeroEnter && GreenCells.Contains(cell) &&
+                Allies.Distance(_mapModel.Player.ThisMapSell, cell) == 1;
+            if (!swap)
+            {
+                Allies.Inspect(_map, cell.Helper);
+                return;
+            }
+        }
         if (cell.EntityInside == _mapModel.Player && BattleSkills.CancelStep(_mapModel.Player))
         {
             return;

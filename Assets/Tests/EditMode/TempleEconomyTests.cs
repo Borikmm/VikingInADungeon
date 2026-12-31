@@ -16,7 +16,7 @@ namespace Viking.Tests
         private static int Cost(int id) => (int)Game("HubConstruction").GetMethod("Cost", Static)
             .Invoke(null, new object[] { id });
         private static object Read(object target, string name) => target.GetType().GetField(name).GetValue(target);
-        private static void Call(object target, string name, params object[] args) =>
+        private static object Call(object target, string name, params object[] args) =>
             target.GetType().GetMethod(name, Internal).Invoke(target, args);
 
         [Test]
@@ -24,7 +24,7 @@ namespace Viking.Tests
         {
             object pack = Activator.CreateInstance(Game("ExpeditionPack"));
             object state = Read(pack, "Journey");
-            Call(pack, "Credit", 497);
+            Call(pack, "Credit", 498);
             Assert.AreEqual(false, Read(state, "Hub"));
             Call(pack, "SettleRunes", 1);
             Assert.AreEqual(500, Read(pack, "Gold"));
@@ -107,8 +107,8 @@ namespace Viking.Tests
             Assert.AreEqual(0, Read(pack, "Gold"));
             Assert.AreEqual(0, Read(state, "Gems"));
             Call(pack, "SettleRunes", 2);
-            Assert.AreEqual(6, Read(pack, "Gold"));
-            Assert.AreEqual(6, Read(state, "LastRuneGold"));
+            Assert.AreEqual(4, Read(pack, "Gold"));
+            Assert.AreEqual(4, Read(state, "LastRuneGold"));
             Assert.AreEqual(2, Read(state, "LastRuneCount"));
         }
 
@@ -209,15 +209,15 @@ namespace Viking.Tests
             object pack = Activator.CreateInstance(Game("ExpeditionPack"));
             int Gold(bool rare, bool lamp) => (int)Game("ExpeditionPack").GetMethod("CreditEnemy", Internal)
                 .Invoke(pack, new object[] { 9, rare, lamp });
-            Assert.AreEqual(9, Gold(false, false));
-            Assert.AreEqual(18, Gold(true, false));
-            Assert.AreEqual(19, Gold(false, true));
-            Assert.AreEqual(28, Gold(true, true));
+            Assert.AreEqual(7, Gold(false, false));
+            Assert.AreEqual(14, Gold(true, false));
+            Assert.AreEqual(15, Gold(false, true));
+            Assert.AreEqual(23, Gold(true, true));
             var income = Read(Read(pack, "Journey"), "Income");
-            Assert.AreEqual(36, Read(income, "Enemies"));
-            Assert.AreEqual(18, Read(income, "Rare"));
-            Assert.AreEqual(20, Read(income, "Lamp"));
-            Assert.AreEqual(74, Read(pack, "Gold"));
+            Assert.AreEqual(29, Read(income, "Enemies"));
+            Assert.AreEqual(14, Read(income, "Rare"));
+            Assert.AreEqual(16, Read(income, "Lamp"));
+            Assert.AreEqual(59, Read(pack, "Gold"));
         }
 
         [Test]
@@ -233,16 +233,37 @@ namespace Viking.Tests
             object state = Read(pack, "Journey");
             object income = Read(state, "Income");
             Assert.AreEqual(123, Read(income, "Other"));
-            Assert.AreEqual(6, Read(income, "Enemies"));
-            Assert.AreEqual(6, Read(income, "Rare"));
-            Assert.AreEqual(10, Read(income, "Lamp"));
+            Assert.AreEqual(4, Read(income, "Enemies"));
+            Assert.AreEqual(5, Read(income, "Rare"));
+            Assert.AreEqual(8, Read(income, "Lamp"));
             Call(state, "Start", 1);
             Assert.IsNull(Read(state, "Passage"));
-            Assert.AreEqual(1145, Read(pack, "Gold"));
-            foreach (string source in new[] { "Enemies", "Rare", "Lamp", "Heart", "Other" })
+            Assert.AreEqual(1140, Read(pack, "Gold"));
+            foreach (string source in new[] { "Enemies", "Rare", "Lamp", "Heart", "Other", "Fraction" })
             {
                 Assert.AreEqual(0, Read(Read(state, "Income"), source));
             }
+        }
+
+        [Test]
+        public void RunPercentageCarriesAcrossReloadAndSkipsPaymentsAndQuests()
+        {
+            object pack = JsonUtility.FromJson(@"{""Journey"":{""Passage"":{""Floor"":21},
+                ""SeparateHubAccess"":true,""HighestBoss"":20}}", Game("ExpeditionPack"));
+            Call(pack, "Restore");
+            Call(pack, "Deposit", 499);
+            Assert.AreEqual(0, Call(pack, "CreditLoot", 1));
+            Assert.AreEqual(1, Call(pack, "PreviewLoot", 1));
+            Assert.AreEqual(499, Read(pack, "Gold"));
+            pack = JsonUtility.FromJson(JsonUtility.ToJson(pack), Game("ExpeditionPack"));
+            Call(pack, "Restore");
+            Assert.AreEqual(1, Call(pack, "CreditLoot", 1));
+            Assert.AreEqual(500, Read(pack, "Gold"));
+            Assert.AreEqual(1L, Read(Read(pack, "Stats"), "Gold"));
+            Call(pack, "Credit", 10);
+            Call(pack, "CreditLoot", 3);
+            Assert.AreEqual(513, Read(pack, "Gold"));
+            Assert.AreEqual(0, Read(Read(Read(pack, "Journey"), "Income"), "Fraction"));
         }
 
         [Test]
@@ -270,9 +291,9 @@ namespace Viking.Tests
             Call(pack, "SettleRunes", 2);
             var state = Read(pack, "Journey");
             var income = Read(state, "Income");
-            Assert.AreEqual(8, Read(income, "Enemies"));
-            Assert.AreEqual(5, Read(income, "Rare"));
-            Assert.AreEqual(0, Read(income, "Lamp"));
+            Assert.AreEqual(6, Read(income, "Enemies"));
+            Assert.AreEqual(6, Read(income, "Rare"));
+            Assert.AreEqual(1, Read(income, "Lamp"));
             Assert.AreEqual(0, Read(state, "LastRuneGold"));
             Assert.AreEqual(int.MaxValue, Read(pack, "Gold"));
         }

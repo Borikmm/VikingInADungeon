@@ -7,9 +7,9 @@ $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '../../../../..'
 $file = Join-Path $root 'Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossAtlas.cs'
 $atlas = [IO.File]::ReadAllText($file)
-$blend = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'BossAtlas.Blend.cs.txt'))
+$blend = [IO.File]::ReadAllText((Join-Path (Split-Path $file) 'BossAtlas.Blend.cs'))
 
-# Test the proposed C# sampler in memory with the actual YG-31 binary reader and Layer definition.
+# Test the installed FX-03 sampler in memory with its binary reader and Layer definition.
 # Leave out Unity-only texture, material and Sprite accessors. Use System.Math for three scalar helpers.
 function Get-AtlasSection([string]$begin, [string]$end) {
     $a = $atlas.IndexOf($begin, [StringComparison]::Ordinal)
@@ -20,7 +20,7 @@ function Get-AtlasSection([string]$begin, [string]$end) {
 }
 
 $part = Get-AtlasSection 'internal Part(BinaryReader' 'internal Sprite Sprite'
-$layer = (Get-AtlasSection 'internal readonly struct Layer' 'private BossAtlas()').Replace('struct Layer', 'partial struct Layer')
+$layer = (Get-AtlasSection 'internal readonly partial struct Layer' 'private BossAtlas()')
 $reader = Get-AtlasSection 'Parts = new Part[' 'Drops = ReadRows'
 $frame = Get-AtlasSection 'internal Layer[] Frame(' 'internal Material Material('
 $source = @"
@@ -124,12 +124,34 @@ public static class PoseVerification
                 rows += left.Length;
                 max = Math.Max(max, left.Length);
                 var set = new HashSet<(int, BossAtlas.Part)>();
+                var unique = new HashSet<string>();
                 bool same = left.Length == right.Length;
                 for (int j = 0; j < left.Length; j++)
                 {
                     Check(key[j].Equals(left[j]), "source key");
                     if (!set.Add((left[j].Role, left[j].Art))) duplicates++;
+                    string name = left[j].Art.Name;
+                    if (left[j].Alpha > 0 && name is "Warden/Axe" or "Warden/Grip" or
+                        "Jarl/Axe" or "Jarl/Plate4" or "Crown/Diadem" or "Lord/Axe")
+                        Check(unique.Add(name), "duplicate weapon or attachment");
                     same &= j < right.Length && left[j].Art == right[j].Art && left[j].Role == right[j].Role;
+                }
+                if (clip.Key == 6)
+                {
+                    Check(unique.Contains("Warden/Grip"), "throwing hand");
+                    Check(unique.Contains("Warden/Axe") == (i < 20 || i >= 48), "axe hand-off");
+                }
+                if (clip.Key == 102 || clip.Key == 107)
+                {
+                    string side = clip.Key == 102 ? "Lord/Left" : "Lord/Right";
+                    var horns = Array.FindAll(left, x => x.Art.Name == side + "Horn");
+                    Check(horns.Length == (i < 60 ? 1 : 0), "horn fragment");
+                    Check(Array.Exists(left, x => x.Art.Name == side + "Stump") == (i >= 26), "helmet");
+                    if (horns.Length > 0)
+                    {
+                        Check(horns[0].Role == (i < 26 ? 1 : 7), "attached or falling");
+                        if (i >= 58) Check(horns[0].Alpha < .04f, "fragment opacity");
+                    }
                 }
 
                 if (!same) changes++;

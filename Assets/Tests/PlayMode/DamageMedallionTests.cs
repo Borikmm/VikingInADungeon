@@ -45,6 +45,7 @@ namespace Viking.Tests
 
         private IEnumerator LoadDamageHero(string achievements, bool archer, int temple = 0)
         {
+            if (archer) EnableFutureArcher();
             Directory.CreateDirectory(_profile);
             File.WriteAllText(Path.Combine(_profile, "gameInfo.json"), @"{""newGame"":false,""guide.SkipBasics"":true}");
             File.WriteAllText(Path.Combine(_profile, "achievements.json"), achievements);
@@ -124,10 +125,10 @@ namespace Viking.Tests
             Assert.AreEqual("500", TalentLabel(gauge, "HubThreshold"));
             Assert.AreEqual(0, fill.localScale.x);
             var collect = GameType("Expedition").GetMethod("Collect");
-            collect.Invoke(null, new object[] { 250 });
+            collect.Invoke(null, new object[] { 313 });
             yield return Until(() => fill.localScale.x == .5f, "halfway to the hub");
             yield return Snapshot("wallet-hub-half");
-            collect.Invoke(null, new object[] { 250 });
+            collect.Invoke(null, new object[] { 313 });
             yield return Until(() => fill.localScale.x == 1, "full gauge until defeat");
             Assert.IsFalse((bool)JourneyValue("Unlocked"));
             UnlockHub();
@@ -269,10 +270,10 @@ namespace Viking.Tests
             Assert.AreEqual("500", TalentLabel(gauge, "HubThreshold"));
             Assert.AreEqual(0, fill.localScale.x);
             var collect = GameType("Expedition").GetMethod("Collect");
-            collect.Invoke(null, new object[] { 250 });
+            collect.Invoke(null, new object[] { 313 });
             yield return Until(() => fill.localScale.x == .5f, "halfway to the hub");
             yield return Snapshot("wallet-hub-half");
-            collect.Invoke(null, new object[] { 250 });
+            collect.Invoke(null, new object[] { 313 });
             yield return Until(() => fill.localScale.x == 1, "full gauge until defeat");
             Assert.IsFalse((bool)JourneyValue("Unlocked"));
             UnlockHub();

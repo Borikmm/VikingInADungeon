@@ -113,11 +113,12 @@ public static class TalentTree
         var first = VikingRewardsManager.SpeedInfo(1);
         Append(first, run.Speed >= 1 ? 1 : 0, 1);
         Append(VikingRewardsManager.SpeedInfo(2), run.Speed >= 2 ? 1 : 0, 2, first.Id);
-        Append(VikingRewardsManager.RogerInfo(), history.RogerUpgrades);
+        Append(VikingRewardsManager.RogerInfo(preview: false), history.RogerUpgrades);
         AppendSkills(root.Id, HeroPath.None);
         return nodes;
     }
 
+#if UNITY_EDITOR
     // Для демонстрации в тестовом профиле. Уровни, боевые параметры и герой не меняются.
     internal static void RevealAll()
     {
@@ -126,6 +127,7 @@ public static class TalentTree
         changed |= Reveal(history, new Descent { Archer = true });
         Expedition.Save(changed);
     }
+#endif
 
     // Older saves can prove only the upgrades present at the last visit to the hall.
     internal static void Recover(CampaignRecord history)

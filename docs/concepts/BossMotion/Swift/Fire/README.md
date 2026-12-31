@@ -15,7 +15,7 @@
 
 ## Как обновить дугу в Unity
 
-Последовательность для будущего внедрения, в дополнение к [инструкции по выборке и выпаду](../Unity/README.md). При использовании готового патча проверить эти изменения один раз.
+В YG-34 лента уже подключена. Эти шаги описывают её связь с [выборкой поз и выпадом](../Unity/README.md), их можно использовать при повторной сверке.
 
 1. В [BossBatch.cs](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossBatch.cs) изменить объявление на `internal sealed partial class BossBatch`. [BossMotion](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossMotion.cs) уже объявлен как `partial`. Сохранить [фрагмент](Blade.cs.txt) в той же папке как `BossMotion.Blade.cs` и сохранить созданный Unity файл `.meta`. Нужно новое объявление `Lunge(int id, in BossAtlas.Pose sampled)`.
 2. В [BossEffects.cs](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossEffects.cs) заменить только вызовы по таблице. Сохранить искры, ударные кольца, линии щита и соседние ветви. Для остальных атак ленту не вызывать.

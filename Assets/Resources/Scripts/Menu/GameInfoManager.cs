@@ -5,7 +5,11 @@ using UnityEngine;
 
 public class GameInfoManager
 {
+#if UNITY_EDITOR
     public static string SaveDirectory => DeveloperMode.Enabled ? Path.Combine(ProfileRoot, "Developer") : ProfileRoot;
+#else
+    public static string SaveDirectory => ProfileRoot;
+#endif
 
     private static string ProfileRoot
     {

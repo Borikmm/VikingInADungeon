@@ -316,7 +316,10 @@ namespace Viking.Tests
             var state = ExpeditionState();
             state.GetType().GetField("Bone").SetValue(state, true);
             Rescue(2);
-            GameType("Fellowship").GetMethod("Select").Invoke(null, new object[] { 2 });
+            ((int[])Read(state, "Levels"))[2] = 3;
+            var fellowship = GameType("Fellowship");
+            fellowship.GetMethod("Select").Invoke(null, new object[] { 2 });
+            for (int i = 0; i < 4; i++) fellowship.GetMethod("TrainRoger").Invoke(null, null);
             yield return OpenRewardChoice();
             var panel = (Component)Read(Find("MSManager"), "rewardsManager");
             Call(panel, "SetRewards", 4);
@@ -342,18 +345,28 @@ namespace Viking.Tests
             Canvas.ForceUpdateCanvases();
             var cards = RewardButtons();
             CheckHandFits(panel, cards);
+            string effect = StripMarkup(TalentLabel(cards[3].transform, "Visual/Effect"));
+            StringAssert.Contains("Здоровье 7 → 8 (+1)", effect);
+            StringAssert.Contains("Атака 7 → 8 (+1)", effect);
+            Assert.AreEqual(4, Read(state, "RogerUpgrades"));
             yield return Snapshot("rewards-roger");
             Click("InspectBoard");
             Click("BackToRewards");
             CollectionAssert.AreEqual(cards, RewardButtons());
+            Assert.AreEqual(4, Read(state, "Roger"));
+            Assert.AreEqual(4, Read(state, "RogerPower"));
+            Assert.AreEqual(4, Read(state, "RogerUpgrades"));
             cards[3].onClick.Invoke();
             Assert.IsTrue(cards.All(card => !card.IsInteractable()));
             Assert.AreEqual("Выбрано", TalentLabel(cards[3].transform, "Visual/Select/Choose"));
             Assert.IsTrue(cards[3].transform.Find("Visual/Select/Taken").gameObject.activeInHierarchy);
             cards[3].onClick.Invoke();
             yield return Ready();
-            Assert.AreEqual(1, Read(state, "Roger"));
-            Assert.AreEqual(1, Read(state, "RogerPower"));
+            Assert.AreEqual(5, Read(state, "Roger"));
+            Assert.AreEqual(5, Read(state, "RogerPower"));
+            Assert.AreEqual(5, Read(state, "RogerUpgrades"));
+            Assert.AreEqual(8, fellowship.GetMethod("Health").Invoke(null, new object[] { 2 }));
+            Assert.AreEqual(8, fellowship.GetMethod("Power").Invoke(null, new object[] { 2 }));
             Assert.AreEqual(2, Read(Find("MSManager"), "Floor"));
         }
 

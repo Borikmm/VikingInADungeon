@@ -73,9 +73,9 @@ internal sealed class FireHall : Graphic
         _draw.Clear();
         _draw.Origin = new Vector2(rect.xMin, -rect.yMax);
         _draw.Scale = new Vector2(rect.width / 1920f, rect.height / 1080f);
-        float age = _clock - _change;
+        float age = (_clock - _change) * (1.04f / .71f);
         float fall = _phase >= 3 ? Smooth(age / .81f) : 0;
-        float snap = Smooth((_clock - _victory - .43f) / 1.44f);
+        float snap = Smooth(((_clock - _victory) * (1.94f / 1.42f) - .43f) / 1.44f);
         float heat = (_phase >= 3 ? 1.55f : _phase == 2 ? Smooth(age / 1.1f) : 0) * (1 - snap);
         var origin = _draw.Origin;
         var scale = _draw.Scale;

@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // One reusable mesh per sorting layer. Atlas UVs are in Unity space, draw calls in kit space.
-internal sealed class BossBatch
+internal sealed partial class BossBatch
 {
     private readonly List<Vector3> _points = new();
     private readonly List<Vector2> _uv = new();
@@ -48,8 +48,9 @@ internal sealed class BossBatch
 
     internal void Show()
     {
-        _view.enabled = _indices.Count > 0;
-        if (!_view.enabled) return;
+        bool visible = _indices.Count > 0;
+        if (_view.enabled != visible) _view.enabled = visible;
+        if (!visible) return;
         _mesh.Clear();
         _mesh.SetVertices(_points);
         _mesh.SetUVs(0, _uv);

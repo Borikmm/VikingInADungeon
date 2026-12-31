@@ -241,6 +241,188 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator PartyUpgradesRequireBothExactPricesForEveryLevelAndCompanion()
+        {
+            yield return LoadAtHall(21);
+            var team = ExpeditionState();
+            var pack = Read(ProfileForParty(), "Pack");
+            var roster = (int[])Read(team, "Levels");
+            var upgrade = GameType("Fellowship").GetMethod("Upgrade");
+            int totalGold = 0, totalGems = 0;
+            foreach (int id in new[] { 0, 1, 2 })
+            {
+                if (id == 2) team.GetType().GetField("Bone").SetValue(team, true);
+                Rescue(id);
+                bool Buy() => (bool)upgrade.Invoke(null, new object[] { id });
+                void Funds(int gold, int gems)
+                {
+                    pack.GetType().GetField("Gold").SetValue(pack, gold);
+                    team.GetType().GetField("Gems").SetValue(team, gems);
+                }
+                void CannotBuy(int gold, int gems, int level)
+                {
+                    Funds(gold, gems);
+                    Assert.IsFalse(Buy());
+                    Assert.AreEqual(level, roster[id]);
+                    Assert.AreEqual(gold, Read(pack, "Gold"));
+                    Assert.AreEqual(gems, Read(team, "Gems"));
+                }
+                Assert.AreEqual(1, roster[id]);
+                foreach (int price in new[] { 285, 550, 1200, 2500 })
+                {
+                    int old = roster[id], gems = old + 1;
+                    CannotBuy(price - 1, gems, old);
+                    CannotBuy(price, gems - 1, old);
+                    Funds(price, gems);
+                    Assert.IsTrue(Buy());
+                    Assert.AreEqual(old + 1, roster[id]);
+                    Assert.AreEqual(0, Read(pack, "Gold"));
+                    Assert.AreEqual(0, Read(team, "Gems"));
+                    totalGold += price;
+                    totalGems += gems;
+                }
+                CannotBuy(10000, 50, 5);
+            }
+            Assert.AreEqual(13605, totalGold);
+            Assert.AreEqual(42, totalGems);
+        }
+
+        private static IEnumerator SummonThirdLevel(int id)
+        {
+            yield return PartyBoard();
+            var team = ExpeditionState();
+            ((int[])Read(team, "Levels"))[id] = 3;
+            GameType("Fellowship").GetMethod("Select").Invoke(null, new object[] { id });
+            StartPartyFloor(25);
+            yield return Until(() => CanPress("CallAlly"), "summon at floor 25");
+            Click("CallAlly");
+            yield return null;
+            Assert.AreEqual(2, HexDistance(Cell(Hero), Cell(Find("AllyUnit"))));
+        }
+
+        [UnityTest]
+        public IEnumerator PartyBjornLosesArmourBeforeHealthAndInspectionKeepsTheModeUntilSwap()
+        {
+            yield return SummonThirdLevel(0);
+            var ally = Find("AllyUnit");
+            Assert.AreEqual(15, Read(ally, "XP"));
+            Assert.AreEqual(2, Read(ally, "Guard"));
+            yield return AwaitBoss(Call(ally, "TakeHitAsync", 3));
+            Assert.AreEqual("14", TalentLabel(ally.transform, "AllyHealth/Health"));
+            Assert.AreEqual("8", TalentLabel(ally.transform, "AllyAttack/Damage"));
+            Assert.AreEqual("0", TalentLabel(ally.transform, "AllyArmour/Armour"));
+
+            Click("Step");
+            var start = Cell(Hero);
+            var target = Cell(ally);
+            Tap(target);
+            Assert.IsTrue(CanPress("CloseAllyDetails"));
+            var panel = GameObject.Find("AllyDetails");
+            StringAssert.Contains("14 / 15", TalentLabel(panel.transform, "Fighter/Stats"));
+            StringAssert.Contains("29", TalentLabel(panel.transform, "Fighter/NextCall"));
+            var pointer = new PointerEventData(EventSystem.current);
+            ExecuteEvents.ExecuteHierarchy(GameObject.Find("CloseAllyDetails"), pointer, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.ExecuteHierarchy(panel, pointer, ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.ExecuteHierarchy(panel, pointer, ExecuteEvents.pointerClickHandler);
+            Tap(LandscapeCells().First(c => HexDistance(start, c) == 1 && (bool)Read(c, "CanHeroEnter")));
+            Assert.AreSame(start, Cell(Hero));
+            Assert.AreEqual(false, Read(Hero, "CanAction"));
+            yield return Snapshot("party-bjorn-inspection");
+            Click("CloseAllyDetails");
+            yield return null;
+            Assert.AreEqual(true, Read(Hero, "CanAction"));
+            yield return AwaitBoss(Call(ally, "TakeHitAsync", 3));
+            Assert.AreEqual(11, Read(ally, "XP"));
+            var adjacent = LandscapeCells().First(c => HexDistance(c, target) == 1 &&
+                (bool)Read(c, "CanHeroEnter") && !(bool)Read(c, "HasAlly"));
+            PlaceForField(adjacent);
+            Click("Meele attack");
+            var mode = Read(Hero, "ModeNow");
+            Tap(target);
+            Assert.IsTrue(CanPress("CloseAllyDetails"));
+            Click("CloseAllyDetails");
+            yield return null;
+            Assert.AreSame(mode, Read(Hero, "ModeNow"));
+            Assert.AreSame(adjacent, Cell(Hero));
+            Assert.AreSame(target, Cell(ally));
+            var enemy = (Component)Enemies[0];
+            enemy.GetType().GetField("_xp", Members).SetValue(enemy, 40);
+            var near = LandscapeCells().First(c => HexDistance(c, adjacent) == 1 && (bool)Read(c, "CanEnemyEnter"));
+            Call(Map, "MoveToCell", Cell(enemy), near, enemy.gameObject);
+            Click("Step");
+            Tap(target);
+            yield return Ready();
+            Assert.IsFalse(GameObject.Find("AllyDetails"));
+            Assert.AreSame(target, Cell(Hero));
+            Assert.AreSame(adjacent, Cell(ally));
+            Assert.AreEqual(32, Read(enemy, "XP"));
+        }
+
+        [UnityTest]
+        public IEnumerator PartyArcherUsesKnifeShootsThreeTimesAndRestoresEmptyAndLegacyQuivers()
+        {
+            yield return SummonThirdLevel(1);
+            var ally = Find("AllyUnit");
+            var enemy = (Component)Enemies[0];
+            enemy.GetType().GetField("_xp", Members).SetValue(enemy, 80);
+            void PlaceFoe(int distance)
+            {
+                if (HexDistance(Cell(enemy), Cell(ally)) == distance) return;
+                var cell = LandscapeCells().First(c => HexDistance(Cell(ally), c) == distance &&
+                    (bool)Read(c, "CanEnemyEnter") && (distance != 2 || LandscapeCells().Any(m =>
+                        HexDistance(m, c) == 1 && HexDistance(m, Cell(ally)) == 1 && (bool)Read(m, "CanEnemyEnter"))));
+                Call(Map, "MoveToCell", Cell(enemy), cell, enemy.gameObject);
+            }
+            IEnumerator Attack(int distance, int damage, int arrows)
+            {
+                PlaceFoe(distance);
+                var from = Cell(ally);
+                int old = (int)Read(enemy, "XP");
+                yield return AwaitBoss(Call(ally, "FightAsync"));
+                Assert.AreEqual(old - damage, Read(enemy, "XP"));
+                Assert.AreEqual(arrows, Read(ally, "Arrows"));
+                Assert.AreEqual(damage == 0 ? 1 : 0, HexDistance(from, Cell(ally)));
+            }
+            IEnumerator Reload(bool legacy, int expected)
+            {
+                var allies = GameType("Allies");
+                const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+                var saved = allies.GetMethod("Capture", flags).Invoke(null, new object[] { Map });
+                string json = JsonUtility.ToJson(saved);
+                if (legacy) json = System.Text.RegularExpressions.Regex.Replace(json, ",\"Quiver\":\\d+", "");
+                Call(ally, "Retire");
+                allies.GetMethod("Resume", flags).Invoke(null, new[] { Map, JsonUtility.FromJson(json, saved.GetType()) });
+                yield return new WaitForSeconds(.4f);
+                ally = Find("AllyUnit");
+                Assert.AreEqual(expected, Read(ally, "Arrows"));
+                Assert.IsFalse(CanPress("CallAlly"));
+            }
+            string Weapon() => ally.transform.Find("AllyAttack/Weapon").GetComponent<SpriteRenderer>().sprite.name;
+            Assert.AreEqual(3, Read(ally, "Arrows"));
+            yield return Attack(4, 0, 3);
+            yield return Attack(1, 4, 3);
+            Assert.AreEqual("combat_knife", Weapon());
+            Assert.AreEqual("4", TalentLabel(ally.transform, "AllyAttack/Damage"));
+            yield return Attack(2, 7, 2);
+            yield return Attack(3, 7, 1);
+            yield return Reload(false, 1);
+            Assert.AreEqual("combat_bow", Weapon());
+            Assert.AreEqual("7", TalentLabel(ally.transform, "AllyAttack/Damage"));
+            yield return Attack(2, 7, 0);
+            yield return Reload(false, 0);
+            Assert.AreEqual("combat_knife", Weapon());
+            Assert.AreEqual("4", TalentLabel(ally.transform, "AllyAttack/Damage"));
+            Click("Meele attack");
+            Tap(Cell(ally));
+            StringAssert.Contains("0 / 3", TalentLabel(GameObject.Find("AllyDetails").transform, "Fighter/Weapons"));
+            yield return Snapshot("party-empty-quiver");
+            Click("CloseAllyDetails");
+            yield return Attack(2, 0, 0);
+            yield return Attack(1, 4, 0);
+            yield return Reload(true, 3);
+        }
+
+        [UnityTest]
         public IEnumerator PartyRareWarriorThrowsBoneOnceAndAwardsStoneOnlyOnce()
         {
             yield return PartyBoard();
@@ -273,11 +455,12 @@ namespace Viking.Tests
                 Assert.AreNotSame(start, Cell(warrior));
                 Assert.AreEqual(hp - 1, Read(Hero, "XP"));
                 int coins = (int)ExpeditionValue("Gold");
+                int reward = (int)Call(Read(ProfileForParty(), "Pack"), "PreviewLoot", 4);
                 int stones = (int)TeamValue("Stones");
                 Damage(warrior, 500);
                 Damage(warrior, 500);
                 Assert.AreEqual(stones + 1, TeamValue("Stones"));
-                Assert.AreEqual(coins + 4, ExpeditionValue("Gold"), "Double gold for one rare warrior");
+                Assert.AreEqual(coins + reward, ExpeditionValue("Gold"), "One doubled rare bounty after the run multiplier");
             }
             finally
             {

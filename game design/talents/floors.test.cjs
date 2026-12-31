@@ -59,7 +59,8 @@ test('Основные волны, накопленные победы, приб
     total += expected;
     if (boss) continue;
     const hpBonus = f>100 ? 6+Math.floor((f-101)/3) : f<=20 ? 0 : 1+Math.floor((f-21)/10);
-    const damageBonus = f>100 ? Math.floor((f-101)/20) : (f>=45)+(f>=75);
+    const raised = [32,36,40,42,44,60,64,66,68,72,76,78,80,84,88,90,92,96].includes(f);
+    const damageBonus = f>100 ? Math.floor((f-101)/20) : (f>=45)+(f>=75)+raised;
     for (const e of map.enemies) {
       if (f<20) counts[e.type] = (counts[e.type]||0)+1;
       const [hp,damage] = waveData.stats[(e.type==='mage'?'mag':e.type)+'.'+e.rank];
@@ -71,6 +72,14 @@ test('Основные волны, накопленные победы, приб
   assert.deepEqual(counts,{warrior:52,tank:15,archer:18,mage:10,killer:13,brute:6});
   assert.deepEqual([20,21,50,51,100,101,110].map(killsBefore),[114,115,350,351,824,825,919]);
   assert.equal(killsBefore(9000101),825+94000000);
+});
+
+test('Урон растёт до замаха на 80-м этаже, соседние волны сохраняют прежнюю силу',()=>{
+  for(const [floor,arrow] of [[79,5],[80,6],[81,5]]){
+    const map=generate(floor,42,off);
+    assert.equal(map.enemies.find(e=>e.type==='archer'&&e.rank===3).damage,arrow);
+    if(floor===80)assert.equal(map.enemies.find(e=>e.type==='brute'&&e.rank===3).chargedDamage,14);
+  }
 });
 
 test('Боссы занимают центр арены без обычной волны и встреч',()=>{

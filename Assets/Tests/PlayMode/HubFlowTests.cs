@@ -18,6 +18,13 @@ namespace Viking.Tests
 
         private static object HubPack => Read(GameType("BootStrap").GetField("GameInfoManager").GetValue(null), "Pack");
 
+        private static void FundHub(int gold)
+        {
+            Call(HubPack, "Credit", gold);
+            GameType("Expedition").GetMethod("Save", System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Static).Invoke(null, new object[] { true });
+        }
+
         private static void PrepareBuiltHub() => HubPack.GetType().GetField("Buildings").SetValue(HubPack, 15);
 
         private static void DragOutOfHubDialog(string button, string background)
@@ -71,7 +78,7 @@ namespace Viking.Tests
             int forge = ShopSetting("build.forge");
             int supplies = ShopSetting("build.supplies");
             int temple = ShopSetting("build.temple");
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { forge + supplies + 200 });
+            FundHub(forge + supplies + 200);
             OpenMarketAfterDeath();
             yield return null;
             Assert.AreEqual(0, Read(HubPack, "Buildings"));
@@ -207,7 +214,7 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             UnlockHub();
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 777 });
+            FundHub(777);
             yield return null;
             OpenMarketAfterDeath();
             yield return Until(() => CanPress("GuideContinue"), "intro");
@@ -268,7 +275,7 @@ namespace Viking.Tests
             yield return Loaded("Menu");
             PrepareBuiltHub();
             UnlockHub();
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 2500 });
+            FundHub(2500);
             OpenMarketAfterDeath();
             yield return null;
             Assert.IsFalse(GameObject.Find("Inventory-Axe/LifeHelp"));
@@ -333,7 +340,7 @@ namespace Viking.Tests
             yield return Loaded("Menu");
             Rescue(0);
             PrepareBuiltHub();
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 20000 });
+            FundHub(20000);
             yield return null;
             OpenMarketAfterDeath();
             Click("Friend-0");
@@ -459,8 +466,7 @@ namespace Viking.Tests
                 @"{""FirstBlood"":1,""Stage4"":1,""Stage5"":1,""Stage10"":1}");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] {
-                ShopSetting("shop.skin2.price") + ShopSetting("shop.axe2.price") + ShopSetting("shop.bomb.price") + 50 });
+            FundHub(ShopSetting("shop.skin2.price") + ShopSetting("shop.axe2.price") + ShopSetting("shop.bomb.price") + 50);
             PrepareBuiltHub();
             UnlockHub();
             yield return null;
@@ -544,6 +550,7 @@ namespace Viking.Tests
         [UnityTest]
         public IEnumerator ArcherCarriesThePurchasedBowThroughPathSelection()
         {
+            EnableFutureArcher();
             Directory.CreateDirectory(_profile);
             File.WriteAllText(Path.Combine(_profile, "gameInfo.json"),
                 @"{""newGame"":false,""guide.SkipBasics"":true,""guide.ShopLesson"":true,""guide.HubTour"":true}");
@@ -554,8 +561,7 @@ namespace Viking.Tests
             var field = profile.GetType().GetField("PlayerClassNow");
             field.SetValue(profile, System.Enum.Parse(field.FieldType, "archer"));
             PrepareBuiltHub();
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] {
-                ShopSetting("shop.axe1.price") + ShopSetting("shop.skin2.price") + ShopSetting("shop.axe2.price") });
+            FundHub(ShopSetting("shop.axe1.price") + ShopSetting("shop.skin2.price") + ShopSetting("shop.axe2.price"));
             UnlockHub();
             yield return null;
             OpenMarketAfterDeath();
@@ -600,7 +606,7 @@ namespace Viking.Tests
             PrepareBuiltHub();
             int total = ShopSetting("shop.skin2.price") + ShopSetting("shop.axe2.price") +
                 ShopSetting("shop.bag2") + ShopSetting("shop.bomb.price");
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { total + 50 });
+            FundHub(total + 50);
             UnlockHub();
             yield return null;
             OpenMarketAfterDeath();

@@ -11,6 +11,7 @@ public sealed partial class YandexGameBridge
     {
         public string id;
         public string price;
+        public string currencyImage;
 
         internal bool Parse(bool gems, out int amount)
         {

@@ -196,6 +196,9 @@ internal static class FireFight
         var burst = axe && turn.Echo.Length != 0
             ? axe.Strike("echo", null, !ray && echo ? turn.EchoDamage : 0) : UniTask.CompletedTask;
         await UniTask.WhenAll(rays, burst);
+        // A Guardian counter can split the Lord during this very hit. The old
+        // crown reference now names the axe and must never advertise a rotation.
+        if (leader && leader.Turn != turn) return;
         if (axe && axe.Active)
         {
             axe.Motion.ClearWarning();

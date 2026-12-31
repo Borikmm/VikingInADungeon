@@ -3,7 +3,7 @@ using System.IO;
 using UnityEngine;
 
 // Tests/pack-boss-motion.cjs stores canvas units (positive Y down), including transparent borders.
-internal sealed class BossAtlas
+internal sealed partial class BossAtlas
 {
     internal const float Unit = .53f * 1.7320508f / 89.3176f;
     private const string Path = "Saga/Motion/";
@@ -73,7 +73,7 @@ internal sealed class BossAtlas
         }
     }
 
-    internal readonly struct Layer
+    internal readonly partial struct Layer
     {
         internal readonly Part Art;
         internal readonly int Role;

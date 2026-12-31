@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -20,58 +21,49 @@ namespace Viking.Tests
             Assert.AreEqual("Викинг", TreeText("VikingHint/Label"));
             StringAssert.Contains("скучных подземелий", TreeText("VikingHint/Details"));
             yield return Snapshot("viking-hint");
-            PressVisibleButton("ArcherLock");
-            Assert.IsNull(GameObject.Find("VikingHint"));
-            Assert.IsTrue(GameObject.Find("ArcherHint"));
-            PressVisibleButton("VikingPortrait");
-            Assert.IsNull(GameObject.Find("ArcherHint"));
             PressVisibleButton("VikingPortrait");
             Assert.IsNull(GameObject.Find("VikingHint"));
+            Assert.IsNull(GameObject.Find("ArcherLock"));
             Assert.AreEqual("Menu", SceneManager.GetActiveScene().name);
         }
 
         [UnityTest]
-        public IEnumerator ArcherSealTracksRescueProfileAndReset()
+        public IEnumerator OldUnlockRescueAndResetKeepTheArcherPortraitNonInteractive()
         {
+            Directory.CreateDirectory(_profile);
+            File.WriteAllText(Path.Combine(_profile, "gameInfo.json"), @"{""newGame"":false,""guide.SkipBasics"":true}");
+            File.WriteAllText(Path.Combine(_profile, "rewards.json"), @"{""PlayerArcher"":true}");
+            File.WriteAllText(Path.Combine(_profile, "achievements.json"), @"{""ArcherPlayerClass"":1,""ArcherKnife"":5}");
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
-            Assert.IsTrue(GameObject.Find("ArcherSeal"));
-            Assert.IsNull(GameObject.Find("ArcherHint"));
-            yield return Snapshot("archer-locked");
-            PressVisibleButton("ArcherLock");
-            yield return null;
-            CheckForgeDescription(GameObject.Find("ArcherHint").transform);
-            Assert.AreEqual("Лучник", TreeText("ArcherHint/Label"));
-            string hint = StripMarkup(TreeText("ArcherHint/Details"));
-            StringAssert.Contains("-го этажа", hint);
-            StringAssert.DoesNotContain("{0}", hint);
-            yield return Snapshot("archer-hint");
-            PressVisibleButton("ArcherLock");
-            Assert.IsNull(GameObject.Find("ArcherHint"));
-            Assert.IsFalse((bool)Call(Find("AchievementsManager"), "CheckReward", "PlayerArcher"));
-
-            yield return OpenDeveloperPanel();
-            PressVisibleButton("DevLate");
-            yield return null;
-            PressVisibleButton("DevRecruit");
-            yield return null;
-            Assert.IsTrue((bool)Call(Find("AchievementsManager"), "CheckReward", "PlayerArcher"));
-            Assert.IsNull(GameObject.Find("ArcherSeal"));
-
-            PressVisibleButton("DeveloperToggle");
-            yield return null;
-            Assert.IsTrue(GameObject.Find("ArcherLock"));
-            PressVisibleButton("DeveloperToggle");
-            yield return null;
-            Assert.IsNull(GameObject.Find("ArcherSeal"));
-            PressVisibleButton("DeveloperClose");
-            yield return null;
-            PressVisibleButton("Canvas/Panel/BG/Close/Button");
-            yield return Snapshot("archer-open");
-            Call(Find("MenuManager"), "ResetProgress");
-            yield return null;
-            Assert.IsTrue(CanPress("ArcherLock"));
-            Assert.IsNull(GameObject.Find("ArcherHint"));
+            var manager = Find("AchievementsManager");
+            var menu = Find("MenuManager");
+            void CheckLocked()
+            {
+                Assert.IsNull(GameObject.Find("ArcherSeal"));
+                Assert.IsNull(GameObject.Find("ArcherHint"));
+                Assert.IsNull(GameObject.Find("ArcherLock"));
+                Assert.IsFalse((bool)Call(manager, "CheckReward", "PlayerArcher"));
+                Assert.IsFalse((bool)Call(manager, "CheckAchievement", "ArcherKnife"));
+                Assert.IsFalse((bool)Call(Read(menu, "_classManager"), "MoreOneClass"));
+                Call(menu, "ChangeClassNow", "Archer");
+                Assert.IsNull(GameObject.Find("LoadingScreen"));
+            }
+            CheckLocked();
+            Rescue(1);
+            Call(manager, "BindProfile");
+            Call(menu, "BindProfile");
+            CheckLocked();
+            Assert.AreEqual(1, ((int[])Read(ExpeditionState(), "Levels"))[1]);
+            yield return Snapshot("archer-portrait");
+            Call(menu, "ResetProgress");
+            CheckLocked();
+            var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
+            var field = profile.GetType().GetField("PlayerClassNow");
+            field.SetValue(profile, System.Enum.Parse(field.FieldType, "archer"));
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("TutorScene");
+            Assert.AreEqual("PlayerViking", Hero.GetType().Name);
         }
     }
 }

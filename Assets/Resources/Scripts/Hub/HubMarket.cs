@@ -1,4 +1,7 @@
 using System;
+using System.Collections;
+using System.Linq;
+using UnityEngine.Networking;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,6 +32,7 @@ internal static class HubMarket
             scroll.scrollSensitivity = 52;
             var content = SagaMenu.Create(viewport, "Products");
             int count = 0;
+            var icons = new System.Collections.Generic.List<(string url, RectTransform price)>();
             foreach (var product in products)
             {
                 if (!product.Parse(gems, out int amount)) continue;
@@ -37,6 +41,7 @@ internal static class HubMarket
                 HubUi.Text(row, "Amount", "+" + amount, 40, 283, 54, 264, 70, gems ? HubUi.Frost : SagaMenu.Gold);
                 var price = HubUi.Plate(row, "OfferPrice", 7, 583, 54, 308, 83);
                 HubUi.Text(price, "Price", product.price, 33, 154, 42, 244, 62, HubUi.Pale).richText = false;
+                if (!string.IsNullOrEmpty(product.currencyImage)) icons.Add((product.currencyImage, price));
                 HubUi.Bind(row, () =>
                 {
                     if (busy) return;
@@ -55,6 +60,10 @@ internal static class HubMarket
                     });
                 });
             }
+            foreach (var group in icons.GroupBy(icon => icon.url))
+            {
+                scroll.StartCoroutine(ShowCurrency(group.Key, group.Select(icon => icon.price).ToArray()));
+            }
             SagaHud.Place(content, .5f, 1, 812, Mathf.Max(462, 115 * count));
             content.pivot = new Vector2(.5f, 1);
             scroll.content = content;
@@ -66,5 +75,26 @@ internal static class HubMarket
             status.rectTransform.anchoredPosition = new Vector2(510, -679);
             status.text = DataBook.Text("Market.Confirm", "Покупка подтверждается в Яндекс Играх.");
         });
+    }
+
+    // One SDK image per currency and dialog. Keep the complete price visible during loading.
+    private static IEnumerator ShowCurrency(string url, RectTransform[] prices)
+    {
+        using var request = UnityWebRequestTexture.GetTexture(url, true);
+        request.timeout = 10;
+        yield return request.SendWebRequest();
+        if (request.result != UnityWebRequest.Result.Success) yield break;
+        var texture = DownloadHandlerTexture.GetContent(request);
+        if (!texture) yield break;
+        prices[0].GetComponent<Image>().destroyCancellationToken.Register(() => UnityEngine.Object.Destroy(texture));
+        foreach (var price in prices)
+        {
+            var label = (RectTransform)price.Find("Price");
+            label.anchoredPosition = new Vector2(127, -42);
+            label.sizeDelta = new Vector2(194, 62);
+            var icon = HubUi.Box(price, "Currency", 247, 42, 44, 44).gameObject.AddComponent<RawImage>();
+            icon.raycastTarget = false;
+            icon.texture = texture;
+        }
     }
 }

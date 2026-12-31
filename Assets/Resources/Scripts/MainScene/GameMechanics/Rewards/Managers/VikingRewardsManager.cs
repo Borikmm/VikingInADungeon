@@ -180,7 +180,7 @@ public partial class VikingRewardsManager : BaseRewardsManager
         {
             // At maximum health, armour and talent ranks, only temporary buffs may remain.
             Offer("gold", DataBook.Text("Temple.Coins", "Сокровища"), RewardCategory.Treasure, HubArt.Coin,
-                DataBook.Format("Temple.Prize", $"+{Floor} золота"),
+                DataBook.Format("Temple.Prize", $"+{BootStrap.GameInfoManager.Pack.PreviewLoot(Floor)} золота"),
                 DataBook.Text("Temple.CoinsHint", "Потрать золото в хабе после поражения."),
                 DataBook.Text("VikingRewardsManager.67", "Сразу"), () => Expedition.Collect(Floor));
         }
@@ -296,13 +296,23 @@ public partial class VikingRewardsManager : BaseRewardsManager
             DataBook.Text("card.speed" + rank + ".info", "Ты можешь действовать дважды подряд до хода врагов."), DataBook.Format("VikingRewardsManager.71", $"Уровень {rank}/{SpeedManager.MaxRank} · {FullRun}"));
     }
 
-    internal static UpgradeInfo RogerInfo()
+    internal static UpgradeInfo RogerInfo(bool preview = true)
     {
         int health = DataBook.Int("reward.rogerHealth", 1);
         int power = DataBook.Int("reward.rogerPower", 1);
+        string effect;
+        if (preview)
+        {
+            int hp = Fellowship.Health(2);
+            int attack = Fellowship.Power(2);
+            effect = DataBook.Format("VikingRewardsManager.87", $"Здоровье {hp} → {hp + health} (+{health})\nАтака {attack} → {attack + power} (+{power})");
+        }
+        else
+        {
+            effect = DataBook.Format("VikingRewardsManager.RogerGain", $"+{health} к здоровью и +{power} к атаке");
+        }
         return new UpgradeInfo("roger", DataBook.Text("VikingRewardsManager.86", "Сила Роджера"), RewardCategory.Ally, () => Fellowship.Portrait(2),
-            DataBook.Format("VikingRewardsManager.87", $"Здоровье +{health}, урон +{power}"),
-            DataBook.Text("VikingRewardsManager.88", "Призывай его на каждом этаже."), FullRun);
+            effect, DataBook.Text("VikingRewardsManager.88", "Роджера можно звать на каждом этаже."), FullRun);
     }
 
     private void OfferHealth(RunBuild build)

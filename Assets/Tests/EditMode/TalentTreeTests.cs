@@ -119,25 +119,39 @@ namespace Viking.Tests
         [Test]
         public void OldCheckpointRestoresProvenChoicesAndLosingTheRunKeepsKnowledge()
         {
-            Load("{\"Hub\":true,\"Roger\":2,\"RogerPower\":2,\"Passage\":{\"Floor\":21,\"Archer\":true,\"Path\":5,\"Attack\":1,\"Damage\":2}}");
+            Load("{\"Hub\":true,\"Roger\":2,\"RogerPower\":2,\"Passage\":{\"Floor\":21,\"Path\":2,\"Attack\":1,\"Damage\":2}}");
+            Assert.IsNotNull(Field<object>("Passage"));
             var nodes = Nodes(Field<object>("Passage"));
-            Assert.IsTrue(Active(nodes["movingShot1"]));
-            Assert.IsFalse(Known(nodes["movingShot2"]));
-            Assert.IsTrue(Active(nodes["roger"]));
-            CollectionAssert.AreEquivalent(new[] { "scout", "movingShot1", "edge", "roger" }, Field<List<string>>("Talents"));
+            Assert.IsTrue(Active(nodes["riposte1"]));
+            Assert.IsFalse(Known(nodes["riposte2"]));
+            Assert.AreEqual(2, Read<int>(nodes["roger"], "Count"));
+            CollectionAssert.AreEquivalent(new[] { "guardian", "riposte1", "edge", "roger" }, Field<List<string>>("Talents"));
             Campaign.GetMethod("ClearRun", Internal).Invoke(_history, null);
             Load(JsonUtility.ToJson(_history));
-            var later = Nodes(Blank(true));
-            Assert.IsTrue(Known(later["movingShot1"]));
-            Assert.IsNotEmpty(Read<string>(later["movingShot1"], "Description"));
-            Assert.IsFalse(Active(later["movingShot1"]));
+            var later = Nodes(Blank());
+            Assert.IsTrue(Known(later["riposte1"]));
+            Assert.IsNotEmpty(Read<string>(later["riposte1"], "Description"));
+            Assert.IsFalse(Active(later["riposte1"]));
             Assert.IsTrue(Known(later["roger"]));
             Assert.IsFalse(Active(later["roger"]));
             Assert.AreEqual(0, Field<int>("RogerUpgrades"));
-            var viking = Nodes(Blank());
-            Assert.IsTrue(Known(viking["edge"]));
-            Assert.IsFalse(Active(viking["edge"]));
-            Assert.IsFalse(viking.ContainsKey("scout"));
+            var archer = Nodes(Blank(true));
+            Assert.IsTrue(Known(archer["edge"]));
+            Assert.IsFalse(Active(archer["edge"]));
+            Assert.IsFalse(archer.ContainsKey("guardian"));
+        }
+
+        [Test]
+        public void ClosedArcherDoesNotActivateAnOldCheckpointOrItsRogerCards()
+        {
+            Load("{\"Hub\":true,\"Roger\":2,\"RogerPower\":2,\"Levels\":[0,1,3],\"Talents\":[\"edge\"]," +
+                 "\"Passage\":{\"Floor\":21,\"Archer\":true,\"Path\":5,\"Attack\":1,\"Damage\":2}}");
+            Assert.IsNull(Field<object>("Passage"));
+            Assert.AreEqual(0, Field<int>("RogerUpgrades"));
+            Assert.AreEqual(0, Field<int>("Roger"));
+            Assert.AreEqual(0, Field<int>("RogerPower"));
+            CollectionAssert.AreEqual(new[] { 0, 1, 3 }, Field<int[]>("Levels"));
+            CollectionAssert.AreEqual(new[] { "edge" }, Field<List<string>>("Talents"));
         }
 
         [Test]

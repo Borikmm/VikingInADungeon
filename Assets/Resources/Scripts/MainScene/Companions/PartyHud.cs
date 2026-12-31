@@ -206,6 +206,47 @@ internal sealed class PartyHud
             art => Draw(art, Allies.Gem));
     }
 
+    internal void Inspect(AllyUnit unit)
+    {
+        if (_page) return;
+        // A CanNotAction event also cancels targeted skills. Suspend input without changing the mode.
+        _hero.Map.Presenter.ReadingStory = true;
+        _hero.CanAction = false;
+        _page = SagaMenu.Place(SagaMenu.Create(_canvas, "AllyDetails"));
+        var shade = SagaMenu.Art(_page, null, true);
+        shade.color = new Color32(2, 12, 14, 224);
+        var frame = SagaHud.Image(_page, "Fighter", SagaArt.Frame(1)).rectTransform;
+        SagaHud.Place(frame, .5f, .5f, 1290, 810);
+        int id = unit.Id;
+        string rank = AllyBadge.Rank(Fellowship.Level(id));
+        HubUi.Text(frame, "Name", Fellowship.Name(id) + "   " + rank, 68, 645, 119, 860, 110, SagaMenu.Gold, true);
+        HubUi.Art(frame, "Portrait", Allies.Portrait(id), 308, 407, 404, 398);
+        var stats = DataBook.Format("PartyHud.Health", $"Здоровье  {unit.XP} / {unit.FullHealth}") + "\n" +
+            DataBook.Format("PartyHud.Damage", $"Урон  {unit.ActivePower}") + "\n" +
+            DataBook.Format("CompanionPanel.10", $"Броня  {unit.Guard}");
+        HubUi.Text(frame, "Stats", stats, 49, 839, id == 1 ? 291 : 332, 680, 201, SagaMenu.Cream, wrap: true);
+        if (id == 1)
+        {
+            var weapons = DataBook.Format("PartyHud.Range", $"Стрела  {unit.ShotDamage}  ·  Дистанция 2–{Fellowship.ArrowRange}") + "\n" +
+                DataBook.Format("PartyHud.Knife", $"Нож  {unit.KnifeDamage}  ·  Дистанция 1") + "\n" +
+                DataBook.Format("PartyHud.Quiver", $"Стрелы  {unit.Arrows} / {Fellowship.ArrowLimit}");
+            HubUi.Text(frame, "Weapons", weapons, 42, 839, 502, 686, 196, HubUi.Mint, wrap: true);
+        }
+        else if (id == 2)
+        {
+            var bonus = DataBook.Format("PartyHud.Roger", $"За вылазку  +{Fellowship.RogerHealth} к здоровью и +{Fellowship.RogerAttack} к атаке");
+            HubUi.Text(frame, "RunBonus", bonus, 42, 839, 518, 677, 134, HubUi.Mint, wrap: true);
+        }
+        var next = DataBook.Format("PartyHud.Next", $"Следующий призыв на этаже {Fellowship.ReadyFloor}");
+        HubUi.Text(frame, "NextCall", next, 43, 645, 672, 1060, 87, SagaMenu.Gold);
+        HubUi.Cross(frame, "CloseAllyDetails", 1163, 117, () =>
+        {
+            Remove(_page);
+            _hero.Map.Presenter.ReadingStory = false;
+            _hero.CanAction = true;
+        });
+    }
+
     internal void Talk(int id, Action recruit)
     {
         _event.gameObject.SetActive(false);
@@ -250,7 +291,7 @@ internal sealed class PartyHud
             bool silence = id == 2 && index == 1;
             actor.text = joined ? DataBook.Text("PartyHud.34", "Новый помощник!") : silence ? "…" : name;
             line.text = !joined ? script[index] : id == 1
-                ? DataBook.Text("PartyHud.38", "Открыт класс «Лучник»! Теперь можно играть за него или взять лучника в хабе как помощника.")
+                ? DataBook.Text("PartyHud.38", "Лучник свободен! В хабе возьми его в отряд, и он прикроет тебя в бою.")
                 : DataBook.Format("PartyHud.35", $"{name} ждёт тебя в хабе. Поговори с ним там, чтобы позвать в бой.");
             caption.text = joined ? DataBook.Text("PartyHud.36", "Вперёд!") : DataBook.Text("PartyHud.37", "Дальше");
             face.transform.DOPunchScale(Vector3.one * .09f, .28f, 2).SetLink(_page.gameObject);

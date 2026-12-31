@@ -43,7 +43,7 @@ internal static class StatsWindow
         }
 
         var log = Column(0, DataBook.Text("Stats.Runs", "Вылазки"));
-        Row(log, 0, DataBook.Text("Stats.Starts", "Начато вылазок"), stats.Vikings + stats.Archers);
+        Row(log, 0, DataBook.Text("Stats.Starts", "Начато вылазок"), stats.Vikings + (HeroRoster.Archer ? stats.Archers : 0));
         Row(log, 1, DataBook.Text("Stats.Floors", "Этажей пройдено"), stats.Floors);
         Row(log, 2, DataBook.Text("Stats.Endless", "Из них после 100-го"), stats.EndlessFloors);
         Row(log, 3, DataBook.Text("Stats.Wins", "Побед на 100-м"), stats.Victories);
@@ -67,15 +67,18 @@ internal static class StatsWindow
         Row(kills, 9, DataBook.Text("Stats.Rare", "Редких врагов"), stats.Rare);
 
         var paths = Column(2, DataBook.Text("Stats.Paths", "Герои и пути"));
-        Row(paths, 0, PathGuide.PathName(HeroPath.None, false), stats.Vikings);
-        Row(paths, 1, PathGuide.PathName(HeroPath.None, true), stats.Archers);
+        int row = 0;
+        void PathRow(string title, long count) => Row(paths, row++, title, count, HeroRoster.Archer ? 45 : 67);
+        PathRow(PathGuide.PathName(HeroPath.None, false), stats.Vikings);
+        if (HeroRoster.Archer) PathRow(PathGuide.PathName(HeroPath.None, true), stats.Archers);
         for (int i = 1; i < stats.Paths.Length; i++)
         {
-            Row(paths, i + 1, PathGuide.PathName((HeroPath)i, i >= 4), stats.Paths[i]);
+            var path = (HeroPath)i;
+            if (HeroRoster.Allows(path)) PathRow(PathGuide.PathName(path, path is HeroPath.Scout or HeroPath.Sniper), stats.Paths[i]);
         }
-        Row(paths, 7, DataBook.Text("Stats.Cards", "Выбрано карт"), stats.Rewards);
-        Row(paths, 8, DataBook.Text("Stats.Rolls", "Перебросов"), stats.Rerolls);
-        Row(paths, 9, DataBook.Text("Stats.Bought", "Покупок в лавках"), stats.Purchases);
+        PathRow(DataBook.Text("Stats.Cards", "Выбрано карт"), stats.Rewards);
+        PathRow(DataBook.Text("Stats.Rolls", "Перебросов"), stats.Rerolls);
+        PathRow(DataBook.Text("Stats.Bought", "Покупок в лавках"), stats.Purchases);
 
         RectTransform Column(int i, string title)
         {
@@ -85,12 +88,12 @@ internal static class StatsWindow
         }
     }
 
-    private static void Row(Transform parent, int i, string title, long count)
+    private static void Row(Transform parent, int i, string title, long count, float spacing = 45)
     {
-        float y = 104 + i * 45;
+        float y = 104 + i * spacing;
         if (i % 2 == 0)
         {
-            HubUi.Art(parent, "Stripe", null, 243, y, 440, 44).color = new Color32(74, 161, 206, 35);
+            HubUi.Art(parent, "Stripe", null, 243, y, 440, spacing - 1).color = new Color32(74, 161, 206, 35);
         }
         Text(parent, "Key", title, 27, 185, y, 300, HubBanners.Cream, TextAlignmentOptions.MidlineLeft);
         Text(parent, "Value" + i, count.ToString(), 29, 391, y, 114, i == 0 ? SagaMenu.Gold : HubUi.Mint,

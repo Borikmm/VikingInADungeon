@@ -22,6 +22,7 @@ internal sealed class BossMark : MonoBehaviour
     private ForgeHint _hint;
     private MapCell _cell;
     internal MapCell Cell => _cell;
+    internal bool HasDamage => Top != null && Top.Damage > 0;
     private Signal Top => _signals.Count == 0 ? null : _signals[0];
 
     internal static BossMark On(MapCell cell)
@@ -52,7 +53,7 @@ internal sealed class BossMark : MonoBehaviour
     internal void Refresh()
     {
         OnMouseExit();
-        if (Top == null || Top.Damage <= 0)
+        if (!HasDamage)
         {
             if (_number) _number.gameObject.SetActive(false);
             return;

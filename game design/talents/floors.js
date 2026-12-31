@@ -395,7 +395,9 @@ const Floors = (() => {
     const upgrades = type==='roger' ? Math.max(0,Math.trunc(gear.rogerUpgrades)||0) : 0;
     return {...cells[tile],type,name:names[type==='archer'?'allyArcher':type],level,
       hp:health+upgrades*t['roger.hp'],damage:power+upgrades*t['roger.damage'],
-      armor,cooldown,range:type==='archer'?t['rescue.archerRange']:1};
+      armor,cooldown,range:type==='archer'?t['rescue.archerRange']:1,
+      ...(type==='archer'?{arrows:Math.max(0,Math.min(t['rescue.archerArrows'],
+        Math.trunc(gear.allyArrows??t['rescue.archerArrows'])))}:{})};
   }
 
   // Срез перед выбранным ходом. Выбор испытания не расходует генератор самой расстановки.

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System;
 using System.Linq;
 using TMPro;
@@ -97,3 +98,4 @@ internal static class DeveloperTree
         }
     }
 }
+#endif

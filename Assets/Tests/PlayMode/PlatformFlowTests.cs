@@ -29,9 +29,9 @@ namespace Viking.Tests
                 PressVisibleButton("DoubleLoot");
                 Assert.IsFalse(CanPress("GameOverPanel/Return"));
                 yield return Until(() => CanPress("GameOverPanel/Return"), "tally repeated");
-                StringAssert.EndsWith("+140", TreeText("LootSummary"));
+                StringAssert.EndsWith("+112", TreeText("LootSummary"));
                 Assert.IsFalse((bool)Read(ExpeditionState(), "Revived"));
-                Assert.AreEqual(140, ExpeditionValue("Gold"));
+                Assert.AreEqual(112, ExpeditionValue("Gold"));
             }
             finally
             {
@@ -47,7 +47,7 @@ namespace Viking.Tests
             hook.SetValue(null, (Action<Action<bool>>)(_ => Assert.Fail("Unrequested video")));
             try
             {
-                GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 500 });
+                GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 625 });
                 Damage(Hero, 999);
                 yield return Until(() => CanPress("EndRun"), "decline revival");
                 Click("EndRun");
@@ -111,17 +111,17 @@ namespace Viking.Tests
                 yield return Until(() => CanPress("DoubleLoot"), "one more video after final death");
                 Assert.IsNull(GameObject.Find("Revive"));
                 Assert.IsFalse(CanPress("VisitHub"));
-                Assert.AreEqual(405, ExpeditionValue("Gold"));
-                yield return Until(() => TreeText("LootSummary").EndsWith("+105"), "gold tallied");
+                Assert.AreEqual(384, ExpeditionValue("Gold"));
+                yield return Until(() => TreeText("LootSummary").EndsWith("+84"), "gold tallied");
                 yield return Snapshot("defeat-before-video");
                 Click("DoubleLoot");
                 reply(false);
-                Assert.AreEqual(405, ExpeditionValue("Gold"));
+                Assert.AreEqual(384, ExpeditionValue("Gold"));
                 Click("DoubleLoot");
                 reply(true);
                 reply(true);
                 // Check before yielding. At 8× speed a slow frame can finish the whole tally.
-                Assert.AreEqual(510, ExpeditionValue("Gold"));
+                Assert.AreEqual(468, ExpeditionValue("Gold"));
                 Assert.AreEqual(18, Read(journey, "Gems"));
                 Assert.IsFalse(CanPress("VisitHub") || CanPress("DoubleLoot") || CanPress("GameOverPanel/Return"));
                 Assert.IsFalse((bool)JourneyValue("Unlocked"));
@@ -129,7 +129,7 @@ namespace Viking.Tests
                 yield return Until(() => CanPress("HubContinue"), "second tally unlocks hub");
                 Assert.IsTrue((bool)JourneyValue("Unlocked"));
                 Assert.AreEqual("+6", TreeText("GemSummary"));
-                StringAssert.EndsWith("+210", TreeText("LootSummary"));
+                StringAssert.EndsWith("+168", TreeText("LootSummary"));
                 Assert.IsFalse(CanPress("VisitHub") || CanPress("DoubleLoot"));
                 yield return Snapshot("defeat-doubled");
                 Click("HubContinue");

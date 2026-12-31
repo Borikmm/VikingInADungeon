@@ -127,14 +127,14 @@ internal sealed partial class BossMotion
 
     // The lining pivot stays fixed to the feet in these four exported clips. Reproject
     // its translation along the actual marked cell, retaining the airborne height.
-    private Vector2 Lunge(int id, float time)
+    private Vector2 Lunge(int id, in BossAtlas.Pose sampled)
     {
         _lunge = Vector2.zero;
         if (id is not (1 or 2 or 4 or 7)) return Vector2.zero;
         var target = _action == "melee" ? _impact : _aim;
         if (!target) return Vector2.zero;
         var rest = _atlas.Frame(id, 0)[0];
-        var pose = _atlas.Frame(id, time)[0];
+        var pose = sampled[0];
         var original = new Vector2(pose.X - rest.X, pose.Y - rest.Y);
         var direction = At(target);
         float progress = -original.x / (id == 4 ? 207.3016f : 103.6508f);
@@ -171,19 +171,21 @@ internal sealed partial class BossMotion
             id = Idle;
             time = .04f;
         }
+        var pose = _atlas.SamplePose(id, time);
         float recoil = _action is "hurt" or "block" or "break" ? Mathf.Sin(Mathf.PI * _elapsed / _shot.Duration) : 0;
         float scale = id is 12 or 15 or 18 ? -_flip : _flip;
         float stride = _action == "step" ? Mathf.Sin(Mathf.PI * _elapsed / _shot.Duration) : 0;
         _body.Scale = new Vector2(scale, 1 - .04f * recoil);
-        _body.Origin = new Vector2(9 * recoil * _flip, shift - 8 * stride) + Lunge(id, time);
+        _body.Origin = new Vector2(9 * recoil * _flip, shift - 8 * stride) + Lunge(id, in pose);
         _shade.Draw(IsLord ? "Lord/Shadow" : "FootShadow", _lunge + new Vector2(0, 10), opacity: alpha * .79f,
             scale: IsLord ? .43f : .91f);
         if (!IsLord && _phase == 3)
             _back.Draw(IsIce ? "IceRage" : "FireRage", _lunge + new Vector2(0, -57),
                 opacity: (.44f + .11f * Mathf.Sin(9 * _clock)) * alpha, scale: 1.8f);
         bool hasPlates = false;
-        foreach (var bone in _atlas.Frame(id, time))
+        for (int i = 0; i < pose.Count; i++)
         {
+            var bone = pose[i];
             var offset = Vector2.zero;
             if (IsLord)
             {
@@ -208,7 +210,7 @@ internal sealed partial class BossMotion
                     hasPlates = true;
                     if (key[^1] - '0' > _armor) continue;
                 }
-                if (_action == "throw" && key == "Warden/Axe" && time >= .66f && time < 1.6f) continue;
+                if (_action == "throw" && key == "Warden/Axe" && AxeInFlight(time)) continue;
             }
             _body.Bone(bone, offset, alpha);
         }
@@ -236,8 +238,13 @@ internal sealed partial class BossMotion
 
     private void Armor()
     {
-        int count = DungeonBoss.Setting("armor", 2, 4, 0);
-        float y = _boss.ThisMapSell && _boss.ThisMapSell.Y >= 6 ? 26 : -155;
+        int count = _armorLimit;
+        var cell = _boss.ThisMapSell;
+        var hero = cell && _boss.Map ? _boss.Map.GetPlayerCell() : null;
+        // The row above the helmet spans the next two hexes in this column.
+        // Keep the hero's face clear after a ram or a move behind the boss.
+        bool occupied = hero && hero.X == cell.X && hero.Y > cell.Y && hero.Y <= cell.Y + 2;
+        float y = occupied || cell && cell.Y >= 6 ? 26 : -155;
         for (int i = 0; i < count; i++)
         {
             var p = _lunge + new Vector2((i - (count - 1) / 2f) * 32, y);

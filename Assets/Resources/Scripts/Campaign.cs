@@ -90,6 +90,7 @@ public sealed class CampaignRecord
         Hub |= HighestBoss == Campaign.Last || TempleLevel > 0 || !SeparateHubAccess && HighestBoss >= 20;
         SeparateHubAccess = true;
         BestFloor = Math.Max(0, BestFloor);
+        DiscardClosedHero();
         if (Passage == null || Passage.Floor < (InProgress ? 1 : 20) || Passage.Floor > Campaign.Last && HighestBoss < Campaign.Last ||
             !Enum.IsDefined(typeof(HeroPath), Passage.Path))
         {
@@ -109,6 +110,14 @@ public sealed class CampaignRecord
             RogerUpgrades = Mathf.Max(1, Mathf.Max(Roger / health, RogerPower / power));
         }
         TalentTree.Recover(this);
+    }
+
+    internal void DiscardClosedHero()
+    {
+        if (Passage == null || Passage.Available) return;
+        // A saved turn belongs to its original hero. Keep the profile, never convert the run.
+        LastBoss = 0;
+        ClearRun();
     }
 
     internal bool Start(int floor)
@@ -190,8 +199,11 @@ public sealed class Descent
         Skills = build.Skills.Copy();
     }
 
+    internal bool Available => (!Archer || HeroRoster.Archer) && HeroRoster.Allows(Path);
+
     internal void Apply(Player hero, bool continuingTurn = false)
     {
+        if (!Available) return;
         if (Path != HeroPath.None)
         {
             hero.ChoosePath(Path);
@@ -251,7 +263,12 @@ public static class Campaign
 
     internal static void PrepareHero()
     {
-        if (Record.Passage != null)
+        Record.DiscardClosedHero();
+        if (!HeroRoster.Archer)
+        {
+            BootStrap.GameInfoManager.PlayerClassNow = PlayerClasses.viking;
+        }
+        else if (Record.Passage != null)
         {
             BootStrap.GameInfoManager.PlayerClassNow = Record.Passage.Archer ? PlayerClasses.archer : PlayerClasses.viking;
         }
@@ -299,7 +316,7 @@ public static class Campaign
         int bonus = Record.Cleared(floor);
         if (bonus > 0)
         {
-            Record.Income.Record += BootStrap.GameInfoManager.Pack.Credit(bonus);
+            Record.Income.Record += BootStrap.GameInfoManager.Pack.CreditLoot(bonus);
         }
         Expedition.Save();
     }
@@ -323,7 +340,7 @@ public static class Campaign
         // Золото, точка старта и результат боя попадают в одну запись.
         var pack = BootStrap.GameInfoManager.Pack;
         int gold = DungeonBoss.Setting("gold", 65, 165, 350);
-        Record.Income.Enemies += pack.Credit(gold);
+        Record.Income.Enemies += pack.CreditLoot(gold);
         // Preserve the same expedition until the player accepts the final result or continues.
         Record.Passage = new Descent(hero, floor + 1);
         if (floor == Last)

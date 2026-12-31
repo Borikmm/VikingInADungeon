@@ -160,7 +160,7 @@ internal static class LessonBook
                 new LessonSlide(DataBook.Text("Endless.Healing", "Лечение"),
                     DataBook.Text("Endless.Kill", "Гибель врага восстановит 1 ед. здоровья."),
                     DataBook.Format("Endless.KillStep", $"Через каждые {Endless.KillInterval} этажей ещё +1."),
-                    DataBook.Text("Endless.Double", "Берсерк и Следопыт получают вдвое больше."),
+                    DataBook.Text("Endless.Double", "Берсерк получает вдвое больше."),
                     card => LessonCard.Icon(card, SagaArt.Item(8))),
                 new LessonSlide(DataBook.Text("Endless.Danger", "Сила врагов"),
                     DataBook.Format("Endless.EnemyHealth", $"Каждые {Endless.HealthInterval} этажа у врагов +1 к здоровью."),
@@ -189,6 +189,7 @@ internal static class LessonBook
         var lessons = new List<Entry>();
         void Add(HeroPath path, bool archer)
         {
+            if (archer && !HeroRoster.Archer) return;
             var id = PathGuide.Key(path, archer);
             if (!Profile.HasRead(id))
             {

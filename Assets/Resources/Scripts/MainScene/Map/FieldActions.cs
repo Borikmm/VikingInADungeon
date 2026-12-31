@@ -142,7 +142,7 @@ internal sealed partial class FieldEvents
                 return false;
             }
             PickupEffect.Label(cell, FieldArt.Chain,
-                DataBook.Text("Field.StrikeChain", "Цель для удара, броска или выстрела"), _map);
+                DataBook.Text("Field.StrikeChain", "Цель для удара или броска"), _map);
         }
         else if (Allies.Distance(cell, _map.GetPlayerCell()) > 1)
         {

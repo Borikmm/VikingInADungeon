@@ -79,7 +79,7 @@ namespace Viking.Tests
             Click("Canvas/SurePanel/No");
             Assert.AreEqual(false, Call(progress, "CheckReward", "PlayerArcher"));
             Rescue(1);
-            Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
+            Assert.AreEqual(false, Call(progress, "CheckReward", "PlayerArcher"));
             Click("Canvas/Panel/BG/ResetProgress");
             Click("Canvas/SurePanel/Yes");
             foreach (string key in new[] { "SkipCycle", "PlayerArcher", "Abbyss", "Health", "AxeRangeAttack" })
@@ -289,7 +289,8 @@ namespace Viking.Tests
             var list = GameObject.Find("Image/Scroll View").GetComponent<ScrollRect>();
             list.verticalNormalizedPosition = 0;
             yield return Snapshot("achievements-end");
-            foreach (var category in new[] { "Warrior", "Archer", "Common" })
+            Assert.IsNull(GameObject.Find("Image/Buttons/Archer"));
+            foreach (var category in new[] { "Warrior", "Common" })
             {
                 Click("Image/Buttons/" + category);
                 yield return null;

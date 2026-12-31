@@ -78,11 +78,25 @@ const Stats = (() => {
     return ranks;
   }
 
+  function archerStats(damage, remaining) {
+    const limit = v['rescue.archerArrows'];
+    return {knife:Math.ceil(damage/2),range:v['rescue.archerRange'],limit,
+      arrows:remaining == null ? limit : count(remaining,limit)};
+  }
+
+  function rogerPreview(level, upgrades) {
+    const ally = companion({ally:'roger',allyLevel:count(level,5)||1}, count(upgrades));
+    const health = v['reward.rogerHealth'], attack = v['reward.rogerPower'];
+    const args = [ally.hp,ally.hp+health,health,ally.damage,ally.damage+attack,attack];
+    return ExpeditionData.cards.roger.effect.replace(/\{(\d+)\}/g, (_,index) => args[index]);
+  }
+
   function companion(g, upgrades) {
     const selected = gear.allies.find(a => a.id === g.ally);
     if (!selected) return null;
     const level = g.allyLevel;
     const result = {id:selected.id, name:selected.name, level, ...selected.levels[level-1]};
+    if (selected.id === 'archer') Object.assign(result,archerStats(result.damage,g.allyArrows));
     if (selected.id === 'roger') {
       result.hp += upgrades * v['reward.rogerHealth'];
       result.damage += upgrades * v['reward.rogerPower'];
@@ -417,6 +431,9 @@ const Stats = (() => {
       cover ? 'Заслон −' + cover : ''].filter(Boolean).join(' · '));
     if (ally) info(ally.name + ' · ур. ' + ally.level, 'Здоровье ' + ally.hp + ' · атака ' + ally.damage +
       (ally.armor ? ' · броня ' + ally.armor : '') + ' · интервал призыва ' + ally.cooldown);
+    if (ally?.id === 'archer') info('Лучник', 'Нож ' + ally.knife + ' · стрелы ' + ally.arrows + '/' + ally.limit +
+      ' · дальность 2–' + ally.range);
+    if (ally?.id === 'roger') info('Следующая карта «Сила Роджера»', rogerPreview(ally.level,b.roger));
     if (entryHeal) info('Лечение при спуске', entryHeal === hp ? 'Полное' : 'До ' + entryHeal);
     if (killHeal) info('Лечение за убийство', '+' + killHeal);
 
@@ -429,5 +446,5 @@ const Stats = (() => {
       ranks:rank,cheat,thor,thunder,runes,deep,details, effects, situation, warnings, receive, take};
   }
 
-  return {compute, defaults, limits, maxHealth, gifts, gear, hit:(input, damage, kind) => compute(input).take(damage, kind)};
+  return {compute, defaults, limits, maxHealth, gifts, gear, archerStats, rogerPreview, hit:(input, damage, kind) => compute(input).take(damage, kind)};
 })();

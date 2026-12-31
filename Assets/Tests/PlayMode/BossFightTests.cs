@@ -12,11 +12,13 @@ namespace Viking.Tests
         private static IEnumerator HurtBoss(object boss, int damage) => AwaitBoss(
             boss.GetType().GetMethod("GetDamage", new[] { typeof(int) }).Invoke(boss, new object[] { damage }));
 
-        private IEnumerator LoadBossArena(int floor, string path = "Guardian")
+        private IEnumerator LoadBossArena(int floor, string path = "Guardian", int attack = 1)
         {
+            if (path is "Sniper" or "Scout") EnableFutureArcher();
             yield return LoadAtHall(floor);
             var passage = Read(ExpeditionState(), "Passage");
             passage.GetType().GetField("Path").SetValue(passage, System.Enum.Parse(GameType("HeroPath"), path));
+            passage.GetType().GetField("Attack").SetValue(passage, attack);
             passage.GetType().GetField("Archer").SetValue(passage, path is "Sniper" or "Scout");
             Click("Canvas/Buttons/Start");
             yield return Loaded("SampleScene");
@@ -297,6 +299,66 @@ namespace Viking.Tests
             Assert.AreEqual(61 - (int)Read(build, "Reflection"), Enemies.Cast<object>().Sum(e => (int)Read(e, "XP")));
             Assert.AreEqual("Start", NextAttack);
             Assert.IsEmpty(AttackCells);
+        }
+
+        [UnityTest]
+        public IEnumerator LordCounterCancelsRayRotationOnSplit() => CounterOnFirstRay(false);
+
+        [UnityTest]
+        public IEnumerator LordCounterCancelsRestoredRayRotationOnSplit() => CounterOnFirstRay(true);
+
+        private static void CheckVisibleAttacks()
+        {
+            var visible = Enemies.Cast<object>()
+                .SelectMany(actor => ((IList)Read(Read(actor, "Motion"), "_signals")).Cast<object>())
+                .Where(signal => (bool)Read(signal, "Visible")).ToList();
+            foreach (var signal in visible)
+            {
+                var number = (Component)Read(Read(signal, "Mark"), "_number");
+                Assert.IsTrue(number.gameObject.activeInHierarchy);
+                Assert.AreEqual(Read(signal, "Damage").ToString(), Read(number, "text"));
+            }
+            var advertised = visible.Select(signal => (int)Read(Read(signal, "Cell"), "Number"));
+            CollectionAssert.AreEquivalent(AttackCells.Union((int[])Read(NextBoss, "Echo")), advertised);
+        }
+
+        private IEnumerator CounterOnFirstRay(bool restore)
+        {
+            yield return LoadBossArena(100, attack: 0);
+            yield return HurtBoss(Enemies[0], 298);
+            PlaceForField(RouteCell(5, 3));
+            var build = Read(Hero, "Build");
+            for (int i = (int)Read(build, "ArmorPoints"); i > 0; i--) Damage(Hero, 1);
+            build.GetType().GetProperty("Ward").SetValue(build, 0);
+            Call(Hero, "RefreshStatus");
+            // Start immediately before the first telegraph rather than scripting the rays.
+            NextBoss.GetType().GetField("Step").SetValue(NextBoss, System.Enum.Parse(GameType("BossStep"), "Crown"));
+            yield return BossResponse();
+            if (restore) yield return ResumeWarning();
+            Assert.AreEqual("Rays", NextAttack);
+            Assert.Contains(Read(Cell(Hero), "Number"), AttackCells);
+            Assert.AreEqual(62, Read(Enemies[0], "XP"));
+            Assert.IsNotNull(Find("GuardianShield"));
+            build = Read(Hero, "Build");
+            Assert.AreEqual(0, Read(build, "ArmorPoints"));
+            Assert.AreEqual(0, Read(build, "Ward"));
+            Assert.AreEqual(2, Read(build, "Reflection"));
+            CheckVisibleAttacks();
+            var oldTurn = NextBoss;
+            int hp = (int)Read(Hero, "XP");
+            yield return BossResponse();
+            Assert.Less((int)Read(Hero, "XP"), hp);
+            Assert.AreEqual(2, Enemies.Count);
+            Assert.AreNotSame(oldTurn, NextBoss);
+            Assert.AreSame(NextBoss, Read(Enemies[1], "Turn"));
+            foreach (var actor in Enemies) Assert.AreEqual(30, Read(actor, "XP"));
+            Assert.AreEqual("Start", NextAttack);
+            Assert.IsEmpty(AttackCells);
+            CheckVisibleAttacks();
+            yield return BossResponse();
+            Assert.AreEqual("Strip", NextAttack);
+            if (restore) yield return ResumeWarning();
+            CheckVisibleAttacks();
         }
 
         [UnityTest]

@@ -26,46 +26,46 @@ const ExpeditionData = {
     "rune.power": 2,
     "rune.shield": 1,
     "bomb.radius": 1,
-    "shop.bag2": 96,
-    "shop.bag3": 264,
-    "shop.skin1.price": 66,
+    "shop.bag2": 300,
+    "shop.bag3": 600,
+    "shop.skin1.price": 250,
     "shop.skin1.bonus": 1,
     "shop.skin1.life": 2,
-    "shop.skin2.price": 204,
-    "shop.skin2.bonus": 3,
-    "shop.skin2.life": 3,
-    "shop.skin3.price": 468,
-    "shop.skin3.bonus": 5,
-    "shop.skin3.life": 4,
-    "shop.skin4.price": 864,
-    "shop.skin4.bonus": 7,
-    "shop.skin4.life": 5,
-    "shop.skin5.price": 1440,
-    "shop.skin5.bonus": 10,
-    "shop.skin5.life": 8,
-    "shop.axe1.price": 120,
+    "shop.skin2.price": 520,
+    "shop.skin2.bonus": 2,
+    "shop.skin2.life": 2,
+    "shop.skin3.price": 890,
+    "shop.skin3.bonus": 3,
+    "shop.skin3.life": 3,
+    "shop.skin4.price": 1520,
+    "shop.skin4.bonus": 4,
+    "shop.skin4.life": 3,
+    "shop.skin5.price": 2500,
+    "shop.skin5.bonus": 6,
+    "shop.skin5.life": 4,
+    "shop.axe1.price": 350,
     "shop.axe1.bonus": 1,
     "shop.axe1.life": 2,
-    "shop.axe2.price": 342,
+    "shop.axe2.price": 580,
     "shop.axe2.bonus": 2,
-    "shop.axe2.life": 3,
-    "shop.axe3.price": 564,
+    "shop.axe2.life": 2,
+    "shop.axe3.price": 920,
     "shop.axe3.bonus": 3,
-    "shop.axe3.life": 4,
-    "shop.axe4.price": 1008,
+    "shop.axe3.life": 3,
+    "shop.axe4.price": 1520,
     "shop.axe4.bonus": 4,
-    "shop.axe4.life": 5,
-    "shop.axe5.price": 1560,
+    "shop.axe4.life": 3,
+    "shop.axe5.price": 2400,
     "shop.axe5.bonus": 5,
-    "shop.axe5.life": 8,
-    "shop.bomb.price": 34,
+    "shop.axe5.life": 4,
+    "shop.bomb.price": 150,
     "shop.bomb.bonus": 3,
-    "shop.armor.price": 24,
+    "shop.armor.price": 150,
     "shop.armor.bonus": 3,
     "potion.power": 3,
-    "shop.power.price": 28,
+    "shop.power.price": 150,
     "shop.power.bonus": 2,
-    "shop.immunity.price": 58,
+    "shop.immunity.price": 350,
     "shop.immunity.bonus": 3,
     "shop.skin3.gems": 5,
     "shop.skin4.gems": 10,
@@ -98,6 +98,7 @@ const ExpeditionData = {
     "temple.thor5": 5,
     "temple.rerolls2": 1,
     "temple.rerolls5": 2,
+    "gold.runPercent": 80,
     "field.barrelRange": 3,
     "field.lampDamage": 2,
     "field.pairStart": 11,
@@ -109,6 +110,8 @@ const ExpeditionData = {
     "ach.FieldBarrel.priority": 1,
     "ach.FieldBarrel.floor": 7,
     "ach.FieldBarrel.target": 1,
+    "rescue.archerRange": 3,
+    "rescue.archerArrows": 3,
     "reward.heal": 2,
     "reward.healLarge": 3,
     "reward.healDeep": 4,
@@ -192,7 +195,8 @@ const ExpeditionData = {
     },
     "roger": {
       "name": "Сила Роджера",
-      "tier": 4
+      "tier": 4,
+      "effect": "Здоровье {0} → {1} (+{2})\nАтака {3} → {4} (+{5})"
     },
     "gold": {
       "name": "Сокровища",
@@ -334,8 +338,8 @@ const ExpeditionData = {
         "uses": 1
       },
       {
-        "power": 3,
-        "uses": 1
+        "power": 2,
+        "uses": 2
       }
     ],
     "Charge": [
@@ -780,43 +784,43 @@ const ExpeditionData = {
         "description": "Мягкая кожа. В плечах не жмёт, руки свободны.",
         "bonus": 1,
         "life": 2,
-        "price": 66,
+        "price": 250,
         "gems": 0
       },
       {
         "id": 2,
         "name": "Ярл севера",
         "description": "Латы гремят так, что ярла узнают ещё на лестнице.",
-        "bonus": 3,
-        "life": 3,
-        "price": 204,
+        "bonus": 2,
+        "life": 2,
+        "price": 520,
         "gems": 0
       },
       {
         "id": 3,
         "name": "Ледяной волк",
         "description": "Сталь из ледяных шахт. Дыхнёте на неё — выступит иней.",
-        "bonus": 5,
-        "life": 4,
-        "price": 468,
+        "bonus": 3,
+        "life": 3,
+        "price": 890,
         "gems": 5
       },
       {
         "id": 4,
         "name": "Дракон",
         "description": "Гномы нашили на кольчугу настоящую чешую дракона!",
-        "bonus": 7,
-        "life": 5,
-        "price": 864,
+        "bonus": 4,
+        "life": 3,
+        "price": 1520,
         "gems": 10
       },
       {
         "id": 5,
         "name": "Асгард",
         "description": "В таких латах стоят на страже звёздных врат.",
-        "bonus": 10,
-        "life": 8,
-        "price": 1440,
+        "bonus": 6,
+        "life": 4,
+        "price": 2500,
         "gems": 20
       }
     ],
@@ -836,7 +840,7 @@ const ExpeditionData = {
         "description": "Даже у горна от синей стали тянет холодом фьордов.",
         "bonus": 1,
         "life": 2,
-        "price": 120,
+        "price": 350,
         "gems": 0
       },
       {
@@ -844,8 +848,8 @@ const ExpeditionData = {
         "name": "Громобой",
         "description": "Руны загудели? Сейчас как громыхнёт!",
         "bonus": 2,
-        "life": 3,
-        "price": 342,
+        "life": 2,
+        "price": 580,
         "gems": 0
       },
       {
@@ -853,8 +857,8 @@ const ExpeditionData = {
         "name": "Клык зимы",
         "description": "Стряхните иней с рукояти. Глядите, опять нарос.",
         "bonus": 3,
-        "life": 4,
-        "price": 564,
+        "life": 3,
+        "price": 920,
         "gems": 5
       },
       {
@@ -862,8 +866,8 @@ const ExpeditionData = {
         "name": "Жар горы",
         "description": "Гномы ковали его в жерле вулкана. До сих пор греет!",
         "bonus": 4,
-        "life": 5,
-        "price": 1008,
+        "life": 3,
+        "price": 1520,
         "gems": 10
       },
       {
@@ -871,8 +875,8 @@ const ExpeditionData = {
         "name": "Звездопад",
         "description": "Стоит факелу погаснуть, как засияют золотые руны.",
         "bonus": 5,
-        "life": 8,
-        "price": 1560,
+        "life": 4,
+        "price": 2400,
         "gems": 20
       }
     ],
@@ -883,7 +887,7 @@ const ExpeditionData = {
         "description": "Бах! Взрыв заденет цель и врагов в радиусе 1 кл.",
         "bonus": 3,
         "life": 0,
-        "price": 34,
+        "price": 150,
         "gems": 0
       },
       {
@@ -892,7 +896,7 @@ const ExpeditionData = {
         "description": "Зелье защитит от урона. Берегитесь бездны!",
         "bonus": 3,
         "life": 0,
-        "price": 58,
+        "price": 350,
         "gems": 0
       },
       {
@@ -901,7 +905,7 @@ const ExpeditionData = {
         "description": "Вот это сила! Следующие 3 хода оружие бьёт сильнее.",
         "bonus": 2,
         "life": 0,
-        "price": 28,
+        "price": 150,
         "gems": 0
       },
       {
@@ -910,7 +914,7 @@ const ExpeditionData = {
         "description": "Выпейте зелье, чтобы получить броню до спуска.",
         "bonus": 3,
         "life": 0,
-        "price": 24,
+        "price": 150,
         "gems": 0
       }
     ],
@@ -932,32 +936,32 @@ const ExpeditionData = {
             "damage": 6,
             "armor": 1,
             "cooldown": 5,
-            "gold": 95,
-            "gems": 1
+            "gold": 285,
+            "gems": 2
           },
           {
             "hp": 15,
             "damage": 8,
             "armor": 2,
             "cooldown": 4,
-            "gold": 380,
-            "gems": 2
+            "gold": 550,
+            "gems": 3
           },
           {
             "hp": 18,
             "damage": 10,
             "armor": 2,
             "cooldown": 3,
-            "gold": 855,
-            "gems": 3
+            "gold": 1200,
+            "gems": 4
           },
           {
             "hp": 21,
             "damage": 12,
             "armor": 3,
             "cooldown": 2,
-            "gold": 1520,
-            "gems": 4
+            "gold": 2500,
+            "gems": 5
           }
         ],
         "description": "Бьёрн рубит топором вблизи. Сначала врагам придётся пробить его броню."
@@ -979,35 +983,35 @@ const ExpeditionData = {
             "damage": 5,
             "armor": 0,
             "cooldown": 5,
-            "gold": 95,
-            "gems": 1
+            "gold": 285,
+            "gems": 2
           },
           {
             "hp": 11,
             "damage": 7,
             "armor": 0,
             "cooldown": 4,
-            "gold": 380,
-            "gems": 2
+            "gold": 550,
+            "gems": 3
           },
           {
             "hp": 14,
             "damage": 9,
             "armor": 0,
             "cooldown": 3,
-            "gold": 855,
-            "gems": 3
+            "gold": 1200,
+            "gems": 4
           },
           {
             "hp": 17,
             "damage": 11,
             "armor": 0,
             "cooldown": 2,
-            "gold": 1520,
-            "gems": 4
+            "gold": 2500,
+            "gems": 5
           }
         ],
-        "description": "Стреляет издалека. В начале вылазки Лучника можно выбрать своим героем."
+        "description": "Вдали стреляет из лука. Вплотную и с пустым колчаном бьёт ножом."
       },
       {
         "id": "roger",
@@ -1026,32 +1030,32 @@ const ExpeditionData = {
             "damage": 2,
             "armor": 0,
             "cooldown": 1,
-            "gold": 95,
-            "gems": 1
+            "gold": 285,
+            "gems": 2
           },
           {
             "hp": 3,
             "damage": 3,
             "armor": 0,
             "cooldown": 1,
-            "gold": 380,
-            "gems": 2
+            "gold": 550,
+            "gems": 3
           },
           {
             "hp": 4,
             "damage": 4,
             "armor": 0,
             "cooldown": 1,
-            "gold": 855,
-            "gems": 3
+            "gold": 1200,
+            "gems": 4
           },
           {
             "hp": 5,
             "damage": 5,
             "armor": 0,
             "cooldown": 1,
-            "gold": 1520,
-            "gems": 4
+            "gold": 2500,
+            "gems": 5
           }
         ],
         "description": "Зовите Роджера на каждом этаже. Карта «Сила Роджера» усилит его до конца вылазки."

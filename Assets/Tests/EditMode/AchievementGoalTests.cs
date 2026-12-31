@@ -61,7 +61,8 @@ namespace VikingInADungeon.Tests
                     Data.GetMethod("ApplyBook", flags).Invoke(item, null);
                     string id = (string)Data.GetField("id").GetValue(item);
                     int coins = (int)Data.GetProperty("GoldReward", flags).GetValue(item);
-                    if ((bool)Data.GetField("hiddenArchivement").GetValue(item))
+                    if (!(bool)Data.GetProperty("Available", flags).GetValue(item) ||
+                        (bool)Data.GetField("hiddenArchivement").GetValue(item))
                     {
                         Assert.Zero(coins, id);
                         continue;
@@ -76,7 +77,8 @@ namespace VikingInADungeon.Tests
                     }
                     bool unlock = ((Array)Data.GetField("unlockPages").GetValue(item))?.Length > 0 ||
                         ((IList)Data.GetField("rewards").GetValue(item))?.Count > 0 ||
-                        id is "Finall" or "HubGold" or "Kill10Range";
+                        id is "Finall" or "HubGold";
+                    if (id == "Kill10Range") Assert.AreEqual(10, coins);
                     Assert.AreEqual(unlock ? 0 : amounts[level], coins, id);
                     if (coins > 0) paid[level]++;
                 }
@@ -85,10 +87,9 @@ namespace VikingInADungeon.Tests
                     UnityEngine.Object.DestroyImmediate(item);
                 }
             }
-            Assert.AreEqual(54, playable);
-            CollectionAssert.AreEqual(new[] { 0, 10, 12, 13 }, paid);
-            CollectionAssert.AreEquivalent(new[] { "FirstBlood", "BreakCrate", "Stage5", "Stage10", "Stage15",
-                "Kill10Range" }, chains);
+            Assert.AreEqual(41, playable);
+            CollectionAssert.AreEqual(new[] { 0, 9, 7, 8 }, paid);
+            CollectionAssert.AreEquivalent(new[] { "FirstBlood", "BreakCrate", "Stage5", "Stage10", "Stage15" }, chains);
         }
 
         [Test]
@@ -131,31 +132,30 @@ namespace VikingInADungeon.Tests
             CollectionAssert.Contains(Goals(2), "Stage5");
             _progress["Stage5"] = 1;
             CollectionAssert.DoesNotContain(Goals(5, "Thrower"), "Kill10Range");
-            Assert.AreEqual("ArcherKnife", Goals(2, "None", true).First());
+            CollectionAssert.DoesNotContain(Goals(2, "None", true), "ArcherKnife");
+            Assert.IsEmpty(Goals(9, "Sniper", true));
+            Assert.IsEmpty(Goals(9, "Scout", true));
         }
 
         [TestCase("Berserker", "BerserkerAxe", "DoubleStrike")]
         [TestCase("Guardian", "GuardianBlock", "GuardianShield")]
         [TestCase("Thrower", "ThrowerReturn", "ThrowerHit")]
-        [TestCase("Sniper", "SniperAim", "SniperShot")]
-        [TestCase("Scout", "ScoutArrow", "ScoutShot")]
         public void AfterChoiceOnlyThisPathsFiveAchievementsAreShown(string path, string first, string second)
         {
-            bool archer = path is "Sniper" or "Scout";
             var talent = path + "Talent";
             var kills = path + "Kills";
             var boss = path + "Boss";
-            CollectionAssert.AreEqual(new[] { first, second, talent }, Goals(4, path, archer));
+            CollectionAssert.AreEqual(new[] { first, second, talent }, Goals(4, path));
             _progress[first] = _progress[second] = 100;
             _progress[talent] = 1;
-            CollectionAssert.AreEqual(new[] { talent, kills, boss }, Goals(9, path, archer));
+            CollectionAssert.AreEqual(new[] { talent, kills, boss }, Goals(9, path));
             _progress[talent] = 2;
             _progress[kills] = 60;
-            CollectionAssert.AreEqual(new[] { boss }, Goals(19, path, archer));
-            Assert.IsEmpty(Goals(20, path, archer));
+            CollectionAssert.AreEqual(new[] { boss }, Goals(19, path));
+            Assert.IsEmpty(Goals(20, path));
             _progress[boss] = 1;
-            Assert.IsEmpty(Goals(4, path, archer));
-            CollectionAssert.DoesNotContain(Goals(2, "None", archer), talent);
+            Assert.IsEmpty(Goals(4, path));
+            CollectionAssert.DoesNotContain(Goals(2), talent);
         }
 
         [Test]

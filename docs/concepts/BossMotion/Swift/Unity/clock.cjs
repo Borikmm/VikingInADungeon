@@ -3,9 +3,13 @@
 const {spec}=require('../clock.js'),fs=require('node:fs'),path=require('node:path');
 const f=x=>Number(x.toFixed(6))+'f';
 const rows=Object.entries(spec).map(([name,[hold,...parts]])=>{
-   const args=[hold?hold[0]/hold[1]:1,...parts.flat()];
+   const args=[hold?hold[0]/hold[1]:1,...parts.flat()].map(f);
    if(parts.length>4)throw Error('Increase segment limit');
-   return '            "'+name+'" => new BossClock('+args.map(f).join(', ')+'),';
+   // Fit the exported echo (680 ms) and phase II jump (1350 ms) to the same
+   // playback duration as their longer variants. Keep phase I's shorter recovery.
+   if(name==='echo')args[1]='finish > 0f ? finish : '+args[1];
+   if(name==='jump')args[3]='finish > 1.3f ? finish - '+args[1]+' : '+args[3];
+   return '            "'+name+'" => new BossClock('+args.join(', ')+'),';
 }).join('\n');
 const code=`// FX-03. Generated from Swift/clock.js with Unity/clock.cjs.
 // Runtime time is measured only during an action. Source time drives everything
@@ -25,7 +29,7 @@ internal readonly struct BossClock
         _d = d; _td = td;
     }
 
-    internal static BossClock For(string move, bool ice, bool lord)
+    internal static BossClock For(string move, bool ice, bool lord, float finish = 0f)
     {
         if (move == "chase") move = "jump";
         if (move == "wave" && ice) move = "iceWave";
@@ -66,6 +70,9 @@ ${rows}
     }
 }
 `;
-const dest=path.join(__dirname,'BossClock.cs.txt');
-if(process.argv.includes('--check'))require('node:assert/strict').equal(fs.readFileSync(dest,'utf8').replace(/\r\n/g,'\n'),code);
-else fs.writeFileSync(dest,code);
+const runtime='../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossClock.cs';
+for(const file of ['BossClock.cs.txt',runtime]){
+   const dest=path.join(__dirname,file);
+   if(process.argv.includes('--check'))require('node:assert/strict').equal(fs.readFileSync(dest,'utf8').replace(/\r\n/g,'\n'),code);
+   else fs.writeFileSync(dest,code);
+}

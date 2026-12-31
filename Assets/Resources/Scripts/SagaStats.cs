@@ -16,16 +16,17 @@ public sealed class SagaStats
         get
         {
             int best = (int)LastPath;
-            if (best <= 0 || best >= Paths.Length || Paths[best] == 0) best = 0;
+            if (best <= 0 || best >= Paths.Length || Paths[best] == 0 || !HeroRoster.Allows(LastPath)) best = 0;
             for (int i = 1; i < Paths.Length; i++)
             {
+                if (!HeroRoster.Allows((HeroPath)i)) continue;
                 if (Paths[i] > (best == 0 ? 0 : Paths[best])) best = i;
             }
             return (HeroPath)best;
         }
     }
 
-    internal bool FavoriteArcher => Archers > Vikings || Archers == Vikings && LastArcher;
+    internal bool FavoriteArcher => HeroRoster.Archer && (Archers > Vikings || Archers == Vikings && LastArcher);
 
     internal void Restore()
     {

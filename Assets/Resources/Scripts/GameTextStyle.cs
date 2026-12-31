@@ -66,9 +66,6 @@ internal sealed class GameTextStyle : ITextPreprocessor
 
     public string PreprocessText(string text)
     {
-#if VIKING_COPY_EDITOR && UNITY_WEBGL && !UNITY_EDITOR
-        text = LocalCopyEditor.Latest(text);
-#endif
         if (!_label.richText || text == null || _sources == null ||
             !_sources.TryGetValue(text, out var source) || source.Prefix.Length == 0) return text;
         return source.Prefix + text + source.Suffix;

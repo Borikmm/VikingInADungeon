@@ -38,6 +38,8 @@
 
 ## События
 
+При потере синих сердец [Player.ReceiveAsync](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Player.cs) в одном кадре запускает `WardBreak` и вызывает [XPBar.BreakWard](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Mechanics/XpBar/XPBar.cs). [WardShatter](../../Assets/Resources/Scripts/MainScene/Entitys/Player/Mechanics/XpBar/WardShatter.cs) использует один повторно используемый UI-слой. Каждое потерянное сердце расходится на восемь фрагментов исходной иконки за 440 мс. Если шкала сжата до десяти делений, даже дробная потеря видна у последнего заполненного сердца. Эффект не перехватывает нажатия и останавливается вместе с игровым временем. Восстановление сохранения, смена экипировки и совпадающие звуки ледяных глыб не запускают осколки. Привязка к урону сохраняет эффект при выключенном звуке.
+
 | Ключ | Вызов |
 | --- | --- |
 | Button | [Кнопки меню](../../Assets/Resources/Scripts/Menu/SagaMenu.cs), переключатели героев, продолжение рассказа в обучении и продолжение после открытия |

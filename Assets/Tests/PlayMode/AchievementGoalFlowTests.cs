@@ -13,7 +13,7 @@ namespace Viking.Tests
     public sealed partial class DungeonFlowTests
     {
         [UnityTest]
-        public IEnumerator QuestGoldPaysOnlyNewCompletionsAndTheNextQuestSurvivesReload()
+        public IEnumerator ThrowQuestPaysOnceAndNeverUnlocksTheArcherOrKnife()
         {
             System.IO.Directory.CreateDirectory(_profile);
             System.IO.File.WriteAllText(System.IO.Path.Combine(_profile, "achievements.json"),
@@ -25,37 +25,84 @@ namespace Viking.Tests
             Assert.AreEqual(0, ExpeditionValue("Gold"));
             Count("BerserkerBoss", 1);
             Count("Kill10Range", 1);
-            Assert.IsTrue((bool)Call(manager, "CheckAccessAchievement", "ArcherKnife"));
+            Count("Kill10Range", 1);
+            Assert.IsFalse((bool)Call(manager, "CheckAccessAchievement", "ArcherKnife"));
             Assert.IsFalse((bool)Call(manager, "CheckReward", "PlayerArcher"));
-            Assert.AreEqual(0, ExpeditionValue("Gold"));
+            Assert.AreEqual(10, ExpeditionValue("Gold"));
             Click("Canvas/Buttons/Arhives");
             yield return null;
             Click("Kill10Range/InspectTask");
             yield return new WaitForSecondsRealtime(.32f);
-            Assert.AreEqual("Квест", TreeText("Prize0/Rarity"));
-            Assert.AreEqual("buttons_scroll", GameObject.Find("Prize0/Known").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("+10 золота", TreeText("Prize0/Rarity"));
+            Assert.AreSame(GameType("HubArt").GetProperty("Coin").GetValue(null),
+                GameObject.Find("Prize0/Known").GetComponent<Image>().sprite);
             Assert.IsNull(GameObject.Find("Prize1"));
-            yield return Snapshot("quest-scroll");
+            yield return Snapshot("quest-throw-reward");
             Click("TaskBack");
             Click("Image/Close/Button");
             yield return null;
             Count("Kill20", 1);
             Count("Kill20", 1);
-            Assert.AreEqual(10, ExpeditionValue("Gold"));
+            Assert.AreEqual(20, ExpeditionValue("Gold"));
             Count("Kill50", 49);
-            Assert.AreEqual(10, ExpeditionValue("Gold"));
+            Assert.AreEqual(20, ExpeditionValue("Gold"));
             Count("Kill50", 2);
-            Assert.AreEqual(60, ExpeditionValue("Gold"));
+            Assert.AreEqual(70, ExpeditionValue("Gold"));
             Count("Kill100", 100);
-            Assert.AreEqual(160, ExpeditionValue("Gold"));
-            Assert.AreEqual(160L, Read(Read(HubPack, "Stats"), "Gold"));
-            Assert.AreEqual(160, Read(Read(ExpeditionState(), "Income"), "QuestGold"));
+            Assert.AreEqual(170, ExpeditionValue("Gold"));
+            Assert.AreEqual(170L, Read(Read(HubPack, "Stats"), "Gold"));
+            var income = Read(ExpeditionState(), "Income");
+            Assert.AreEqual(170, Read(income, "QuestGold"));
+            var lines = ((IEnumerable)Read(income, "Quests")).Cast<object>();
+            Assert.AreEqual(10, Read(lines.Single(line => (string)Read(line, "Id") == "Kill10Range"), "Amount"));
             Call(manager, "BindProfile");
-            Call(manager, "SyncArcher");
+            Rescue(1);
             Count("Kill100", 1);
-            Assert.AreEqual(160, ExpeditionValue("Gold"));
-            Assert.IsTrue((bool)Call(manager, "CheckAccessAchievement", "ArcherKnife"));
+            Count("Kill10Range", 1);
+            Assert.AreEqual(170, ExpeditionValue("Gold"));
+            Assert.IsFalse((bool)Call(manager, "CheckAccessAchievement", "ArcherKnife"));
             Assert.IsFalse((bool)Call(manager, "CheckReward", "PlayerArcher"));
+        }
+
+        [UnityTest]
+        public IEnumerator TenthLethalAxeThrowCreditsTenGoldAndReloadKeepsOneQuestLine()
+        {
+            yield return LoadDamageHero(@"{""Stage4"":1,""FirstBlood"":1,""Kill10Range"":9}", false);
+            var manager = Find("AchievementsManager");
+            Assert.IsFalse((bool)Call(manager, "CheckAchievement", "Kill10Range"));
+            Assert.AreEqual(0, ExpeditionValue("Gold"));
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Thrower"));
+            Click("RangeAttack");
+            var target = Cell(Enemies[0]);
+            CollectionAssert.Contains((IList)Read(Presenter, "GreenCells"), target);
+            Tap(target);
+            yield return Ready();
+            Assert.IsEmpty(Enemies);
+            Assert.IsFalse((bool)Read(Read(Hero, "Model"), "IsHaveWeapon"));
+            Assert.IsTrue((bool)Call(manager, "CheckAchievement", "Kill10Range"));
+
+            void CheckPayment()
+            {
+                var income = Read(ExpeditionState(), "Income");
+                Assert.AreEqual(10, Read(income, "QuestGold"));
+                var lines = ((IEnumerable)Read(income, "Quests")).Cast<object>();
+                var line = lines.Single();
+                Assert.AreEqual("Kill10Range", Read(line, "Id"));
+                Assert.AreEqual(10, Read(line, "Amount"));
+                // The enemy bounty is separate from the fixed quest prize.
+                Assert.AreEqual(Call(income, "TotalGold", 0), ExpeditionValue("Gold"));
+                Assert.IsFalse((bool)Call(manager, "CheckAccessAchievement", "ArcherKnife"));
+                Assert.IsFalse((bool)Call(manager, "CheckReward", "PlayerArcher"));
+            }
+
+            CheckPayment();
+            var balance = ExpeditionValue("Gold");
+            yield return ReopenTurn(true);
+            yield return Ready();
+            Call(manager, "BindProfile");
+            Assert.IsTrue((bool)Call(manager, "CheckAchievement", "Kill10Range"));
+            Assert.AreEqual(balance, ExpeditionValue("Gold"));
+            CheckPayment();
         }
 
         [UnityTest]

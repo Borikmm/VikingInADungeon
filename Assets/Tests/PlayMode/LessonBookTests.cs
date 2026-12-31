@@ -185,8 +185,12 @@ namespace Viking.Tests
             Click("LessonOK");
             yield return Until(() => CanPress("LessonsTab1"), "switch to classes");
             Click("LessonsTab1");
-            Assert.IsNull(GameObject.Find("LessonsScrollbar"), "the seven hero lessons fit in four rows");
-            foreach (string id in heroes)
+            Assert.IsNull(GameObject.Find("LessonsScrollbar"));
+            foreach (string id in new[] { "Archer", "Scout", "Sniper" })
+            {
+                Assert.IsNull(GameObject.Find("Replay-" + id));
+            }
+            foreach (string id in new[] { "Viking", "Guardian", "Berserker", "Thrower" })
             {
                 Click("Replay-" + id);
                 yield return Until(() => CanPress("GuideContinue"), id + " without active run");

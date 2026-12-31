@@ -41,8 +41,27 @@ public class XPBar : MonoBehaviour
     private TMP_Text _count;
     private readonly List<Image> _armorHearts = new();
     private TMP_Text _armorCount;
+    private WardShatter _shatter;
     private int _ward;
     private int _capacity;
+
+    // Called at impact, before DisplayWard repositions the remaining hearts.
+    // Loading a checkpoint or replacing equipment must never play the effect.
+    internal void BreakWard(int before, int after)
+    {
+        if (!_armorCount || before <= after) return;
+        int maximum = Mathf.Max(before, _capacity);
+        int slots = Mathf.Min(maximum, WardSlots);
+        int end = Mathf.Min(_armorHearts.Count, FilledSlots(before, maximum, slots));
+        if (end <= 0) return;
+        // Even a fractional loss on a compressed gauge breaks its leading icon.
+        int start = Mathf.Min(end - 1, FilledSlots(after, maximum, slots));
+        if (!_shatter) _shatter = WardShatter.Attach(_armorCount.transform.parent, WardSlots);
+        for (int i = start; i < end; i++) _shatter.Burst(i, _armorHearts[i].rectTransform);
+        _armorCount.transform.DOKill();
+        _armorCount.transform.localScale = Vector3.one;
+        _armorCount.transform.DOPunchScale(Vector3.one * .35f, .31f, 2).SetLink(_armorCount.gameObject);
+    }
 
     public void DisplayWard(int amount, int capacity)
     {
@@ -51,7 +70,6 @@ public class XPBar : MonoBehaviour
             return;
         }
 
-        bool damaged = amount < _ward;
         _ward = amount;
         _capacity = capacity;
         int maximum = Mathf.Max(amount, capacity);
@@ -88,11 +106,6 @@ public class XPBar : MonoBehaviour
             heart.color = i < filled ? Color.white : new Color32(103, 134, 168, 180);
             float x = 240 + (i - (slots - 1) * .5f) * stride;
             SagaHud.Place(heart.transform, 0, .5f, stride - 2, stride - 2, x, -36);
-        }
-        if (damaged && show)
-        {
-            _armorCount.transform.DOKill();
-            _armorCount.transform.DOPunchScale(Vector3.one * .35f, .31f, 2).SetLink(_armorCount.gameObject);
         }
         RefreshHud();
     }

@@ -65,7 +65,7 @@ namespace Viking.Tests
         }
 
         [Test]
-        public void FavoritePathCountsOnlyExplicitChoicesAcrossBothHeroes()
+        public void FavoritePathIgnoresClosedPathsAndUsesLastAvailableChoiceForATie()
         {
             var type = Type.GetType("SagaStats, Assembly-CSharp", true);
             var path = Type.GetType("HeroPath, Assembly-CSharp", true);
@@ -77,17 +77,17 @@ namespace Viking.Tests
             Assert.AreEqual("None", Favorite());
             Choose("Guardian");
             Choose("Scout");
-            Assert.AreEqual("Scout", Favorite());
+            Assert.AreEqual("Guardian", Favorite());
             Choose("Scout");
             Choose("Thrower");
             stats = JsonUtility.FromJson(JsonUtility.ToJson(stats), type);
-            Assert.AreEqual("Scout", Favorite());
+            Assert.AreEqual("Thrower", Favorite());
             Choose("Guardian");
             Assert.AreEqual("Guardian", Favorite());
         }
 
         [Test]
-        public void FavoriteUsesMostRunsThenLatestClassAndSurvivesSaving()
+        public void FavoriteIgnoresArcherRunsWithoutErasingThem()
         {
             var type = Type.GetType("SagaStats, Assembly-CSharp", true);
             var stats = Activator.CreateInstance(type);
@@ -95,7 +95,7 @@ namespace Viking.Tests
             void Start(bool bow) => type.GetMethod("Begin", Internal).Invoke(stats, new object[] { bow });
             Start(false);
             Start(true);
-            Assert.IsTrue(Archer());
+            Assert.IsFalse(Archer());
             Start(true);
             Start(false);
             Assert.IsFalse(Archer());
@@ -103,16 +103,34 @@ namespace Viking.Tests
             Start(true);
             Start(false);
             stats = JsonUtility.FromJson(JsonUtility.ToJson(stats), type);
-            Assert.IsTrue(Archer());
+            Assert.IsFalse(Archer());
             Assert.AreEqual(3L, Get(stats, "Vikings"));
             Assert.AreEqual(4L, Get(stats, "Archers"));
+        }
+
+        [TestCase(true, 0)]
+        [TestCase(false, 4)]
+        [TestCase(false, 5)]
+        public void ClosedClassCannotResumeEvenWithAnUnlockedCompanion(bool archer, int path)
+        {
+            var record = Load(@"{""HighestBoss"":100,""BestFloor"":101,""Gems"":12,""LastBoss"":100,
+                ""Levels"":[0,3,0],""Selected"":1,""Checkpoint"":""old turn"",
+                ""Passage"":{""Floor"":101,""Path"":" + path + @",""Archer"":" +
+                (archer ? "true" : "false") + "}}");
+            Assert.IsNull(Get(record, "Passage"));
+            Assert.IsNull(Get(record, "Checkpoint"));
+            Assert.AreEqual(0, Get(record, "LastBoss"));
+            Assert.AreEqual(101, Get(record, "BestFloor"));
+            Assert.AreEqual(12, Get(record, "Gems"));
+            Assert.AreEqual(1, Get(record, "Selected"));
+            Assert.AreEqual(3, ((int[])Get(record, "Levels"))[1]);
         }
 
         [Test]
         public void EndlessSaveAndCompanionTimerOutliveTheFinalArena()
         {
             var record = Load(@"{""HighestBoss"":100,""BestFloor"":12003,""Ready"":[12010,0,0],
-                ""Passage"":{""Floor"":12004,""Path"":4,""Archer"":true,""Health"":415}}");
+                ""Passage"":{""Floor"":12004,""Path"":2,""Health"":415}}");
             Assert.AreEqual(12003, Get(record, "BestFloor"));
             Assert.AreEqual(12004, Get(Get(record, "Passage"), "Floor"));
             Assert.AreEqual(12010, ((int[])Get(record, "Ready"))[0]);

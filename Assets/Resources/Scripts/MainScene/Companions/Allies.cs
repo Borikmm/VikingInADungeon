@@ -52,6 +52,7 @@ public sealed class Allies : MonoBehaviour
         party._map = map;
         party._floor = floor;
         party._eventId = -1;
+#if UNITY_EDITOR
         int forced = DeveloperMode.TakeEncounter();
         if (forced >= 0)
         {
@@ -64,6 +65,7 @@ public sealed class Allies : MonoBehaviour
             }
             return;
         }
+#endif
         if (isBoss)
         {
             return;
@@ -86,6 +88,8 @@ public sealed class Allies : MonoBehaviour
     internal struct Member
     {
         public int Id, Cell, Health, Armour;
+        // An empty quiver is 1. Old checkpoints omit the field (0) and start full.
+        public int Quiver;
 
         internal Member(AllyUnit unit)
         {
@@ -93,13 +97,14 @@ public sealed class Allies : MonoBehaviour
             Cell = unit.ThisMapSell.Number;
             Health = unit.XP;
             Armour = unit.Guard;
+            Quiver = unit.Id == 1 && unit.CanSwap ? unit.Arrows + 1 : 0;
         }
 
         internal AllyUnit Resume(Map map, bool visitor)
         {
             if (Cell <= 0) return null;
             var unit = AllyUnit.Place(map, map.GetCellWithNumber(Cell), Id, visitor);
-            unit.Resume(Health, Armour);
+            unit.Resume(Health, Armour, Quiver);
             return unit;
         }
     }
@@ -186,6 +191,7 @@ public sealed class Allies : MonoBehaviour
         {
             return;
         }
+        if (_summon && _summon.IsAlife) _summon.RefreshBadge();
         if (_cleared && _rescue && Distance(_map.GetPlayerCell(), _rescue.ThisMapSell) <= 1)
         {
             _map.Presenter.ReadingStory = true;
@@ -193,6 +199,14 @@ public sealed class Allies : MonoBehaviour
             _hud.Talk(_rescue.Id, Recruit);
         }
         _hud.Refresh(_floor, _summon, _used, _cleared);
+    }
+
+    internal static void Inspect(Map map, AllyUnit unit)
+    {
+        var party = _current;
+        if (!party || party._map != map || !unit || party._summon != unit || !unit.IsAlife ||
+            !party.CanAct() || party._hud == null) return;
+        party._hud.Inspect(unit);
     }
 
     private bool CanAct()

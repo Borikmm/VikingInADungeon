@@ -12,7 +12,7 @@ internal sealed partial class BossMotion : MonoBehaviour
     private BossBatch _body, _ground, _back, _front, _badges, _weapon, _shade;
     private BossAtlas _atlas;
     private DungeonBoss _boss;
-    private int _floor, _armor, _phase, _version, _previousArmor;
+    private int _floor, _armor, _armorLimit, _phase, _version, _previousArmor;
     private string _role, _warning, _action;
     private MapCell _aim, _destination, _impact;
     private float _clock, _prepared, _elapsed, _flip = 1;
@@ -74,6 +74,7 @@ internal sealed partial class BossMotion : MonoBehaviour
     {
         _boss = boss;
         _floor = Campaign.CurrentFloor;
+        _armorLimit = DungeonBoss.Setting("armor", 2, 4, 0);
         _atlas = BossAtlas.Current;
         var old = transform.Find("Saga");
         if (old) old.GetComponent<SpriteRenderer>().enabled = false;
@@ -205,6 +206,8 @@ internal sealed partial class BossMotion : MonoBehaviour
         _path.Add(transform.position);
         if (clip == "ram") TraceRam(target);
         else if (travel) _path.Add(target.transform.position);
+        var pace = BossClock.For(clip, IsIce, IsLord, _shot.Duration);
+        float actionSeconds = 0f;
         _elapsed = 0;
         float last = -1;
         bool fired = false;
@@ -221,9 +224,16 @@ internal sealed partial class BossMotion : MonoBehaviour
             Render();
             if (_elapsed >= _shot.Duration) break;
             last = _elapsed;
-            await UniTask.Yield(PlayerLoopTiming.Update);
-            if (!this || token != _version) return;
-            _elapsed = Mathf.Min(_shot.Duration, _elapsed + Time.deltaTime);
+            do
+            {
+                await UniTask.Yield(PlayerLoopTiming.Update);
+                if (!this || token != _version) return;
+            } while (Time.deltaTime <= 0);
+            actionSeconds += Time.deltaTime;
+            _elapsed = pace.Source(actionSeconds, _shot.Duration);
+            // Shot.Contact is the difference of two authored float constants.
+            if (_elapsed < _shot.Contact && _shot.Contact - _elapsed < .000001f)
+                _elapsed = _shot.Contact;
         }
         if (!this || token != _version) return;
         _hidden = clip is "death" or "spent";
@@ -264,8 +274,16 @@ internal sealed partial class BossMotion : MonoBehaviour
         if (_hidden || Time.deltaTime <= 0) return;
         int previous = (int)(_clock * 30);
         _clock += Time.deltaTime;
-        _prepared += Time.deltaTime;
-        if (_action == null && (int)(_clock * 30) != previous) Render();
+        if (_action != null) return;
+        bool rising = false;
+        if (_warning != null)
+        {
+            var held = Sequence(_warning);
+            rising = _prepared < held.Hold - held.Start;
+            if (rising)
+                _prepared += Time.deltaTime * BossClock.For(_warning, IsIce, IsLord).PrepareRate;
+        }
+        if (rising || (int)(_clock * 30) != previous) Render();
     }
 
     private void Render()

@@ -188,7 +188,11 @@ public sealed class RunGuidance : MonoBehaviour
         _trial.gameObject.SetActive(trial != DeepTrial.None);
         if (trial != DeepTrial.None) _trial.sprite = DeepRules.Icon(trial);
         _deepPending = floor > Campaign.Last && Campaign.LegendsOpen;
+#if UNITY_EDITOR
         bool direct = DeveloperMode.TakeDirectStart();
+#else
+        bool direct = false;
+#endif
         _pendingRange = false;
         foreach (var actor in _map.entitiesOnMap)
         {

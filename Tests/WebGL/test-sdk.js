@@ -35,15 +35,52 @@
         button(overlay, "Закрыть досрочно", () => resolve(false));
     }
 
+    // Give the local SDK a currency of its own. Never substitute this image in the player.
+    const currency = new Promise(resolve => {
+        const icon = document.createElement("canvas");
+        icon.width = icon.height = 64;
+        const pen = icon.getContext("2d");
+        pen.fillStyle = "#ffda71";
+        pen.beginPath();
+        pen.arc(32, 32, 30, 0, Math.PI * 2);
+        pen.fill();
+        pen.fillStyle = "#4b2517";
+        pen.textAlign = "center";
+        pen.font = "bold 44px sans-serif";
+        pen.fillText("T", 32, 48);
+        icon.toBlob(blob => resolve(URL.createObjectURL(blob)));
+    });
     const pending = new Map();
+    const options = new URLSearchParams(location.search);
+    if (options.has("receipt")) {
+        pending.set("test-replay", { productID: "gold_500", purchaseToken: "test-replay" });
+    }
+    if (options.has("frames")) {
+        const sample = button(panel, "Замерить кадры", () => {
+            sample.disabled = true;
+            const times = [];
+            function frame(now) {
+                times.push(now);
+                if (times.length <= 301) return requestAnimationFrame(frame);
+                const gaps = times.slice(1).map((t, i) => t - times[i]).sort((a, b) => a - b);
+                const rate = (1000 * gaps.length / (now - times[0])).toFixed(1);
+                sample.textContent = rate + " FPS · p95 " + gaps[285].toFixed(1) + " мс · >50 мс " +
+                    gaps.filter(gap => gap > 50).length;
+                sample.disabled = false;
+            }
+            sample.textContent = "Идёт замер…";
+            requestAnimationFrame(frame);
+        });
+    }
     const payments = {
         async getCatalog() {
+            const image = await currency;
             return [
-                { id: "gold_200", price: "20 YAN" },
-                { id: "gold_500", price: "40 YAN" },
-                { id: "gems_10", price: "50 YAN" },
-                { id: "gems_25", price: "100 YAN" }
-            ];
+                { id: "gold_200", price: "20 TST" },
+                { id: "gold_500", price: "40 TST" },
+                { id: "gems_10", price: "50 TST" },
+                { id: "gems_25", price: "100 TST" }
+            ].map(item => ({ ...item, getPriceCurrencyImage: () => image }));
         },
         async getPurchases() { return Array.from(pending.values()); },
         async consumePurchase(token) { pending.delete(token); },
@@ -108,7 +145,6 @@
                 }
             },
             payments,
-            vikingFixture: true,
             leaderboards,
             isAvailableMethod: async () => true,
             getPlayer: async () => ({ setData: async () => {} }),

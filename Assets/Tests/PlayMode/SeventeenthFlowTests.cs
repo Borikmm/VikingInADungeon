@@ -60,7 +60,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator TaskDetailsShowPrizeCountAndArcherCountersRequireAnArcher()
+        public IEnumerator TaskDetailsShowPrizeCountAndKeepInactiveArcherCountersUntouched()
         {
             Directory.CreateDirectory(_profile);
             File.WriteAllText(Path.Combine(_profile, "achievements.json"),
@@ -71,11 +71,20 @@ namespace Viking.Tests
             var progress = (IDictionary)Read(manager, "progress");
             Assert.AreEqual(0, progress["Finall"], "A new profile cannot inherit a boss win");
             Assert.AreEqual(0, progress["HubGold"], "Opening the list is read-only");
-            foreach (var id in new[] { "Kill25Archers", "Kill50Range", "SniperTalent", "ScoutBoss" })
+            foreach (var id in new[] { "ArcherPlayerClass", "ArcherKnife", "Kill25Archers", "Kill50Range",
+                "SniperAim", "SniperBoss", "SniperKills", "SniperShot", "SniperTalent",
+                "ScoutArrow", "ScoutBoss", "ScoutKills", "ScoutShot", "ScoutTalent" })
             {
-                Call(manager, "AddProgress", id, 1f);
-                Assert.AreEqual(0f, progress[id], id);
+                var old = progress[id];
+                Call(manager, "AddProgress", id, 100f);
+                Assert.AreEqual(old, progress[id], id);
+                Assert.IsFalse((bool)Call(manager, "CheckAccessAchievement", id));
+                Assert.IsFalse((bool)Call(manager, "CheckAchievement", id));
             }
+            Assert.AreEqual(19f, progress["Kill25Archers"]);
+            Assert.AreEqual(21f, progress["Kill50Range"]);
+            Assert.AreEqual(0, ExpeditionValue("Gold"));
+            Assert.IsFalse((bool)Read(manager, "IsRevealing"));
             Call(manager, "AddProgress", "Kill10Range", 1f);
             Assert.AreEqual(1f, progress["Kill10Range"]);
             Click("Canvas/Buttons/Arhives");

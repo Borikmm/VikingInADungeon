@@ -108,7 +108,7 @@
             const api = await payments();
             const rows = await api.getCatalog();
             products = rows.filter(p => valid(p.id) && typeof p.price === "string" && p.price.trim())
-                .map(p => ({ id: p.id, price: p.price }));
+                .map(p => ({ id: p.id, price: p.price, currencyImage: p.getPriceCurrencyImage("medium") }));
             known = new Set(products.map(p => p.id));
         } catch {
             known.clear();
@@ -175,7 +175,6 @@
 
     // Numeric, descending order, zero decimal places in the Yandex Games console.
     let lastPost = 0;
-    const trial = () => local && sdk && sdk.vikingFixture === true;
     const allowed = method => sdk.isAvailableMethod("leaderboards." + method);
 
     function ranking(board, minimum) {
@@ -217,16 +216,16 @@
             return syncing;
         }
 
-        function publish(score, hero, developer) {
-            if ((developer && !trial()) || !Number.isSafeInteger(score) || score < minimum) return;
+        function publish(score, hero) {
+            if (!Number.isSafeInteger(score) || score < minimum) return;
             if (pending && pending.score > score) return;
             pending = { score, extraData: hero === 1 ? "archer" : "viking" };
             return sync();
         }
 
-        async function legends(request, login, developer) {
+        async function legends(request, login) {
             const reply = data => send("OnWebLegends", JSON.stringify({ request, ...data }));
-            if (!sdk?.leaderboards || (developer && !trial())) return reply({ status: "offline" });
+            if (!sdk?.leaderboards) return reply({ status: "offline" });
             try {
                 if (login) {
                     try {
@@ -259,13 +258,13 @@
     }
 
     const rankings = [ranking("legends", 100), ranking("legendsGold", 1)];
-    function publish(score, hero, developer, gold) {
+    function publish(score, hero, gold) {
         if (!Number.isSafeInteger(score) || score < 100) return;
-        rankings[0].publish(score, hero, developer);
-        rankings[1].publish(gold, hero, developer);
+        rankings[0].publish(score, hero);
+        rankings[1].publish(gold, hero);
     }
-    function legends(request, login, developer, gold) {
-        return rankings[gold ? 1 : 0].legends(request, login, developer);
+    function legends(request, login, gold) {
+        return rankings[gold ? 1 : 0].legends(request, login);
     }
 
     window.VikingPlatform = {

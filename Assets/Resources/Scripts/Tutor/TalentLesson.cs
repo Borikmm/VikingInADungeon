@@ -137,7 +137,7 @@ internal readonly struct TalentLesson
             return;
         }
         AddOtherPaths(false);
-        AddOtherPaths(true);
+        if (HeroRoster.Archer) AddOtherPaths(true);
 
         void AddOtherPaths(bool archer)
         {

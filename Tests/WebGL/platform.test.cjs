@@ -259,7 +259,7 @@ async function shopSession(pending = []) {
                 { id: "gold_5coins", price: "1 YAN" },
                 { id: "axe_9", price: "9 YAN" },
                 { id: "gold_9999999999", price: "9 YAN" }
-            ];
+            ].map(row => ({ ...row, getPriceCurrencyImage: size => "https://sdk.example/" + size + ".png" }));
         },
         async purchase({ id }) { return { productID: id, purchaseToken: "receipt" }; },
         async getPurchases() { return pending; },
@@ -276,7 +276,8 @@ async function shopSession(pending = []) {
 test("checkout lists only currency packs and waits for durable credit before consumption", async () => {
     const { library, calls, writes, consumed } = await shopSession();
     assert.deepEqual(JSON.parse(calls.shift()[1]).products,
-        [{ id: "gold_500", price: "39 YAN" }, { id: "gems_35", price: "199 YAN" }]);
+        [{ id: "gold_500", price: "39 YAN", currencyImage: "https://sdk.example/medium.png" },
+         { id: "gems_35", price: "199 YAN", currencyImage: "https://sdk.example/medium.png" }]);
     library.VikingPurchase("gems_35");
     library.VikingPurchase("gems_35");
     await flush();
@@ -357,8 +358,8 @@ async function withLegends(existing) {
             };
         }
     };
-    run.read = async (id, login = 0, dev = 0, gold = 0) => {
-        run.library.VikingLegends(id, login, dev, gold);
+    run.read = async (id, login = 0, gold = 0) => {
+        run.library.VikingLegends(id, login, gold);
         await new Promise(resolve => setImmediate(resolve));
         const [method, content] = run.calls.at(-1);
         assert.equal(method, "OnWebLegends");
@@ -372,7 +373,6 @@ async function withLegends(existing) {
 test("legends posts only completed records and limits the response to public ranking fields", async () => {
     const run = await withLegends();
     run.library.VikingPublish(99, 1, 0);
-    run.library.VikingPublish(900, 0, 1);
     run.library.VikingPublish(120, 0, 0);
     run.library.VikingPublish(151, 1, 0);
     const result = await run.read(17);
@@ -387,7 +387,6 @@ test("legends posts only completed records and limits the response to public ran
     run.library.VikingPublish(100, 1, 0);
     await run.read(18);
     assert.equal(run.submissions.length, 1);
-    assert.equal((await run.read(19, 0, 1)).status, "offline");
 });
 
 test("guest sees leaders without posting, authorization is explicit and retries the pending best", async () => {
@@ -425,9 +424,9 @@ test("legends never lowers a remote best or overwrites it after an uncertain loo
 test("gold uses a separate global ranking and cache, even when the floor score did not improve", async () => {
     const run = await withLegends();
     run.sdk.leaderboards.getPlayerEntry = async name => ({score:name === "legends" ? 400 : 12});
-    run.library.VikingPublish(110, 0, 0, 53);
+    run.library.VikingPublish(110, 0, 53);
     assert.equal((await run.read(1)).entries[0].score, 199);
-    assert.equal((await run.read(2, 0, 0, 1)).entries[0].score, 60);
+    assert.equal((await run.read(2, 0, 1)).entries[0].score, 60);
     assert.equal(run.board, "legendsGold");
     assert.equal((await run.read(3)).entries[0].score, 199);
     assert.deepEqual(run.submissions, [["legendsGold", 53, "viking"]]);

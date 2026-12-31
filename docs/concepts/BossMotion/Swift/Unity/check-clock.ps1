@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference = 'Stop'
-$source = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'BossClock.cs.txt'))
+$source = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossClock.cs'))
 $test = @'
 public static class ClockProbe
 {
@@ -8,7 +8,7 @@ public static class ClockProbe
     public static void Check(string id, bool ice, bool lord, float finish, float contact,
                              float endTime, float hitTime, float hold, float windup)
     {
-        var clock = BossClock.For(id, ice, lord);
+        var clock = BossClock.For(id, ice, lord, finish);
         if (System.Math.Abs(clock.Source(hitTime,finish) - contact) > .00001f ||
             System.Math.Abs(clock.Source(endTime,finish) - finish) > .00001f ||
             System.Math.Abs(clock.PrepareRate * windup - hold) > .00001f)
@@ -45,10 +45,12 @@ public static class ClockProbe
         Check("wave",true,false,1.36f,.85f,.76f,.49f,.72f,.36f);
         Check("strip",false,true,.98f,.29f,.635f,.15f,.44f,.33f);
         Check("jump",false,true,1.36f,.64f,.735f,.345f,.62f,.345f);
+        Check("jump",false,true,1.35f,.64f,.735f,.345f,.62f,.345f);
         Check("chase",false,true,1.06f,.64f,.5725f,.345f,.62f,.345f);
         Check("wave",false,true,1.59f,.88f,.86f,.475f,.46f,.285f);
         Check("rays",false,true,.72f,0,.385f,0,.36f,.22f);
         Check("echo",false,true,.72f,0,.385f,0,.18f,.12f);
+        Check("echo",false,true,.68f,0,.385f,0,.18f,.12f);
         Check("phase",false,true,1.14f,.10f,.775f,.065f,0,0);
         Check("phase",true,false,.49f,.07f,.31f,.05f,0,0);
         Check("split",false,true,1.20f,1.20f,.80f,.80f,0,0);

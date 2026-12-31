@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
@@ -5,21 +6,7 @@ using UnityEngine;
 
 internal static class DeveloperMode
 {
-    internal static bool Available
-    {
-        get
-        {
-#if UNITY_EDITOR
-            return true;
-#elif UNITY_WEBGL
-            // Публичный архив можно проверять без специальной сборки на локальном сервере.
-            return Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out var url) &&
-                url.Host is "localhost" or "127.0.0.1" or "[::1]";
-#else
-            return Debug.isDebugBuild;
-#endif
-        }
-    }
+    internal static bool Available => true;
 
     internal static bool Enabled { get; private set; }
     internal static IReadOnlyList<AchievementData> Achievements => AchievementsManager.Instance.Catalog;
@@ -274,3 +261,4 @@ internal static class DeveloperMode
         }
     }
 }
+#endif

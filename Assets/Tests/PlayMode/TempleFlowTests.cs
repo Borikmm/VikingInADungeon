@@ -18,7 +18,7 @@ namespace Viking.Tests
         public IEnumerator RuneSettlementAtDefeatOpensHubOnTheSameScreen()
         {
             yield return LoadDamageHero(@"{""FirstBlood"":1}", false);
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 497 });
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 622 });
             var state = ExpeditionState();
             state.GetType().GetField("RunesGathered").SetValue(state, 1);
             Assert.AreEqual(false, JourneyValue("Unlocked"));
@@ -62,7 +62,7 @@ namespace Viking.Tests
             Assert.AreEqual(1, JourneyValue("CurrentFloor"));
             Assert.IsFalse((bool)JourneyValue("Unlocked"));
 
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 497 });
+            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { 622 });
             var state = ExpeditionState();
             state.GetType().GetField("RunesGathered").SetValue(state, 1);
             Click("Pause");
@@ -145,6 +145,9 @@ namespace Viking.Tests
             var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
             var ids = new[] { "Kill20", "Kill50", "Kill100", "Get50Damage", "Get100Damage", "BerserkerBoss", "GuardianBoss" };
             foreach (var id in ids) Call(profile, "SaveQuestGold", id, 50);
+            var manager = Find("AchievementsManager");
+            Call(manager, "AddProgress", "Kill10Range", 10f);
+            Call(manager, "AddProgress", "Kill10Range", 1f);
             Assert.AreEqual(0, Call(profile, "SaveQuestGold", ids[0], 50));
             var treasure = GameType("Expedition").GetMethod("Collect");
             treasure.Invoke(null, new object[] { 10 });
@@ -155,15 +158,17 @@ namespace Viking.Tests
             var loaded = System.Activator.CreateInstance(GameType("GameInfoManager"));
             Call(loaded, "Init");
             var income = Read(Read(Read(loaded, "Pack"), "Journey"), "Income");
-            Assert.AreEqual(350, Read(income, "QuestGold"));
-            Assert.AreEqual(25, Read(income, "Treasures"));
+            Assert.AreEqual(360, Read(income, "QuestGold"));
+            Assert.AreEqual(20, Read(income, "Treasures"));
             Assert.AreEqual(0, Read(income, "Other"));
             Damage(Hero, 999);
             yield return Until(() => CanPress("VisitHub"), "settle quest and treasure income");
             var view = GameObject.Find("GameOverPanel/Income").GetComponent<ScrollRect>();
             Assert.IsTrue(view && view.vertical && !view.horizontal);
             var rows = view.content.GetComponentsInChildren<Transform>().Where(row => row.name == "Source").ToArray();
-            Assert.AreEqual(8, rows.Length);
+            Assert.AreEqual(9, rows.Length);
+            Assert.AreEqual(1, rows.Count(row =>
+                ((string)Read(row.GetComponent("TextMeshProUGUI"), "text")).Contains("броском топора")));
             Assert.AreEqual("Карта „Сокровища“", Read(rows[0].GetComponent("TextMeshProUGUI"), "text"));
             Assert.IsTrue(rows.Skip(1).All(row => ((string)Read(row.GetComponent("TextMeshProUGUI"), "text")).StartsWith("За квест «")));
             foreach (var pos in new[] { 0f, 1f })
@@ -171,7 +176,7 @@ namespace Viking.Tests
                 view.verticalNormalizedPosition = pos;
                 yield return null;
                 Assert.AreEqual(pos, view.verticalNormalizedPosition, .01f);
-                Assert.IsTrue(TreeText("LootSummary").EndsWith("+375"));
+                Assert.IsTrue(TreeText("LootSummary").EndsWith("+380"));
                 yield return Snapshot(pos == 0 ? "quests-bottom" : "quests-top");
             }
         }
@@ -196,20 +201,20 @@ namespace Viking.Tests
             state.GetType().GetField("RunesGathered").SetValue(state, 2);
             Damage(Hero, 999);
             yield return Until(() => CanPress("VisitHub"), "show six income rows");
-            Assert.AreEqual(1300, ExpeditionValue("Gold"));
+            Assert.AreEqual(1286, ExpeditionValue("Gold"));
             Assert.AreEqual("Этаж 25    •    Рекорд 0", TreeText("Canvas/GameOverPanel/Score"));
-            yield return Until(() => TreeText("LootSummary").EndsWith("+66"), "all six sources included");
+            yield return Until(() => TreeText("LootSummary").EndsWith("+52"), "all six sources included");
             var lines = GameObject.Find("GameOverPanel").GetComponentsInChildren<Transform>()
                 .Where(line => line.name == "IncomeAmount")
                 .Select(line => Read(line.GetComponent("TextMeshProUGUI"), "text")).ToArray();
-            CollectionAssert.AreEqual(new[] { "+9", "+9", "+10", "+25", "+6", "+7" }, lines);
+            CollectionAssert.AreEqual(new[] { "+7", "+7", "+8", "+20", "+4", "+6" }, lines);
             yield return Snapshot("defeat-all-sources");
             Click("VisitHub");
             yield return Loaded("Menu");
-            Assert.AreEqual(1300, ExpeditionValue("Gold"));
+            Assert.AreEqual(1286, ExpeditionValue("Gold"));
             var loaded = System.Activator.CreateInstance(GameType("GameInfoManager"));
             Call(loaded, "Init");
-            Assert.AreEqual(1300, Read(Read(loaded, "Pack"), "Gold"));
+            Assert.AreEqual(1286, Read(Read(loaded, "Pack"), "Gold"));
         }
 
         private IEnumerator LoadTempleFloor(int level, int floor)
@@ -477,7 +482,7 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             UnlockHub();
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { TempleConstructionCost + 9300 });
+            FundHub(TempleConstructionCost + 9300);
             GameType("Fellowship").GetMethod("AddStones").Invoke(null, new object[] { 25 });
             OpenMarketAfterDeath();
             yield return null;
@@ -636,7 +641,7 @@ namespace Viking.Tests
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
             Assert.AreEqual(false, JourneyValue("Unlocked"));
-            GameType("Expedition").GetMethod("Collect").Invoke(null, new object[] { TempleConstructionCost + 1500 });
+            FundHub(TempleConstructionCost + 1500);
             Assert.AreEqual(false, JourneyValue("Unlocked"));
             UnlockHub();
             Assert.AreEqual(true, JourneyValue("Unlocked"));

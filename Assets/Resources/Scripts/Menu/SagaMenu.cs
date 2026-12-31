@@ -18,7 +18,6 @@ public static class SagaMenu
 
         var buttons = Place(canvas.Find("Buttons"));
         VikingSeal.Create(buttons);
-        buttons.Find("Tavern").gameObject.SetActive(false);
         StatsWindow.Entrance(buttons);
         var settings = buttons.Find("Settings");
         ConfigureSettings(canvas, settings);
@@ -28,7 +27,7 @@ public static class SagaMenu
         Action(almanac, DataBook.Text("SagaMenu.03", "Альманах"), 1);
         almanac.GetComponent<Button>().onClick.AddListener(() => EnemyAlmanac.Show(buttons));
         Action(Place(settings, .36f, .056f, .64f, .161f), DataBook.Text("SagaMenu.04", "Настройки"), 1);
-        ConfigureHeroes(selection.transform);
+        if (HeroRoster.Archer) ConfigureHeroes(selection.transform);
     }
 
     private static void ConfigureSettings(Transform canvas, Transform settings)
@@ -45,10 +44,12 @@ public static class SagaMenu
         SoundSettings.Install(page, .64f);
         Action(Place(page.Find("ResetProgress"), .307f, .328f, .693f, .483f), DataBook.Text("SagaMenu.07", "Сбросить прогресс"), 2);
         BackButton(page);
+#if UNITY_EDITOR
         if (DeveloperMode.Available)
         {
             DeveloperPanel.Install(page);
         }
+#endif
 
         Art(Place(confirm), SagaArt.Background(false), true);
         Label(Place(Create(confirm, "Heading"), .14f, .64f, .86f, .82f), DataBook.Text("SagaMenu.08", "Сбросить прогресс?"), 92, Gold);
@@ -65,7 +66,6 @@ public static class SagaMenu
         Art(page, SagaArt.Background(false), true);
         Label(Place(page.Find("UpText"), .2f, .825f, .8f, .98f), DataBook.Text("SagaMenu.14", "Выбери героя"), 92, Gold);
         var cards = Place(page.Find("Cards"), .173f, .209f, .827f, .805f);
-        cards.Find("Test").gameObject.SetActive(false);
         Hero(cards.Find("Viking"), 0, DataBook.Text("SagaMenu.15", "Викинг"),
             DataBook.Text("SagaMenu.16", "Бей вблизи или бросай топор.\nПодбирай топор после броска."),
             DataBook.Text("SagaMenu.17", "Берсерк, Страж, Метатель"));

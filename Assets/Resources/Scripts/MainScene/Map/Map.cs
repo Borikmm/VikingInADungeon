@@ -266,6 +266,7 @@ public class Map : MonoBehaviour
 
     public Player SpawnPlayer(int x, int y, PlayerClasses typePlayer)
     {
+        if (!HeroRoster.Archer) typePlayer = PlayerClasses.viking;
         // Можно вынести это в objectPool
         var player = BootStrap.ObjectsPool.GetObject<Player>();
 

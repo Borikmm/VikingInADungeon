@@ -136,6 +136,9 @@ body.in-lab .field,body.in-lab aside,body.in-lab #reset,[hidden]{display:none!im
 #board .boss-hit,#board .boss-plates,#board .ember{position:absolute;display:flex;align-items:center;justify-content:center;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font:900 clamp(9px,1.9cqw,20px)/1.2 "Nunito",sans-serif;color:white;background:#90100c;border:1px solid #ffc995;border-radius:4px;padding:.05em .26em;text-shadow:0 1px 2px #230000;pointer-events:none}
 #board :is(.player,.foe,.friend,.glacier) .boss-hit{left:76%;top:34%}
 #board .boss-plates{top:26%;left:13%;background:#063b69;border-color:#94fff2}
+#board .ally-extra{top:46%;left:17%;font-size:clamp(8px,1.42cqw,16px);color:#fff3bb}
+#board .ally-extra span{opacity:.33}
+.offer small{font-weight:600;white-space:nowrap}
 #board .ember{border:0;background:transparent;color:#ffc255;text-shadow:0 0 5px #ff5b00,0 1px 1px #301200}
 #board .figure img.art{aspect-ratio:auto;object-fit:contain;max-height:130%}
 #board .boss .figure img.art{width:103%;transform:translateY(-13%)}

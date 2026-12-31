@@ -36,6 +36,11 @@ namespace Viking.Tests
         private static object Cell(object actor) => Read(actor, "ThisMapSell");
         private static void Tap(object cell) => Call(Presenter, "OnCellClicked", Read(cell, "X"), Read(cell, "Y"));
 
+        // Exercise the unreleased combat mechanics in isolation. Normal tests use the public roster.
+        private static void EnableFutureArcher(bool enabled = true) =>
+            GameType("HeroRoster").GetProperty("Archer", BindingFlags.Static | BindingFlags.NonPublic)
+                .SetValue(null, enabled);
+
         [SetUp]
         public void SetUp()
         {
@@ -54,6 +59,7 @@ namespace Viking.Tests
         [UnityTearDown]
         public IEnumerator CleanUp()
         {
+            EnableFutureArcher(false);
             // Delayed tutorial lines and fades belong to this scene and its disposable profile.
             Type.GetType("DG.Tweening.DOTween, DOTween", true)
                 .GetMethod("KillAll", new[] { typeof(bool) }).Invoke(null, new object[] { false });
@@ -448,7 +454,7 @@ namespace Viking.Tests
         }
 
         [UnityTest]
-        public IEnumerator NewVikingClearsTutorialAndFirstFloorThenSelectsArcher()
+        public IEnumerator NewVikingClearsTutorialAndRestartsAsVikingAfterRescue()
         {
             SceneManager.LoadScene("Menu");
             yield return Loaded("Menu");
@@ -646,9 +652,8 @@ namespace Viking.Tests
             Call(progress, "AddProgress", "Kill10Range", 10f);
             Assert.AreEqual(false, Call(progress, "CheckReward", "PlayerArcher"));
             Rescue(1);
-            Assert.AreEqual(true, Call(progress, "CheckReward", "PlayerArcher"));
+            Assert.AreEqual(false, Call(progress, "CheckReward", "PlayerArcher"));
             yield return ReadDiscoveries("Бездна", "Новый враг");
-            // Class selection is for a new run. Returning to the menu alone resumes the Viking.
             var profile = GameType("BootStrap").GetField("GameInfoManager").GetValue(null);
             Call(profile, "MarkRead", "HubTour");
             Call(profile, "MarkRead", "ShopLesson");
@@ -660,24 +665,10 @@ namespace Viking.Tests
             Click("HubBack");
             yield return null;
             Click("Canvas/Buttons/Start");
-            yield return Snapshot("select");
-            Click("Canvas/SelectPlayerPanel/BG/Buttons/Right");
-            yield return Snapshot("archer-card");
-            Click("Canvas/SelectPlayerPanel/BG/Cards/Archer/Play");
             yield return Loaded("SampleScene");
-            Assert.AreEqual("PlayerArcher", Hero.GetType().Name);
-            yield return ConfirmGuide();
-            Assert.IsNull(GameObject.Find("Goals"));
-            Assert.AreEqual(4, Read(Hero, "XP"));
-            Assert.IsNull(GameObject.Find("Meele attack"));
-            Click("SkipCycle");
-            yield return Ready();
-            Click("RangeAttack");
-            yield return Snapshot("archer");
-            Tap(Cell(Enemies[0]));
-            yield return Ready();
-            Assert.AreEqual(4, Read(Read(Hero, "Build"), "Arrows"));
-            Assert.IsEmpty(Enemies);
+            Assert.AreEqual("PlayerViking", Hero.GetType().Name);
+            Assert.AreEqual(1, ((int[])Read(ExpeditionState(), "Levels"))[1]);
+            Assert.IsFalse((bool)Call(Find("AchievementsManager"), "CheckReward", "PlayerArcher"));
         }
     }
 }

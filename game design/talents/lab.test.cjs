@@ -99,6 +99,54 @@ test('Знамя защищает только соседей, печать и �
   assert.equal(B.legacyAction(model,s,step).targets.length,1);
 });
 
+test('Все уровни спутников используют цены из книги. Карта Роджера показывает оба результата',()=>{
+  assert.equal(ExpeditionData.values['gold.runPercent'],80);
+  const prices=[[285,2],[550,3],[1200,4],[2500,5]];
+  for(const ally of ExpeditionData.gear.allies){
+    assert.deepEqual(Array.from(ally.levels.slice(1),v=>[v.gold,v.gems]),prices);
+  }
+  assert.equal(Stats.rogerPreview(3,4),'Здоровье 7 → 8 (+1)\nАтака 7 → 8 (+1)');
+  const ally=Stats.compute({gear:{ally:'roger',allyLevel:3},bonuses:{roger:4}}).ally;
+  assert.deepEqual([ally.level,ally.hp,ally.damage],[3,7,7]);
+  const clean=Stats.compute({gear:{ally:'roger',allyLevel:3}}).ally;
+  assert.deepEqual([clean.level,clean.hp,clean.damage],[3,3,3]);
+});
+
+test('Прогноз Лучника не тратит стрелы. Нож, последний выстрел и шаг совпадают с боем',()=>{
+  const gear={ally:'archer',allyLevel:3};
+  const archer=Floors.generate(31,83,{},gear).ally;
+  assert.equal(archer.arrows,3);
+  assert.equal(Floors.generate(31,83,{},{...gear,allyArrows:0}).ally.arrows,0);
+  for(let level=1;level<=5;level++){
+    const ally=Stats.compute({gear:{...gear,allyLevel:level}}).ally;
+    assert.deepEqual([ally.knife,ally.limit,ally.range],[level+1,3,3]);
+  }
+  const field={player:{x:1,y:0},ally:{...archer,x:3,y:1},objects:[],enemies:[]};
+  const foe={x:3,y:2,type:'warrior',hp:30};
+  field.enemies=[foe];
+  let turn=B.allyAction(field);
+  assert.deepEqual([turn.action,turn.power,turn.arrowsAfter],['attack',4,3]);
+  for(const distance of [2,3]){
+    foe.y=1+distance;
+    field.ally.arrows=1;
+    const weak={...foe,hp:3};
+    field.enemies=[foe,weak];
+    turn=B.allyAction(field);
+    assert.equal(turn.target,weak);
+    assert.deepEqual([turn.action,turn.power,turn.arrowsAfter,field.ally.arrows],['attack',7,0,1]);
+  }
+  for(const [arrows,distance] of [[0,2],[0,3],[3,4]]){
+    field.ally.arrows=arrows;
+    field.enemies=[{...foe,y:1+distance}];
+    turn=B.allyAction(field);
+    assert.deepEqual([turn.action,turn.arrowsAfter,Floors.distance(turn.step,field.ally)],['step',arrows,1]);
+  }
+  field.ally.arrows=0;
+  field.enemies=[{...foe,y:2}];
+  turn=B.allyAction(field);
+  assert.deepEqual([turn.action,turn.power,turn.arrowsAfter],['attack',4,0]);
+});
+
 test('Геометрия поля определяет цели клича, стену и область сбора после шага',()=>{
   const adjacent={x:3,y:1,type:'warrior'}, near={x:3,y:2,type:'archer'}, far={x:3,y:3,type:'warrior'};
   const enemies=[far,{x:4,y:2,type:'boss'},{x:2,y:2,type:'hound'},adjacent,near];

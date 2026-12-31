@@ -83,7 +83,7 @@ public readonly struct AchievementGoal
             _ => true
         };
 
-        return achievements.Where(data => (data.type == AchievementType.Common ||
+        return achievements.Where(data => data.Available && (data.type == AchievementType.Common ||
                 data.type == (isArcher ? AchievementType.Archer : AchievementType.Warrior)) && data.Path == path && data.Priority > 0 && !data.hiddenArchivement &&
                 !string.IsNullOrEmpty(data.GoalTitle) && access.TryGetValue(data.id, out bool unlocked) &&
                 unlocked && progress[data.id] < data.maxProgress && CanPursue(data))

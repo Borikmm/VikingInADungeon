@@ -16,13 +16,12 @@ MonoBehaviour:
   type: 0
   rewards: []
   unlockPages: []
-  description: "Победи 10 врагов издали"
+  description: "Победи 10 врагов броском топора"
   _goalTitle: "Победи 10 врагов издали"
   _priority: 4
   _recommendedFloor: 4
   icon: {fileID: -4939191963492149463, guid: 492b7c3e4efde974090979d8193f8600, type: 3}
   maxProgress: 10
-  nextArchivements:
-  - {fileID: 11400000, guid: 8838a54c069242db931a3d299d5034c0, type: 2}
+  nextArchivements: []
   startArchivement: 1
   hiddenArchivement: 0

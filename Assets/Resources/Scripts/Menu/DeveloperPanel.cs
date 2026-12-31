@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -297,7 +298,7 @@ internal sealed class DeveloperPanel : MonoBehaviour
 
     private void Achievements()
     {
-        var list = DeveloperMode.Achievements.Where(item => item.id is not ("Test" or "Tavern")).ToArray();
+        var list = DeveloperMode.Achievements.Where(item => item.id != "Tavern").ToArray();
         int pages = Mathf.Max(1, (list.Length + PageSize - 1) / PageSize);
         _page = Mathf.Clamp(_page, 0, pages - 1);
         for (int i = 0; i < PageSize && i + _page * PageSize < list.Length; i++)
@@ -344,3 +345,4 @@ internal sealed class DeveloperPanel : MonoBehaviour
         HubUi.Text(_layout, "Caption", value, size, x, y, width, size * 1.65f, tint);
     }
 }
+#endif

@@ -77,11 +77,11 @@ internal static class SpecialEnemies
 
     internal static RectTransform Show(RectTransform page)
     {
-        int first = DataBook.Int("rescue.first", 25);
+        int first = DataBook.Int("rescue.first", 21);
         var entries = new Entry[]
         {
-            new("hound", DataBook.Text("PartyHud.11", "Цепной пёс"), first),
-            new("roger", Fellowship.Name(2), first),
+            new("hound", DataBook.Text("PartyHud.11", "Цепной пёс"), Mathf.Max(first, DataBook.Int("event.archer.first", 25))),
+            new("roger", Fellowship.Name(2), Mathf.Max(first, DataBook.Int("event.roger.first", 25))),
             new(EnemyType.warrior, DataBook.Text("EnemyAlmanac.01", "Воин")),
             new(EnemyType.tank, DataBook.Text("EnemyAlmanac.05", "Танк")),
             new(EnemyType.archer, DataBook.Text("EnemyAlmanac.09", "Лучник")),

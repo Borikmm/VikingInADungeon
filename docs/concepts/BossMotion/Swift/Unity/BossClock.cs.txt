@@ -16,7 +16,7 @@ internal readonly struct BossClock
         _d = d; _td = td;
     }
 
-    internal static BossClock For(string move, bool ice, bool lord)
+    internal static BossClock For(string move, bool ice, bool lord, float finish = 0f)
     {
         if (move == "chase") move = "jump";
         if (move == "wave" && ice) move = "iceWave";
@@ -33,10 +33,10 @@ internal readonly struct BossClock
             "ram" => new BossClock(2f, 0.61f, 0.35f, 0.23f, 0.14f),
             "iceWave" => new BossClock(2f, 0.85f, 0.49f, 0.51f, 0.27f),
             "strip" => new BossClock(1.333333f, 0.29f, 0.15f, 0.44f, 0.365f, 0.25f, 0.12f),
-            "jump" => new BossClock(1.797101f, 0.64f, 0.345f, 0.72f, 0.39f),
+            "jump" => new BossClock(1.797101f, 0.64f, 0.345f, finish > 1.3f ? finish - 0.64f : 0.72f, 0.39f),
             "wave" => new BossClock(1.614035f, 0.88f, 0.475f, 0.71f, 0.385f),
             "rays" => new BossClock(1.636364f, 0.72f, 0.385f),
-            "echo" => new BossClock(1.5f, 0.72f, 0.385f),
+            "echo" => new BossClock(1.5f, finish > 0f ? finish : 0.72f, 0.385f),
             "lordPhase" => new BossClock(1f, 0.1f, 0.065f, 1.04f, 0.71f),
             "phase" => new BossClock(1f, 0.07f, 0.05f, 0.42f, 0.26f),
             "split" => new BossClock(1f, 1.2f, 0.8f),

@@ -4,14 +4,18 @@ using UnityEngine;
 public class MenuManager : MonoBehaviour
 {
     [SerializeField] PlayerClassSelectManager _classManager;
+#if UNITY_EDITOR
     private ArcherSeal _archerSeal;
+#endif
 
     internal static bool ReturnToHub;
     internal static bool ChooseHeroAfterDefeat;
 
     private void Start()
     {
+#if UNITY_EDITOR
         DeveloperMode.EndVisit();
+#endif
         BindProfile();
         SagaMenu.Apply(_classManager);
         YandexGameBridge.PublishRecord(true);
@@ -33,7 +37,7 @@ public class MenuManager : MonoBehaviour
         {
             HallWelcome.Victory(_classManager.transform.parent, Depart, Begin);
         }
-        else if (ChooseHeroAfterDefeat)
+        else if (ChooseHeroAfterDefeat && _classManager.MoreOneClass())
         {
             _classManager.gameObject.SetActive(true);
         }
@@ -42,16 +46,19 @@ public class MenuManager : MonoBehaviour
 
     internal void BindProfile()
     {
+#if UNITY_EDITOR
         AchievementsManager.Instance.SyncArcher();
+#endif
         _classManager.Init();
         _classManager.gameObject.SetActive(false);
         Campaign.PrepareHero();
+#if UNITY_EDITOR
         var buttons = _classManager.transform.parent.Find("Buttons");
-        if (!_archerSeal)
+        if (HeroRoster.Archer)
         {
-            _archerSeal = ArcherSeal.Create(buttons);
+            if (!_archerSeal) _archerSeal = ArcherSeal.Create(buttons);
+            _archerSeal.Refresh();
         }
-        _archerSeal.Refresh();
         var marker = buttons.Find("TestProfile");
         if (!marker && DeveloperMode.Enabled)
         {
@@ -66,6 +73,7 @@ public class MenuManager : MonoBehaviour
         {
             marker.gameObject.SetActive(DeveloperMode.Enabled);
         }
+#endif
     }
 
     public void ShowHub()
@@ -177,12 +185,6 @@ public class MenuManager : MonoBehaviour
         }
         CommitStart();
     }
-
-    public void GoToTavern()
-    {
-        BootStrap.LoadScene(3);
-    }
-
 
     public void ResetProgress()
     {

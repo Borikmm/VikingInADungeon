@@ -69,7 +69,7 @@ namespace Viking.Tests
             PressVisibleButton("DevAll");
             yield return null;
             Assert.IsTrue((bool)Call(progress, "CheckAchievement", "Finall"));
-            Assert.IsTrue((bool)Call(progress, "CheckReward", "PlayerArcher"));
+            Assert.IsFalse((bool)Call(progress, "CheckReward", "PlayerArcher"));
             Assert.IsTrue((bool)JourneyValue("Unlocked"));
             Assert.IsFalse((bool)Read(progress, "IsRevealing"));
             Assert.IsEmpty(KnownTalents);
@@ -109,7 +109,7 @@ namespace Viking.Tests
             Assert.AreEqual(10000, DeveloperGold);
             Assert.AreEqual(79, KnownTalents.Count);
             Assert.IsTrue((bool)Call(progress, "CheckAchievement", "Stage4"));
-            Assert.IsTrue((bool)Call(progress, "CheckReward", "PlayerArcher"));
+            Assert.IsFalse((bool)Call(progress, "CheckReward", "PlayerArcher"));
             PressVisibleButton("DeveloperClose");
             yield return null;
             Assert.IsNull(GameObject.Find("DeveloperWindow"));

@@ -45,8 +45,8 @@ public static class CompanionPanel
         var hint = id switch
         {
             0 => DataBook.Text("CompanionPanel.04", "Бьётся топором вблизи. Броня смягчает удары."),
-            1 => DataBook.Text("CompanionPanel.05", "Стреляет из лука. Ты можешь выбрать Лучника и своим героем в начале нового забега."),
-            _ => DataBook.Text("CompanionPanel.06", "Призывай на каждом этаже. Четвёртая награда усиливает Роджера до конца забега.")
+            1 => DataBook.Text("CompanionPanel.05", "Вдали стреляет из лука. Вплотную и с пустым колчаном бьёт ножом."),
+            _ => DataBook.Text("CompanionPanel.06", "Призывай на каждом этаже. Карта «Сила Роджера» усиливает его до конца вылазки.")
         };
         HubUi.Text(page, "Skill", hint, 36, 1060, 388, 793, 111, Turquoise, wrap: true);
         var stats = HubUi.Text(page, "Stats", "", 39, 1060, 551, 805, 186, Color.white, wrap: true);
@@ -83,13 +83,23 @@ public static class CompanionPanel
             bool more = rank < Fellowship.MaxLevel;
             string Number(int n, int next) => more && n != next ? $"{n} → <color=#97FFD7>{next}</color>" : n.ToString();
             level.text = DataBook.Format("CompanionPanel.08", $"Уровень {rank} / {Fellowship.MaxLevel}");
-            string hearts = Number(Fellowship.Health(id), Fellowship.HpAt(id, 1));
-            string power = Number(Fellowship.Power(id), Fellowship.AttackAt(id, 1));
+            string hearts = Number(Fellowship.HpAt(id, 0), Fellowship.HpAt(id, 1));
+            string power = Number(Fellowship.AttackAt(id, 0), Fellowship.AttackAt(id, 1));
             string block = Number(Fellowship.Defense(id), Fellowship.BlockAt(id, 1));
             string turns = Number(Fellowship.Cooldown(id), Fellowship.DelayAt(id, 1));
+            string details = "";
+            if (id == 0)
+            {
+                details = DataBook.Format("CompanionPanel.10", $"Броня  {block}") + "\n";
+            }
+            else if (id == 1)
+            {
+                string knife = Number(Fellowship.KnifeDamage(Fellowship.AttackAt(id, 0)),
+                    Fellowship.KnifeDamage(Fellowship.AttackAt(id, 1)));
+                details = DataBook.Format("CompanionPanel.Archer", $"Нож  {knife}      Стрелы  {Fellowship.ArrowLimit}") + "\n";
+            }
             stats.text = DataBook.Format("CompanionPanel.09", $"Здоровье  {hearts}      Атака  {power}") +
-                (id == 0 ? DataBook.Format("CompanionPanel.10", $"\nБроня  {block}") : "") +
-                DataBook.Format("CompanionPanel.11", $"\nЭтажей между призывами  {turns}");
+                "\n" + details + DataBook.Format("CompanionPanel.11", $"Этажей между призывами  {turns}");
             wallet.text = Expedition.Gold.ToString();
             gems.text = Fellowship.Stones.ToString();
             take.GetComponentInChildren<TMP_Text>().text = Fellowship.Selected == id

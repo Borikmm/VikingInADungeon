@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -161,3 +162,4 @@ public sealed class ArcherSeal : Graphic
         }
     }
 }
+#endif

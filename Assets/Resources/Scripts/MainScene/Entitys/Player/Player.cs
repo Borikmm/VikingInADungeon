@@ -630,6 +630,7 @@ public abstract partial class Player : BaseEntity, IEventReceiver<ChangePlayerMo
         if (absorbed > 0)
         {
             BootStrap.MusicManager.PlaySound("WardBreak");
+            _playerXPBar.BreakWard(ward, Build.Ward);
         }
         int taken = 0;
         if (loss > 0)

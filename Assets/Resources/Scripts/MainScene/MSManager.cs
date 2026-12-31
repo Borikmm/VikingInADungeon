@@ -147,7 +147,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
 
         // Retry on the result screen must never settle the same expedition twice.
         _changingFloor = true;
-        if (_ended && Fellowship.Recruited(1))
+        if (_ended && AchievementsManager.Instance.CheckReward("PlayerArcher"))
         {
             MenuManager.ChooseHeroAfterDefeat = true;
             ExitInMenu();
@@ -424,10 +424,12 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
                 _player.RedrawMayBeMove();
             }
         }
+#if UNITY_EDITOR
         if (DeveloperMode.Enabled)
         {
             DeveloperMode.TryWin(map, _player);
         }
+#endif
         bool cleared = MapHollow && _guidance && !_ended && !_changingFloor && !_unlocking && _player &&
             !_player.IsBusy && !loop.Resolving && _player.XP > 0 && !Allies.ExitLocked &&
             !AchievementsManager.Instance.IsRevealing && !MainGameLoopMechanic.IsTutor;

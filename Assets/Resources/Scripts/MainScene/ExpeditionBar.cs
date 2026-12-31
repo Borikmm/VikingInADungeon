@@ -539,6 +539,18 @@ public sealed class ExpeditionBar : MonoBehaviour
         var cancel = SagaHud.Button(_aim.transform, "CancelBomb", DataBook.Text("ExpeditionBar.10", "Отмена"), 2, CancelAim);
         cancel.image.sprite = SagaArt.Plate(2);
         SagaHud.Place(cancel.transform, .5f, 0, 338, 119, 474, 85);
+        // The bomb overlay intercepts all board clicks. Inspecting an ally keeps the throw pending.
+        foreach (var cell in _hero.Map.Model.NumberDictMapCells.Values)
+        {
+            if (!cell.HasAlly || !cell.Helper.CanSwap || !cell.Helper.IsAlife) continue;
+            var inspect = SagaHud.Image(_aim.transform, "InspectAlly", null);
+            inspect.color = Color.clear;
+            inspect.raycastTarget = true;
+            var point = Camera.main.WorldToViewportPoint(cell.transform.position);
+            SagaHud.Place(inspect.transform, point.x, point.y, 100, 92);
+            inspect.gameObject.AddComponent<Button>().onClick.AddListener(() => Allies.Inspect(_hero.Map, cell.Helper));
+            break;
+        }
         foreach (var target in Targets())
         {
             var badge = SagaHud.Image(_aim.transform, "Target-" + target.ThisMapSell.Number, HubArt.Icon(item));

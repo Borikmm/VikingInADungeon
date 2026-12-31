@@ -12,19 +12,12 @@ public static class YandexBuild
 {
     private const long MaxArchiveContentBytes = 100_000_000;
 
-    public static void Build() => BuildPlayer(false);
+    internal static bool Packaging { get; private set; }
 
-    // Separate local build. Its temporary text picker never belongs in the platform archive.
-    public static void BuildPreview() => BuildPlayer(true);
-
-    private static void BuildPlayer(bool preview)
+    public static void Build()
     {
         string output = OutputDirectory();
-        if (preview && !string.Equals(Path.GetFileName(output), "Preview", StringComparison.Ordinal))
-        {
-            throw new BuildFailedException("Use Builds/Preview for the local text editor.");
-        }
-        string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled)
+        string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled && scene.path != "Assets/Scenes/Tavern.unity")
             .Select(scene => scene.path).ToArray();
         if (scenes.Length == 0 || scenes[0] != "Assets/Scenes/Menu.unity")
         {
@@ -39,12 +32,12 @@ public static class YandexBuild
             PlayerSettings.WebGL.template = "PROJECT:Yandex";
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
+            Packaging = true;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
                 locationPathName = output,
                 target = BuildTarget.WebGL,
-                extraScriptingDefines = preview ? new[] { "VIKING_COPY_EDITOR" } : Array.Empty<string>(),
                 options = BuildOptions.None
             });
             if (report.summary.result != BuildResult.Succeeded)
@@ -52,10 +45,11 @@ public static class YandexBuild
                 throw new BuildFailedException($"WebGL build failed with {report.summary.totalErrors} errors.");
             }
 
-            if (!preview) Package(output);
+            Package(output);
         }
         finally
         {
+            Packaging = false;
             PlayerSettings.WebGL.template = previousTemplate;
             PlayerSettings.WebGL.compressionFormat = previousCompression;
             PlayerSettings.WebGL.decompressionFallback = previousFallback;
@@ -120,5 +114,27 @@ public static class YandexBuild
             File.Move(temporary, destination);
         }
         Debug.Log($"Yandex Games package: {destination} ({bytes} bytes before ZIP).");
+    }
+}
+
+// Unity Performance Testing generates these two resources at order 0 even for non-test builds.
+// Remove its temporary output before Unity serializes Resources into the public data file.
+internal sealed class YandexReleaseResources : IPreprocessBuildWithReport
+{
+    public int callbackOrder => 10;
+
+    public void OnPreprocessBuild(BuildReport report)
+    {
+        if (!YandexBuild.Packaging || report.summary.platform != BuildTarget.WebGL) return;
+        foreach (var name in new[] { "PerformanceTestRunInfo", "PerformanceTestRunSettings" })
+        {
+            string path = "Assets/Resources/" + name + ".json";
+            if (!File.Exists(path)) continue;
+            if (AssetDatabase.LoadMainAssetAtPath(path))
+            {
+                if (!AssetDatabase.DeleteAsset(path)) throw new BuildFailedException(path);
+            }
+            else File.Delete(path); // generated since the last asset refresh
+        }
     }
 }

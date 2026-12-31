@@ -82,7 +82,7 @@ public class AchievementsManager : MonoBehaviour
 
         foreach (AchievementData achievement in loadedAchievements)
         {
-            if (achievement != null)
+            if (achievement != null && achievement.Available)
             {
                 var configured = Instantiate(achievement);
                 configured.ApplyBook();
@@ -151,6 +151,7 @@ public class AchievementsManager : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR
     internal IReadOnlyList<AchievementData> Catalog => achievements;
 
     internal void CompleteForTest(System.Predicate<string> match)
@@ -171,6 +172,7 @@ public class AchievementsManager : MonoBehaviour
         SaveProgress();
         ProgressChanged?.Invoke();
     }
+#endif
 
     public IReadOnlyList<AchievementGoal> GetRecommended(Player player, int floor)
     {
@@ -247,35 +249,26 @@ public class AchievementsManager : MonoBehaviour
         _notification.Clear();
     }
 
-    /// <summary>
-    /// Возвращает, доступна ли награда
-    /// </summary>
-    /// <param name="name"></param>
-    /// <returns></returns>
+#if UNITY_EDITOR
     public void SyncArcher()
     {
+        if (!HeroRoster.Archer) return;
         bool unlocked = Fellowship.Recruited(1);
-        // Two counters in early saves also counted Viking kills before rescue.
-        bool repaired = !unlocked && (progress["Kill25Archers"] > 0 || progress["Kill50Range"] > 0);
-        if (repaired)
-        {
-            progress["Kill25Archers"] = 0;
-            progress["Kill50Range"] = 0;
-        }
-        bool knifeQuest = unlocked || CheckAchievement("Kill10Range");
-        if (!repaired && rewards["PlayerArcher"] == unlocked && isOpen["ArcherKnife"] == knifeQuest)
+        if (rewards["PlayerArcher"] == unlocked && isOpen["ArcherKnife"] == unlocked)
         {
             return;
         }
         rewards["PlayerArcher"] = unlocked;
-        isOpen["ArcherKnife"] = knifeQuest;
+        isOpen["ArcherKnife"] = unlocked;
         SaveProgress();
         ProgressChanged?.Invoke();
     }
+#endif
 
     public bool CheckReward(string name)
     {
-        return rewards.TryGetValue(name, out bool value) && value;
+        return (name != "PlayerArcher" || HeroRoster.Archer) &&
+            rewards.TryGetValue(name, out bool value) && value;
     }
 
     /// <summary>
@@ -297,7 +290,7 @@ public class AchievementsManager : MonoBehaviour
     /// <returns></returns>
     public bool CheckAccessAchievement(string name)
     {
-        return isOpen.TryGetValue(name, out bool open) && open;
+        return achievementsDict.ContainsKey(name) && isOpen.TryGetValue(name, out bool open) && open;
     }
 
     private void Grant(AchievementData achievement)
@@ -306,7 +299,7 @@ public class AchievementsManager : MonoBehaviour
         {
             foreach (var item in achievement.nextArchivements)
             {
-                isOpen[item.id] = true;
+                if (item.Available) isOpen[item.id] = true;
             }
         }
 

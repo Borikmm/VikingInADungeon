@@ -93,11 +93,40 @@ const BattleBoard=(()=>{
     }
     return d===1;
   }
+  // Снимок перед действием спутника. При просмотре расход не записывается.
+  function allyAction(field){
+    const ally=field.ally;
+    if(!ally)return null;
+    const archer=ally.type==='archer'?Stats.archerStats(ally.damage,ally.arrows):null;
+    const targets=field.enemies.filter(e=>e.hp>0).map(e=>({enemy:e,distance:Floors.distance(ally,e)}))
+      .sort((a,b)=>a.distance-b.distance||a.enemy.hp-b.enemy.hp);
+    const knife=!!archer&&(!archer.arrows||targets[0]?.distance===1);
+    const power=knife?archer.knife:ally.damage;
+    const reach=archer&&!knife?archer.range:1;
+    const prior={...archer,knifeActive:knife,power,arrowsAfter:archer?.arrows};
+    for(const {enemy,distance} of targets){
+      if(distance<=reach)return {...prior,action:'attack',target:enemy,
+        arrowsAfter:archer&&!knife?archer.arrows-1:archer?.arrows};
+      const walls=new Set([ally,field.player,field.exit,...field.objects,...field.enemies].filter(Boolean).map(key));
+      const queue=[{cell:ally}];
+      for(let i=0;i<queue.length;i++){
+        const {cell,step}=queue[i];
+        if(Floors.distance(cell,enemy)===1)return {...prior,action:'step',step,target:enemy};
+        for(const next of Floors.neighbors(cell)){
+          if(walls.has(key(next)))continue;
+          walls.add(key(next));
+          queue.push({cell:next,step:step||next});
+        }
+      }
+    }
+    return {...prior,action:'wait'};
+  }
+
   function analyze(field,name='Викинг'){
     const preview=field.boss?BossPreview.preview(field):null;
     const hero={...field.player,type:'hero',name};
     const pieces=[...field.objects,...field.enemies.map(p=>({...p,enemy:true})),hero];
-    if(field.ally)pieces.push({...field.ally,helper:true});
+    if(field.ally)pieces.push({...field.ally,helper:true,turn:allyAction(field)});
     const cells=[];
     const marked=field.floor>100?[...field.enemies].sort((a,b)=>b.hp-a.hp||indexOrder(a,b))[0]:null;
     const route=hunterRoute(field), trial=field.trial;
@@ -240,7 +269,14 @@ const BattleBoard=(()=>{
       if(p.type==='hound')text+=' · зона прицеливания до рывка';
       if(p.push)text+=' · толчок '+p.push+' кл.';
     }else if(p?.helper){
-      text=`Уровень ${p.level} · ОЗ ${p.hp} · урон ${p.damage} · броня ${p.armor}`;
+      const turn=p.turn;
+      text='Уровень '+p.level+' · ОЗ '+p.hp+' · урон '+turn.power+' · броня '+p.armor+
+        ' · следующий призыв на этаже '+(model.field.floor+p.cooldown)+'.';
+      if(p.type==='archer')text+=' Стрела '+p.damage+' на 2–'+turn.range+' кл. · нож '+turn.knife+
+        ' в упор · стрелы '+turn.arrows+'/'+turn.limit+'.';
+      if(turn.action==='attack')text+=' Атака по клетке '+key(turn.target)+
+        (turn.arrowsAfter<turn.arrows?' · останется стрел '+turn.arrowsAfter:'')+'.';
+      if(turn.action==='step')text+=' Один шаг к цели на клетке '+key(turn.target)+'.';
     }else if(p?.type==='glacier')text='Преграждает путь. Отойдите в сторону после предупреждения о таране.';
     else if(preview)text=(c.free?'Можно шагнуть. ':'')+(c.warning?outcome(stats,c.warning,c):'Клетка безопасна.');
     else if(p?.type==='hero')text=info;
@@ -285,7 +321,10 @@ const BattleBoard=(()=>{
         danger?'danger':'',p?.rare?'rare':'',active===c?'current':'',c.free&&opt.steps?'step':'',
         active?.piece?.area?.some(a=>at(a,c))?'blast':''].join(' ');
       const meter=opt.labels&&(hero||p?.enemy||p?.helper);
-      const hp=hero?stats.currentHp:p?.hp, damage=hero?stats.melee:p?.damage;
+      const hp=hero?stats.currentHp:p?.hp, damage=hero?stats.melee:p?.helper?p.turn.power:p?.damage;
+      const bow=p?.helper&&t==='archer';
+      const badge=!p?.helper?'':t==='bjorn'?'◇ '+p.armor:t==='roger'?['I','II','III','IV','V'][p.level-1]:
+        '↑'.repeat(p.turn.arrows)+'<span>'+'↑'.repeat(p.turn.limit-p.turn.arrows)+'</span>';
       const marked=stats.deep?.HuntSeal?.left && model.marked && at(model.marked,c);
       const name=description(c)+(hp?' · здоровье '+hp+' · урон '+damage:'')+
         (marked?' · Печать охоты':'')+(c.carrier?' · '+field.trial.name:'');
@@ -302,9 +341,10 @@ const BattleBoard=(()=>{
         ${c.warning?'<i class="boss-hit">'+c.warning.marker+' '+c.warning.power+'</i>':c.ember?'<i class="ember">◆</i>':''}
         ${p?.plates?'<i class="boss-plates">◇ '+p.plates+'</i>':''}
         ${p?.rare||p?.paired?'<i class="mark">'+(p.rare?'◆':'∞')+'</i>':''}
-        ${meter?'<i class="meter"><b>♥ '+hp+'</b><b>⚔ '+damage+'</b></i>':''}
+        ${meter&&badge?'<i class="boss-plates ally-extra">'+badge+'</i>':''}
+        ${meter?'<i class="meter"><b>♥ '+hp+'</b><b>'+(bow&&!p.turn.knifeActive?'➶':'⚔')+' '+damage+'</b></i>':''}
         ${opt.coords?'<i class="coords">'+n+'</i>':''}</button>`;
     }).join('');
   }
-  return {draw,analyze,summary,against,legacyAction,hunterRoute,cryTargets,collect,hookAt,gatherAt,targets,key,portrait,axe,companion,item,sprite,outfits};
+  return {draw,analyze,summary,against,legacyAction,hunterRoute,allyAction,cryTargets,collect,hookAt,gatherAt,targets,key,portrait,axe,companion,item,sprite,outfits};
 })();

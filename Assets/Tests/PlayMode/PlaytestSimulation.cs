@@ -59,7 +59,7 @@ namespace Viking.Tests
             }
 
             // Each path starts a separate run. Recruitment is covered in the encounter tests.
-            foreach (var path in new[] { "Thrower", "Berserker", "Guardian", "Sniper", "Scout" })
+            foreach (var path in new[] { "Thrower", "Berserker", "Guardian" })
             {
                 yield return Until(() => CanPress("Canvas/GameOverPanel/Return") || CanPress("HubContinue") ||
                     CanPress("NewRun"), "Tally completed");
@@ -67,10 +67,6 @@ namespace Viking.Tests
                 if (atBoss)
                 {
                     Click("NewRun");
-                    if (CanPress("Canvas/SelectPlayerPanel/BG/Cards/Viking/Play"))
-                    {
-                        Click("Canvas/SelectPlayerPanel/BG/Cards/Viking/Play");
-                    }
                     if (CanPress("ConfirmRestart")) Click("ConfirmRestart");
                     yield return Until(() => CanPress("Canvas/GameOverPanel/Return") || CanPress("HubContinue"),
                         "settle previous run");
@@ -90,21 +86,9 @@ namespace Viking.Tests
                     Click("Canvas/GameOverPanel/Return");
                     yield return Loaded("Menu");
                 }
-                bool archer = IsArcherPath(path);
-                if (archer) Rescue(1);
-                bool unlocked = (bool)Call(Find("AchievementsManager"), "CheckReward", "PlayerArcher");
-                Assert.IsTrue(!archer || unlocked, "Archer not rescued");
+                Assert.IsFalse((bool)Call(Find("AchievementsManager"), "CheckReward", "PlayerArcher"));
                 UnityEngine.Random.InitState(seed);
                 Click("Canvas/Buttons/Start");
-                if (unlocked)
-                {
-                    if (archer)
-                    {
-                        Click("Canvas/SelectPlayerPanel/BG/Buttons/Right");
-                    }
-                    var card = archer ? "Archer" : "Viking";
-                    Click($"Canvas/SelectPlayerPanel/BG/Cards/{card}/Play");
-                }
                 yield return Loaded("SampleScene");
                 yield return PlayCampaign(path, 20, seed);
             }

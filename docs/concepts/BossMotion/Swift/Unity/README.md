@@ -1,25 +1,12 @@
 # FX-03 · Плавная выборка поз в Unity
 
-[Текст фрагмента C#](BossAtlas.Blend.cs.txt) · [Проверка без Unity](verify.ps1) · [Текущая реализация YG-31](../../../../technical/boss-motion.md)
+[Текст фрагмента C#](BossAtlas.Blend.cs.txt) · [Проверка без Unity](verify.ps1) · [Текущая реализация YG-34](../../../../technical/boss-motion.md)
 
-Фрагмент подготовлен для следующей задачи. В игру он не подключён. Данные в `Motion.bytes` остаются с шагом 1/30 с. Между ключами при каждом вызове `Render` рассчитывается поза на текущее время. Другие скорости воспроизведения задаёт отдельная шкала FX-03.
+В игре используется [BossAtlas.Blend.cs](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossAtlas.Blend.cs). Данные в `Motion.bytes` остаются с шагом 1/30 с. Между ключами при каждом вызове `Render` рассчитывается поза на текущее время. Другие скорости воспроизведения задаёт отдельная шкала FX-03.
 
-## Что изменить при переносе
+## Вызовы
 
-1. В [BossAtlas.cs](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossAtlas.cs) добавить `partial` в два объявления, получив `internal sealed partial class BossAtlas` и `internal readonly partial struct Layer`. Рядом сохранить [фрагмент](BossAtlas.Blend.cs.txt) как `BossAtlas.Blend.cs`. Учитывать новый `.meta`. Сохранить исходный `Frame` для прямого доступа к ключам и проверок. В вызов `SamplePose(id, seconds)` передавать время **исходной** записи после преобразования времени FX-03. Индекс `id` остаётся игровым номером клипа, например 101.
-2. В [BossPose.Figure](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossPose.cs) после окончательного выбора `id` и `time` завести `var pose = _atlas.SamplePose(id, time);`. Передать её по `in` в `Lunge(int id, in BossAtlas.Pose sampled)` вместо аргумента времени. Внутри `Lunge` оставить `var rest = _atlas.Frame(id, 0)[0];`, заменить получение текущего слоя на `var pose = sampled[0];`. Вызов `Lunge(id, in pose)` остаётся в расчёте `_body.Origin`. Для пластин при `_atlas.Frame(12, 0)` нужен статический ключ.
-3. В том же `Figure` заменить перебор `foreach (var bone in _atlas.Frame(id, time))` на цикл ниже. Сохранить существующую фильтрацию ролей, оружия, щитов и пластин, вычисление глаз и вызов `_body.Bone`.
-
-```csharp
-for (int i = 0; i < pose.Count; i++)
-{
-    var bone = pose[i];
-    // Остальная часть тела прежнего цикла, начиная с var offset.
-}
-```
-
-4. В [BossEffects.Hand](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossEffects.cs) тоже получить `var pose = _atlas.SamplePose(id, t);` и обойти `pose[i]` до первого совпадения `layer.Art.Name == key`. Сохранить возврат координат с `_flip` и `_body.Origin`, при отсутствии слоя вернуть `Chest`. Так рука и снаряд используют одну фазу движения. У изображений на листах эффектов остаётся отдельный `Part.Sample`.
-5. [BossMotion.Play](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossMotion.cs) уже вызывает `Render` внутри цикла. Не добавлять второй вызов при активном действии. В `LateUpdate` при `_action == null` обновлять незавершённый подъём оружия каждый кадр, включая последний кадр перехода к удержанию. Для ожидания и дыхания сохранить ограничение 30 Гц. Проверить паузу и скрытие. Код выборки ничего не знает о ходе игрока, уроне или звуках. Их по-прежнему вызывает логика боя.
+[BossPose.Figure](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossPose.cs) получает одну позу для рисунка и смещения корпуса. [BossEffects.Hand](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossEffects.cs) читает положение руки через тот же метод. Для ленты [BossMotion.Blade](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossMotion.Blade.cs) берёт дополнительные выборки вдоль следа. Повторное чтение фиксированной опорной позы использует Frame. За отрисовку действия отвечает [BossMotion.Play](../../../../../Assets/Resources/Scripts/MainScene/Entitys/Enemys/Boss/Motion/BossMotion.cs), а за подготовку и ожидание отвечает LateUpdate.
 
 ## Ограничения и стоимость
 
@@ -37,4 +24,4 @@ $check = './docs/concepts/BossMotion/Swift/Unity/verify.ps1'
 & $check -Motion 'Builds/BossMotion/Swift/Motion.bytes'
 ```
 
-Скрипт компилирует текст C# в памяти, берёт чтение слоёв из действующего `BossAtlas.cs` и заменяет скалярные функции Unity на эквиваленты .NET. Нет записи в проект. Проверяются точные ключи, промежуточные положения, дублирующиеся детали, отражения, бросок и ловля топора, разделение, две независимые выборки и гибель. На исходнике YG-31 после прогрева пять проходов по 5 150 выборок дали 0 байт управляемых выделений в цикле выборки. Это измерение относится только к C# в .NET. Для Unity после переноса повторить [проверки боссов](../../../../technical/boss-motion.md#проверка), проверить расход CPU и GC Alloc на реальном устройстве в WebGL при двух целях, а также синхронность удара при 30 и 60 кадрах/с. Сцены, инспектор и префабы для выборки менять не требуется.
+Скрипт компилирует текст C# в памяти, берёт чтение слоёв из действующего `BossAtlas.cs` и заменяет скалярные функции Unity на эквиваленты .NET. Нет записи в проект. Проверяются точные ключи, промежуточные положения, дублирующиеся детали, отражения, бросок и ловля топора, отделение и затухание обоих рогов, отсутствие двойных топоров и короны, разделение, две независимые выборки и гибель. На установленном файле YG-34 после прогрева пять проходов по 5 150 выборок дали 0 байт управляемых выделений в цикле выборки. Это измерение относится только к C# в .NET. Для Unity повторить [проверки боссов](../../../../technical/boss-motion.md#проверка), проверить расход CPU и GC Alloc на реальном устройстве в WebGL при двух целях, а также синхронность удара при 30 и 60 кадрах/с. Сцены, инспектор и префабы для выборки менять не требуется.

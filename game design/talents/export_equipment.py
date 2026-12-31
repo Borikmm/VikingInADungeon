@@ -56,12 +56,19 @@ def workbook(name, sheets):
 def export():
     params = ["Герои", "Классы", "Находки", "Лавка", "Храм и экономика", "Поле боя"]
     balance = workbook("Баланс", params + ["Помощники", "Таланты", "Карточки", NEW])
-    labels = workbook("Тексты", ["Хаб", "Помощники", "Храм и вылазка", "Вылазка"])
+    labels = workbook("Тексты", ["Хаб", "Помощники", "Храм и вылазка", "Вылазка", "Награды"])
     texts = {r["A"]: r["C"] for rows in labels.values() for r in rows if "C" in r}
     values = {r["A"]: int(r["C"]) for sheet in params for r in balance[sheet]
               if r["A"].startswith(("viking.", "throw.", "path.", "berserker.", "guardian.",
                                     "thrower.", "feat.Grit.cap", "shop.", "potion.", "bomb.", "rune.", "draw.",
-                                    "field.", "ach.FieldBarrel.", "temple.", "feat.CheatDeath.cooldown"))}
+                                    "field.", "ach.FieldBarrel.", "temple.", "feat.CheatDeath.cooldown",
+                                    "gold.runPercent"))}
+    encounters = workbook("Противники", ["Встречи"])["Встречи"]
+    values.update((row["A"], int(row["C"])) for row in encounters
+                  if row["A"] in {"rescue.archerArrows", "rescue.archerRange"})
+    for key in ("gold.runPercent", "rescue.archerArrows", "rescue.archerRange"):
+        if key not in values:
+            raise ValueError(f"Нет обязательного параметра {key}")
     cards = {}
     for r in balance["Карточки"]:
         for code, stat in [("I", "E"), ("J", "F")]:
@@ -69,6 +76,7 @@ def export():
                 values[r[code]] = int(r[stat])
         if r["A"] in "heal2 heal3 heal4 ward dash strike armor edge heart roger gold power".split():
             cards[r["A"]] = dict(name=r["B"], tier=int(r["C"]))
+    cards["roger"]["effect"] = texts["VikingRewardsManager.87"]
     feats = {}
     for row in balance["Таланты"]:
         ranks = feats.setdefault(row["A"].removeprefix("feat."), [])
