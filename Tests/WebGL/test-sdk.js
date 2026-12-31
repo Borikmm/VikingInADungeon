@@ -50,11 +50,38 @@
         pen.fillText("T", 32, 48);
         icon.toBlob(blob => resolve(URL.createObjectURL(blob)));
     });
-    const pending = new Map();
     const options = new URLSearchParams(location.search);
-    if (options.has("receipt")) {
-        pending.set("test-replay", { productID: "gold_500", purchaseToken: "test-replay" });
+    let account = options.get("account") || "alice";
+    let replay = options.has("receipt");
+
+    async function request(account, method, params) {
+        const response = await fetch("/test-sdk", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ account, method, ...params })
+        });
+        if (!response.ok) throw new Error(`Test SDK ${method}: ${response.status}`);
+        return response.json();
     }
+
+    // Keep an old Player bound to its original account even if the user later signs in.
+    function player(id) {
+        return {
+            getUniqueID: () => id,
+            isAuthorized: () => id !== "guest",
+            getData: async keys => id === "guest" ? {} : request(id, "getData", { keys }),
+            async setData(data) { await request(id, "setData", { data }); }
+        };
+    }
+
+    async function openAuthDialog() {
+        if (account !== "guest") return;
+        const url = new URL(location.href);
+        url.searchParams.set("account", "alice");
+        history.replaceState(null, "", url);
+        account = "alice";
+    }
+
     if (options.has("frames")) {
         const sample = button(panel, "Замерить кадры", () => {
             sample.disabled = true;
@@ -82,9 +109,15 @@
                 { id: "gems_25", price: "100 TST" }
             ].map(item => ({ ...item, getPriceCurrencyImage: () => image }));
         },
-        async getPurchases() { return Array.from(pending.values()); },
-        async consumePurchase(token) { pending.delete(token); },
+        async getPurchases() {
+            if (account === "guest") return [];
+            const orders = await request(account, "getPurchases", { replay });
+            replay = false;
+            return orders;
+        },
+        async consumePurchase(token) { await request(account, "consumePurchase", { token }); },
         purchase({ id }) {
+            const buyer = account;
             return new Promise((resolve, reject) => {
                 const overlay = document.createElement("div");
                 overlay.style.cssText = "position:fixed;inset:0;display:grid;place-content:center;gap:12px;background:#021611ea;color:white;font:22px sans-serif;text-align:center;z-index:10";
@@ -92,10 +125,7 @@
                 document.body.appendChild(overlay);
                 button(overlay, "Зачислить", () => {
                     overlay.remove();
-                    const purchaseToken = "test-" + Date.now();
-                    const receipt = { productID: id, purchaseToken };
-                    pending.set(purchaseToken, receipt);
-                    resolve(receipt);
+                    resolve(request(buyer, "purchase", { id }));
                 });
                 button(overlay, "Отмена", () => { overlay.remove(); reject(new Error("cancelled")); });
             });
@@ -146,8 +176,10 @@
             },
             payments,
             leaderboards,
-            isAvailableMethod: async () => true,
-            getPlayer: async () => ({ setData: async () => {} }),
+            auth: { openAuthDialog },
+            isAvailableMethod: async method => account !== "guest" ||
+                !["leaderboards.getPlayerEntry", "leaderboards.setScore"].includes(method),
+            getPlayer: async () => player(account),
             adv: { showRewardedVideo }
         })
     };

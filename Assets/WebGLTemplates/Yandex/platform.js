@@ -3,6 +3,7 @@
 
     const canvas = document.getElementById("unity-canvas");
     const loading = document.getElementById("loading");
+    const cloud = window.VikingCloud;
     const supportedLanguages = ["ru"];
     let sdk;
     let send;
@@ -12,10 +13,11 @@
     let lostFocus = false;
     let adPending = false;
     let checkingOut = false;
+    let switchingProfile = false;
     let paused = document.hidden;
 
     function updatePause() {
-        const next = document.hidden || platformPaused || lostFocus || adPending || checkingOut;
+        const next = document.hidden || platformPaused || lostFocus || adPending || checkingOut || switchingProfile;
         canvas.style.pointerEvents = next ? "none" : "auto";
         if (next !== paused) {
             paused = next;
@@ -105,6 +107,7 @@
     async function catalog() {
         let products = [];
         try {
+            if (!cloud.canPay()) throw Error("Profile unavailable");
             const api = await payments();
             const rows = await api.getCatalog();
             products = rows.filter(p => valid(p.id) && typeof p.price === "string" && p.price.trim())
@@ -116,10 +119,9 @@
         send("OnWebCatalog", JSON.stringify({ products }));
     }
 
-    // The local save contains both the new balance and the receipt. Consume only
-    // after Unity confirms that this exact transaction reached IndexedDB.
+    // Both the Unity files and the remote profile must contain the receipt.
     function grant(api, { productID, purchaseToken }) {
-        if (!valid(productID) || !purchaseToken || typeof purchaseToken !== "string") return Promise.resolve(false);
+        if (!cloud.canPay() || !valid(productID) || !purchaseToken || typeof purchaseToken !== "string") return Promise.resolve(false);
         if (!grants.has(purchaseToken)) {
             let resolve;
             const result = new Promise(finish => { resolve = finish; });
@@ -130,24 +132,23 @@
         return grants.get(purchaseToken).result;
     }
 
-    async function saved(token, success, gold, gems) {
+    async function saved(token, success) {
         const grant = grants.get(token);
         if (!grant || grant.answered) return;
         grant.answered = true;
         if (success) {
             try {
-                const player = await sdk.getPlayer();
-                await player.setData({ vikingPurchase: { productID: grant.productID, gold, gems } }, true);
-                await grant.api.consumePurchase(token);
+                success = await cloud.within(cloud.flush(token));
+                if (success) await cloud.within(grant.api.consumePurchase(token));
             }
-            catch { /* still pending, next launch will retry without a second credit */ }
+            catch { success = false; } // Still pending. Retry on the next launch.
         }
         grants.delete(token);
         grant.resolve(success);
     }
 
     async function recover() {
-        if (!send || !sdk || !(sdk.payments || sdk.getPayments)) return;
+        if (!send || !sdk || !cloud.canPay() || !(sdk.payments || sdk.getPayments)) return;
         try {
             const api = await payments();
             for (const receipt of await api.getPurchases()) await grant(api, receipt);
@@ -156,7 +157,7 @@
 
     async function purchase(id) {
         if (checkingOut) return;
-        if (paused || !known.has(id)) {
+        if (paused || !cloud.canPay() || !known.has(id)) {
             send("OnWebPurchase", false);
             return;
         }
@@ -165,6 +166,7 @@
         let delivered = false;
         try {
             const api = await payments();
+            if (!await cloud.within(cloud.flush(null, true))) throw Error("Profile unavailable");
             const receipt = await api.purchase({ id });
             if (receipt.productID === id) delivered = await grant(api, receipt);
         } catch { /* cancelled or offline */ }
@@ -180,7 +182,7 @@
     function ranking(board, minimum) {
         let confirmed, pending, syncing, lastPage;
         async function sync() {
-            if (!pending || !sdk?.leaderboards) return;
+            if (!pending || !sdk?.leaderboards || cloud.isGuest() || switchingProfile) return;
             if (syncing) return syncing;
             syncing = (async () => {
                 if (!await allowed("setScore") || !await allowed("getPlayerEntry")) return;
@@ -230,7 +232,17 @@
                 if (login) {
                     try {
                         await sdk.auth.openAuthDialog();
-                        for (const ranking of rankings) ranking.reset();
+                        // The guest may already be in the hub. Restart the normal boot
+                        // sequence rather than binding the old scene to another wallet.
+                        switchingProfile = true;
+                        updatePause();
+                        try { await cloud.within(syncLocal()); }
+                        catch {
+                            cloud.stop("Не удалось сохранить гостевой профиль. Нажми для перезагрузки.");
+                            return;
+                        }
+                        location.reload();
+                        return;
                     } catch { return reply({ status: "guest" }); }
                 }
                 await sync();
@@ -254,7 +266,7 @@
             } catch { reply({ status: "error" }); }
         }
 
-        return { publish, legends, sync, reset() { confirmed = lastPage = null; } };
+        return { publish, legends, sync };
     }
 
     const rankings = [ranking("legends", 100), ranking("legendsGold", 1)];
@@ -267,9 +279,16 @@
         return rankings[gold ? 1 : 0].legends(request, login);
     }
 
+    let syncLocal;
     window.VikingPlatform = {
-        bind(callback) {
+        ready: null,
+        pauseForReload() {
+            switchingProfile = true;
+            updatePause();
+        },
+        bind(callback, sync) {
             send = callback;
+            syncLocal = sync;
             return paused;
         },
         menuReady,
@@ -291,25 +310,30 @@
 
     async function initSDK() {
         try {
-            const api = await window.YaGames.init();
+            await cloud.within(new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = "/sdk.js";
+                script.async = true;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            }));
+            const api = await cloud.within(window.YaGames.init());
             const language = api.environment.i18n.lang;
             document.documentElement.lang = supportedLanguages.includes(language) ? language : "ru";
             api.on("game_api_pause", () => { platformPaused = true; updatePause(); });
             api.on("game_api_resume", () => { platformPaused = false; updatePause(); });
+            await cloud.open(api);
             sdk = api;
             reportReady();
             for (const ranking of rankings) ranking.sync();
         } catch (error) {
+            cloud.unavailable();
             console.warn("Яндекс Игры недоступны. Игра продолжится без рекламы.", error);
         }
     }
 
     const local = /^(localhost|127(?:\.\d+){3}|\[::1\]|192\.168\.\d+\.\d+|10(?:\.\d+){3})$/.test(location.hostname);
-    if (!local || new URLSearchParams(location.search).get("sdk") === "1") {
-        const script = document.createElement("script");
-        script.src = "/sdk.js";
-        script.async = true;
-        script.onload = initSDK;
-        document.head.appendChild(script);
-    }
+    window.VikingPlatform.ready = !local || new URLSearchParams(location.search).get("sdk") === "1"
+        ? initSDK() : Promise.resolve();
 })();

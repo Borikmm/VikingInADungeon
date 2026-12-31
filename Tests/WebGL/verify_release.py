@@ -25,15 +25,18 @@ def verify(archive):
         require(max(size, unpacked) <= 100_000_000, "Package exceeds 100 MB")
         html = package.read("index.html")
         build = set(re.findall(r"Build/[A-Za-z0-9_.-]+", html.decode()))
-        require(len(build) == 4 and len(package.namelist()) == 6 and
-                set(package.namelist()) == build | {"index.html", "platform.js"},
-                "Files outside the four Unity payloads and two launch files")
+        require(len(build) == 4 and len(package.namelist()) == 7 and
+                set(package.namelist()) == build | {"index.html", "platform.js", "cloud.js"},
+                "Expected four Unity payloads and three launch files")
         require(b"{{{" not in html and b"autoSyncPersistentDataPath" in html,
                 "Invalid loader or persistence disabled")
         platform = package.read("platform.js")
-        require((Path(__file__).parents[2] / "Assets/WebGLTemplates/Yandex/platform.js")
-                .read_bytes().replace(b"\r\n", b"\n") == platform.replace(b"\r\n", b"\n"),
-                "Stale Yandex SDK template")
+        for script in ("cloud.js", "platform.js"):
+            require((Path(__file__).parents[2] / "Assets/WebGLTemplates/Yandex" / script)
+                    .read_bytes().replace(b"\r\n", b"\n") == package.read(script).replace(b"\r\n", b"\n"),
+                    "Stale Yandex SDK template " + script)
+        require(html.index(b"cloud.js") < html.index(b"platform.js") and b"VikingPlatform.ready" in html,
+                "Profile must load before Unity")
         require(b"getPriceCurrencyImage" in platform, "Missing SDK currency image")
         for name in package.namelist():
             content = package.read(name)
@@ -47,7 +50,7 @@ def verify(archive):
                 for marker in (b"WardShatter", b"AllyBadge", b"BossClock", b"gold.runPercent",
                                b"ArcherSeal", b"ArcherLock", b"ArcherHint", b"field.lampHpPercent"):
                     require(marker in content, f"Missing {marker!r} in {name}")
-    print(f"6 files, ZIP {size:,} bytes, unpacked {unpacked:,} bytes")
+    print(f"7 files, ZIP {size:,} bytes, unpacked {unpacked:,} bytes")
     print("SHA256", hashlib.sha256(archive.read_bytes()).hexdigest())
 
 

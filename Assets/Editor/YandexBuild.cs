@@ -73,7 +73,8 @@ public static class YandexBuild
     private static void Package(string output)
     {
         string html = File.ReadAllText(Path.Combine(output, "index.html"));
-        if (!html.Contains("platform.js") || !html.Contains("autoSyncPersistentDataPath") || html.Contains("{{{"))
+        if (!html.Contains("cloud.js") || !html.Contains("platform.js") ||
+            !html.Contains("autoSyncPersistentDataPath") || html.Contains("{{{"))
         {
             throw new BuildFailedException("Yandex WebGL template was not processed.");
         }
@@ -88,6 +89,7 @@ public static class YandexBuild
 
         files.Add("index.html");
         files.Add("platform.js");
+        files.Add("cloud.js");
         long bytes = files.Sum(file => new FileInfo(Path.Combine(output, file)).Length);
         if (bytes > MaxArchiveContentBytes)
         {

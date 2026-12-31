@@ -19,7 +19,7 @@ async function loadTemplate(width, height, ratio) {
     fields["unity-canvas"] = { getBoundingClientRect: () => rect };
     const module = {};
     let update, loader, initialRatio;
-    const window = { devicePixelRatio: ratio };
+    const window = { devicePixelRatio: ratio, VikingPlatform: { ready: Promise.resolve() } };
     const document = {
         getElementById: id => fields[id],
         addEventListener() {},
@@ -34,7 +34,7 @@ async function loadTemplate(width, height, ratio) {
             return Promise.resolve({ Module: module });
         }
     });
-    loader.onload();
+    await loader.onload();
     await Promise.resolve();
     return {
         fields, update, loader, initialRatio, module,
@@ -92,6 +92,7 @@ function start(hostname = "game.example", search = "") {
     let ready = 0;
     let languagesRead = 0;
     const sdk = {
+        getPlayer: async () => ({ getUniqueID: () => "alice", isAuthorized: () => !sdk.guest, getData: async () => ({}) }),
         environment: { i18n: { get lang() { languagesRead++; return "en"; } } },
         features: { LoadingAPI: { ready() { ready++; } } },
         adv: { showRewardedVideo({ callbacks }) { ad = callbacks; } },
@@ -101,7 +102,7 @@ function start(hostname = "game.example", search = "") {
     const document = {
         hidden: false,
         documentElement: {},
-        getElementById: name => name === "loading" ? loading : canvas,
+        getElementById: name => name === "loading" ? loading : name === "unity-canvas" ? canvas : {},
         head: { appendChild(script) { sdkAsset = script; } },
         createElement: () => ({}),
         addEventListener: on
@@ -111,7 +112,9 @@ function start(hostname = "game.example", search = "") {
         addEventListener: on
     };
     const context = vm.createContext({
-        document, window, location: { hostname, search }, URLSearchParams, console, setTimeout,
+        document, window, location: { hostname, search, reload() { sdk.reloaded = true; } },
+        URLSearchParams, console, TextEncoder, crypto, queueMicrotask, clearTimeout,
+        setTimeout: (callback, ms) => ms >= 1800 ? setTimeout(callback, ms).unref() : setTimeout(callback, ms),
         mergeInto: Object.assign,
         LibraryManager: { library },
         FS: { syncfs: (populate, done) => { assert.equal(populate, false); done(sdk.diskError); } },
@@ -121,11 +124,15 @@ function start(hostname = "game.example", search = "") {
             calls.push([method, result]);
         }
     });
-    for (const filename of ["WebGLTemplates/Yandex/platform.js", "Plugins/WebGL/YandexGame.jslib"]) {
+    for (const filename of ["WebGLTemplates/Yandex/cloud.js", "WebGLTemplates/Yandex/platform.js", "Plugins/WebGL/YandexGame.jslib"]) {
         vm.runInContext(fs.readFileSync(path.resolve(__dirname, "../../Assets", filename), "utf8"), context);
     }
+    if (sdkAsset) {
+        const load = sdkAsset.onload;
+        sdkAsset.onload = () => { load(); return window.VikingPlatform.ready; };
+    }
     return {
-        canvas, loading, document, listeners, calls, sdk, sdkAsset, library,
+        canvas, loading, document, listeners, calls, sdk, sdkAsset, library, cloud: window.VikingCloud,
         get ready() { return ready; },
         get ad() { return ad; },
         get languagesRead() { return languagesRead; }
@@ -243,10 +250,17 @@ async function shopSession(pending = []) {
     const run = start();
     const consumed = [];
     const writes = [];
+    const info = tokens => JSON.stringify({ newGame: false, pack: JSON.stringify({
+        Gold: 21, Journey: { Gems: 44 }, PurchaseReceipts: tokens
+    }) });
+    const files = { gameInfo: info([]), achievements: "{}", achievementsOpen: "{}", rewards: "{}" };
+    let remote = { vikingSave: { schema: 1, id: "original", at: 1, parent: "", files } };
     run.sdk.getPlayer = async () => ({
+        isAuthorized: () => true, getUniqueID: () => "alice", getData: async () => remote,
         async setData(data, flush) {
             assert.equal(flush, true);
             if (run.sdk.cloudError) throw run.sdk.cloudError;
+            remote = data;
             writes.push(JSON.parse(JSON.stringify(data)));
         }
     });
@@ -267,6 +281,13 @@ async function shopSession(pending = []) {
     };
     run.library.VikingBind("BootStrap");
     await run.sdkAsset.onload();
+    run.cloud.restore(JSON.stringify({ local: {}, guest: {} }));
+    const saved = run.library.VikingSaved;
+    const receipts = new Set();
+    run.library.VikingSaved = (token, success) => {
+        if (success) run.cloud.changed("gameInfo", info([...receipts.add(token)]));
+        saved(token, success);
+    };
     run.library.VikingMenuReady();
     run.library.VikingCatalog();
     await flush();
@@ -287,7 +308,12 @@ test("checkout lists only currency packs and waits for durable credit before con
     library.VikingSaved("receipt", 1, 21, 44);
     library.VikingSaved("receipt", 1, 21, 44);
     await flush();
-    assert.deepEqual(writes, [{ vikingPurchase: { productID: "gems_35", gold: 21, gems: 44 } }]);
+    assert.equal(writes.length, 1);
+    const { files, parent } = writes[0].vikingSave;
+    assert.equal(parent, "original");
+    assert.deepEqual(Object.keys(files).sort(), ["achievements", "achievementsOpen", "gameInfo", "rewards"]);
+    assert.deepEqual(JSON.parse(JSON.parse(files.gameInfo).pack),
+        { Gold: 21, Journey: { Gems: 44 }, PurchaseReceipts: ["receipt"] });
     assert.deepEqual(consumed, ["receipt"]);
     assert.deepEqual(calls.slice(-2), [["OnWebPause", "0"], ["OnWebPurchase", "1"]]);
 });
@@ -329,8 +355,9 @@ test("a failed SDK write does not consume an order that is already in local stor
     assert.deepEqual(consumed, []);
 });
 
-async function withLegends(existing) {
+async function withLegends(existing, guest = false) {
     const run = start();
+    run.sdk.guest = guest;
     run.library.VikingBind("BootStrap");
     await run.sdkAsset.onload();
     run.sdk.isAvailableMethod = async () => true;
@@ -389,8 +416,8 @@ test("legends posts only completed records and limits the response to public ran
     assert.equal(run.submissions.length, 1);
 });
 
-test("guest sees leaders without posting, authorization is explicit and retries the pending best", async () => {
-    const run = await withLegends();
+test("guest sees leaders and explicit authorization reloads the account before any posting", async () => {
+    const run = await withLegends(undefined, true);
     let consent = 0;
     run.sdk.isAvailableMethod = async () => consent > 0;
     run.sdk.auth = { openAuthDialog: async () => { consent++; } };
@@ -401,8 +428,10 @@ test("guest sees leaders without posting, authorization is explicit and retries 
     assert.equal(run.included, false);
     assert.equal(consent, 0);
     assert.equal(run.submissions.length, 0);
-    assert.equal((await run.read(9, 1)).status, "ok");
-    assert.deepEqual(run.submissions, [["legends", 121, "viking"]]);
+    run.library.VikingLegends(9, 1, 0);
+    await flush();
+    assert.equal(run.sdk.reloaded, true);
+    assert.deepEqual(run.submissions, []);
     assert.equal(consent, 1);
 });
 

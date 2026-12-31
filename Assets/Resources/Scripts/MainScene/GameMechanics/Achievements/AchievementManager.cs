@@ -318,7 +318,7 @@ public class AchievementsManager : MonoBehaviour
     private void SaveProgress()
     {
         string json = JsonConvert.SerializeObject(progress, Formatting.Indented);
-        File.WriteAllText(savePath, json);
+        GameInfoManager.WriteProfileFile(savePath, json);
 
         SaveIsOpen();
         SaveRewards();
@@ -327,13 +327,13 @@ public class AchievementsManager : MonoBehaviour
     private void SaveIsOpen()
     {
         string jsonOpen = JsonConvert.SerializeObject(isOpen, Formatting.Indented);
-        File.WriteAllText(savePathOpen, jsonOpen);
+        GameInfoManager.WriteProfileFile(savePathOpen, jsonOpen);
     }
 
     private void SaveRewards()
     {
         string jsonRew = JsonConvert.SerializeObject(rewards, Formatting.Indented);
-        File.WriteAllText(savePathRewards, jsonRew);
+        GameInfoManager.WriteProfileFile(savePathRewards, jsonRew);
     }
 
     private void LoadProgress()

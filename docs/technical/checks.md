@@ -1,5 +1,9 @@
 # Проверка сборки
 
+## YG-37 · Сохранения
+
+[Команды WebGL и адреса](webgl.md#проверка-облака-локально) · [Отчёт](../history/YG-37.md). Проверить [выбор файлов до старта](../../Assets/Tests/EditMode/WebProfileTests.cs), [размер позднего профиля](../../Assets/Tests/PlayMode/CloudSaveSizeTests.cs), [конфликты и отказы SDK](../../Tests/WebGL/cloud.test.cjs), [заказы на локальном сервере](../../Tests/WebGL/preview.test.cjs) и [запуск готовой сборки](../../Tests/WebGL/cloud.browser.cjs). На площадке отдельно проверить перенос после траты купленной валюты в том же аккаунте.
+
 [Проверка YG-36](../history/YG-36.md) · [Команды для кандидата](webgl.md#локальная-сборка-yg-36) · [Релизная проверка YG-34](../history/YG-34.md) · [Команды запуска](webgl.md#локальные-адреса-yg-34). Старые записи ниже описывают свои версии.
 
 [Указатель](README.md) · [Результаты YG-31](../history/YG-31.md) · [Результаты YG-25](../history/YG-25.md) · [Результаты YG-24](../history/YG-24.md) · [Результаты YG-23](../history/YG-23.md) · [Результаты YG-22](../history/YG-22.md) · [Результаты YG-21](../history/YG-21.md) · [Результаты YG-20](../history/YG-20.md) · [Результаты YG-19](../history/YG-19.md) · [Результаты YG-18](../history/YG-18.md) · [Результаты YG-17](../history/YG-17.md) · [Результаты YG-12](../history/YG-12.md) · [Результаты YG-11](../history/YG-11.md) · [Результаты YG-01](../history/YG-01.md) · [Результаты YG-05](../history/YG-05.md) · [Результаты YG-06](../history/YG-06.md) · [Результаты YG-07](../history/YG-07.md) · [Результаты YG-08](../history/YG-08.md) · [YG-09](../history/YG-09.md) · [YG-10](../history/YG-10.md) · [Локальный запуск WebGL и тестовый SDK](webgl.md)

@@ -2,14 +2,85 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+#if UNITY_WEBGL && !UNITY_EDITOR
+using System.Runtime.InteropServices;
+#endif
 
 public class GameInfoManager
 {
 #if UNITY_EDITOR
     public static string SaveDirectory => DeveloperMode.Enabled ? Path.Combine(ProfileRoot, "Developer") : ProfileRoot;
+#elif UNITY_WEBGL
+    [DllImport("__Internal")] private static extern string VikingCloudSlot();
+    [DllImport("__Internal")] private static extern string VikingCloudRestore(string profiles);
+    [DllImport("__Internal")] private static extern void VikingCloudChanged(string key, string json);
+
+    // AchievementsManager.Awake can be the first reader, before BootStrap creates the profile.
+    private static string _saveDirectory;
+    public static string SaveDirectory => _saveDirectory ??= RestoreWebProfile(ProfileRoot, VikingCloudSlot(), VikingCloudRestore);
 #else
     public static string SaveDirectory => ProfileRoot;
 #endif
+
+#if UNITY_WEBGL || UNITY_EDITOR
+    private static readonly string[] ProfileKeys = { "gameInfo", "achievements", "achievementsOpen", "rewards" };
+
+    private static Dictionary<string, string> ReadProfile(string directory)
+    {
+        var files = new Dictionary<string, string>();
+        foreach (string key in ProfileKeys)
+        {
+            string path = Path.Combine(directory, key + ".json");
+            files[key] = File.Exists(path) ? File.ReadAllText(path) : null;
+        }
+        return files;
+    }
+
+    internal static string RestoreWebProfile(string root, string slot, System.Func<string, string> restore)
+    {
+        if (slot is "." or ".." || (!string.IsNullOrEmpty(slot) && Path.GetFileName(slot) != slot))
+        {
+            throw new InvalidDataException("Недопустимый каталог профиля.");
+        }
+
+        string directory = string.IsNullOrEmpty(slot) ? root : Path.Combine(root, slot);
+        var local = ReadProfile(directory);
+        var profiles = new Dictionary<string, Dictionary<string, string>>
+        {
+            ["local"] = local,
+            ["guest"] = directory == root ? local : ReadProfile(root)
+        };
+        string selected = restore(JsonConvert.SerializeObject(profiles));
+        if (string.IsNullOrEmpty(selected))
+        {
+            return directory;
+        }
+
+        var files = JsonConvert.DeserializeObject<Dictionary<string, string>>(selected);
+        if (files == null || System.Array.Exists(ProfileKeys, key => !files.ContainsKey(key)))
+        {
+            throw new InvalidDataException("Неполный набор файлов профиля.");
+        }
+
+        Directory.CreateDirectory(directory);
+        foreach (string key in ProfileKeys)
+        {
+            if (local[key] == files[key]) continue;
+            string path = Path.Combine(directory, key + ".json");
+            if (files[key] == null) File.Delete(path);
+            else File.WriteAllText(path, files[key]);
+        }
+        return directory;
+    }
+#endif
+
+    internal static void WriteProfileFile(string path, string json)
+    {
+        File.WriteAllText(path, json);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        VikingCloudChanged(Path.GetFileNameWithoutExtension(path), json);
+#endif
+    }
 
     private static string ProfileRoot
     {
@@ -65,7 +136,7 @@ public class GameInfoManager
     private void SaveProgress()
     {
         string json = JsonConvert.SerializeObject(_gamePropertys, Formatting.Indented);
-        File.WriteAllText(savePath, json);
+        WriteProfileFile(savePath, json);
     }
 
     private void LoadProgress()
@@ -145,8 +216,19 @@ public class GameInfoManager
                 _gamePropertys.Remove(key);
             }
         }
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // A receipt still awaiting consumption may be redelivered after a progress reset.
+        var receipts = Pack.PurchaseReceipts;
+#endif
         Pack = new ExpeditionPack();
         _gamePropertys.Remove("pack");
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (receipts is { Count: > 0 })
+        {
+            Pack.PurchaseReceipts.AddRange(receipts);
+            _gamePropertys["pack"] = JsonUtility.ToJson(Pack);
+        }
+#endif
         PlayerClassNow = PlayerClasses.viking;
         ChangeProperty("newGame", true);
     }

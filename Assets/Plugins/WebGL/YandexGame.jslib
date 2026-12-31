@@ -1,4 +1,29 @@
 mergeInto(LibraryManager.library, {
+    VikingCloudSlot: function () {
+        var cloud = window["VikingCloud"];
+        var slot = cloud && cloud["slot"]();
+        if (!slot) return 0;
+        var size = lengthBytesUTF8(slot) + 1;
+        var result = _malloc(size);
+        stringToUTF8(slot, result, size);
+        return result;
+    },
+
+    VikingCloudRestore: function (profiles) {
+        var cloud = window["VikingCloud"];
+        var selected = cloud && cloud["restore"](UTF8ToString(profiles));
+        if (!selected) return 0;
+        var size = lengthBytesUTF8(selected) + 1;
+        var result = _malloc(size);
+        stringToUTF8(selected, result, size);
+        return result;
+    },
+
+    VikingCloudChanged: function (key, json) {
+        var cloud = window["VikingCloud"];
+        if (cloud) cloud["changed"](UTF8ToString(key), UTF8ToString(json));
+    },
+
     VikingBind: function (name) {
         var receiver = UTF8ToString(name);
         var platform = window["VikingPlatform"];
@@ -7,6 +32,10 @@ mergeInto(LibraryManager.library, {
         }
         return platform["bind"](function (eventName, value) {
             SendMessage(receiver, eventName, typeof value === "string" ? value : value ? "1" : "0");
+        }, function () {
+            return new Promise(function (resolve, reject) {
+                FS.syncfs(false, function (error) { if (error) reject(error); else resolve(); });
+            });
         }) ? 1 : 0;
     },
 
