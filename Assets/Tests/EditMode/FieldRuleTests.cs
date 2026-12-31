@@ -27,6 +27,24 @@ namespace Viking.Tests
             }
         }
 
+        [TestCase(18, 2)]
+        [TestCase(31, 3)]
+        [TestCase(51, 4)]
+        [TestCase(71, 6)]
+        [TestCase(99, 7)]
+        [TestCase(101, 7)]
+        [TestCase(102, 7)]
+        [TestCase(109, 7)]
+        [TestCase(110, 8)]
+        [TestCase(141, 14)]
+        [TestCase(1001, 207)]
+        [TestCase(int.MaxValue, 479604664)]
+        public void ChandelierFollowsHealthWithoutDroppingAfterTheFinalBoss(int floor, int expected)
+        {
+            var damage = GameType("FieldEvents").GetMethod("LampDamage", Internal);
+            Assert.AreEqual(expected, damage.Invoke(null, new object[] { floor }));
+        }
+
         [Test]
         public void PlatesFollowTheConfiguredInterval()
         {

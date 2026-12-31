@@ -218,6 +218,7 @@ namespace Viking.Tests
                 "Temple.Reroll",
                 "Damage.Unarmed", "Loading.Caption",
                 "event.bjorn.weight", "event.forge.chance", "event.archer.limit", "event.roger.first",
+                "field.lampDamage", "field.lampHpPercent", "Field.StrikeChain", "ach.FieldChandelier.0.bonus",
                 "field.lampChance", "field.iceDamage", "ach.FieldForge.floor", "ach.FieldForge.0.tip",
                 "feat.Push.power4", "feat.Roll.rarity2", "feat.Chase.uses4", "feat.ReturnHit.info1",
                 "feat.Split.info4", "card.speed1.info", "card.guard2.info", "card.agility4.info",

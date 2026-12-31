@@ -7,7 +7,8 @@ const {join} = require('node:path');
 const {runInThisContext} = require('node:vm');
 
 const scripts = ['waves.js','floors.js'].map(file => readFileSync(join(__dirname,file),'utf8'));
-const {Floors,waveData} = runInThisContext('(()=>{\n'+scripts.join('\n')+'\nreturn {Floors,waveData};})()');
+const load = ()=>runInThisContext('(()=>{\n'+scripts.join('\n')+'\nreturn {Floors,waveData};})()');
+const {Floors,waveData} = load();
 const {generate,distance,neighbors,enemyCount,killsBefore} = Floors;
 const off = Object.fromEntries(Floors.options.map(o=>[o.id,false]));
 const id = ({x,y})=>11*y+x;
@@ -80,6 +81,26 @@ test('Урон растёт до замаха на 80-м этаже, сосед�
     assert.equal(map.enemies.find(e=>e.type==='archer'&&e.rank===3).damage,arrow);
     if(floor===80)assert.equal(map.enemies.find(e=>e.type==='brute'&&e.rank===3).chargedDamage,14);
   }
+});
+
+test('Урон люстры растёт с добавкой ОЗ и сохраняется при входе в Бездонное подземелье',()=>{
+  for (const [floor,seed,damage] of [[18,1,2],[31,7,3],[51,12,4],[71,2,6],[99,8,7],
+    [101,3,7],[102,7,7],[109,9,7],[110,7,8],[141,5,14],[1001,4,207],[2147483647,1,479604664]]) {
+    const [chain] = objects(generate(floor,seed),'chain');
+    assert.equal(chain.damage,damage,'Этаж '+floor);
+  }
+});
+
+test('Урон люстры учитывает настройки книги и ограничивает процент диапазоном 0–100',()=>{
+  const {Floors:copy,waveData:data} = load();
+  data.tuning['field.lampDamage'] = 3;
+  data.waves[99][10] = 9;
+  for (const [percent,damage] of [[-1,3],[0,3],[50,7],[100,12],[101,12]]) {
+    data.tuning['field.lampHpPercent'] = percent;
+    assert.equal(objects(copy.generate(102,7),'chain')[0].damage,damage);
+  }
+  data.waves[31][10] = -1;
+  assert.equal(objects(copy.generate(31,7),'chain')[0].damage,3);
 });
 
 test('Боссы занимают центр арены без обычной волны и встреч',()=>{

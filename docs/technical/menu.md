@@ -124,13 +124,13 @@
 
 ## Профиль разработчика
 
-[Инструменты разработчика](developer.md) доступны в редакторе Unity и в отдельной тестовой сборке WebGL с символом `VIKING_PLAYTEST`. В публичной сборке отсутствуют переключатель и отметка тестового профиля.
+[Инструменты разработчика](developer.md) доступны только в редакторе Unity. В WebGL отсутствуют переключатель и отметка тестового профиля.
 
 ## Замок Лучника
 
 В YG-35 [ArcherSeal](../../Assets/Resources/Scripts/Menu/ArcherSeal.cs) рисует золотой пунктир вдоль силуэта справа. Лук, колчан и плащ обведены тем же пунктиром [MenuOutline](../../Assets/Resources/Scripts/Menu/VikingSeal.cs), что и у Викинга. Портрет и штрихи пропускают ввод. Нажатие на замок открывает [подсказку «Кузница»](hints.md) с заголовком `SagaMenu.18` и фразой `ArcherSeal.Hint` из «Тексты.xlsx». Повторное нажатие, открытие карточки Викинга, смена профиля или выход из меню закрывают подсказку. Замок остаётся на месте после найма спутника.
 
-В публичной и тестовой сборках [HeroRoster](../../Assets/Resources/Scripts/Enums/PlayerClasses.cs) разрешает только Викинга. [AchievementsManager](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementManager.cs) исключает из каталога все 13 квестов класса Лучника и прежнее открытие `ArcherPlayerClass`. До них не доходят ни события боя, ни выдача наград. При чтении старого профиля закрытые счётчики не обнуляются. Даже ранее записанная награда `PlayerArcher` не разрешает выбрать класс.
+В WebGL и редакторе Unity [HeroRoster](../../Assets/Resources/Scripts/Enums/PlayerClasses.cs) разрешает только Викинга. [AchievementsManager](../../Assets/Resources/Scripts/MainScene/GameMechanics/Achievements/AchievementManager.cs) исключает из каталога все 13 квестов класса Лучника и прежнее открытие `ArcherPlayerClass`. До них не доходят ни события боя, ни выдача наград. При чтении старого профиля закрытые счётчики не обнуляются. Даже ранее записанная награда `PlayerArcher` не разрешает выбрать класс.
 
 [CampaignRecord.Restore и Campaign.PrepareHero](../../Assets/Resources/Scripts/Campaign.cs) отбрасывают вылазку закрытого героя вместе со снимком хода. Профиль, имущество, спасённые спутники и вылазка Викинга сохраняются. [Map.SpawnPlayer](../../Assets/Resources/Scripts/MainScene/Map/Map.cs) проверяет класс при создании героя. Только отдельные тесты будущего GD-18 в Unity Editor временно включают Лучника. В WebGL синхронизация открытия класса отключена.
 

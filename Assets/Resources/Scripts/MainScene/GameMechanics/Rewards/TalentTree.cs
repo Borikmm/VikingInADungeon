@@ -118,7 +118,7 @@ public static class TalentTree
         return nodes;
     }
 
-#if UNITY_EDITOR || VIKING_PLAYTEST
+#if UNITY_EDITOR
     // Для демонстрации в тестовом профиле. Уровни, боевые параметры и герой не меняются.
     internal static void RevealAll()
     {

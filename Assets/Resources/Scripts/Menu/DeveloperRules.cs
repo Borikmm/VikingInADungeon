@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || VIKING_PLAYTEST
+#if UNITY_EDITOR
 using System;
 
 // Служебные пояснения к расчёту. Меняется баланс — меняются и подставленные числа.

@@ -18,7 +18,7 @@ const Floors = (() => {
     ['barrel','Бочки','До двух бочек. На '+t['ach.FieldBarrel.floor']+'-м первая гарантирована.'],
     ['ice','Тонкий лёд','С '+t['ach.FieldIce.floor']+'-го этажа. В первый раз гарантирован.'],
     ['horn','Боевой рог','После убийства двух врагов одним замахом Берсерка с '+t['ach.FieldHorn.floor']+'-го этажа. Делит шанс появления со льдом и люстрой.'],
-    ['chain','Люстра','С '+t['ach.FieldChandelier.floor']+'-го этажа. Цепь и область падения.'],
+    ['chain','Люстра','С '+t['ach.FieldChandelier.floor']+'-го этажа. Урон растёт вместе с добавкой к здоровью врагов.'],
     ['forge','Кузница','После квеста «Искры летят» с '+events.forge[0]+'-го этажа.'],
     ['rare','Редкие враги','С '+t['rare.first']+'-го этажа. До '+t['rare.max']+' за волну.'],
     ['bjorn','Бьёрн','Встреча с викингом в окружении четырёх врагов.'],
@@ -113,6 +113,19 @@ const Floors = (() => {
     return list;
   }
 
+  function healthBonus(floor) {
+    if (floor<=20) return 0;
+    if (floor<=100) return waves[floor][10];
+    return Math.max(0,waves[99][10]-2)+Math.floor((floor-101)/3);
+  }
+
+  function lampDamage(floor) {
+    // Передышка после Владыки снижает здоровье врагов, сохраняя силу люстры с 99-го этажа.
+    const bonus = Math.max(0,healthBonus(floor),floor>100 ? healthBonus(99) : 0);
+    const percent = Math.max(0,Math.min(100,t['field.lampHpPercent']));
+    return t['field.lampDamage']+Math.floor(bonus*percent/100);
+  }
+
   function enemy(floor,type,rank) {
     const key = type === 'boss' ? bosses[floor] : type;
     const special = type === 'boss' || type === 'hound';
@@ -120,7 +133,7 @@ const Floors = (() => {
     let [hp,damage] = stats[special ? key : code];
     if (!special && floor>20) {
       const row = waves[Math.min(99,floor)];
-      hp += floor>100 ? Math.max(0,row[10]-2)+Math.floor((floor-101)/3) : row[10];
+      hp += healthBonus(floor);
       damage += floor>100 ? Math.max(0,row[11]-2)+Math.floor((floor-101)/20) : row[11];
     }
     const unit = {name:names[key],type,rank,hp,damage,rare:false};
@@ -348,7 +361,7 @@ const Floors = (() => {
         data.area = lampArea(board,cell);
         if (!data.area.length) return null;
         data.area.forEach(c => danger.add(id(c)));
-        data.damage = t['field.lampDamage'];
+        data.damage = lampDamage(floor);
       }
       if (kind==='ice') data.damage = t['field.iceDamage'];
       if (kind==='barrel') data.range = t['field.barrelRange'];

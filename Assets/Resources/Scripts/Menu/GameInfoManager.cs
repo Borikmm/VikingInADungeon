@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class GameInfoManager
 {
-#if UNITY_EDITOR || VIKING_PLAYTEST
+#if UNITY_EDITOR
     public static string SaveDirectory => DeveloperMode.Enabled ? Path.Combine(ProfileRoot, "Developer") : ProfileRoot;
 #else
     public static string SaveDirectory => ProfileRoot;

@@ -44,7 +44,7 @@ public static class SagaMenu
         SoundSettings.Install(page, .64f);
         Action(Place(page.Find("ResetProgress"), .307f, .328f, .693f, .483f), DataBook.Text("SagaMenu.07", "Сбросить прогресс"), 2);
         BackButton(page);
-#if UNITY_EDITOR || VIKING_PLAYTEST
+#if UNITY_EDITOR
         if (DeveloperMode.Available)
         {
             DeveloperPanel.Install(page);

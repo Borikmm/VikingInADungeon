@@ -142,7 +142,7 @@ internal sealed partial class FieldEvents
                 return false;
             }
             PickupEffect.Label(cell, FieldArt.Chain,
-                DataBook.Text("Field.StrikeChain", "Цель для удара или броска"), _map);
+                DataBook.Format("Field.StrikeChain", $"Удар или бросок\nУрон люстры — {LampDamage(Campaign.CurrentFloor)}"), _map);
         }
         else if (Allies.Distance(cell, _map.GetPlayerCell()) > 1)
         {
@@ -295,6 +295,19 @@ internal sealed partial class FieldEvents
 
     internal Enemy LampTarget { get; private set; }
 
+    internal static int LampDamage(int floor)
+    {
+        int baseDamage = DataBook.Int("field.lampDamage", 2);
+        int percent = Mathf.Clamp(DataBook.Int("field.lampHpPercent", 67), 0, 100);
+        int health = Mathf.Max(0, Campaign.HealthBonusAt(floor));
+        // Keep the trap at its late campaign strength during the grace period after the last boss.
+        if (floor > Campaign.Last)
+        {
+            health = Mathf.Max(health, Campaign.HealthBonusAt(Campaign.Last - 1));
+        }
+        return baseDamage + (int)((long)health * percent / 100);
+    }
+
     // Player.ActionFromMode already owns the turn for melee, thrown and ranged hits.
     internal async UniTask CutAsync()
     {
@@ -316,7 +329,7 @@ internal sealed partial class FieldEvents
         FreeChain();
         Object.Destroy(_lamp.gameObject);
         BootStrap.MusicManager.PlaySound("Break");
-        int damage = DataBook.Int("field.lampDamage", 2); // Урон от люстры
+        int damage = LampDamage(Campaign.CurrentFloor);
         // Determine the hero's loss before a final kill can start the exit sequence.
         _danger.Sort((a, b) => (b.EntityInside is Player).CompareTo(a.EntityInside is Player));
         foreach (var cell in _danger)

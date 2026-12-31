@@ -11,7 +11,7 @@ public class MenuManager : MonoBehaviour
 
     private void Start()
     {
-#if UNITY_EDITOR || VIKING_PLAYTEST
+#if UNITY_EDITOR
         DeveloperMode.EndVisit();
 #endif
         BindProfile();
@@ -56,7 +56,7 @@ public class MenuManager : MonoBehaviour
             _archerSeal = ArcherSeal.Create(buttons);
         }
         _archerSeal.Refresh();
-#if UNITY_EDITOR || VIKING_PLAYTEST
+#if UNITY_EDITOR
         var marker = buttons.Find("TestProfile");
         if (!marker && DeveloperMode.Enabled)
         {

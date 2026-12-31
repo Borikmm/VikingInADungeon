@@ -52,7 +52,7 @@ public sealed class Allies : MonoBehaviour
         party._map = map;
         party._floor = floor;
         party._eventId = -1;
-#if UNITY_EDITOR || VIKING_PLAYTEST
+#if UNITY_EDITOR
         int forced = DeveloperMode.TakeEncounter();
         if (forced >= 0)
         {

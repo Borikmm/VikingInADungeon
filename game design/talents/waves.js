@@ -159,6 +159,7 @@ const waveData = {
     "field.iceDamage": 2,
     "field.lampChance": 15,
     "field.lampDamage": 2,
+    "field.lampHpPercent": 67,
     "field.pairEvery": 10,
     "field.pairStart": 11,
     "fire.echoDamage": 2,

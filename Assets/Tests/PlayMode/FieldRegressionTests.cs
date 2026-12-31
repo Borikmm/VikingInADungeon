@@ -369,6 +369,64 @@ namespace Viking.Tests
         [UnityTest]
         public IEnumerator FieldChainDropsOnBowShot() => StrikeChain(true, true);
 
+        private static object RestoreChain(object chain, params object[] danger)
+        {
+            var type = GameType("FieldSnapshot");
+            var saved = Activator.CreateInstance(type);
+            type.GetField("Chain").SetValue(saved, Read(chain, "Number"));
+            type.GetField("Danger").SetValue(saved, danger.Select(c => (int)Read(c, "Number")).ToArray());
+            type.GetField("HornResponses").SetValue(saved, 2);
+            FieldCall("RestoreFloor", Map, JsonUtility.FromJson(JsonUtility.ToJson(saved), type));
+            return Read(Map, "Events");
+        }
+
+        [UnityTest]
+        public IEnumerator FieldChainScalesOnFloor102AndCreditsOnlyItsKill()
+        {
+            const int damage = 7;
+            yield return LoadEndlessFloor(102, 10, 30, "Thrower");
+            var warriors = Enemies.Cast<Component>().Where(e => Read(e, "Type").ToString() == "warrior")
+                .Take(2).ToArray();
+            Assert.AreEqual(2, warriors.Length);
+            var open = LandscapeCells().Where(c => (bool)Read(c, "CanEnemyEnter")).ToArray();
+            var center = open.First(c => open.Count(other => HexDistance(c, other) == 1) >= 4);
+            var neighbors = open.Where(c => HexDistance(center, c) == 1).Take(4).ToArray();
+            var chain = neighbors[2];
+            PlaceForField(center);
+            for (int i = 0; i < warriors.Length; i++)
+            {
+                Call(Map, "MoveToCell", Cell(warriors[i]), neighbors[i], warriors[i].gameObject);
+            }
+            int health = (int)Read(warriors[0], "XP");
+            Assert.Greater(health, damage);
+            int wound = (int)Read(warriors[1], "XP") - damage;
+            yield return AwaitBoss(warriors[1].GetType().GetMethod("GetDamage", new[] { typeof(int) })
+                .Invoke(warriors[1], new object[] { wound }));
+            var ally = GameType("AllyUnit").GetMethod("Place", BindingFlags.NonPublic | BindingFlags.Static)
+                .Invoke(null, new object[] { Map, neighbors[3], 0, false });
+            int allyHealth = (int)Read(ally, "XP");
+            int guard = (int)Read(ally, "Guard");
+            Assert.That(guard, Is.InRange(1, damage - 1));
+            var field = RestoreChain(chain, neighbors[0], neighbors[1], center, neighbors[3]);
+            var build = Read(Hero, "Build");
+            int Hearts() => (int)Read(Hero, "XP") + (int)Read(build, "Ward");
+            int before = Hearts();
+            Tap(Cell(Hero));
+            Tap(chain);
+            StringAssert.EndsWith(damage.ToString(), TalentLabel(chain.transform, "Loot label/Bonus"));
+            yield return Snapshot("chain-floor102");
+            yield return AwaitBoss(Call(field, "CutAsync"));
+
+            Assert.AreEqual(health - damage, Read(warriors[0], "XP"));
+            Assert.IsFalse(Enemies.Contains(warriors[1]));
+            Assert.AreEqual(0, Read(ally, "Guard"));
+            Assert.AreEqual(allyHealth - damage + guard, Read(ally, "XP"));
+            Assert.AreEqual(before - damage + 1, Hearts(), "The hero is hit before the endless kill restores one heart");
+            Assert.AreEqual(ShopSetting("gold.lamp") * ShopSetting("gold.runPercent") / 100,
+                Read(Read(ExpeditionState(), "Income"), "Lamp"));
+            Assert.IsNull(Read(field, "LampTarget"));
+        }
+
         private IEnumerator StrikeChain(bool ranged, bool archer)
         {
             yield return LoadDamageHero(archer
@@ -380,13 +438,7 @@ namespace Viking.Tests
             victim.GetType().GetField("_xp", Members).SetValue(victim, 10);
             var chain = RouteCell(3, distance);
             var danger = Cell(victim);
-            var type = GameType("FieldSnapshot");
-            var saved = Activator.CreateInstance(type);
-            type.GetField("Chain").SetValue(saved, Read(chain, "Number"));
-            type.GetField("Danger").SetValue(saved, new[] { (int)Read(danger, "Number") });
-            type.GetField("HornResponses").SetValue(saved, 2);
-            FieldCall("RestoreFloor", Map, JsonUtility.FromJson(JsonUtility.ToJson(saved), type));
-            var field = Read(Map, "Events");
+            var field = RestoreChain(chain, danger);
             Assert.AreEqual(Color.red, Read(danger, "ColorNow"));
             Tap(Cell(Hero));
             Tap(chain);

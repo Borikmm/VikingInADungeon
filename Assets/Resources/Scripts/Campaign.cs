@@ -239,8 +239,9 @@ public static class Campaign
     public static int CurrentFloor { get; internal set; } = 1;
     public static bool IsBoss(int floor) => floor is 20 or 50 or Last;
     public static int Target(int floor) => floor <= 20 ? 20 : floor <= 50 ? 50 : Last;
-    public static int BonusHealth => CurrentFloor > Last ? Endless.HealthBonus(CurrentFloor) : CurrentFloor <= 20 ? 0 :
-        DataBook.Int("wave." + CurrentFloor + ".hp", 1 + (CurrentFloor - 21) / 10);
+    public static int BonusHealth => HealthBonusAt(CurrentFloor);
+    internal static int HealthBonusAt(int floor) => floor > Last ? Endless.HealthBonus(floor) : floor <= 20 ? 0 :
+        DataBook.Int("wave." + floor + ".hp", 1 + (floor - 21) / 10);
     public static int BonusDamage => CurrentFloor > Last ? Endless.DamageBonus(CurrentFloor) : CurrentFloor <= 20 ? 0 :
         DataBook.Int("wave." + CurrentFloor + ".damage", CurrentFloor < 45 ? 0 : CurrentFloor < 75 ? 1 : 2);
 

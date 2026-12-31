@@ -110,6 +110,7 @@ const ExpeditionData = {
     "ach.FieldBarrel.priority": 1,
     "ach.FieldBarrel.floor": 7,
     "ach.FieldBarrel.target": 1,
+    "field.lampHpPercent": 67,
     "rescue.archerRange": 3,
     "rescue.archerArrows": 3,
     "reward.heal": 2,

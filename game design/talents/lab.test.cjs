@@ -10,7 +10,7 @@ const scripts=['catalog','equipment','design','waves','floors','boss-preview','s
 const source=scripts.map(n=>read(n+'.js')).join('\n');
 const {BattleBoard:B,Stats,Rewards,Floors,BossPreview,buildState,allTalents,classes,ExpeditionData,waveData} =
   vm.runInNewContext(source+'\n;({BattleBoard,Stats,Rewards,Floors,BossPreview,buildState,allTalents,classes,ExpeditionData,waveData})',
-    {esc:String,roman:['I','II','III']});
+    {esc:String,roman:['I','II','III'],build:{}});
 
 test('Порядок загрузки, веса и редкости всех рангов из игры',()=>{
   const included=[...read('index.html').matchAll(/<script defer src="(.+?)\.js"/g)].map(m=>m[1]);
@@ -48,6 +48,18 @@ test('Отображение волн, расстановка без объек�
   assert.ok(B.targets({...pos,type:'mage'},{x:5,y:2}));
   assert.ok(!B.targets({...pos,type:'mage'},{x:6,y:4}));
   assert.ok(B.targets({...pos,type:'warrior',boneRange:3},{x:5,y:2}));
+});
+
+test('На 102-м этаже цепь показывает силу люстры до защиты и выделяет всю зону падения',()=>{
+  for(const key of ['field.lampDamage','field.lampHpPercent']){
+    assert.equal(ExpeditionData.values[key],waveData.tuning[key]);
+  }
+  const field=Floors.generate(102,7), chain=field.objects.find(o=>o.type==='chain');
+  const model=B.analyze(field), stats=Stats.compute({floor:102}), selected=B.key(chain);
+  const html=B.draw(model,0,stats,{selected});
+  assert.match(B.summary(model,stats,selected),/Урон до защиты · 7\./);
+  assert.match(html,/aria-label="Цепь люстры · урон до защиты 7 /);
+  assert.equal((html.match(/\bblast\b/g)||[]).length,chain.area.length);
 });
 
 test('Особые испытания используют реальный этаж, не меняют волну и оставляют путь для отступления',()=>{

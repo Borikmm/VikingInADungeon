@@ -280,7 +280,7 @@ const BattleBoard=(()=>{
     }else if(p?.type==='glacier')text='Преграждает путь. Отойдите в сторону после предупреждения о таране.';
     else if(preview)text=(c.free?'Можно шагнуть. ':'')+(c.warning?outcome(stats,c.warning,c):'Клетка безопасна.');
     else if(p?.type==='hero')text=info;
-    else if(p?.type==='chain')text='Красным отмечена область падения. Клеток в зоне · '+p.area.length+' · урон '+p.damage+'.';
+    else if(p?.type==='chain')text='Урон до защиты · '+p.damage+'. Красным отмечена область падения. Клеток в зоне · '+p.area.length+'.';
     else if(p?.type==='barrel')text='После удара катится до '+p.range+' кл. Перекрывает проход.';
     else if(p?.type==='ice')text='После ухода героя лёд расколется в конце хода. Урон · '+p.damage+'.';
     else if(p?.paired)text=collect(model,stats,p)?'При подборе вторая руна погаснет. При отказе останутся обе.':'Запас полон. Обе руны останутся на поле.';
@@ -327,6 +327,7 @@ const BattleBoard=(()=>{
         '↑'.repeat(p.turn.arrows)+'<span>'+'↑'.repeat(p.turn.limit-p.turn.arrows)+'</span>';
       const marked=stats.deep?.HuntSeal?.left && model.marked && at(model.marked,c);
       const name=description(c)+(hp?' · здоровье '+hp+' · урон '+damage:'')+
+        (t==='chain'?' · урон до защиты '+p.damage:'')+
         (marked?' · Печать охоты':'')+(c.carrier?' · '+field.trial.name:'');
       const marker=c.rain?6:c.carrier?(field.trial.kind==='Hunt'?7:5):c.protected?5:null;
       const left=(51+75*c.x)/8.52,top=(72+86.6*(7.5-c.y-(c.x%2)*.5))/7.73;

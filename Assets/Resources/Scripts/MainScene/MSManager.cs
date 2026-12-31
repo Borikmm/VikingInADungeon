@@ -424,7 +424,7 @@ public class MSManager : MonoBehaviour, IEventReceiver<GameOver>, IEventReceiver
                 _player.RedrawMayBeMove();
             }
         }
-#if UNITY_EDITOR || VIKING_PLAYTEST
+#if UNITY_EDITOR
         if (DeveloperMode.Enabled)
         {
             DeveloperMode.TryWin(map, _player);
