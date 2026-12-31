@@ -37,7 +37,7 @@ def verify(archive):
                 content = gzip.decompress(content)
             for marker in ("VIKING_COPY_EDITOR", "LocalCopyEditor", "DeveloperPanel",
                            "DeveloperMode", "TestProfile", "TestVideo", "vikingFixture",
-                           "GoToTavern", "Тестовый профиль", "PerformanceTestRunInfo",
+                           "GoToTavern", "TavernManager", "Тестовый профиль", "PerformanceTestRunInfo",
                            "PerformanceTestRunSettings", "Проверка покупки без оплаты"):
                 require(marker.encode() not in content and marker.encode("utf-16le") not in content,
                         f"Unexpected {marker} in {name}")

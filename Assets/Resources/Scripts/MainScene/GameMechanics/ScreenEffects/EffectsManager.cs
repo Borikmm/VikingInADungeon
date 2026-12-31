@@ -52,7 +52,8 @@ public class EffectsManager : MonoBehaviour
         _effectObject.SetActive(true);
 
         _objectForRotation.sprite = _effectsDict[name].Sprite;
-        _particles.startColor = _effectsDict[name].Color;
+        var main = _particles.main;
+        main.startColor = _effectsDict[name].Color;
 
         Sequence sequence = DOTween.Sequence();
 

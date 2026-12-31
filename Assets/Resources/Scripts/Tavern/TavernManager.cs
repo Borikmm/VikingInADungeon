@@ -1,10 +1,10 @@
-﻿
+﻿#if UNITY_EDITOR
 using DG.Tweening;
 
 
 public class TavernManager : MSManager
 {
-    protected async override void Start()
+    protected override void Start()
     {
         InitManagers();
         GenerateMap();
@@ -15,11 +15,6 @@ public class TavernManager : MSManager
         loop.InitPlayer(_player);
     }
 
-    protected override void Register()
-    {
-        base.Register();
-    }
-
     private void Finish()
     {
         DOTween.KillAll(); // Остановка всех анимаций
@@ -28,4 +23,4 @@ public class TavernManager : MSManager
         BootStrap.LoadScene(1);
     }
 }
-
+#endif
