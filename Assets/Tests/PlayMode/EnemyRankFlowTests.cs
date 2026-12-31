@@ -131,6 +131,39 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator RankThreeShotsOnFloorsTwelveAndSixteenUseReleaseDamage()
+        {
+            yield return LoadAtHall(12);
+            var passage = Read(ExpeditionState(), "Passage");
+            passage.GetType().GetField("Path").SetValue(passage, Enum.Parse(GameType("HeroPath"), "Thrower"));
+            Click("Canvas/Buttons/Start");
+            yield return Loaded("SampleScene");
+            yield return Ready();
+            Call(Hero, "PlusMaxXP", 8); // Survive all three shots, including a consecutive arrow and fireball.
+            for (int floor = 12; floor <= 16; floor++)
+            {
+                if (floor > 12) yield return DescendWithoutCards();
+                if (floor != 12 && floor != 16) continue;
+                Assert.AreEqual(floor, Read(Find("MSManager"), "Floor"));
+                foreach (string type in floor == 12 ? new[] { "archer" } : new[] { "archer", "mag" })
+                {
+                    var enemy = Enemies.Cast<Component>().First(e =>
+                        Read(e, "Type").ToString() == type && (int)Read(e, "Rank") == 3);
+                    var destination = LandscapeCells().First(c => (bool)Read(c, "CanEnemyEnter") &&
+                        HexDistance(c, Cell(Hero)) == 2 && (bool)Call(enemy, "CanShootPlayer", c, Cell(Hero)));
+                    Call(Map, "MoveToCell", Cell(enemy), destination, enemy.gameObject);
+                    yield return null;
+                    Assert.AreEqual(3, Read(enemy, "Damage"));
+                    int Remaining() => (int)Read(Hero, "XP") + (int)Read(Read(Hero, "Build"), "Ward");
+                    int before = Remaining();
+                    yield return AwaitBoss(Call(enemy, "Action"));
+                    Assert.AreEqual(3, before - Remaining(), $"{type} III, floor {floor}");
+                }
+                yield return Snapshot("volley-" + floor);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator ArcherFiresBeforeMovingAndAssassinCannotChargeAndHitTogether()
         {
             SceneManager.LoadScene("Menu");

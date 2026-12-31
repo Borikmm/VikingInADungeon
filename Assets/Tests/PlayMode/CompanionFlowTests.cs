@@ -233,6 +233,9 @@ namespace Viking.Tests
             Assert.IsFalse(CanPress("CallAlly"));
             Assert.AreEqual(3, TeamValue("ReadyFloor"));
             yield return Snapshot("party-summon");
+            yield return AwaitBoss(Call(ally, "TakeHitAsync", 2));
+            yield return null;
+            Assert.IsFalse(CanPress("CallAlly"));
             yield return ClearWave();
             yield return DescendWithoutCards();
             yield return Until(() => CanPress("CallAlly"), "Roger can join again");
@@ -283,6 +286,10 @@ namespace Viking.Tests
                 }
                 CannotBuy(10000, 50, 5);
             }
+            var copy = Activator.CreateInstance(GameType("GameInfoManager"));
+            Call(copy, "Init");
+            var saved = Read(Read(copy, "Pack"), "Journey");
+            CollectionAssert.AreEqual(new[] { 5, 5, 5 }, ((int[])Read(saved, "Levels")).Take(3));
             Assert.AreEqual(13605, totalGold);
             Assert.AreEqual(42, totalGems);
         }
@@ -301,13 +308,45 @@ namespace Viking.Tests
         }
 
         [UnityTest]
+        public IEnumerator PartyRogerKeepsRankAcrossResumeAndSkippingHisCardDoesNotTrainHim()
+        {
+            yield return SummonThirdLevel(2);
+            var controller = GameType("Allies");
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var saved = controller.GetMethod("Capture", flags).Invoke(null, new object[] { Map });
+            Call(Find("AllyUnit"), "Retire");
+            yield return null;
+            controller.GetMethod("Resume", flags).Invoke(null, new object[] { Map, saved });
+            yield return null;
+            var roger = Find("AllyUnit");
+            Assert.AreEqual("III", TalentLabel(roger.transform, "RogerRank/Level"));
+            Assert.AreEqual("3", TalentLabel(roger.transform, "AllyHealth/Health"));
+            Assert.AreEqual("3", TalentLabel(roger.transform, "AllyAttack/Damage"));
+            var state = ExpeditionState();
+            Call(Hero, "ChoosePath", Enum.Parse(GameType("HeroPath"), "Guardian"));
+            yield return OpenRewardChoice();
+            var panel = (Component)Read(Find("MSManager"), "rewardsManager");
+            Call(panel, "SetRewards", 26);
+            var cards = RewardButtons();
+            Assert.AreEqual("roger", Read(RewardOf(cards[3]), "Id"));
+            cards[0].onClick.Invoke();
+            yield return Ready();
+            Assert.AreEqual(0, Read(state, "RogerUpgrades"));
+            Assert.AreEqual(0, Read(state, "Roger"));
+            Assert.AreEqual(0, Read(state, "RogerPower"));
+        }
+
+        [UnityTest]
         public IEnumerator PartyBjornLosesArmourBeforeHealthAndInspectionKeepsTheModeUntilSwap()
         {
             yield return SummonThirdLevel(0);
             var ally = Find("AllyUnit");
             Assert.AreEqual(15, Read(ally, "XP"));
             Assert.AreEqual(2, Read(ally, "Guard"));
-            yield return AwaitBoss(Call(ally, "TakeHitAsync", 3));
+            yield return AwaitBoss(Call(ally, "TakeHitAsync", 1));
+            Assert.AreEqual("15", TalentLabel(ally.transform, "AllyHealth/Health"));
+            Assert.AreEqual("1", TalentLabel(ally.transform, "AllyArmour/Armour"));
+            yield return AwaitBoss(Call(ally, "TakeHitAsync", 2));
             Assert.AreEqual("14", TalentLabel(ally.transform, "AllyHealth/Health"));
             Assert.AreEqual("8", TalentLabel(ally.transform, "AllyAttack/Damage"));
             Assert.AreEqual("0", TalentLabel(ally.transform, "AllyArmour/Armour"));
@@ -400,15 +439,15 @@ namespace Viking.Tests
             string Weapon() => ally.transform.Find("AllyAttack/Weapon").GetComponent<SpriteRenderer>().sprite.name;
             Assert.AreEqual(3, Read(ally, "Arrows"));
             yield return Attack(4, 0, 3);
-            yield return Attack(1, 4, 3);
+            yield return Attack(3, 7, 2);
+            yield return Attack(1, 4, 2);
             Assert.AreEqual("combat_knife", Weapon());
             Assert.AreEqual("4", TalentLabel(ally.transform, "AllyAttack/Damage"));
-            yield return Attack(2, 7, 2);
-            yield return Attack(3, 7, 1);
+            yield return Attack(2, 7, 1);
             yield return Reload(false, 1);
             Assert.AreEqual("combat_bow", Weapon());
             Assert.AreEqual("7", TalentLabel(ally.transform, "AllyAttack/Damage"));
-            yield return Attack(2, 7, 0);
+            yield return Attack(3, 7, 0);
             yield return Reload(false, 0);
             Assert.AreEqual("combat_knife", Weapon());
             Assert.AreEqual("4", TalentLabel(ally.transform, "AllyAttack/Damage"));
@@ -420,6 +459,12 @@ namespace Viking.Tests
             yield return Attack(2, 0, 0);
             yield return Attack(1, 4, 0);
             yield return Reload(true, 3);
+            yield return AwaitBoss(Call(ally, "TakeHitAsync", 100));
+            yield return null;
+            StartPartyFloor(29);
+            yield return Until(() => CanPress("CallAlly"), "next archer summon");
+            Click("CallAlly");
+            Assert.AreEqual(3, Read(Find("AllyUnit"), "Arrows"));
         }
 
         [UnityTest]
