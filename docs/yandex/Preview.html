@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Викинг в подземелье · Макет карточки Яндекс Игр</title>
+  <link rel="icon" href="Icon.png">
+  <style>
+    :root { color-scheme: dark; --gold: #ffc669; --light: #fff3da; --muted: #a7bdb7; --line: #ffffff24; }
+    * { box-sizing: border-box }
+    body { margin: 0; background: radial-gradient(ellipse at 74% 0, #133632, transparent 56%), #091415;
+      color: var(--light); font: 16px/1.55 "Segoe UI", Arial, sans-serif }
+    main { width: min(1200px, 91%); margin: auto }
+    header, footer, .caption, .byline, .actions, .strip, .controls { display: flex; align-items: center; gap: 14px }
+    header, footer, .caption { justify-content: space-between }
+    header, footer { font-size: 14px; color: var(--muted); padding: 18px 0 }
+    header, .hero, .strip { border-bottom: 1px solid var(--line) }
+    footer { border-top: 1px solid var(--line) }
+    a { color: inherit; text-decoration: none }
+    img { display: block; max-width: 100% }
+    button, .cta { border: 0; cursor: pointer; color: inherit; font: inherit; background: none; padding: 0 }
+    a:hover, button:hover, strong { color: var(--gold) }
+    :focus-visible { outline: 3px solid #78e1dd; outline-offset: 3px }
+    .mark { color: var(--gold); margin-right: 10px }
+    .hero, .body { display: grid; align-items: center; gap: clamp(24px, 4vw, 60px); padding: 38px 0 42px }
+    .hero { grid-template-columns: 4fr 6fr }
+    .byline { color: var(--muted); font-size: 15px }
+    .byline img { width: 70px; border-radius: 20px; box-shadow: 0 0 0 1px #ffcf7838 }
+    .age { border: 1px solid #ffc66988; border-radius: 6px; font-size: 12px; color: var(--gold); padding: 1px 5px; margin-left: 6px }
+    .genres { font-size: 13px; letter-spacing: .12em; font-weight: 650; color: #85d2bd; text-transform: uppercase; margin-top: 4px }
+    h1 { margin: 23px 0 18px; font: bold clamp(38px, 4.95vw, 65px)/1.05 Georgia, serif; letter-spacing: -.045em }
+    h1 span { color: var(--gold); display: block; white-space: nowrap }
+    .tagline { color: #d7e3dd; margin: 0; font-size: clamp(17px, 1.52vw, 22px); text-wrap: balance }
+    .tagline span { display: block }
+    .actions { margin-top: 26px; gap: 24px }
+    .cta { display: inline-block; font-weight: 700; padding: 12px 24px; color: #241609; background: var(--gold); border-radius: 10px }
+    .cta:hover { color: #180e01; background: #ffda95 }
+    .cover img, #screen { width: 100%; border-radius: 16px; box-shadow: 0 15px 40px #0004, 0 0 0 1px #f6d9a333 }
+    .body { grid-template-columns: 1.36fr 1fr; align-items: start; padding-top: 40px }
+    .body > * { min-width: 0; scroll-margin-top: 18px }
+    #screen { aspect-ratio: 16/9; object-fit: contain; border-radius: 10px }
+    .caption { margin-top: 14px; min-height: 40px; font-size: 17px }
+    .count { color: var(--gold); font-variant-numeric: tabular-nums; margin-right: 12px; font-size: 14px }
+    .controls { gap: 7px }
+    .controls button { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; font-size: 20px }
+    .controls button:hover { border-color: var(--gold) }
+    .thumbs { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; margin-top: 17px }
+    .thumbs img { width: 100%; border-radius: 5px; aspect-ratio: 16/9 }
+    .thumbs a { border-radius: 5px; opacity: .63 }
+    .thumbs a[aria-current], .thumbs a:hover, .thumbs a:focus-visible { opacity: 1 }
+    .thumbs a[aria-current] { outline: 2px solid var(--gold); outline-offset: 2px }
+    .strip { gap: clamp(16px,2.2vw,34px); font-weight: 600; color: var(--muted) }
+    .strip button { border-bottom: 2px solid transparent; padding: 0 0 13px; font-size: 17px }
+    .strip [aria-pressed=true] { border-color: var(--gold); color: var(--gold) }
+    article p { color: #d5e0dc; margin: 16px 0; line-height: 1.56 }
+    #search p { margin: 6px 0 18px }
+    #search strong { display: block; margin-top: 17px }
+    @media(max-width: 970px) {
+      .body { grid-template-columns: 1fr; gap: 32px }
+      .hero { gap: 20px; padding: 28px 0; grid-template-columns: 43fr 57fr }
+      .byline img { width: 54px; border-radius: 14px }
+      .genres { letter-spacing: .055em; font-size: 12px }
+      .actions { margin-top: 16px }
+      .cta { padding: 10px 16px }
+      h1 { margin: 14px 0 }
+    }
+    @media(max-width: 740px) {
+      .hero { grid-template-columns: 1fr; padding: 20px 0 26px }
+      .cover { grid-row: 1 }
+      h1 { font-size: clamp(32px, 11vw, 54px) }
+      header, footer { font-size: 12px; padding: 14px 0; flex-wrap: wrap; gap: 6px }
+      .body { padding-top: 26px }
+      .thumbs { gap: 8px; grid-template-columns: repeat(3, 1fr) }
+      .caption { font-size: 15px; gap: 6px }
+      .count { font-size: 12px; margin-right: 6px }
+      .strip button { font-size: 16px }
+    }
+  </style>
+</head>
+<body>
+  <!-- Локальный макет. При правке сверять текст и порядок кадров с Catalog.md. -->
+  <main>
+    <header>
+      <span><span class="mark" aria-hidden="true">◆</span>Яндекс Игры &nbsp; / &nbsp; Макет карточки</span>
+      <a href="Catalog.md">Материалы ↗</a>
+    </header>
+    <section class="hero" aria-label="Карточка игры">
+      <div>
+        <div class="byline">
+          <a href="Icon.png"><img src="Icon.png" alt="Иконка с портретом Викинга"></a>
+          <div>Borikmm <span class="age">12+</span><div class="genres">Стратегии · Ролевые</div></div>
+        </div>
+        <h1>Викинг <span>в подземелье</span></h1>
+        <p class="tagline">Сотня этажей, три босса и один топор. <span>Рискнёшь его бросить?</span></p>
+        <div class="actions"><a class="cta" href="#gallery">Кадры игры ↓</a><a href="#details">Об игре</a></div>
+      </div>
+      <a class="cover" href="Cover.png"><img src="Cover.png" alt="Викинг и его противник скрестили топоры"></a>
+    </section>
+    <div class="body">
+      <section id="gallery" aria-label="Кадры игры">
+        <a id="original" href="YG-37/01-fire.png"><img id="screen" src="YG-37/01-fire.png" alt="Три огненных луча пересекают арену на сотом этаже"></a>
+        <div class="caption">
+          <div aria-live="polite"><span class="count">01 / 06</span><span id="scene">Владыка пламени</span></div>
+          <div class="controls">
+            <button type="button" aria-label="Предыдущий кадр">←</button>
+            <button type="button" aria-label="Следующий кадр">→</button>
+          </div>
+        </div>
+        <nav class="thumbs" aria-label="Выбрать кадр">
+          <a href="YG-37/01-fire.png" data-title="Владыка пламени" aria-current="true"><img src="YG-37/01-fire.png" alt="Три огненных луча пересекают арену на сотом этаже"></a>
+          <a href="YG-37/02-floor17.png" data-title="Бой на краю пропасти"><img src="YG-37/02-floor17.png" alt="Метатель выбирает следующую клетку на семнадцатом этаже"></a>
+          <a href="YG-37/03-paths.png" data-title="Выбор пути"><img src="YG-37/03-paths.png" alt="Берсерк, Страж и Метатель на экране выбора пути"></a>
+          <a href="YG-37/04-ice.png" data-title="Ледяной ярл"><img src="YG-37/04-ice.png" alt="Траектория тарана ярла на ледяной арене"></a>
+          <a href="YG-37/05-rescue.png" data-title="Спасение Лучника"><img src="YG-37/05-rescue.png" alt="Цепной пёс готовится к рывку рядом с пленником"></a>
+          <a href="YG-37/06-hub.png" data-title="Между вылазками"><img src="YG-37/06-hub.png" alt="Кузница, лавки и храм в хабе"></a>
+        </nav>
+      </section>
+      <section id="details" aria-label="Тексты карточки">
+        <div class="strip">
+          <button type="button" aria-controls="about" aria-pressed="true">Об игре</button>
+          <button type="button" aria-controls="play" aria-pressed="false">Как играть</button>
+          <button type="button" aria-controls="search" aria-pressed="false">Для поиска</button>
+        </div>
+        <article id="about">
+          <p>Скелет-лучник в двух клетках от тебя. Можно метнуть в него топор, но за оружием придётся идти мимо громилы. А что, если сначала столкнуть громилу в пропасть? С талантом «Толкнуть» на это даже не уйдёт ход.</p>
+          <p>После четвёртого этажа выбери свой путь. Берсерк одним взмахом рубит двух врагов. Страж прикрывается щитом и контратакует, когда его ранят. А Метатель умеет возвращать топор прямо в руку.</p>
+          <p>Спаси Лучника от цепного пса и возьми его в следующую вылазку. Пока ты держишь узкий проход, он прикроет тебя издалека.</p>
+          <p>На 20-м этаже тебя ждёт Страж подземелья. На 50-м заставь Ледяного ярла врезаться в глыбу льда, чтобы разбить его броню. На сотом найди безопасную клетку между огненными лучами Владыки пламени. Победишь — откроется бесконечный спуск. Как глубоко ты зайдёшь?</p>
+        </article>
+        <article id="play" hidden>
+          <p>Твоя цель — победить Владыку пламени на сотом этаже. Бой пошаговый, так что можешь спокойно обдумать ход. Нажми на врага до выбора оружия, чтобы увидеть, куда он бьёт.</p>
+          <p>Для движения нажми «Шаг» и выбери соседнюю зелёную клетку. Для атаки нажми «Удар» и укажи врага рядом. Когда победишь всех на этаже, нажми на лестницу и выбери награду.</p>
+          <p>На четвёртом этаже откроется «Бросок». Выбери цель в пределах двух клеток. Топор останется на клетке цели. Шагни на неё, чтобы подобрать оружие. У Метателя дальность броска — три клетки, а вернуть топор можно кнопкой «Ждать».</p>
+          <p>Накопи 500 золотых монет, чтобы на экране итогов открылся хаб. Там можно строить здания, покупать снаряжение и брать в вылазку одного спасённого спутника. Чтобы призвать его в бою, нажми «Позвать».</p>
+        </article>
+        <article id="search" hidden>
+          <strong>Описание для поисковиков</strong>
+          <p>Пошаговая тактика на шестиугольном поле. Собери таланты для ближнего боя или метания топора и пройди сто этажей подземелья с верным спутником!</p>
+          <strong>Ключевые слова</strong>
+          <p>викинг, подземелье, пошаговая тактика, рпг, рогалик, боссы, топор, прокачка, фэнтези, таланты</p>
+        </article>
+      </section>
+    </div>
+    <footer><span>YG-37 · Кадры из Unity PlayMode</span><a href="Purchases.md">План покупок ↗</a></footer>
+  </main>
+  <script>
+    const frames = Array.from(document.querySelectorAll(".thumbs a"));
+    let current = 0;
+    function showFrame(index) {
+      current = (index + frames.length) % frames.length;
+      const frame = frames[current];
+      frames.forEach(link => link.removeAttribute("aria-current"));
+      frame.setAttribute("aria-current", "true");
+      document.querySelector("#original").href = frame.href;
+      const picture = document.querySelector("#screen");
+      picture.src = frame.href;
+      picture.alt = frame.querySelector("img").alt;
+      const format = n => String(n).padStart(2, "0");
+      document.querySelector(".count").textContent = format(current + 1) + " / " + format(frames.length);
+      document.querySelector("#scene").textContent = frame.dataset.title;
+    }
+    frames.forEach((frame, i) => frame.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showFrame(i);
+    }));
+    document.querySelectorAll(".controls button").forEach((button, i) => {
+      button.onclick = () => showFrame(current + (i ? 1 : -1));
+    });
+    document.querySelector("#gallery").addEventListener("keydown", event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      showFrame(current + (event.key === "ArrowRight" ? 1 : -1));
+      if (event.target.closest(".thumbs")) frames[current].focus();
+    });
+    const buttons = document.querySelectorAll(".strip button");
+    function showArticle(selected) {
+      buttons.forEach(button => {
+        button.setAttribute("aria-pressed", String(selected === button));
+        document.getElementById(button.getAttribute("aria-controls")).hidden = selected !== button;
+      });
+    }
+    buttons.forEach(button => button.onclick = () => showArticle(button));
+    document.querySelector('a[href="#details"]').onclick = () => showArticle(buttons[0]);
+  </script>
+</body>
+</html>
