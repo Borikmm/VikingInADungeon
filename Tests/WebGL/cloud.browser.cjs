@@ -114,9 +114,15 @@ async function run() {
             localStorage.setItem(key, JSON.stringify(state));
         });
         await b.setViewportSize({ width: 720, height: 360 });
-        await b.goto(origin + "/?sdk=1&account=alice");
+        await b.goto(origin + "/?sdk=1&account=alice&sdkLang=en");
         const dialog = b.locator("#save-choice");
         await dialog.waitFor();
+        if (fs.existsSync(path.join(target, "locales.js"))) {
+            assert.equal(await b.locator("#save-title").textContent(), "Choose a save");
+            assert.match(await b.locator("#save-device").textContent(), /On this device/);
+            assert.match(await b.locator("#save-server").textContent(), /In the cloud/);
+            assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
+        }
         await b.screenshot({ path: path.join(logs, "conflict.png") });
         await b.locator("#save-device").hover();
         await b.mouse.down();

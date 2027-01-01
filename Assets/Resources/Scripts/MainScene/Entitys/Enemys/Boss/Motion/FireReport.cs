@@ -122,7 +122,6 @@ internal static class FireReport
             _name.fontSizeMax = lord ? 46 : 39;
             _name.textWrappingMode = lord ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
             _amount = ForgeHud.Label(panel, "", cx, cy, 330, lord ? 60 : 42, lord ? 48 : 36);
-            _amount.enableAutoSizing = false;
         }
 
         internal void Show(int hp, int max)

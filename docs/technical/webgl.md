@@ -2,6 +2,25 @@
 
 [К указателю](README.md)
 
+## Запуск YG-38
+
+[Языки и обновление перевода](localization.md) · [Отчёт YG-38](../history/YG-38.md)
+
+Выполни команды из корня при закрытой Unity.
+
+```powershell
+py -3 -B -X utf8 Localization/sync.py check
+unity build "$PWD" --target WebGL --execute-method YandexBuild.Build --output "$PWD/Builds/Candidate38" --log-file "$PWD/Logs/Candidate38.log" --allow-dirty-build --no-tail --timeout 2700 --format json --non-interactive
+py -3 -B Tests/WebGL/verify_release.py Builds/Candidate38.zip
+node Tests/WebGL/preview.cjs 8190 --localized --test-sdk
+```
+
+[Без SDK на английском](http://127.0.0.1:8190/?lang=en) · [Чистый профиль с английским SDK](http://127.0.0.1:8190/?sdk=1&account=english&sdkLang=en) · [На русском](http://127.0.0.1:8190/?lang=ru)
+
+Открой окно без сохранённого выбора для проверки автоопределения. Во время обучения статус сохранения отображается слева от поля, чтобы не перекрывать реплики. При выходе из TutorScene возвращается обычное расположение. Для браузерной приёмки с имитатором SDK используй `node Tests/WebGL/cloud.browser.cjs Builds/Candidate38 Logs/yg38/cloud`. Ниже остаются команды для прежних сборок.
+
+Для [проверки языка в Edge](../../Tests/WebGL/language.browser.cjs) установленные Playwright и Edge должны быть доступны из Node. Команда `node Tests/WebGL/language.browser.cjs Builds/Candidate38 Logs/yg38/languages` запускает отдельный локальный сервер, проходит начало обучения до топора, проверяет положение уведомления, переключает язык на узком экране, сравнивает выбранный профиль и сохраняет кадры.
+
 ## Облачные сохранения YG-37
 
 [Результаты сборки](../history/YG-37.md) · [Обычный запуск](http://127.0.0.1:8188/) · [Тестовый аккаунт](http://127.0.0.1:8189/?sdk=1&account=alice) · [Условия выпуска](../../game%20design/Release.md#как-принять-работу-с-sdk)
@@ -70,7 +89,7 @@ unity build "$PWD" --target WebGL --execute-method YandexBuild.Build --output "$
 
 [Метод сборки](../../Assets/Editor/YandexBuild.cs) берёт активные сцены из [EditorBuildSettings](../../ProjectSettings/EditorBuildSettings.asset), исключает старую отдельную сцену Tavern, требует Menu первой, временно выбирает шаблон PROJECT:Yandex, Gzip и встроенную распаковку. После сборки возвращает исходные настройки. Старая сцена Tavern также отключена в списке сцен, её [контроллер](../../Assets/Resources/Scripts/Tavern/TavernManager.cs) компилируется только для редактора. Фон хаба с именем Tavern остаётся в игре. При обычной сборке из редактора без этого метода следует явно выбрать тот же шаблон.
 
-В Builds/Yandex находятся игровые файлы. Соседний Builds/Yandex.zip содержит index.html, platform.js и четыре файла из Build, ссылки на которые найдены в index.html. В текущем проекте нет StreamingAssets. При их появлении потребуется дополнить набор архива. Проверяется верхняя граница 100 МБ до упаковки. Сборка не публикует игру. После сборки выполните `py -3 -B Tests/WebGL/verify_release.py`. [Проверка](../../Tests/WebGL/verify_release.py) сверяет содержимое ZIP с каталогом и текущим мостом SDK, разжимает UnityWeb для поиска следов отладки и проверяет наличие релизных компонентов. Дополнительно посмотрите список ресурсов в журнале Unity. Временные файлы Unity Performance Testing не должны попасть в список упакованных ресурсов. [Требования Яндекса к архиву](https://yandex.ru/dev/games/doc/ru/console/add-new-game).
+В Builds/Yandex находятся игровые файлы. Соседний Builds/Yandex.zip содержит index.html, locales.js, cloud.js, platform.js и четыре файла из Build, ссылки на которые найдены в index.html. В текущем проекте нет StreamingAssets. При их появлении потребуется дополнить набор архива. Проверяется верхняя граница 100 МБ до упаковки. Сборка не публикует игру. После сборки выполните `py -3 -B Tests/WebGL/verify_release.py`. [Проверка](../../Tests/WebGL/verify_release.py) сверяет содержимое ZIP с каталогом и текущим мостом SDK, разжимает UnityWeb для поиска следов отладки и проверяет наличие релизных компонентов. Дополнительно посмотрите список ресурсов в журнале Unity. Временные файлы Unity Performance Testing не должны попасть в список упакованных ресурсов. [Требования Яндекса к архиву](https://yandex.ru/dev/games/doc/ru/console/add-new-game).
 
 ## Плотность экрана
 

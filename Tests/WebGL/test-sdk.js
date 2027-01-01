@@ -164,7 +164,7 @@
 
     window.YaGames = {
         init: async () => ({
-            environment: { i18n: { lang: "ru" } },
+            environment: { i18n: { lang: options.get("sdkLang") || "ru" } },
             on(name, callback) { events[name] = callback; },
             features: {
                 LoadingAPI: {

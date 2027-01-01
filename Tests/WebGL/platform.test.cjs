@@ -3,8 +3,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
+const generated = {};
+vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, "../../Assets/WebGLTemplates/Yandex/locales.js"), "utf8"),
+    { window: generated });
+const locales = generated.VikingLocales;
 
-async function loadTemplate(width, height, ratio) {
+async function loadTemplate(width, height, ratio, language = "ru") {
     const html = fs.readFileSync(path.resolve(__dirname, "../../Assets/WebGLTemplates/Yandex/index.html"), "utf8");
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\{\{\{[^}]+\}\}\}/g, "0");
     const fields = {};
@@ -19,7 +23,9 @@ async function loadTemplate(width, height, ratio) {
     fields["unity-canvas"] = { getBoundingClientRect: () => rect };
     const module = {};
     let update, loader, initialRatio;
-    const window = { devicePixelRatio: ratio, VikingPlatform: { ready: Promise.resolve() } };
+    const window = { devicePixelRatio: ratio, VikingPlatform: {
+        ready: Promise.resolve(), text: key => locales[language][key]
+    } };
     const document = {
         getElementById: id => fields[id],
         addEventListener() {},
@@ -55,6 +61,9 @@ test("the WebGL loading gauge follows Unity progress and reports startup failure
     loader.onerror();
     assert.ok(fields.loading.classList.has("failed"));
     assert.match(fields.caption.textContent, /Не удалось загрузить игру/);
+    const english = await loadTemplate(1280, 720, 1, "en");
+    english.loader.onerror();
+    assert.equal(english.fields.caption.textContent, locales.en["web.loadError"]);
 });
 
 test("high-density canvases gain detail up to Full HD without reducing large displays", async () => {
@@ -80,11 +89,25 @@ test("the render budget tracks the fitted canvas and repeated DPI changes withou
     assert.equal(run.module.devicePixelRatio, 3);
 });
 
-function start(hostname = "game.example", search = "") {
+function storage() {
+    const data = new Map();
+    return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value),
+        removeItem: key => data.delete(key) };
+}
+
+function start(hostname = "game.example", search = "", {
+    portal = "en", localStorage = storage(), sessionStorage = storage(), extraLocales = {}
+} = {}) {
     const listeners = {};
     const calls = [];
-    const canvas = { style: {} };
-    const loading = { hidden: false };
+    const fields = {};
+    function element(id) {
+        return fields[id] ??= { style: {}, hidden: false, classList: { contains() { return false; } },
+            toggleAttribute(key, enabled) { if (enabled) this[key] = ""; else delete this[key]; },
+            setAttribute(key, value) { this[key] = value; } };
+    }
+    const canvas = element("unity-canvas");
+    const loading = element("loading");
     const library = {};
     const on = (name, fn) => { listeners[name] = fn; };
     let sdkAsset;
@@ -92,8 +115,11 @@ function start(hostname = "game.example", search = "") {
     let ready = 0;
     let languagesRead = 0;
     const sdk = {
-        getPlayer: async () => ({ getUniqueID: () => "alice", isAuthorized: () => !sdk.guest, getData: async () => ({}) }),
-        environment: { i18n: { get lang() { languagesRead++; return "en"; } } },
+        getPlayer: async () => {
+            sdk.languageAtCloudOpen = document.documentElement.lang;
+            return { getUniqueID: () => "alice", isAuthorized: () => !sdk.guest, getData: async () => ({}) };
+        },
+        environment: { i18n: { get lang() { languagesRead++; return portal; } } },
         features: { LoadingAPI: { ready() { ready++; } } },
         adv: { showRewardedVideo({ callbacks }) { ad = callbacks; } },
         on
@@ -102,23 +128,34 @@ function start(hostname = "game.example", search = "") {
     const document = {
         hidden: false,
         documentElement: {},
-        getElementById: name => name === "loading" ? loading : name === "unity-canvas" ? canvas : {},
+        getElementById: element,
         head: { appendChild(script) { sdkAsset = script; } },
         createElement: () => ({}),
         addEventListener: on
     };
+    const location = new URL("https://" + hostname + "/" + search);
+    location.reload = () => { sdk.reloaded = true; };
     const window = {
+        localStorage, sessionStorage,
+        VikingLocales: { ...locales, ...extraLocales },
+        history: { replaceState(state, title, url) { location.href = url.href; } },
         YaGames: { init: async () => sdk },
         addEventListener: on
     };
     const context = vm.createContext({
-        document, window, location: { hostname, search, reload() { sdk.reloaded = true; } },
-        URLSearchParams, console, TextEncoder, crypto, queueMicrotask, clearTimeout,
+        document, window, location,
+        URL, URLSearchParams, console, TextEncoder, crypto, queueMicrotask, clearTimeout,
         setTimeout: (callback, ms) => ms >= 1800 ? setTimeout(callback, ms).unref() : setTimeout(callback, ms),
         mergeInto: Object.assign,
         LibraryManager: { library },
         FS: { syncfs: (populate, done) => { assert.equal(populate, false); done(sdk.diskError); } },
         UTF8ToString: value => value,
+        lengthBytesUTF8: Buffer.byteLength, _malloc: size => Buffer.alloc(size, 255),
+        stringToUTF8(value, bytes, size) {
+            assert.equal(size, Buffer.byteLength(value) + 1);
+            bytes.write(value);
+            bytes[size - 1] = 0;
+        },
         SendMessage(object, method, result) {
             assert.equal(object, "BootStrap");
             calls.push([method, result]);
@@ -132,21 +169,92 @@ function start(hostname = "game.example", search = "") {
         sdkAsset.onload = () => { load(); return window.VikingPlatform.ready; };
     }
     return {
-        canvas, loading, document, listeners, calls, sdk, sdkAsset, library, cloud: window.VikingCloud,
+        canvas, loading, document, listeners, calls, sdk, sdkAsset, library, cloud: window.VikingCloud, location,
+        language() { return library.VikingLanguage().toString("utf8").replace(/\0$/, ""); },
         get ready() { return ready; },
         get ad() { return ad; },
         get languagesRead() { return languagesRead; }
     };
 }
 
+test("the cloud status moves out of the tutorial dialogue only during the lesson", () => {
+    const run = start("127.0.0.1");
+    const status = run.document.getElementById("save-state");
+    run.library.VikingTutorial(1);
+    assert.ok("data-tutorial" in status);
+    run.library.VikingTutorial(0);
+    assert.ok(!("data-tutorial" in status));
+});
+
 test("local launch never requests the SDK and keeps advertising hidden", () => {
     const run = start("127.0.0.1");
     assert.equal(run.sdkAsset, undefined);
+    assert.equal(run.language(), "ru");
+    assert.equal(run.document.title, locales.ru["web.title"]);
     assert.equal(run.library.VikingBind("BootStrap"), 0);
     run.library.VikingMenuReady();
     assert.equal(run.loading.hidden, true);
     assert.equal(run.library.VikingCanOfferHeal(), 0);
     assert.equal(run.ready, 0);
+});
+
+test("the portal sets the locale before cloud selection and Unity, including language variants and fallback", async () => {
+    const extraLocales = { "pt-BR": { ...locales.en, "web.title": "Teste", "web.loading": "Carregando" } };
+    for (const [portal, expected] of [["ru-RU", "ru"], ["en-US", "en"], ["xx", "en"], ["pt_BR", "pt-BR"]]) {
+        const run = start("game.example", "?lang=ru", { portal, extraLocales });
+        await run.sdkAsset.onload();
+        const labels = { ...locales, ...extraLocales }[expected];
+        assert.equal(run.languagesRead, 1);
+        assert.equal(run.sdk.languageAtCloudOpen, expected);
+        assert.equal(run.language(), expected);
+        assert.equal(run.document.title, labels["web.title"]);
+        assert.equal(run.canvas["aria-label"], labels["web.title"]);
+        assert.equal(run.loading["aria-label"], labels["web.loading"]);
+        assert.equal(run.document.getElementById("caption").textContent, labels["web.loading"]);
+        assert.equal(run.document.getElementById("save-title").textContent, labels["web.saveTitle"]);
+    }
+});
+
+test("switching from a local preview saves only the language, drops the override and reloads with the same account", async () => {
+    const localStorage = storage();
+    localStorage.setItem("viking.profile.1.guest-import", "unrelated");
+    const run = start("localhost", "?sdk=1&account=alice&lang=en", { localStorage, portal: "ru" });
+    await run.sdkAsset.onload();
+    assert.equal(run.language(), "en");
+    run.library.VikingBind("BootStrap");
+    run.library.VikingSwitchLanguage("not-available");
+    run.library.VikingSwitchLanguage("en");
+    assert.equal(run.sdk.reloaded, undefined);
+    run.library.VikingSwitchLanguage("ru");
+    await flush();
+    assert.equal(run.language(), "ru");
+    assert.equal(run.sdk.reloaded, true);
+    assert.equal(run.location.search, "?sdk=1&account=alice");
+    assert.equal(localStorage.getItem("viking.language"), "ru");
+    assert.equal(localStorage.getItem("viking.profile.1.guest-import"), "unrelated");
+    const next = start("localhost", run.location.search, { localStorage, portal: "en" });
+    await next.sdkAsset.onload();
+    assert.equal(next.languagesRead, 1);
+    assert.equal(next.sdk.languageAtCloudOpen, "ru");
+    assert.equal(next.language(), "ru");
+    assert.equal(start("localhost", "?lang=en", { localStorage }).language(), "en");
+    assert.equal(start("localhost", "?lang=ru").language(), "ru");
+});
+
+test("an invalid stored language is ignored and a session can keep a switch if local storage is blocked", async () => {
+    const localStorage = storage(), sessionStorage = storage();
+    localStorage.setItem("viking.language", "removed");
+    localStorage.setItem = () => { throw Error("blocked"); };
+    const run = start("game.example", "", { portal: "en", localStorage, sessionStorage });
+    await run.sdkAsset.onload();
+    assert.equal(run.language(), "en");
+    run.library.VikingSwitchLanguage("ru");
+    await flush();
+    assert.equal(run.sdk.reloaded, true);
+    const next = start("game.example", "", { portal: "en", localStorage, sessionStorage });
+    await next.sdkAsset.onload();
+    assert.equal(next.language(), "ru");
+    assert.equal(next.sdk.languageAtCloudOpen, "ru");
 });
 
 test("Game Ready waits for both menu and SDK in either order and fires once", async () => {
@@ -169,7 +277,7 @@ test("Game Ready waits for both menu and SDK in either order and fires once", as
         run.library.VikingMenuReady();
         assert.equal(run.ready, 1);
         assert.equal(run.languagesRead, 1);
-        assert.equal(run.document.documentElement.lang, "ru");
+        assert.equal(run.document.documentElement.lang, "en");
         assert.equal(run.library.VikingCanOfferHeal(), 1);
     }
 });

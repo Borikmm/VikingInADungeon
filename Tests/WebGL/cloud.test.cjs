@@ -3,7 +3,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
-const script = fs.readFileSync(path.resolve(__dirname, "../../Assets/WebGLTemplates/Yandex/cloud.js"), "utf8");
+const scripts = ["locales.js", "cloud.js", "platform.js"].map(file =>
+    fs.readFileSync(path.resolve(__dirname, "../../Assets/WebGLTemplates/Yandex", file), "utf8"));
 
 const game = (gold, tokens = [], floor = 37) => JSON.stringify({
     newGame: false, "almanac.boss": true, "guide.throw": true,
@@ -39,20 +40,21 @@ function server(start) {
         }
     };
 }
-async function boot(player, { local = {}, guest = {}, device = storage(), session = storage(), selection = "server" } = {}) {
+async function boot(player, { local = {}, guest = {}, device = storage(), session = storage(), selection = "server",
+    language = "ru" } = {}) {
     const controls = {}, events = {}, timers = new Map();
     const on = (name, fn) => { events[name] = fn; };
-    const window = { localStorage: device, sessionStorage: session, addEventListener: on,
-        VikingPlatform: { pauseForReload() { controls.paused = true; } } };
-    const document = { addEventListener: on, getElementById(key) {
-        return controls[key] ??= { style: {}, showModal() {
+    const window = { localStorage: device, sessionStorage: session, addEventListener: on };
+    const document = { documentElement: {}, addEventListener: on, getElementById(key) {
+        return controls[key] ??= { style: {}, setAttribute() {}, classList: { contains() { return false; } }, showModal() {
             controls.requested = true;
             controls["save-" + selection].onclick();
         }, close() {} };
     }};
-    const context = { window, document, TextEncoder, crypto, queueMicrotask,
-        setTimeout(fn, ms) { timers.set(fn, ms); return fn; }, clearTimeout(fn) { timers.delete(fn); } };
-    vm.runInNewContext(script, context);
+    const context = vm.createContext({ window, document, TextEncoder, crypto, queueMicrotask, URLSearchParams,
+        location: { hostname: "localhost", search: "?lang=" + language },
+        setTimeout(fn, ms) { timers.set(fn, ms); return fn; }, clearTimeout(fn) { timers.delete(fn); } });
+    for (const script of scripts) vm.runInContext(script, context);
     const cloud = window.VikingCloud;
     await cloud.open({ getPlayer: async () => player });
     const text = cloud.restore(JSON.stringify({ local, guest }));
@@ -151,7 +153,7 @@ test("a stale tab or account switch blocks both checkout and acknowledgment with
         else player.saved = snapshot(250, ["paid"]);
         assert.equal(await cloud.flush(null, true), false);
         assert.equal(await cloud.flush("paid"), false);
-        assert.equal(controls.paused, true);
+        assert.equal(controls["unity-canvas"].style.pointerEvents, "none");
         assert.equal(player.writes.length, 0);
     }
 });
@@ -175,8 +177,13 @@ test("two divergent turns require selection and a newer cloud purchase cannot be
         run.cloud.changed("gameInfo", game(200));
         player.saved = snapshot(600, paid ? ["paid"] : []);
         assert.equal(await run.cloud.flush(), false);
-        const next = await boot(player, { device, selection: paid ? "server" : "device" });
+        const next = await boot(player, { device, language: paid ? "en" : "ru", selection: paid ? "server" : "device" });
         assert.equal(next.controls.requested, true);
+        assert.match(next.controls["save-device"].textContent, paid ? /On this device\n.+\nFloor 37 · Gold 200 · Gems 12/ :
+            /На устройстве\n.+\nЭтаж 37 · Золото 200 · Самоцветы 12/);
+        assert.match(next.controls["save-server"].textContent, paid ? /In the cloud\n.+\nFloor 37 · Gold 600 · Gems 12/ :
+            /В облаке\n.+\nЭтаж 37 · Золото 600 · Самоцветы 12/);
+        assert.match(next.controls["save-explanation"].textContent, paid ? /new purchase/ : /продолжить/);
         assert.equal(next.controls["save-device"].disabled, paid);
         assert.equal(goldOf(next.selected), paid ? 600 : 200);
         assert.ok(await next.cloud.flush());

@@ -193,7 +193,7 @@ public sealed class GuardianShield : MonoBehaviour, IPlayerInteraction
             BattleSkills.Armor(_owner, Feat.Skin);
             Equip(_actor);
             BootStrap.MusicManager.PlaySound("Pickup");
-            PickupEffect.Label(_owner.ThisMapSell, _disc, DataBook.Text("GuardianShield.01", "Блок +") +
+            PickupEffect.Label(_owner.ThisMapSell, _disc, DataBook.Text("GuardianShield.01", "Блок +") + " " +
                 (_owner.Build.ArmorPoints - before));
             _owner.RefreshStatus();
         }

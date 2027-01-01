@@ -4,7 +4,14 @@
     const canvas = document.getElementById("unity-canvas");
     const loading = document.getElementById("loading");
     const cloud = window.VikingCloud;
-    const supportedLanguages = ["ru"];
+    const local = /^(localhost|127(?:\.\d+){3}|\[::1\]|192\.168\.\d+\.\d+|10(?:\.\d+){3})$/.test(location.hostname);
+    const query = new URLSearchParams(location.search);
+    const locales = window.VikingLocales;
+    const supportedLanguages = Object.keys(locales);
+    const languageKey = "viking.language";
+    const requestedLanguage = local && matchLanguage(query.get("lang"));
+    const preferredLanguage = requestedLanguage || savedLanguage();
+    let language;
     let sdk;
     let send;
     let gameReady = false;
@@ -15,6 +22,69 @@
     let checkingOut = false;
     let switchingProfile = false;
     let paused = document.hidden;
+
+    function matchLanguage(code) {
+        if (typeof code !== "string" || !code) return;
+        const normalize = value => value.toLowerCase().replace(/_/g, "-");
+        const tag = normalize(code);
+        return supportedLanguages.find(item => normalize(item) === tag) ||
+            supportedLanguages.find(item => normalize(item) === tag.split("-")[0]);
+    }
+
+    // Language is a browser preference, never part of a cloud save or wallet.
+    function savedLanguage() {
+        for (const storage of ["sessionStorage", "localStorage"]) {
+            try {
+                const code = matchLanguage(window[storage].getItem(languageKey));
+                if (code) return code;
+            } catch { /* Storage can be blocked in an iframe. */ }
+        }
+    }
+
+    function text(key, ...values) {
+        const pattern = locales[language][key] ?? locales.en[key] ?? locales.ru[key] ?? key;
+        return pattern.replace(/\{(\d+)\}/g, (token, n) => values[n] ?? token);
+    }
+
+    function applyLanguage(code) {
+        language = code;
+        document.documentElement.lang = code;
+        document.title = text("web.title");
+        canvas.setAttribute("aria-label", document.title);
+        loading.setAttribute("aria-label", text("web.loading"));
+        document.getElementById("caption").textContent =
+            text(loading.classList.contains("failed") ? "web.loadError" : "web.loading");
+        document.getElementById("save-title").textContent = text("web.saveTitle");
+    }
+
+    async function switchLanguage(code) {
+        const next = matchLanguage(code);
+        if (!next || next === language || switchingProfile || checkingOut || adPending) return;
+        switchingProfile = true;
+        updatePause();
+        try {
+            // Save Unity's local files before reloading the main menu, including guest progress.
+            if (syncLocal) await cloud.within(syncLocal());
+            try {
+                window.localStorage.setItem(languageKey, next);
+                try { window.sessionStorage.removeItem(languageKey); } catch { /* Optional fallback. */ }
+            } catch {
+                window.sessionStorage.setItem(languageKey, next);
+            }
+            if (requestedLanguage) {
+                // A local preview URL can set the initial language, but must not undo the switch.
+                const url = new URL(location.href);
+                url.searchParams.delete("lang");
+                window.history.replaceState(window.history.state, "", url);
+            }
+            applyLanguage(next);
+            location.reload();
+        } catch (error) {
+            switchingProfile = false;
+            updatePause();
+            console.warn("Could not save the selected language", error);
+        }
+    }
 
     function updatePause() {
         const next = document.hidden || platformPaused || lostFocus || adPending || checkingOut || switchingProfile;
@@ -238,7 +308,7 @@
                         updatePause();
                         try { await cloud.within(syncLocal()); }
                         catch {
-                            cloud.stop("Не удалось сохранить гостевой профиль. Нажми для перезагрузки.");
+                            cloud.stop(text("web.guestError"));
                             return;
                         }
                         location.reload();
@@ -282,6 +352,9 @@
     let syncLocal;
     window.VikingPlatform = {
         ready: null,
+        get language() { return language; },
+        text,
+        switchLanguage,
         pauseForReload() {
             switchingProfile = true;
             updatePause();
@@ -319,8 +392,8 @@
                 document.head.appendChild(script);
             }));
             const api = await cloud.within(window.YaGames.init());
-            const language = api.environment.i18n.lang;
-            document.documentElement.lang = supportedLanguages.includes(language) ? language : "ru";
+            const portalLanguage = api.environment.i18n.lang;
+            applyLanguage(preferredLanguage || matchLanguage(portalLanguage) || "en");
             api.on("game_api_pause", () => { platformPaused = true; updatePause(); });
             api.on("game_api_resume", () => { platformPaused = false; updatePause(); });
             await cloud.open(api);
@@ -333,7 +406,7 @@
         }
     }
 
-    const local = /^(localhost|127(?:\.\d+){3}|\[::1\]|192\.168\.\d+\.\d+|10(?:\.\d+){3})$/.test(location.hostname);
-    window.VikingPlatform.ready = !local || new URLSearchParams(location.search).get("sdk") === "1"
+    applyLanguage(preferredLanguage || "ru");
+    window.VikingPlatform.ready = !local || query.get("sdk") === "1"
         ? initSDK() : Promise.resolve();
 })();

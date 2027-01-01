@@ -4,6 +4,7 @@ using UnityEngine;
 using System.Collections;
 using System.Runtime.InteropServices;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.Scripting;
 #endif
 
@@ -15,6 +16,7 @@ public sealed partial class YandexGameBridge : MonoBehaviour
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] private static extern int VikingBind(string receiver);
     [DllImport("__Internal")] private static extern void VikingMenuReady();
+    [DllImport("__Internal")] private static extern void VikingTutorial(int active);
     [DllImport("__Internal")] private static extern int VikingCanOfferHeal();
     [DllImport("__Internal")] private static extern void VikingOfferHeal();
 
@@ -29,6 +31,17 @@ public sealed partial class YandexGameBridge : MonoBehaviour
     {
         Input.simulateMouseWithTouches = true;
         SetPaused(VikingBind(gameObject.name) != 0);
+        SceneManager.activeSceneChanged += OnActiveSceneChanged;
+    }
+
+    private void OnDestroy()
+    {
+        SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+    }
+
+    private static void OnActiveSceneChanged(Scene previous, Scene next)
+    {
+        VikingTutorial(next.name == "TutorScene" ? 1 : 0);
     }
 
     private IEnumerator Start()

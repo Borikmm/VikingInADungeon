@@ -55,6 +55,19 @@ test("only an opted-in localhost preview accepts same-origin JSON test requests"
     assert.deepEqual(await (await tab(mock)).player.getData(), {});
 });
 
+test("the preview serves the generated languages and can mimic another portal language", async t => {
+    const plain = await preview(t, false);
+    const response = await fetch(plain + "/locales.js");
+    assert.equal(response.status, 200);
+    const window = {};
+    vm.runInNewContext(await response.text(), { window });
+    assert.equal(window.VikingLocales.en["web.loading"], "Loading");
+    assert.equal(window.VikingLocales.ru["web.loading"], "Загрузка");
+    const origin = await preview(t);
+    assert.equal((await tab(origin)).sdk.environment.i18n.lang, "ru");
+    assert.equal((await tab(origin, "&sdkLang=de")).sdk.environment.i18n.lang, "de");
+});
+
 test("cloud data follows the account across tabs and browsers until the preview stops", async t => {
     const origin = await preview(t);
     const a = await tab(origin);

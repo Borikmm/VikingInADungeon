@@ -333,7 +333,7 @@ public static class Feats
         if (feat == Feat.CheatDeath)
         {
             int cd = Temple.Cooldown(rank);
-            duration = cd % 10 == 1 && cd % 100 != 11 ? DataBook.Format("Temple.CooldownOne", $"Перезарядка — {cd} этаж")
+            duration = DataBook.IsSingular(cd) ? DataBook.Format("Temple.CooldownOne", $"Перезарядка — {cd} этаж")
                 : IsFew(cd) ? DataBook.Format("Temple.CooldownFew", $"Перезарядка — {cd} этажа")
                 : DataBook.Format("Temple.Cooldown", $"Перезарядка — {cd} этажей");
         }
@@ -349,11 +349,11 @@ public static class Feats
             DataBook.Text(Id(feat) + ".effect", rule.Effect), GameTextStyle.Derive(pattern, TalentText.Emphasize(text)), duration);
     }
 
-    private static bool IsFew(int number) => number % 10 is >= 2 and <= 4 && number % 100 is not (>= 12 and <= 14);
+    private static bool IsFew(int number) => DataBook.IsFew(number);
 
     private static string WardText(int amount)
     {
-        if (amount % 10 == 1 && amount % 100 != 11)
+        if (DataBook.IsSingular(amount))
         {
             return DataBook.Format("feat.wardOne", $"{amount} синее сердце");
         }
@@ -367,7 +367,8 @@ internal static class TalentText
     // Format only after inserting the values from the workbook. Keep a value and its unit on the same line.
     private static readonly Regex Amount = new(
         @"[+−]?\d+(?:–\d+)?(?:-й ход| (?:ед\. (?:здоровья|урона)|синее сердце|синих сердца|синих сердец|" +
-        @"красных сердец|сердцем|урона|ход|шага?|стрел|клетк[уи]|кл\.|к урону|к броне|к первой атаке))?");
+        @"красных сердец|сердцем|урона|ход|шага?|стрел|клетк[уи]|кл\.|к урону|к броне|к первой атаке|" +
+        @"(?:damage|armor|health|turns?|tiles?|floors?|arrows?|(?:red |blue )?hearts?|kills?)\b))?");
 
     internal static string Emphasize(string text) =>
         GameTextStyle.Derive(text, Amount.Replace(text, "<color=#FFDF65><b><size=106%><nobr>$&</nobr></size></b></color>"));

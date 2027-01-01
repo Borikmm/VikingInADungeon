@@ -8,6 +8,7 @@
     const maxBytes = 199000; // Leave room for the previous release's vikingPurchase key.
     const utf8 = new TextEncoder();
     const status = document.getElementById("save-state");
+    const text = (key, ...values) => window.VikingPlatform.text(key, ...values);
     let player, account, directory = "", cacheKey;
     let current, base = "", attempted = "", files, staged = false;
     let timer, hide, writing, stopped = false, offline = false, initialized = false;
@@ -87,9 +88,12 @@
     function describe(snapshot) {
         const data = pack(snapshot.files);
         const floor = data.Journey?.Passage?.Floor;
-        const place = floor > 0 ? "Этаж " + floor : "Вне вылазки";
-        return new Date(snapshot.at).toLocaleString("ru-RU") + "\n" + place +
-            "  ·  Золото " + (data.Gold || 0) + "  ·  Самоцветы " + (data.Journey?.Gems || 0);
+        const place = floor > 0 ? text("web.saveFloor", floor) : text("web.saveNoRun");
+        const date = new Date(snapshot.at);
+        let time;
+        try { time = date.toLocaleString(window.VikingPlatform.language.replace(/_/g, "-")); }
+        catch { time = date.toLocaleString(); }
+        return time + "\n" + place + " · " + text("web.saveResources", data.Gold || 0, data.Journey?.Gems || 0);
     }
 
     // Only the two explicit buttons select a branch. Never merge balances.
@@ -100,11 +104,9 @@
             const server = document.getElementById("save-server");
             const safe = receipts(remote).every(token => receipts(local).includes(token));
             device.disabled = !safe;
-            document.getElementById("save-explanation").textContent = safe
-                ? "Выбери, с какого места продолжить. Оно заменит второе сохранение."
-                : "В облаке есть новая покупка. Чтобы сохранить её, продолжи из облака.";
-            device.textContent = "На устройстве\n" + describe(local);
-            server.textContent = "В облаке\n" + describe(remote);
+            document.getElementById("save-explanation").textContent = text(safe ? "web.saveChoice" : "web.savePurchase");
+            device.textContent = text("web.device") + "\n" + describe(local);
+            server.textContent = text("web.cloud") + "\n" + describe(remote);
             dialog.oncancel = e => e.preventDefault();
             function select(snapshot) {
                 dialog.close();
@@ -126,7 +128,7 @@
     }
 
     function changedElsewhere() {
-        stop("В другой вкладке или на другом устройстве есть изменения. Нажми для перезагрузки.");
+        stop(text("web.saveChanged"));
     }
 
     function sameTab() {
@@ -190,12 +192,12 @@
                 }
             }
             if (current && sameTab()) remember();
-            if (offline && !stopped) notice("Нет связи с облаком. Прогресс хранится на устройстве.");
+            if (offline && !stopped) notice(text("web.offline"));
         } catch {
             // With no trusted copy, leave the account untouched until the next launch.
             directory = "";
             offline = true;
-            notice("Облако недоступно. Гостевой режим. Для повтора обнови страницу.");
+            notice(text("web.guestRetry"));
         }
     }
 
@@ -248,7 +250,7 @@
         const next = { schema: 1, id: id(), parent: base, at: Date.now(), files: { ...files } };
         incomplete = !valid(next);
         if (incomplete) {
-            notice("Сохранение неполное. Запись в облако приостановлена.");
+            notice(text("web.incomplete"));
             return;
         }
         const before = current && pack(current.files);
@@ -259,7 +261,7 @@
             before.Journey?.Talents?.length !== after.Journey?.Talents?.length;
         current = next;
         remember();
-        if (cacheFailed) notice("Мало места на устройстве. Дождись сохранения в облаке.");
+        if (cacheFailed) notice(text("web.storageFull"));
         schedule(urgent || cacheFailed);
     }
 
@@ -290,7 +292,7 @@
             const snapshot = { ...current, parent: base };
             const data = { vikingSave: snapshot };
             if (utf8.encode(JSON.stringify(data)).length > maxBytes) {
-                notice("Сохранение слишком велико для облака. Прогресс хранится на устройстве.");
+                notice(text("web.saveTooLarge"));
                 offline = true;
                 return;
             }
@@ -301,7 +303,7 @@
                 // A timed-out SDK call cannot be cancelled. Sending the next
                 // revision now could let the late write roll it back.
                 if (error?.message === "SDK timeout") {
-                    stop("Яндекс не подтвердил запись. Нажми, чтобы сверить сохранения заново.");
+                    stop(text("web.saveUnconfirmed"));
                 }
                 throw error;
             }
@@ -314,7 +316,7 @@
         }
         offline = false;
         failureDelay = 0;
-        if (base === current.id) notice("✓ В облаке", true);
+        if (base === current.id) notice(text("web.saved"), true);
         else schedule(false);
     }
 
@@ -337,7 +339,7 @@
                     if (stopped) return;
                     offline = true;
                     failureDelay = Math.min(60000, failureDelay * 2 || 10000);
-                    notice("Нет связи с облаком. Прогресс хранится на устройстве.");
+                    notice(text("web.offline"));
                     schedule(false);
                 }).finally(() => { writing = null; });
             }
@@ -368,7 +370,7 @@
         isGuest: () => !directory,
         unavailable: () => {
             offline = true;
-            notice("Нет связи с Яндексом. Гостевой режим.", true);
+            notice(text("web.guest"), true);
         }
     };
 })();

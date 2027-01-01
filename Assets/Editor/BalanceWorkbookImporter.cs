@@ -4,18 +4,25 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AssetImporters;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-[ScriptedImporter(6, "xlsx")]
+[ScriptedImporter(7, "xlsx")]
 public sealed class BalanceWorkbookImporter : ScriptedImporter
 {
     private const string Folder = "Assets/Resources/Баланс/";
+    private const string Translations = "Assets/Resources/Localization/Translations.xlsx";
+    private const string WebSource = "Localization/Web.ru.json";
+    private const string WebTemplate = "Assets/WebGLTemplates/Yandex/locales.js";
+    private static readonly HashSet<string> NonCyrillic = new(
+        "en de es fr it tr pt pl nl cs sk fi sv da nb ja ko zh ar hi id vi he el ro hu th".Split(' '));
     private static readonly string[] Books = { "Тексты", "Противники", "Баланс" };
     private static readonly XNamespace X = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     private static readonly string[] WaveFields =
@@ -24,8 +31,8 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
 
     public override void OnImportAsset(AssetImportContext context)
     {
-        if (!context.assetPath.StartsWith(Folder, StringComparison.Ordinal) ||
-            !Books.Contains(Path.GetFileNameWithoutExtension(context.assetPath)))
+        if (context.assetPath != Translations && (!context.assetPath.StartsWith(Folder, StringComparison.Ordinal) ||
+            !Books.Contains(Path.GetFileNameWithoutExtension(context.assetPath))))
         {
             return;
         }
@@ -52,28 +59,29 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
     public static void Validate()
     {
         var all = new Dictionary<string, string>();
+        var originals = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (string name in Books)
         {
             string path = Folder + name + ".xlsx";
-            var rows = Read(path);
-            var asset = AssetDatabase.LoadAssetAtPath<DataBook>(path);
-            if (!asset || asset.Count != rows.Count)
-            {
-                throw new BuildFailedException("Проверьте импорт " + path);
-            }
+            var rows = Read(path, out _, originals);
+            CheckImport(path, rows);
             foreach (var row in rows)
             {
                 all.Add(row.Key, row.Value);
             }
         }
-        DataBook.Reload();
-        foreach (var row in all)
+        originals.Add("LocaleName", "Русский");
+        foreach (var field in JObject.Parse(File.ReadAllText(WebSource)).Properties())
         {
-            if (DataBook.Text(row.Key, null) != row.Value)
+            if (!field.Name.StartsWith("web.", StringComparison.Ordinal) || field.Value.Type != JTokenType.String)
             {
-                throw new BuildFailedException("Повторите импорт Excel. Не совпала запись " + row.Key);
+                throw new BuildFailedException(WebSource + " — неверная строка " + field.Name);
             }
+            originals.Add(field.Name, (string)field.Value);
         }
+        var localized = Read(Translations, out _, originals);
+        CheckImport(Translations, localized);
+        CheckRuntime(all, localized);
         foreach (var boss in new[] { "boss", "frost", "fire" })
         {
             if (int.Parse(all[boss + ".shield"]) >= int.Parse(all[boss + ".hp"]) ||
@@ -94,7 +102,49 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                 throw new BuildFailedException("Нет состава этажа " + floor);
             }
         }
-        Debug.Log("Проверены книги Excel. Записей " + all.Count);
+        Debug.Log($"Проверены книги Excel. Записей {all.Count}, строк в таблице переводов {originals.Count}.");
+    }
+
+    private static void CheckImport(string path, Dictionary<string, string> expected)
+    {
+        var asset = AssetDatabase.LoadAssetAtPath<DataBook>(path);
+        if (!asset || !asset.Matches(expected))
+        {
+            throw new BuildFailedException("Повторите импорт Excel. Устарели данные " + path);
+        }
+    }
+
+    private static void CheckRuntime(Dictionary<string, string> all, Dictionary<string, string> localized)
+    {
+        string previous = DataBook.Language;
+        try
+        {
+            DataBook.Reload();
+            DataBook.SetLanguage("ru");
+            foreach (var row in all)
+            {
+                if (DataBook.Text(row.Key, null) != row.Value)
+                {
+                    throw new BuildFailedException("Повторите импорт Excel. Не совпала запись " + row.Key);
+                }
+            }
+            foreach (var language in localized.GroupBy(row => row.Key.Substring(0, row.Key.IndexOf(':'))))
+            {
+                DataBook.SetLanguage(language.Key);
+                foreach (var row in language)
+                {
+                    string key = row.Key.Substring(language.Key.Length + 1);
+                    if (key != "LocaleName" && DataBook.Text(key, null) != row.Value)
+                    {
+                        throw new BuildFailedException("Проверьте загрузку перевода " + row.Key);
+                    }
+                }
+            }
+        }
+        finally
+        {
+            DataBook.SetLanguage(previous);
+        }
     }
 
     // Excel may store an inline string or an index into a shared rich text table.
@@ -115,9 +165,179 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
         return XDocument.Load(xml, LoadOptions.PreserveWhitespace);
     }
 
+    private static string[] Fields(XElement row, string[] shared, bool textOnly = false)
+    {
+        var fields = new string[16];
+        foreach (var cell in row.Elements(X + "c"))
+        {
+            string address = (string)cell.Attribute("r");
+            string type = (string)cell.Attribute("t");
+            string value = cell.Element(X + "v")?.Value;
+            if (value == null && type != "inlineStr" && cell.Element(X + "f") == null)
+            {
+                continue;
+            }
+            int pos = address?.Length >= 2 && char.IsDigit(address[1]) ? address[0] - 'A' : -1;
+            if (textOnly && (pos < 0 || pos >= fields.Length || fields[pos] != null ||
+                type is not ("s" or "inlineStr" or "str") || cell.Element(X + "f") != null))
+            {
+                throw new InvalidDataException($"Переводы, {address} — нужны текстовые ячейки в столбцах A–P.");
+            }
+            if (pos < 0 || pos >= fields.Length)
+            {
+                continue;
+            }
+            fields[pos] = type switch
+            {
+                "s" => shared[int.Parse(value, CultureInfo.InvariantCulture)],
+                "inlineStr" => Content(cell),
+                _ => value
+            };
+        }
+        return fields;
+    }
+
+    // Excel may renumber worksheet files when sheets are moved or copied.
+    private static XElement TranslationSheet(ZipArchive zip)
+    {
+        XNamespace relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+        var first = Open(zip.GetEntry("xl/workbook.xml")).Descendants(X + "sheet").FirstOrDefault();
+        if ((string)first?.Attribute("name") != "Переводы")
+        {
+            throw new InvalidDataException(Translations + " — первым должен быть лист «Переводы».");
+        }
+        string id = (string)first.Attribute(relationships + "id");
+        var link = Open(zip.GetEntry("xl/_rels/workbook.xml.rels")).Root.Elements()
+            .SingleOrDefault(item => (string)item.Attribute("Id") == id);
+        string target = (string)link?.Attribute("Target");
+        if (string.IsNullOrEmpty(target))
+        {
+            throw new InvalidDataException(Translations + " — нет ссылки на лист «Переводы».");
+        }
+        string path = target.StartsWith("/", StringComparison.Ordinal) ? target.Substring(1) : "xl/" + target;
+        return Open(zip.GetEntry(path) ?? throw new InvalidDataException("Нет листа " + path)).Root;
+    }
+
+    private static Dictionary<string, string> ReadTranslations(ZipArchive zip, string[] shared,
+        Dictionary<string, string> originals)
+    {
+        var sheet = TranslationSheet(zip).Element(X + "sheetData");
+        var header = sheet?.Elements(X + "row").FirstOrDefault();
+        if ((string)header?.Attribute("r") != "1")
+        {
+            throw new InvalidDataException(Translations + " — нет заголовка в первой строке.");
+        }
+        var titles = Fields(header, shared, true);
+        var languages = titles.Skip(2).TakeWhile(code => !string.IsNullOrEmpty(code)).ToArray();
+        if (titles[0] != "Key" || titles[1] != "Section" || titles[2] != "ru" || titles[3] != "en" ||
+            titles.Skip(2 + languages.Length).Any(code => !string.IsNullOrEmpty(code)) ||
+            languages.Distinct(StringComparer.OrdinalIgnoreCase).Count() != languages.Length ||
+            languages.Any(code => !Regex.IsMatch(code, @"^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$")))
+        {
+            throw new InvalidDataException("Переводы — нужны Key, Section, ru, en и коды языков без пропусков и повторов.");
+        }
+
+        var runtime = new Dictionary<string, string>(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var web = languages.ToDictionary(code => code, _ => new JObject());
+        foreach (var row in sheet.Elements(X + "row").Skip(1))
+        {
+            var fields = Fields(row, shared, true);
+            if (fields.All(string.IsNullOrEmpty))
+            {
+                continue;
+            }
+            string key = fields[0];
+            string location = $"Переводы, строка {row.Attribute("r")?.Value}, {key}";
+            if (string.IsNullOrWhiteSpace(key) || key != key.Trim() || key.Contains(":") || !seen.Add(key))
+            {
+                throw new InvalidDataException(location + " — пустой, повторный или некорректный ключ.");
+            }
+            if (string.IsNullOrWhiteSpace(fields[1]) || fields.Skip(languages.Length + 2).Any(s => !string.IsNullOrEmpty(s)))
+            {
+                throw new InvalidDataException(location + " — проверьте раздел и столбцы языков.");
+            }
+            string russian = fields[2];
+            if (originals != null && (!originals.TryGetValue(key, out string expected) || russian != expected))
+            {
+                throw new InvalidDataException(location + " — лишний ключ или русский текст отличается от источника.");
+            }
+            for (int i = 0; i < languages.Length; i++)
+            {
+                string code = languages[i];
+                string text = fields[i + 2];
+                CheckTranslation(location, code, russian, text);
+                if (key.StartsWith("web.", StringComparison.Ordinal))
+                {
+                    web[code].Add(key, text);
+                }
+                else if (code != "ru" || key == "LocaleName")
+                {
+                    runtime.Add(code + ":" + key, text);
+                }
+            }
+        }
+        if (!seen.Contains("LocaleName"))
+        {
+            throw new InvalidDataException("Переводы — нет строки LocaleName.");
+        }
+        if (originals != null)
+        {
+            string missing = originals.Keys.FirstOrDefault(key => !seen.Contains(key));
+            if (missing != null)
+            {
+                throw new InvalidDataException("Переводы — нет строки " + missing);
+            }
+            CheckWebTranslations(web);
+        }
+        return runtime;
+    }
+
+    private static void CheckTranslation(string location, string code, string russian, string text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || text.Contains('\uFFFD') || text.Contains("???") ||
+            text.Any(c => char.IsControl(c) && c != '\n') ||
+            NonCyrillic.Contains(code.Split('-')[0]) && Regex.IsMatch(text, @"[\u0400-\u04FF]"))
+        {
+            throw new InvalidDataException($"{location}, {code} — пустой текст, повреждённые символы или остатки кириллицы.");
+        }
+        if (code == "ru")
+        {
+            return;
+        }
+
+        // Arguments can change position, but each must occur exactly as often as in the source.
+        IEnumerable<string> Tokens(string value, string pattern) =>
+            Regex.Matches(value, pattern).Cast<Match>().Select(match => match.Value);
+        IEnumerable<string> Arguments(string value) =>
+            Tokens(value, @"\{[^{}]*\}|[{}]").OrderBy(token => token, StringComparer.Ordinal);
+        IEnumerable<string> Modifiers(string value) =>
+            Tokens(value.Replace('−', '-'), @"(?<!\w)[+\-](?:\{[^{}]*\}|\d+)%?|(?:\{[^{}]*\}|\d+)%")
+                .OrderBy(token => token, StringComparer.Ordinal);
+        const string tags = @"<[^<>]*>|[<>]";
+        if (!Arguments(russian).SequenceEqual(Arguments(text)) ||
+            !Modifiers(russian).SequenceEqual(Modifiers(text)) ||
+            !Tokens(russian, @"\d+").OrderBy(n => n).SequenceEqual(Tokens(text, @"\d+").OrderBy(n => n)) ||
+            !Tokens(russian, tags).SequenceEqual(Tokens(text, tags)) ||
+            russian.Count(c => c == '\n') != text.Count(c => c == '\n'))
+        {
+            throw new InvalidDataException($"{location}, {code} — проверьте подстановки, числа, теги и переносы строк.");
+        }
+    }
+
+    private static void CheckWebTranslations(Dictionary<string, JObject> web)
+    {
+        string script = File.ReadAllText(WebTemplate).Trim();
+        var assignment = Regex.Match(script, @"^window\.VikingLocales\s*=\s*(\{.*\})\s*;$", RegexOptions.Singleline);
+        if (!assignment.Success || !JToken.DeepEquals(JObject.Parse(assignment.Groups[1].Value), JObject.FromObject(web)))
+        {
+            throw new BuildFailedException("Обновите " + WebTemplate + " из строк web.* листа «Переводы».");
+        }
+    }
+
     public static Dictionary<string, string> Read(string path) => Read(path, out _);
 
-    private static Dictionary<string, string> Read(string path, out bool legacy)
+    private static Dictionary<string, string> Read(string path, out bool legacy, Dictionary<string, string> originals = null)
     {
         legacy = false;
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -125,6 +345,10 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
         var strings = zip.GetEntry("xl/sharedStrings.xml");
         string[] shared = strings == null ? Array.Empty<string>() :
             Open(strings).Root.Elements(X + "si").Select(Content).ToArray();
+        if (Path.GetFileName(path) == Path.GetFileName(Translations))
+        {
+            return ReadTranslations(zip, shared, originals);
+        }
         var rows = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var sheet in zip.Entries.Where(e => e.FullName.StartsWith("xl/worksheets/sheet", StringComparison.Ordinal)
             && e.FullName.EndsWith(".xml", StringComparison.Ordinal)))
@@ -133,27 +357,7 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
             bool legacyTalents = false;
             foreach (var row in Open(sheet).Descendants(X + "row"))
             {
-                var fields = new string[16];
-                foreach (var cell in row.Elements(X + "c"))
-                {
-                    string address = (string)cell.Attribute("r");
-                    if (string.IsNullOrEmpty(address) || !char.IsDigit(address[1]))
-                    {
-                        continue;
-                    }
-                    int pos = address[0] - 'A';
-                    if (pos < 0 || pos >= fields.Length)
-                    {
-                        continue;
-                    }
-                    string value = cell.Element(X + "v")?.Value;
-                    fields[pos] = (string)cell.Attribute("t") switch
-                    {
-                        "s" => shared[int.Parse(value, CultureInfo.InvariantCulture)],
-                        "inlineStr" => Content(cell),
-                        _ => value
-                    };
-                }
+                var fields = Fields(row, shared);
                 string id = fields[0]?.Trim();
                 if (string.IsNullOrEmpty(id))
                 {
@@ -201,6 +405,7 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                         throw new InvalidDataException(location + " — проверьте подстановки в описании таланта.");
                     }
                     Put(key, template);
+                    originals?.Add(key, template);
                 }
                 switch (format)
                 {
@@ -270,6 +475,7 @@ public sealed class BalanceWorkbookImporter : ScriptedImporter
                             }
                         }
                         Put(id, text);
+                        originals?.Add(id, text);
                         break;
                     case "Значение":
                         Put(id, Value(2, Value(3, 0, 100000), Value(4, 1, 100000)).ToString());

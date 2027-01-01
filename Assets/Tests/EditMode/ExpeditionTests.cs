@@ -207,6 +207,26 @@ namespace Viking.Tests
         }
 
         [Test]
+        public void TranslationChecksProtectTheDisplayedStatAndArguments()
+        {
+            var importer = Type.GetType("BalanceWorkbookImporter, Assembly-CSharp-Editor", true);
+            var check = importer.GetMethod("CheckTranslation",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            const string source = "<b>Урон +{0}%</b>\nна 2 хода";
+            void Validate(string value) => check.Invoke(null, new object[] { "feat", "en", source, value });
+
+            Validate("<b>Damage +{0}%</b>\nfor 2 turns");
+            foreach (string invalid in new[] { "", source, "<b>Damage -{0}%</b>\nfor 2 turns",
+                "<b>Damage +{0}</b>\nfor 2 turns", "<b>Damage +{1}%</b>\nfor 2 turns",
+                "<b>Damage +{0}%</b>\nfor 3 turns", "Damage +{0}%\nfor 2 turns",
+                "<b>Damage +{0}%</b> for 2 turns" })
+            {
+                var failure = Assert.Throws<System.Reflection.TargetInvocationException>(() => Validate(invalid));
+                Assert.IsInstanceOf<System.IO.InvalidDataException>(failure.InnerException);
+            }
+        }
+
+        [Test]
         public void WorkbooksAreValidAndResourcesContainAllRows()
         {
             var importer = Type.GetType("BalanceWorkbookImporter, Assembly-CSharp-Editor", true);

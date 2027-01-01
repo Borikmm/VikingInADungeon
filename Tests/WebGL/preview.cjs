@@ -72,6 +72,7 @@ function createPreview(root, mock = false) {
     const payload = html.match(/Build\/[A-Za-z0-9_.-]+/g) || [];
     const files = new Set(["index.html", "platform.js", ...payload]);
     if (html.includes("cloud.js")) files.add("cloud.js");
+    if (html.includes("locales.js")) files.add("locales.js");
     const accounts = new Map();
     return http.createServer((request, response) => {
         const url = request.url.split("?")[0];
@@ -115,11 +116,12 @@ function serve(request, response, root, name, stub) {
 
 if (require.main === module) {
     const flags = process.argv.slice(3);
-    if (flags.some(flag => !["--candidate", "--cloud", "--test-sdk"].includes(flag)) ||
-        (flags.includes("--candidate") && flags.includes("--cloud"))) {
-        throw new Error("Usage: node Tests/WebGL/preview.cjs PORT [--candidate | --cloud] [--test-sdk]");
+    const folders = { "--candidate": "Candidate36", "--cloud": "Candidate37", "--localized": "Candidate38" };
+    const targets = flags.filter(flag => flag !== "--test-sdk");
+    if (targets.length > 1 || targets.some(flag => !Object.hasOwn(folders, flag))) {
+        throw new Error("Usage: node Tests/WebGL/preview.cjs PORT [--candidate | --cloud | --localized] [--test-sdk]");
     }
-    const folder = flags.includes("--cloud") ? "Candidate37" : flags.includes("--candidate") ? "Candidate36" : "Yandex";
+    const folder = folders[targets[0]] || "Yandex";
     const root = path.resolve(__dirname, "../../Builds", folder);
     const server = createPreview(root, flags.includes("--test-sdk"));
     server.listen(Number(process.argv[2] || 8147), "127.0.0.1", () => {

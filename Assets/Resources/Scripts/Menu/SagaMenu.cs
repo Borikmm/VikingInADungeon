@@ -14,11 +14,20 @@ public static class SagaMenu
         Art(background, SagaArt.Background(true));
         canvas.Find("Text (TMP)").gameObject.SetActive(false);
         var title = Place(Create(background, "Title"), .315f, .52f, .685f, .96f);
-        Art(title, Resources.Load<Sprite>("Saga/Title")).preserveAspect = true;
+        var logo = DataBook.Language == "ru" ? null : Resources.Load<Sprite>("Saga/Title-" + DataBook.Language);
+        Art(title, logo ? logo : Resources.Load<Sprite>("Saga/Title")).preserveAspect = true;
 
         var buttons = Place(canvas.Find("Buttons"));
         VikingSeal.Create(buttons);
         StatsWindow.Entrance(buttons);
+        if (DataBook.NextLanguage(out string code, out string name))
+        {
+            var language = Place(Create(buttons, "Language"), .017f, .877f, .174f, .973f);
+            var label = Action(language, name, 1);
+            label.font = SagaHud.Readable;
+            label.fontSizeMax = 44;
+            language.GetComponent<Button>().onClick.AddListener(() => DataBook.RestartIn(code));
+        }
         var settings = buttons.Find("Settings");
         ConfigureSettings(canvas, settings);
         Action(Place(buttons.Find("Start"), .35f, .416f, .65f, .526f), DataBook.Text("SagaMenu.01", "Играть"), 0);

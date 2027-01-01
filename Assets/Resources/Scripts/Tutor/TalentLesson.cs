@@ -62,8 +62,8 @@ internal readonly struct TalentLesson
     private string GrowthStatus()
     {
         if (KillsLeft == 0) return DataBook.Text("Growth.Limit", "Достигнут предел ранга");
-        string count = KillsLeft % 10 == 1 && KillsLeft % 100 != 11 ? DataBook.Format("Giant.One", $"{KillsLeft} враг") :
-            KillsLeft % 10 is >= 2 and <= 4 && KillsLeft % 100 is not (>= 12 and <= 14) ? DataBook.Format("Giant.Few", $"{KillsLeft} врага") :
+        string count = DataBook.IsSingular(KillsLeft) ? DataBook.Format("Giant.One", $"{KillsLeft} враг") :
+            DataBook.IsFew(KillsLeft) ? DataBook.Format("Giant.Few", $"{KillsLeft} врага") :
             DataBook.Format("Giant.Many", $"{KillsLeft} врагов");
         return _feat == Feat.Giant ? DataBook.Format("Growth.Heart", $"До прибавки здоровья — {count}")
             : DataBook.Format("Growth.Damage", $"До прибавки урона — {count}");

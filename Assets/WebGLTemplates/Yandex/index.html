@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#111920">
-  <title>Викинг в подземелье</title>
+  <title></title>
   <link rel="icon" href="data:,">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -38,6 +38,10 @@
       left: calc(50% - min(13.45vw, 23.91dvh)); padding: 3px min(.7vw, 1.24dvh);
       color: #cfffdc; font-size: clamp(10px, min(1.3vw, 2.31dvh), 15px); white-space: nowrap;
     }
+    #save-state[data-tutorial] {
+      top: 50%; left: max(6px, env(safe-area-inset-left)); transform: translateY(-50%);
+      max-width: 21vw; white-space: normal; font-size: clamp(10px, 1.3vw, 15px);
+    }
     #save-choice {
       width: min(94vw, 520px); max-height: 95dvh; padding: clamp(12px, 3vw, 28px);
       border: 2px solid #ba8c49; border-radius: 14px; background: #082828;
@@ -55,8 +59,8 @@
   </style>
 </head>
 <body>
-  <canvas id="unity-canvas" width="1280" height="720" tabindex="0" aria-label="Викинг в подземелье"></canvas>
-  <div id="loading" role="progressbar" aria-label="Загрузка" aria-valuenow="0">
+  <canvas id="unity-canvas" width="1280" height="720" tabindex="0"></canvas>
+  <div id="loading" role="progressbar" aria-valuenow="0">
     <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080">
       <!-- docs/concepts/loading.cjs also renders these motifs into Unity's atlas. -->
       <defs>
@@ -139,7 +143,7 @@
         <g id="spinner"><use xlink:href="#ring"/></g>
         <use xlink:href="#ship"/>
       </g>
-      <text id="caption" x="960" y="700">Загрузка</text>
+      <text id="caption" x="960" y="700"></text>
       <g id="gauge" transform="translate(960 788)">
         <use xlink:href="#rail"/>
         <use xlink:href="#charge" clip-path="url(#measure)"/>
@@ -149,11 +153,12 @@
   </div>
   <div id="save-state" role="status" hidden></div>
   <dialog id="save-choice" aria-labelledby="save-title">
-    <h2 id="save-title">Два сохранения</h2>
+    <h2 id="save-title"></h2>
     <div id="save-explanation"></div>
     <button id="save-server" type="button"></button>
     <button id="save-device" type="button"></button>
   </dialog>
+  <script src="locales.js"></script>
   <script src="cloud.js"></script>
   <script src="platform.js"></script>
   <script>
@@ -173,7 +178,7 @@
       loading.classList.add("failed");
       loading.setAttribute("role", "alert");
       loading.removeAttribute("aria-valuenow");
-      caption.textContent = "Не удалось загрузить игру. Обновите страницу.";
+      caption.textContent = window.VikingPlatform.text("web.loadError");
     };
     for (const event of ["contextmenu", "selectstart", "dragstart", "gesturestart"]) {
       document.addEventListener(event, e => e.preventDefault());

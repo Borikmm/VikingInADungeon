@@ -1,4 +1,23 @@
 mergeInto(LibraryManager.library, {
+    VikingTutorial: function (active) {
+        document.getElementById("save-state").toggleAttribute("data-tutorial", !!active);
+    },
+
+    VikingLanguage: function () {
+        var platform = window["VikingPlatform"];
+        if (!platform) return 0;
+        var language = platform["language"];
+        var size = lengthBytesUTF8(language) + 1;
+        var result = _malloc(size);
+        stringToUTF8(language, result, size);
+        return result;
+    },
+
+    VikingSwitchLanguage: function (code) {
+        var platform = window["VikingPlatform"];
+        if (platform) platform["switchLanguage"](UTF8ToString(code));
+    },
+
     VikingCloudSlot: function () {
         var cloud = window["VikingCloud"];
         var slot = cloud && cloud["slot"]();
